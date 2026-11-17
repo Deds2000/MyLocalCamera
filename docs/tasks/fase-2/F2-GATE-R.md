@@ -21,3 +21,7 @@ Auditar que cada critério de gate tem referência verificável e que limitaçõ
 ## Commit
 
 `docs(testes): reavaliar gate da Fase 2 (F2-GATE-R)`
+
+## Relatório
+
+[`docs/tests/fase-2-gate-r.md`](../../tests/fase-2-gate-r.md) — 2026-11-16; o veredito permanece com o usuário.
