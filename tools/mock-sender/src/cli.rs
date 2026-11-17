@@ -108,6 +108,12 @@ pub struct Cli {
     /// Insere um quadro de tipo `0x99` a cada 30 quadros de vídeo.
     #[arg(long)]
     pub unknown_type: bool,
+    /// Corrompe este percentual de access units (0–100), deterministicamente.
+    #[arg(long, value_name = "PERCENT")]
+    pub corrupt: Option<u8>,
+    /// Descarta este percentual de access units (0–100), deterministicamente.
+    #[arg(long, value_name = "PERCENT")]
+    pub loss: Option<u8>,
     /// Espera MS ms antes do `HELLO`.
     #[arg(long, value_name = "MS")]
     pub delay_hello: Option<u64>,
@@ -188,6 +194,12 @@ impl Cli {
         if self.slow == Some(0) {
             return Err("--slow deve ser >= 1".to_owned());
         }
+        if self.corrupt.is_some_and(|percent| percent > 100) {
+            return Err("--corrupt deve estar entre 0 e 100".to_owned());
+        }
+        if self.loss.is_some_and(|percent| percent > 100) {
+            return Err("--loss deve estar entre 0 e 100".to_owned());
+        }
         if let Some(secs) = self.kill_after {
             if !secs.is_finite() || secs <= 0.0 {
                 return Err("--kill-after deve ser > 0".to_owned());
@@ -217,6 +229,8 @@ impl Cli {
                 huge_length: self.huge_length,
                 bad_json: self.bad_json,
                 unknown_type: self.unknown_type,
+                corrupt_percent: self.corrupt.unwrap_or_default(),
+                loss_percent: self.loss.unwrap_or_default(),
                 delay_hello: self.delay_hello.map(Duration::from_millis),
                 no_pong: self.no_pong,
                 drop_ping: self.drop_ping,
@@ -227,5 +241,43 @@ impl Cli {
                 fake_version: self.fake_version,
             },
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use clap::Parser;
+
+    use super::Cli;
+
+    #[test]
+    fn fault_percentages_are_mapped_and_bounded() {
+        let cli = Cli::try_parse_from([
+            "mock-sender",
+            "--host",
+            "127.0.0.1",
+            "--token",
+            "00000000000000000000000000000000",
+            "--corrupt",
+            "5",
+            "--loss",
+            "10",
+        ])
+        .expect("fault percentages parse");
+        let config = cli.into_config().expect("percentages are valid");
+        assert_eq!(config.faults.corrupt_percent, 5);
+        assert_eq!(config.faults.loss_percent, 10);
+
+        let cli = Cli::try_parse_from([
+            "mock-sender",
+            "--host",
+            "127.0.0.1",
+            "--token",
+            "00000000000000000000000000000000",
+            "--corrupt",
+            "101",
+        ])
+        .expect("numeric percentage parses before semantic validation");
+        assert!(cli.into_config().is_err());
     }
 }

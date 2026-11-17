@@ -20,6 +20,12 @@ use crate::faults::{unknown_type_frame, Faults, FaultyWriter};
 use crate::video;
 use crate::{send_msg, send_raw, Counters, MsgReader, Writer};
 
+pub(crate) struct VideoLoopOptions {
+    pub fps: u32,
+    pub loop_video: bool,
+    pub faults: Faults,
+}
+
 /// Leitura da sessão: responde `PING` e guarda o motivo do `BYE`.
 pub(crate) async fn reader_loop(
     mut msg_reader: MsgReader,
@@ -59,18 +65,19 @@ pub(crate) async fn reader_loop(
 }
 
 /// Envia os access units a `fps`, com `pts` crescente; `loop` reinicia.
-// Parâmetros posicionais do mock; agrupamento em struct previsto para F3-T07.
-#[allow(clippy::too_many_arguments)]
 pub(crate) async fn video_loop(
     data: Vec<u8>,
     aus: Vec<std::ops::Range<usize>>,
-    fps: u32,
-    loop_video: bool,
+    options: VideoLoopOptions,
     writer: Writer,
     counters: Arc<Counters>,
-    unknown_type: bool,
     request_keyframe: Arc<AtomicBool>,
 ) {
+    let VideoLoopOptions {
+        fps,
+        loop_video,
+        faults,
+    } = options;
     let mut ticker = interval(Duration::from_secs_f64(1.0 / f64::from(fps)));
     // `Burst`: o timer do Windows tem granularidade de ~15,6 ms; com
     // `Delay` um intervalo de 33,3 ms viraria ~46,8 ms e o vídeo cairia
@@ -84,30 +91,42 @@ pub(crate) async fn video_loop(
         .cloned();
     'outer: loop {
         for range in &aus {
-            let selected = if request_keyframe.swap(false, Ordering::AcqRel) {
+            let requested = request_keyframe.swap(false, Ordering::AcqRel);
+            let selected = if requested {
                 idr.as_ref().unwrap_or(range)
             } else {
                 range
             };
             let au = &data[selected.clone()];
-            let flags = video::flags_from_au(au);
             let pts = video::pts_for_frame(index, fps);
-            let msg = Message::Video {
-                stream: 1,
-                flags,
-                pts_us: pts,
-                data: Bytes::copy_from_slice(au),
-            };
-            if send_msg(&writer, &msg).await.is_err() {
-                break 'outer;
+            let drop_frame = !requested && video::percentage_selected(index, faults.loss_percent);
+            if !drop_frame {
+                let mut corrupted;
+                let payload =
+                    if !requested && video::percentage_selected(index, faults.corrupt_percent) {
+                        corrupted = au.to_vec();
+                        let _ = video::corrupt_slice_payload(&mut corrupted);
+                        corrupted.as_slice()
+                    } else {
+                        au
+                    };
+                let msg = Message::Video {
+                    stream: 1,
+                    flags: video::flags_from_au(payload),
+                    pts_us: pts,
+                    data: Bytes::copy_from_slice(payload),
+                };
+                if send_msg(&writer, &msg).await.is_err() {
+                    break 'outer;
+                }
+                counters.video_frames.fetch_add(1, Ordering::Relaxed);
+                counters
+                    .video_bytes
+                    .fetch_add(payload.len() as u64, Ordering::Relaxed);
             }
-            counters.video_frames.fetch_add(1, Ordering::Relaxed);
-            counters
-                .video_bytes
-                .fetch_add(au.len() as u64, Ordering::Relaxed);
             index += 1;
             // `--unknown-type`: um quadro 0x99 a cada 30 quadros de vídeo.
-            if unknown_type
+            if faults.unknown_type
                 && index.is_multiple_of(30)
                 && send_raw(&writer, &unknown_type_frame()).await.is_err()
             {

@@ -2,7 +2,7 @@ use std::sync::atomic::Ordering;
 
 use lc_server::events::Decision;
 use serde::Serialize;
-use tauri::State;
+use tauri::{AppHandle, State};
 
 use crate::health::HealthInfo;
 use crate::server::{AppState, lock_server};
@@ -164,9 +164,18 @@ pub(crate) fn get_health(state: State<'_, AppState>) -> Result<HealthInfo, Comma
 }
 
 #[tauri::command]
-pub(crate) async fn restart_server(state: State<'_, AppState>) -> Result<(), CommandError> {
+pub(crate) async fn restart_server(
+    app: AppHandle,
+    state: State<'_, AppState>,
+) -> Result<(), CommandError> {
     ensure_available(&state)?;
-    ensure_server_running(&state).await?;
+    if ensure_server_running(&state).await? {
+        let frames = lock_server(&state)
+            .as_ref()
+            .map(lc_server::ServerHandle::video_frames)
+            .ok_or(CommandError::ServerUnavailable)?;
+        crate::decode::session::spawn(app, frames);
+    }
     Ok(())
 }
 

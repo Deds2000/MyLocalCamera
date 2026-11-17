@@ -26,6 +26,10 @@ pub struct Faults {
     pub bad_json: bool,
     /// Insere um quadro de tipo `0x99` a cada 30 quadros de vídeo.
     pub unknown_type: bool,
+    /// Percentual determinístico de access units com payload de slice corrompido.
+    pub corrupt_percent: u8,
+    /// Percentual determinístico de access units omitidos.
+    pub loss_percent: u8,
     /// Espera este tempo antes do `HELLO`.
     pub delay_hello: Option<Duration>,
     /// Não responde `PING`.

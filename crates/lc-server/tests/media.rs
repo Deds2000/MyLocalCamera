@@ -5,12 +5,13 @@ use std::time::Duration;
 
 use bytes::Bytes;
 use lc_protocol::json::{
-    AppInfo, Auth, Caps, DeviceInfo, Hello, ProtocolVersion, SetItem, SetPayload, Welcome,
+    AppInfo, Auth, Caps, DeviceInfo, Hello, ProtocolVersion, SetItem, SetPayload, StreamConfig,
+    Welcome,
 };
 use lc_protocol::{flags, Frame, FrameReader, Message};
 use lc_server::config::ServerConfig;
 use lc_server::events::ServerEvent;
-use lc_server::frames::KeyframeRequest;
+use lc_server::frames::{KeyframeRequest, VideoSourceEvent};
 use lc_server::sessions::SessionCommandError;
 use lc_server::{start, ServerHandle};
 use tempfile::TempDir;
@@ -135,6 +136,56 @@ async fn video_frames_preserve_order_and_metadata() {
         assert_eq!(frame.pts_us, pts_us);
         assert_eq!(frame.data.as_ref(), data);
     }
+    drop(peer);
+    server.shutdown().await;
+}
+
+#[tokio::test]
+async fn stream_config_is_delivered_before_its_video_frames() {
+    let (mut server, port, _dir) = boot().await;
+    let token = pair_token(&server);
+    let mut source = server.video_frames();
+    let (mut peer, welcome) = connect(port, token).await;
+    let session_id = welcome.session_id.expect("session id");
+    let config = StreamConfig {
+        stream: 1,
+        width: 640,
+        height: 480,
+        fps: 30,
+        rotation_hint: 90,
+        facing: "back".to_owned(),
+        profile: Some("test".to_owned()),
+    };
+    peer.send(&Message::StreamConfig(config.clone())).await;
+    peer.send(&Message::Video {
+        stream: config.stream,
+        flags: flags::KEYFRAME,
+        pts_us: 333,
+        data: Bytes::from_static(&[0, 0, 1, 0x65]),
+    })
+    .await;
+
+    assert_eq!(
+        tokio::time::timeout(Duration::from_secs(1), source.recv_event())
+            .await
+            .expect("STREAM_CONFIG arrives"),
+        VideoSourceEvent::StreamConfig {
+            session_id: session_id.clone(),
+            config: config.clone(),
+        }
+    );
+    assert_eq!(
+        tokio::time::timeout(Duration::from_secs(1), source.recv_event())
+            .await
+            .expect("VIDEO arrives after STREAM_CONFIG"),
+        VideoSourceEvent::Frame(lc_server::frames::VideoFrame {
+            session_id,
+            stream: config.stream,
+            flags: flags::KEYFRAME,
+            pts_us: 333,
+            data: Bytes::from_static(&[0, 0, 1, 0x65]),
+        })
+    );
     drop(peer);
     server.shutdown().await;
 }

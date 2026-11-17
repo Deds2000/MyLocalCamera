@@ -26,6 +26,8 @@ salva, envia vídeo H.264 (Annex-B) com *pacing* e áudio (seno 440 Hz).
 | `--huge-length` | desligado | Primeiro quadro com `length = 8 MiB + 1` (só o cabeçalho) |
 | `--bad-json` | desligado | `HELLO` com JSON inválido |
 | `--unknown-type` | desligado | Quadro de tipo `0x99` a cada 30 quadros de vídeo |
+| `--corrupt PERCENT` | `0` | Corrompe payload de slice em PERCENT% dos AUs (0–100), deterministicamente |
+| `--loss PERCENT` | `0` | Descarta PERCENT% dos AUs (0–100), mantendo a cadência de PTS |
 | `--delay-hello MS` | — | Espera MS ms antes do `HELLO` |
 | `--no-pong` | desligado | Não responde `PING` |
 | `--drop-ping` | desligado | Descarta o 1º `PING` e responde os demais |
@@ -55,6 +57,8 @@ cargo run -q -p mock-sender -- --host 127.0.0.1 --token 0123456789abcdef01234567
 cargo run -q -p mock-sender -- --host 127.0.0.1 --token 0123456789abcdef0123456789abcdef --no-pong --seconds 5
 cargo run -q -p mock-sender -- --host 127.0.0.1 --token 0123456789abcdef0123456789abcdef --fragment 1 --file fixtures/pattern43.h264
 cargo run -q -p mock-sender -- --host 127.0.0.1 --token 0123456789abcdef0123456789abcdef --slow 400 --file fixtures/hd30.h264 --seconds 10
+cargo run -q -p mock-sender -- --host 127.0.0.1 --token 0123456789abcdef0123456789abcdef --file fixtures/hd30.h264 --loop --corrupt 5 --seconds 120
+cargo run -q -p mock-sender -- --host 127.0.0.1 --token 0123456789abcdef0123456789abcdef --file fixtures/hd30.h264 --loop --loss 10 --seconds 10
 ```
 
 O mock termina com `0` (ok), `2` (recusado pelo servidor) ou `1` (erro).

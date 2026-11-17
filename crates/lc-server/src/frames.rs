@@ -1,10 +1,11 @@
 //! Fonte limitada de quadros H.264, independente dos eventos de UI.
 
-use std::collections::{BTreeSet, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
 use bytes::Bytes;
+use lc_protocol::json::StreamConfig;
 use tokio::sync::Notify;
 
 /// Limite de quadros pendentes por servidor (no máximo 32 MiB pelo limite
@@ -34,10 +35,21 @@ pub struct KeyframeRequest {
     pub stream: u8,
 }
 
+/// Evento de entrada do pipeline de vídeo recebido da sessão.
+#[derive(Debug, Clone, PartialEq)]
+pub enum VideoSourceEvent {
+    StreamConfig {
+        session_id: String,
+        config: StreamConfig,
+    },
+    Frame(VideoFrame),
+}
+
 #[derive(Debug, Default)]
 struct QueueState {
     session_id: Option<String>,
     frames: VecDeque<VideoFrame>,
+    stream_configs: BTreeMap<u8, (String, StreamConfig)>,
     keyframe_needed: BTreeSet<KeyframeRequest>,
 }
 
@@ -73,6 +85,7 @@ impl VideoFrameQueue {
         let mut state = self.state.lock().unwrap_or_else(|p| p.into_inner());
         if state.session_id.as_deref() != Some(frame.session_id.as_str()) {
             state.frames.clear();
+            state.stream_configs.clear();
             state.keyframe_needed.clear();
             state.session_id = Some(frame.session_id.clone());
         }
@@ -104,12 +117,38 @@ impl VideoFrameQueue {
         self.ready.notify_one();
     }
 
+    pub(crate) fn push_stream_config(&self, session_id: String, config: StreamConfig) {
+        let mut state = self.state.lock().unwrap_or_else(|p| p.into_inner());
+        if state.session_id.as_deref() != Some(session_id.as_str()) {
+            state.frames.clear();
+            state.stream_configs.clear();
+            state.keyframe_needed.clear();
+            state.session_id = Some(session_id.clone());
+        }
+        state.frames.retain(|frame| frame.stream != config.stream);
+        state
+            .stream_configs
+            .insert(config.stream, (session_id, config));
+        drop(state);
+        self.ready.notify_one();
+    }
+
+    #[cfg(test)]
     fn pop(&self) -> Option<VideoFrame> {
         self.state
             .lock()
             .unwrap_or_else(|p| p.into_inner())
             .frames
             .pop_front()
+    }
+
+    fn pop_event(&self) -> Option<VideoSourceEvent> {
+        let mut state = self.state.lock().unwrap_or_else(|p| p.into_inner());
+        if let Some((stream, (session_id, config))) = state.stream_configs.pop_first() {
+            debug_assert_eq!(stream, config.stream);
+            return Some(VideoSourceEvent::StreamConfig { session_id, config });
+        }
+        state.frames.pop_front().map(VideoSourceEvent::Frame)
     }
 
     fn take_keyframe_requests(&self) -> Vec<KeyframeRequest> {
@@ -128,14 +167,25 @@ pub struct VideoFrameSource {
 
 impl VideoFrameSource {
     /// Aguarda o próximo quadro. Quadros descartados por pressão não são
-    /// devolvidos; consulte [`Self::take_keyframe_requests`] para recuperar.
+    /// devolvidos; mensagens `STREAM_CONFIG` são consumidas internamente.
+    /// Consulte [`Self::take_keyframe_requests`] para recuperar descartes.
     pub async fn recv(&mut self) -> VideoFrame {
+        loop {
+            if let VideoSourceEvent::Frame(frame) = self.recv_event().await {
+                return frame;
+            }
+        }
+    }
+
+    /// Aguarda a próxima configuração de stream ou quadro, preservando
+    /// `STREAM_CONFIG` antes dos quadros correspondentes.
+    pub async fn recv_event(&mut self) -> VideoSourceEvent {
         loop {
             let notified = self.queue.ready.notified();
             tokio::pin!(notified);
             notified.as_mut().enable();
-            if let Some(frame) = self.queue.pop() {
-                return frame;
+            if let Some(event) = self.queue.pop_event() {
+                return event;
             }
             notified.await;
         }

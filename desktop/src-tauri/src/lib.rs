@@ -1,4 +1,5 @@
 mod commands;
+pub mod decode;
 mod events_pump;
 pub mod health;
 pub mod server;
@@ -61,14 +62,27 @@ pub fn run() {
                     .unwrap_or_else(|| "LocalCamera PC".to_owned()),
             );
             app.manage(server);
-            {
+            let started = {
                 let state = app.state::<server::AppState>();
                 match tauri::async_runtime::block_on(state.start_server()) {
-                    Ok(handle) => *server::lock_server(&state) = Some(handle),
+                    Ok(handle) => {
+                        *server::lock_server(&state) = Some(handle);
+                        true
+                    }
                     Err(error) => {
                         tracing::warn!(error = %error, "initial server start failed");
+                        false
                     }
                 }
+            };
+            let video_source = {
+                let state = app.state::<server::AppState>();
+                server::lock_server(&state)
+                    .as_ref()
+                    .map(lc_server::ServerHandle::video_frames)
+            };
+            if started && let Some(video_source) = video_source {
+                decode::session::spawn(app.handle().clone(), video_source);
             }
             events_pump::spawn(app.handle().clone());
 

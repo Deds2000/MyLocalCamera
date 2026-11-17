@@ -101,6 +101,12 @@ pub(super) async fn session_loop(
                                     data,
                                 });
                             }
+                            Message::StreamConfig(config) => {
+                                session.ctx.video_frames.push_stream_config(
+                                    session.session_id.clone(),
+                                    config,
+                                );
+                            }
                             Message::AudioTicketRequest => {
                                 // Sessão ativa: emite um novo ticket de
                                 // uso único (invalida o anterior não

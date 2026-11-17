@@ -912,8 +912,11 @@ dependencies = [
 name = "desktop"
 version = "0.1.0"
 dependencies = [
+ "bytes",
  "if-addrs",
+ "lc-protocol",
  "lc-server",
+ "lc-testkit",
  "mock-sender",
  "serde",
  "serde_json",
@@ -925,6 +928,7 @@ dependencies = [
  "tempfile",
  "tokio",
  "tracing",
+ "windows",
 ]
 
 [[package]]

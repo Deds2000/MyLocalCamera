@@ -26,6 +26,50 @@ pub fn flags_from_au(au: &[u8]) -> u8 {
     flags
 }
 
+/// Seleciona exatamente `percent` posições em cada ciclo de 100 quadros.
+#[must_use]
+pub fn percentage_selected(index: u64, percent: u8) -> bool {
+    let position = index % 100;
+    let percent = u64::from(percent.min(100));
+    (position + 1) * percent / 100 > position * percent / 100
+}
+
+/// Substitui até 32 bytes do primeiro payload VCL, mantendo start code e NAL header.
+///
+/// Retorna `false` se o AU não tiver payload VCL mutável.
+pub fn corrupt_slice_payload(au: &mut [u8]) -> bool {
+    let mut search_from = 0;
+    while let Some((start, start_code_len)) = find_start_code(au, search_from) {
+        let header = start + start_code_len;
+        if header >= au.len() {
+            return false;
+        }
+        let end = find_start_code(au, header + 1).map_or(au.len(), |(next, _)| next);
+        let nal_type = au[header] & 0x1f;
+        if matches!(nal_type, 1 | 5) && header + 1 < end {
+            let payload_end = (header + 33).min(end);
+            au[header + 1..payload_end].fill(0xff);
+            return true;
+        }
+        search_from = end;
+    }
+    false
+}
+
+fn find_start_code(data: &[u8], from: usize) -> Option<(usize, usize)> {
+    let mut index = from;
+    while index + 3 <= data.len() {
+        if index + 4 <= data.len() && data[index..index + 4] == [0, 0, 0, 1] {
+            return Some((index, 4));
+        }
+        if data[index..index + 3] == [0, 0, 1] {
+            return Some((index, 3));
+        }
+        index += 1;
+    }
+    None
+}
+
 /// Lê o arquivo e separa os access units.
 ///
 /// # Errors
@@ -44,7 +88,7 @@ pub fn load_frames(path: &Path) -> io::Result<(Vec<u8>, Vec<Range<usize>>)> {
 
 #[cfg(test)]
 mod tests {
-    use super::{flags_from_au, pts_for_frame};
+    use super::{corrupt_slice_payload, flags_from_au, percentage_selected, pts_for_frame};
 
     /// UT `pts_progression`: 90 AUs a 30 fps seguem `i * 1e6 / 30`.
     #[test]
@@ -72,5 +116,39 @@ mod tests {
         assert_eq!(flags_from_au(&with_params), 3);
         let plain = [0, 0, 0, 1, 0x09, 0x30, 0, 0, 0, 1, 0x41, 0xCC];
         assert_eq!(flags_from_au(&plain), 0);
+    }
+
+    #[test]
+    fn percentage_selection_is_exact_and_distributed_per_hundred() {
+        for (percent, expected) in [(0, 0), (5, 5), (10, 10), (100, 100)] {
+            assert_eq!(
+                (0..100)
+                    .filter(|index| percentage_selected(*index, percent))
+                    .count(),
+                expected
+            );
+        }
+        assert!(percentage_selected(19, 5));
+        assert!(percentage_selected(39, 5));
+        assert!(percentage_selected(9, 10));
+    }
+
+    #[test]
+    fn corruption_preserves_annex_b_and_nal_header() {
+        let mut au = [0, 0, 0, 1, 0x09, 0x10, 0, 0, 1, 0x41, 0x12, 0x34, 0x56];
+        let original_flags = flags_from_au(&au);
+        assert!(corrupt_slice_payload(&mut au));
+        assert_eq!(&au[..9], &[0, 0, 0, 1, 0x09, 0x10, 0, 0, 1]);
+        assert_eq!(au[9], 0x41);
+        assert_eq!(&au[10..], &[0xff, 0xff, 0xff]);
+        assert_eq!(flags_from_au(&au), original_flags);
+    }
+
+    #[test]
+    fn corruption_leaves_aus_without_vcl_unchanged() {
+        let mut au = [0, 0, 0, 1, 0x67, 0x12, 0, 0, 1, 0x68, 0x34];
+        let original = au;
+        assert!(!corrupt_slice_payload(&mut au));
+        assert_eq!(au, original);
     }
 }

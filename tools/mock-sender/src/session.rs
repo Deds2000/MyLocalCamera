@@ -182,11 +182,13 @@ async fn run_once(cfg: MockConfig) -> Result<Summary, MockError> {
         Some(tokio::spawn(media::video_loop(
             data,
             aus,
-            cfg.fps,
-            cfg.loop_video,
+            media::VideoLoopOptions {
+                fps: cfg.fps,
+                loop_video: cfg.loop_video,
+                faults: cfg.faults.clone(),
+            },
             writer.clone(),
             counters.clone(),
-            cfg.faults.unknown_type,
             request_keyframe,
         )))
     } else {

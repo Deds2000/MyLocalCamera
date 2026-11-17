@@ -1,0 +1,252 @@
+use std::collections::HashMap;
+use std::time::Duration;
+
+use lc_protocol::{flags, json::StreamConfig};
+use lc_server::frames::{VideoFrame, VideoFrameSource, VideoSourceEvent};
+use tauri::{AppHandle, Manager, Runtime};
+
+use super::{DecodeEvent, DecodedFrame, H264Decoder};
+use crate::server::{AppState, lock_server};
+
+#[derive(Debug)]
+pub(crate) enum DecodeAction {
+    Configured {
+        session_id: String,
+        config: StreamConfig,
+    },
+    Decoded {
+        session_id: String,
+        stream: u8,
+        rotation_hint: u16,
+        frame: DecodedFrame,
+    },
+    RequestKeyframe {
+        session_id: String,
+        stream: u8,
+    },
+    SoftwareFallback {
+        session_id: String,
+        stream: u8,
+    },
+    Error {
+        session_id: String,
+        stream: u8,
+        message: String,
+    },
+}
+
+pub(crate) struct VideoDecoderSession {
+    prefer_hw: bool,
+    session_id: Option<String>,
+    decoders: HashMap<u8, ConfiguredDecoder>,
+}
+
+struct ConfiguredDecoder {
+    decoder: H264Decoder,
+    rotation_hint: u16,
+}
+
+impl VideoDecoderSession {
+    pub(crate) fn new(prefer_hw: bool) -> Self {
+        Self {
+            prefer_hw,
+            session_id: None,
+            decoders: HashMap::new(),
+        }
+    }
+
+    pub(crate) fn handle(&mut self, event: VideoSourceEvent) -> Vec<DecodeAction> {
+        match event {
+            VideoSourceEvent::StreamConfig { session_id, config } => {
+                self.configure(session_id, config)
+            }
+            VideoSourceEvent::Frame(frame) => self.decode(frame),
+        }
+    }
+
+    fn configure(&mut self, session_id: String, config: StreamConfig) -> Vec<DecodeAction> {
+        if self.session_id.as_deref() != Some(session_id.as_str()) {
+            self.decoders.clear();
+            self.session_id = Some(session_id.clone());
+        }
+        let stream = config.stream;
+        let mut decoder = match H264Decoder::new(self.prefer_hw) {
+            Ok(decoder) => decoder,
+            Err(error) => {
+                return vec![DecodeAction::Error {
+                    session_id,
+                    stream,
+                    message: error.to_string(),
+                }];
+            }
+        };
+        if let Err(error) = decoder.configure(config.width, config.height, config.fps) {
+            let mut actions = Self::decoder_events(&session_id, stream, decoder.take_events());
+            actions.push(DecodeAction::Error {
+                session_id: session_id.clone(),
+                stream,
+                message: error.to_string(),
+            });
+            actions.push(DecodeAction::RequestKeyframe { session_id, stream });
+            return actions;
+        }
+        let mut actions = Self::decoder_events(&session_id, stream, decoder.take_events());
+        self.decoders.insert(
+            stream,
+            ConfiguredDecoder {
+                decoder,
+                rotation_hint: config.rotation_hint,
+            },
+        );
+        actions.push(DecodeAction::Configured { session_id, config });
+        actions
+    }
+
+    fn decode(&mut self, frame: VideoFrame) -> Vec<DecodeAction> {
+        if self.session_id.as_deref() != Some(frame.session_id.as_str()) {
+            return Vec::new();
+        }
+        let (result, events, rotation_hint) = {
+            let Some(configured) = self.decoders.get_mut(&frame.stream) else {
+                return vec![DecodeAction::RequestKeyframe {
+                    session_id: frame.session_id,
+                    stream: frame.stream,
+                }];
+            };
+            let result = configured.decoder.send(
+                &frame.data,
+                frame.flags & flags::KEYFRAME != 0,
+                frame.pts_us,
+            );
+            (
+                result,
+                configured.decoder.take_events(),
+                configured.rotation_hint,
+            )
+        };
+        let mut actions = Self::decoder_events(&frame.session_id, frame.stream, events);
+        match result {
+            Ok(Some(decoded)) => actions.push(DecodeAction::Decoded {
+                session_id: frame.session_id,
+                stream: frame.stream,
+                rotation_hint,
+                frame: decoded,
+            }),
+            Ok(None) => {}
+            Err(error) => actions.push(DecodeAction::Error {
+                session_id: frame.session_id,
+                stream: frame.stream,
+                message: error.to_string(),
+            }),
+        }
+        actions
+    }
+
+    fn decoder_events(session_id: &str, stream: u8, events: Vec<DecodeEvent>) -> Vec<DecodeAction> {
+        events
+            .into_iter()
+            .map(|event| match event {
+                DecodeEvent::RequestKeyframe => DecodeAction::RequestKeyframe {
+                    session_id: session_id.to_owned(),
+                    stream,
+                },
+                DecodeEvent::SoftwareFallback => DecodeAction::SoftwareFallback {
+                    session_id: session_id.to_owned(),
+                    stream,
+                },
+            })
+            .collect()
+    }
+}
+
+pub(crate) fn spawn<R: Runtime>(app: AppHandle<R>, mut source: VideoFrameSource) {
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut pipeline = VideoDecoderSession::new(true);
+        loop {
+            if app
+                .state::<AppState>()
+                .shutting_down
+                .load(std::sync::atomic::Ordering::Acquire)
+            {
+                break;
+            }
+            let event = match tauri::async_runtime::block_on(tokio::time::timeout(
+                Duration::from_millis(100),
+                source.recv_event(),
+            )) {
+                Ok(event) => event,
+                Err(_) => continue,
+            };
+            for request in source.take_keyframe_requests() {
+                send_keyframe_request(&app, &request.session_id, request.stream);
+            }
+            for action in pipeline.handle(event) {
+                dispatch_action(&app, action);
+            }
+        }
+    });
+}
+
+fn dispatch_action<R: Runtime>(app: &AppHandle<R>, action: DecodeAction) {
+    match action {
+        DecodeAction::Configured { session_id, config } => tracing::debug!(
+            %session_id,
+            stream = config.stream,
+            width = config.width,
+            height = config.height,
+            fps = config.fps,
+            rotation_hint = config.rotation_hint,
+            "decoder configured from STREAM_CONFIG"
+        ),
+        DecodeAction::Decoded {
+            session_id,
+            stream,
+            rotation_hint,
+            frame,
+        } => tracing::debug!(
+            %session_id,
+            stream,
+            pts_us = frame.pts_us,
+            width = frame.width,
+            height = frame.height,
+            rotation_hint,
+            "decoded video frame"
+        ),
+        DecodeAction::RequestKeyframe { session_id, stream } => {
+            send_keyframe_request(app, &session_id, stream);
+        }
+        DecodeAction::SoftwareFallback { session_id, stream } => {
+            tracing::warn!(%session_id, stream, "hardware decoder unavailable; using software");
+        }
+        DecodeAction::Error {
+            session_id,
+            stream,
+            message,
+        } => tracing::warn!(%session_id, stream, error = %message, "video decode failed"),
+    }
+}
+
+fn send_keyframe_request<R: Runtime>(app: &AppHandle<R>, session_id: &str, stream: u8) {
+    let state = app.state::<AppState>();
+    let result = {
+        let server = lock_server(&state);
+        server
+            .as_ref()
+            .map(|server| server.request_keyframe(session_id, stream))
+    };
+    match result {
+        Some(Ok(())) => tracing::debug!(%session_id, stream, "requested video keyframe"),
+        Some(Err(error)) => {
+            tracing::warn!(%session_id, stream, error = %error, "keyframe request failed")
+        }
+        None => tracing::debug!(%session_id, stream, "keyframe request skipped; server stopped"),
+    }
+}
+
+#[cfg(test)]
+#[path = "session_tests.rs"]
+mod tests;
+
+#[cfg(test)]
+#[path = "session_fault_tests.rs"]
+mod fault_tests;
