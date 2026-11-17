@@ -3,7 +3,7 @@
 - **Data:** 2026-11-16
 - **Commit-base:** `586aec7` (HEAD; a análise partiu de `6225da2`, e os dois commits posteriores são correções de lint sem impacto na Fase 2)
 - **Escopo:** reclassificação documental dos 63 IDs da matriz, incorporando F2-FIX-01…04 e decisões existentes. Não foram executados testes.
-- **Aviso:** este relatório **não aprova a fase**. A decisão de gate cabe ao usuário.
+- **Aviso:** este relatório por si **não aprova a fase**; a decisão do usuário está registrada em “Decisão do usuário”.
 - **Fontes:** matriz [`fase-2.md`](fase-2.md); histórico [`F2-GATE.md`](../tasks/fase-2/F2-GATE.md); cartão [`F2-GATE-R.md`](../tasks/fase-2/F2-GATE-R.md); critérios primários [`fase-2-mobile-transmissao-minima.md`](../phases/fase-2-mobile-transmissao-minima.md) §§7.3–7.5, 7.8 e 8.
 
 ## Contagem conferida na matriz
@@ -119,15 +119,20 @@ sem criar/inventar cartões, dependências ou aprovações. Referências:
 `PROGRESS.md:18, 81`; `docs/tasks/fase-2/F2-FIX-04.md` e
 `evidence/fase-2/F2-FIX-04-audit.md:50–64`.
 
-## Conclusão e decisão requerida
+## Decisão do usuário
 
-**Fase 2 permanece NÃO APROVADA até decisão explícita do usuário.** A matriz,
-as lacunas de RS-S e os desvios acima não autorizam aprovação automática.
-Opções do cartão `F2-GATE-R.md:9–15`:
+**Decisão em 2026-11-16: APROVAR COM DESVIOS.** O usuário aceitou
+explicitamente, como desvios do gate, os **7 IDs PARCIAIS** (AT-2.02,
+AT-2.04, AT-2.05, AT-2.11, AT-2.14, FT-2.01, FT-2.12), os **9 IDs
+PENDENTES** (AT-2.07, AT-2.08, AT-2.09, AT-2.10, FT-2.02, FT-2.04, FT-2.09,
+FT-2.14, PT-2.06) e a **RS-S incompleta**. Somam-se os desvios já
+registrados: PT-2.02 (D6) e FT-2.13.
 
-1. Aprovar a fase.
-2. Aprovar com desvios.
-3. Manter pendente.
+A matriz **não foi reclassificada**: os IDs continuam PARCIAL/PENDENTE e a
+aprovação é **com desvios**, não conformidade. Os 4 IDs N/A/fora de escopo
+permanecem como tais. A reconciliação F3-GATE/F3-T14 é pendência documental
+da Fase 3 e não foi coberta por esta decisão.
 
-Sem decisão, mantém-se NÃO APROVADA. Nenhum teste foi executado nesta
-reavaliação e nenhum resultado parcial ou pendente foi promovido.
+**Veredito: Fase 2 APROVADA COM DESVIOS (2026-11-16).** Nenhum teste foi
+executado nesta reavaliação e nenhum resultado parcial ou pendente foi
+promovido a OK.

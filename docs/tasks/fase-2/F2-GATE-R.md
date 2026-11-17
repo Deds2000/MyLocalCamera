@@ -24,4 +24,4 @@ Auditar que cada critério de gate tem referência verificável e que limitaçõ
 
 ## Relatório
 
-[`docs/tests/fase-2-gate-r.md`](../../tests/fase-2-gate-r.md) — 2026-11-16; o veredito permanece com o usuário.
+[`docs/tests/fase-2-gate-r.md`](../../tests/fase-2-gate-r.md) — 2026-11-16; decisão do usuário: **aprovar com desvios** (7 parciais, 9 pendentes e RS-S incompleta aceitos; matriz não reclassificada).
