@@ -114,6 +114,8 @@
       "notification": "Um aparelho quer se conectar"
     },
     "preview": {
+      "canvasLabel": "Prévia da câmera",
+      "unavailable": "A prévia não pôde ser exibida. Desconecte e conecte novamente o celular.",
       "connecting": "Conectando…",
       "pendingTitle": "Aguardando sua aprovação",
       "pendingAction": "Mostrar aviso",

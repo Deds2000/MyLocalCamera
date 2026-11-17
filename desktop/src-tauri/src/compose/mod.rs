@@ -69,6 +69,28 @@ pub fn compose(
     if ![0, 90, 180, 270].contains(&rotation_deg) {
         return Err(ComposeError::InvalidRotation(rotation_deg));
     }
+    if width as usize == OUTPUT_WIDTH
+        && height as usize == OUTPUT_HEIGHT
+        && rotation_deg == 0
+        && !mirror
+    {
+        // This geometry is exactly the identity mapping for either Fit mode.
+        // Copying replaces 3.1M per-pixel iterations with one contiguous copy.
+        output.copy_from_slice(input);
+        return Ok(ComposeInfo {
+            region: Region {
+                x: 0,
+                y: 0,
+                width: OUTPUT_WIDTH,
+                height: OUTPUT_HEIGHT,
+            },
+            rotation_deg,
+            scaled_width: OUTPUT_WIDTH,
+            scaled_height: OUTPUT_HEIGHT,
+            crop_x: 0,
+            crop_y: 0,
+        });
+    }
     let (sw, sh) = if rotation_deg.is_multiple_of(180) {
         (width as usize, height as usize)
     } else {

@@ -114,6 +114,8 @@
       "notification": "A device wants to connect"
     },
     "preview": {
+      "canvasLabel": "Camera preview",
+      "unavailable": "The preview could not be displayed. Disconnect and reconnect your phone.",
       "connecting": "Connecting…",
       "pendingTitle": "Waiting for your approval",
       "pendingAction": "Show prompt",

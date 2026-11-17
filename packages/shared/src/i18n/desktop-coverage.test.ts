@@ -24,10 +24,18 @@ const DESKTOP_SOURCE: Record<string, { pt: string; en: string }> = {
     pt: "Escaneie o QR code com o app LocalCamera ou plugue o cabo USB.",
     en: "Scan the QR code with the LocalCamera app or plug in a USB cable.",
   },
-  "desktop.empty.network": { pt: "Rede: {{ip}} · Porta {{port}}", en: "Network: {{ip}} · Port {{port}}" },
+  "desktop.empty.network": {
+    pt: "Rede: {{ip}} · Porta {{port}}",
+    en: "Network: {{ip}} · Port {{port}}",
+  },
   "desktop.empty.usbHint": {
     pt: "Ative a depuração USB no celular e plugue o cabo.",
     en: "Turn on USB debugging on your phone and plug in the cable.",
+  },
+  "desktop.preview.canvasLabel": { pt: "Prévia da câmera", en: "Camera preview" },
+  "desktop.preview.unavailable": {
+    pt: "A prévia não pôde ser exibida. Desconecte e conecte novamente o celular.",
+    en: "The preview could not be displayed. Disconnect and reconnect your phone.",
   },
   "desktop.connection.pairTitle": { pt: "Parear novo aparelho", en: "Pair a new device" },
   "desktop.connection.regenerate": { pt: "Regenerar QR code", en: "Regenerate QR code" },
@@ -48,8 +56,8 @@ const DESKTOP_SOURCE: Record<string, { pt: string; en: string }> = {
   "desktop.adb.ready": { pt: "Pronto", en: "Ready" },
   "desktop.adb.unauthorized": { pt: "Autorize no celular", en: "Authorize on your phone" },
   "desktop.adb.unauthorizedHelp": {
-    pt: "Toque em \"Permitir\" na caixa de diálogo exibida no celular.",
-    en: "Tap \"Allow\" in the dialog shown on your phone.",
+    pt: 'Toque em "Permitir" na caixa de diálogo exibida no celular.',
+    en: 'Tap "Allow" in the dialog shown on your phone.',
   },
   "desktop.adb.offline": { pt: "Offline", en: "Offline" },
   "desktop.adb.missing": { pt: "ADB não encontrado", en: "ADB not found" },
@@ -62,10 +70,13 @@ const DESKTOP_SOURCE: Record<string, { pt: string; en: string }> = {
   "desktop.trusted.empty": { pt: "Nenhum aparelho pareado.", en: "No paired devices." },
   "desktop.trusted.lastSeen": { pt: "Visto {{when}}", en: "Last seen {{when}}" },
   "desktop.trusted.removeConfirm": {
-    pt: "Remover \"{{name}}\"? Ele precisará ser pareado e aprovado de novo.",
-    en: "Remove \"{{name}}\"? It will need to be paired and approved again.",
+    pt: 'Remover "{{name}}"? Ele precisará ser pareado e aprovado de novo.',
+    en: 'Remove "{{name}}"? It will need to be paired and approved again.',
   },
-  "desktop.approval.title": { pt: "Permitir que \"{{name}}\" se conecte?", en: "Allow \"{{name}}\" to connect?" },
+  "desktop.approval.title": {
+    pt: 'Permitir que "{{name}}" se conecte?',
+    en: 'Allow "{{name}}" to connect?',
+  },
   "desktop.approval.body": {
     pt: "Modelo {{model}} · IP {{ip}}. Só aprove se for o seu aparelho.",
     en: "Model {{model}} · IP {{ip}}. Only approve if it's your device.",
@@ -74,12 +85,21 @@ const DESKTOP_SOURCE: Record<string, { pt: string; en: string }> = {
   "desktop.approval.once": { pt: "Só desta vez", en: "Just this time" },
   "desktop.approval.reject": { pt: "Recusar", en: "Decline" },
   "desktop.approval.timer": { pt: "Expira em {{seconds}} s", en: "Expires in {{seconds}} s" },
-  "desktop.approval.notification": { pt: "Um aparelho quer se conectar", en: "A device wants to connect" },
+  "desktop.approval.notification": {
+    pt: "Um aparelho quer se conectar",
+    en: "A device wants to connect",
+  },
   // desktop — preview e barra de ferramentas
   "desktop.preview.connecting": { pt: "Conectando…", en: "Connecting…" },
-  "desktop.preview.pendingTitle": { pt: "Aguardando sua aprovação", en: "Waiting for your approval" },
+  "desktop.preview.pendingTitle": {
+    pt: "Aguardando sua aprovação",
+    en: "Waiting for your approval",
+  },
   "desktop.preview.pendingAction": { pt: "Mostrar aviso", en: "Show prompt" },
-  "desktop.preview.reconnecting": { pt: "Reconectando… ({{stage}})", en: "Reconnecting… ({{stage}})" },
+  "desktop.preview.reconnecting": {
+    pt: "Reconectando… ({{stage}})",
+    en: "Reconnecting… ({{stage}})",
+  },
   "desktop.preview.stopWaiting": { pt: "Parar de esperar", en: "Stop waiting" },
   "desktop.preview.dropped": { pt: "{{count}} perdidos", en: "{{count}} dropped" },
   "desktop.preview.dualBack": { pt: "Traseira", en: "Back" },
@@ -148,7 +168,10 @@ const DESKTOP_SOURCE: Record<string, { pt: string; en: string }> = {
   "desktop.settings.languagePortuguese": { pt: "Português", en: "Português" },
   "desktop.settings.languageEnglish": { pt: "English", en: "English" },
   "desktop.settings.startWithWindows": { pt: "Iniciar com o Windows", en: "Start with Windows" },
-  "desktop.settings.trayOnClose": { pt: "Minimizar para a bandeja ao fechar", en: "Minimize to tray on close" },
+  "desktop.settings.trayOnClose": {
+    pt: "Minimizar para a bandeja ao fechar",
+    en: "Minimize to tray on close",
+  },
   "desktop.settings.port": { pt: "Porta", en: "Port" },
   "desktop.settings.portRestart": {
     pt: "Reinicie o servidor para aplicar a nova porta.",
@@ -165,7 +188,10 @@ const DESKTOP_SOURCE: Record<string, { pt: string; en: string }> = {
   "desktop.settings.about": { pt: "Sobre", en: "About" },
   // desktop — saúde, assistente e erros
   "desktop.health.server.ok": { pt: "Servidor :{{port}}", en: "Server :{{port}}" },
-  "desktop.health.server.altPort": { pt: ":{{port}} (porta alterada)", en: ":{{port}} (port changed)" },
+  "desktop.health.server.altPort": {
+    pt: ":{{port}} (porta alterada)",
+    en: ":{{port}} (port changed)",
+  },
   "desktop.health.server.down": { pt: "Servidor parado", en: "Server stopped" },
   "desktop.health.discovery.ok": { pt: "Visível na rede", en: "Visible on the network" },
   "desktop.health.discovery.off": { pt: "Descoberta indisponível", en: "Discovery unavailable" },
@@ -173,7 +199,10 @@ const DESKTOP_SOURCE: Record<string, { pt: string; en: string }> = {
   "desktop.health.vcam.ready": { pt: "Câmera pronta", en: "Camera ready" },
   "desktop.health.vcam.inUse": { pt: "Câmera em uso ({{count}})", en: "Camera in use ({{count}})" },
   "desktop.health.vcam.error": { pt: "Erro na câmera: {{code}}", en: "Camera error: {{code}}" },
-  "desktop.health.mic.notInstalled": { pt: "Microfone não instalado", en: "Microphone not installed" },
+  "desktop.health.mic.notInstalled": {
+    pt: "Microfone não instalado",
+    en: "Microphone not installed",
+  },
   "desktop.health.mic.testMode": { pt: "Ative o modo de teste", en: "Turn on test mode" },
   "desktop.health.mic.blocked": { pt: "Bloqueado pelo Windows", en: "Blocked by Windows" },
   "desktop.health.mic.ready": { pt: "Microfone pronto", en: "Microphone ready" },
@@ -183,7 +212,10 @@ const DESKTOP_SOURCE: Record<string, { pt: string; en: string }> = {
   "desktop.wizard.title": { pt: "Vamos deixar tudo pronto", en: "Let's get everything ready" },
   "desktop.wizard.step.network": { pt: "Rede", en: "Network" },
   "desktop.wizard.step.camera": { pt: "Câmera virtual", en: "Virtual camera" },
-  "desktop.wizard.step.mic": { pt: "Microfone virtual (opcional)", en: "Virtual microphone (optional)" },
+  "desktop.wizard.step.mic": {
+    pt: "Microfone virtual (opcional)",
+    en: "Virtual microphone (optional)",
+  },
   "desktop.wizard.step.adb": { pt: "ADB (opcional)", en: "ADB (optional)" },
   "desktop.wizard.skip": { pt: "Pular por enquanto", en: "Skip for now" },
   "desktop.wizard.done": {
@@ -194,12 +226,24 @@ const DESKTOP_SOURCE: Record<string, { pt: string; en: string }> = {
     pt: "A câmera virtual ainda não foi registrada.",
     en: "The virtual camera hasn't been registered yet.",
   },
-  "desktop.errors.portInUse": { pt: "A porta {{port}} está em uso. Usando {{alt}}.", en: "Port {{port}} is in use. Using {{alt}}." },
-  "desktop.errors.firewall": { pt: "O firewall pode estar bloqueando as conexões.", en: "The firewall may be blocking connections." },
-  "desktop.errors.decode": { pt: "Imagem retomada após um erro.", en: "Video resumed after an error." },
+  "desktop.errors.portInUse": {
+    pt: "A porta {{port}} está em uso. Usando {{alt}}.",
+    en: "Port {{port}} is in use. Using {{alt}}.",
+  },
+  "desktop.errors.firewall": {
+    pt: "O firewall pode estar bloqueando as conexões.",
+    en: "The firewall may be blocking connections.",
+  },
+  "desktop.errors.decode": {
+    pt: "Imagem retomada após um erro.",
+    en: "Video resumed after an error.",
+  },
   "desktop.toast.deviceConnected": { pt: "{{name}} conectado", en: "{{name}} connected" },
   "desktop.toast.deviceDisconnected": { pt: "{{name}} desconectado", en: "{{name}} disconnected" },
-  "desktop.toast.settingRejected": { pt: "O celular não aceitou essa configuração.", en: "The phone didn't accept that setting." },
+  "desktop.toast.settingRejected": {
+    pt: "O celular não aceitou essa configuração.",
+    en: "The phone didn't accept that setting.",
+  },
 };
 
 function leafAt(root: JsonObject, path: string): unknown {
@@ -217,8 +261,8 @@ function variables(text: string): string[] {
 }
 
 describe("F3-T14b cobertura desktop.* (fonte: docs/ui/copy.md)", () => {
-  it("a lista estática espelha as seções desktop do copy.md (136 chaves)", () => {
-    expect(Object.keys(DESKTOP_SOURCE).length).toBe(136);
+  it("a lista estática espelha as seções desktop do copy.md (138 chaves)", () => {
+    expect(Object.keys(DESKTOP_SOURCE).length).toBe(138);
   });
 
   it("toda chave desktop existe como string em pt-BR e em en", () => {

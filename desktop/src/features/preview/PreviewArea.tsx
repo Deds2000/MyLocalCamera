@@ -2,6 +2,7 @@ import { useStore } from "zustand";
 import { PreviewFrame } from "@/components/PreviewFrame";
 import { appStore } from "@/store";
 import { EmptyState } from "./EmptyState";
+import { PreviewCanvas } from "./PreviewCanvas";
 import { previewPadding } from "@/app/layout";
 
 interface PreviewAreaProps {
@@ -22,6 +23,8 @@ export function PreviewArea({ width }: PreviewAreaProps) {
           <div className="h-full w-full overflow-hidden p-3">
             <EmptyState />
           </div>
+        ) : state === "connected" ? (
+          <PreviewCanvas />
         ) : (
           <div data-testid="preview-placeholder" className="h-full w-full bg-raised" />
         )}

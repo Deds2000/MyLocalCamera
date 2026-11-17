@@ -141,6 +141,34 @@ fn ut301_golden_48_combinations_match_independent_reference() {
 }
 
 #[test]
+fn ut305_identity_geometry_copies_the_entire_nv12_frame() {
+    let input: Vec<u8> = (0..OUTPUT_BYTES)
+        .map(|index| (index.wrapping_mul(37) & 0xff) as u8)
+        .collect();
+    let mut actual = vec![0; OUTPUT_BYTES];
+    let info = compose::compose(
+        &input,
+        OUTPUT_WIDTH as u32,
+        OUTPUT_HEIGHT as u32,
+        0,
+        false,
+        Fit::Contain,
+        &mut actual,
+    )
+    .expect("identity compose succeeds");
+    assert_eq!(actual, input);
+    assert_eq!(info.region.x, 0);
+    assert_eq!(info.region.y, 0);
+    assert_eq!(info.region.width, OUTPUT_WIDTH);
+    assert_eq!(info.region.height, OUTPUT_HEIGHT);
+    assert_eq!(
+        (info.scaled_width, info.scaled_height),
+        (OUTPUT_WIDTH, OUTPUT_HEIGHT)
+    );
+    assert_eq!((info.crop_x, info.crop_y), (0, 0));
+}
+
+#[test]
 fn ut302_hint_and_user_rotations_sum_modulo_360() {
     for hint in [0, 90, 180, 270] {
         for user in [0, 90, 180, 270] {

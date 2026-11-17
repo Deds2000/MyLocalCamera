@@ -6,6 +6,7 @@ use lc_server::frames::{VideoFrame, VideoFrameSource, VideoSourceEvent};
 use tauri::{AppHandle, Manager, Runtime};
 
 use super::{DecodeEvent, DecodedFrame, H264Decoder};
+use crate::preview::{PreviewFrame, PreviewState};
 use crate::server::{AppState, lock_server};
 
 #[derive(Debug)]
@@ -203,15 +204,23 @@ fn dispatch_action<R: Runtime>(app: &AppHandle<R>, action: DecodeAction) {
             stream,
             rotation_hint,
             frame,
-        } => tracing::debug!(
-            %session_id,
-            stream,
-            pts_us = frame.pts_us,
-            width = frame.width,
-            height = frame.height,
-            rotation_hint,
-            "decoded video frame"
-        ),
+        } => {
+            tracing::debug!(
+                %session_id,
+                stream,
+                pts_us = frame.pts_us,
+                width = frame.width,
+                height = frame.height,
+                rotation_hint,
+                "decoded video frame"
+            );
+            app.state::<PreviewState>().publish(PreviewFrame {
+                session_id,
+                stream,
+                rotation_hint,
+                frame,
+            });
+        }
         DecodeAction::RequestKeyframe { session_id, stream } => {
             send_keyframe_request(app, &session_id, stream);
         }

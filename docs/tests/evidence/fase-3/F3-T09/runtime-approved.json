@@ -1,0 +1,30 @@
+{
+  "test": "F3-T09-AT-3.04",
+  "result": "PASS",
+  "failure": null,
+  "startedUtc": "2026-11-17T19:41:36.9964179Z",
+  "finishedUtc": "2026-11-17T19:41:58.5428736Z",
+  "decoder": "software forced",
+  "metrics": {
+    "kind": "ArrayBuffer",
+    "received": 300,
+    "draws": 300,
+    "drawFps": 29.628895605212307,
+    "playerFps": 29.6,
+    "drops": 0,
+    "meanBytes": 21303.296666666665,
+    "megaBytesPerSecond": 0.6299830453347571,
+    "elapsedMs": 10144.699999988079,
+    "dpr": 1,
+    "physicalWidth": 835,
+    "physicalHeight": 469,
+    "cssWidth": 835,
+    "cssHeight": 468.8125,
+    "heapBytes": 40922271,
+    "fixtureOnly": true
+  },
+  "screenshot": "C:\\Users\\PC\\AppData\\Local\\Temp\\opencode\\localcamera-f3-t09\\a824dba0b2014b599341e8b557327161\\preview.png",
+  "screenshotSha256": "7BBA959021ABA16BD3908A960F1D1DDC2E469181BC3C584371B0EAFE2A8B07CF",
+  "dpi150and200": "not measured; previously accepted deviation",
+  "fixtureSha256": "58D2F5DB1E4E046CB9E18B588331FF34453EE0C1B5B52A99D098A251CE2891AC"
+}

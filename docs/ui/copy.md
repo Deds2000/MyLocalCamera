@@ -96,6 +96,8 @@ Regras: nenhuma frase vem da rede (só **códigos**); textos em pt-BR podem ser 
 
 | Chave | pt-BR | en |
 |---|---|---|
+| `desktop.preview.canvasLabel` | Prévia da câmera | Camera preview |
+| `desktop.preview.unavailable` | A prévia não pôde ser exibida. Desconecte e conecte novamente o celular. | The preview could not be displayed. Disconnect and reconnect your phone. |
 | `desktop.preview.connecting` | Conectando… | Connecting… |
 | `desktop.preview.pendingTitle` | Aguardando sua aprovação | Waiting for your approval |
 | `desktop.preview.pendingAction` | Mostrar aviso | Show prompt |

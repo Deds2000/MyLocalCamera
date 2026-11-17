@@ -1,0 +1,30 @@
+{
+  "test": "F3-T09-AT-3.04",
+  "result": "INCOMPLETE",
+  "failure": "Raw IPC delivery criterion not reached",
+  "startedUtc": "2026-11-17T19:38:51.3873981Z",
+  "finishedUtc": "2026-11-17T19:40:10.4834715Z",
+  "decoder": "software forced",
+  "metrics": {
+    "kind": null,
+    "received": 0,
+    "draws": 301,
+    "drawFps": 29.65276610879531,
+    "playerFps": 29.6,
+    "drops": 0,
+    "meanBytes": null,
+    "megaBytesPerSecond": 0,
+    "elapsedMs": 10154.800000011921,
+    "dpr": 1,
+    "physicalWidth": 835,
+    "physicalHeight": 469,
+    "cssWidth": 835,
+    "cssHeight": 468.8125,
+    "heapBytes": 42652811,
+    "fixtureOnly": true
+  },
+  "screenshot": null,
+  "screenshotSha256": null,
+  "dpi150and200": "not measured; previously accepted deviation",
+  "fixtureSha256": "58D2F5DB1E4E046CB9E18B588331FF34453EE0C1B5B52A99D098A251CE2891AC"
+}

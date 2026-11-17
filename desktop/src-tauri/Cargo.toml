@@ -22,6 +22,7 @@ tauri = { version = "2", features = [] }
 tauri-plugin-opener = "2"
 tauri-plugin-notification = "2.8.1"
 tauri-plugin-single-instance = "2"
+image = { version = "0.25.10", default-features = false, features = ["jpeg"] }
 lc-server = { path = "../../crates/lc-server" }
 lc-protocol = { path = "../../crates/lc-protocol" }
 if-addrs = "0.15.0"

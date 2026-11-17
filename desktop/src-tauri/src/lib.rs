@@ -3,6 +3,7 @@ pub mod compose;
 pub mod decode;
 mod events_pump;
 pub mod health;
+pub mod preview;
 pub mod server;
 mod window;
 
@@ -35,8 +36,13 @@ pub fn run() {
             commands::revoke_trusted,
             commands::get_health,
             commands::restart_server,
+            preview::start_preview,
+            preview::pause_preview,
+            preview::resume_preview,
+            preview::stop_preview,
         ])
         .setup(|app| {
+            app.manage(preview::PreviewState::new());
             // Restaura tamanho/posição/estado salvos (validando o monitor).
             let window = app
                 .get_webview_window("main")
@@ -103,6 +109,7 @@ pub fn run() {
             if let RunEvent::Exit = event {
                 let state = app.state::<server::AppState>();
                 state.shutting_down.store(true, Ordering::Release);
+                app.state::<preview::PreviewState>().stop();
                 tauri::async_runtime::block_on(async {
                     let _lifecycle = state.lifecycle.lock().await;
                     let pending_id = state.pending_request_id.swap(0, Ordering::AcqRel);
