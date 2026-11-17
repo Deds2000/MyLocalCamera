@@ -2,7 +2,7 @@
 
 > Legenda: `[ ]` a fazer · `[~]` em andamento · `[x]` pronta · `[!]` bloqueada. Executor: agente; testes de aparelho via IA + ADB.
 
-**Próxima tarefa:** **F3-T08 — composição NV12 em CPU**, liberada por F3-T07-SW concluída. O desenvolvimento não depende mais da certificação GPU. F3-T07 original permanece bloqueada no IT-3.04; sem nova GPU até causa concreta. F4-T01 continua bloqueada por ambiente/`E_ACCESSDENIED`; não iniciar a Fase 4 antes de avisar a conclusão da Fase 3. Fase 2 **APROVADA COM DESVIOS** (2026-11-16), sem reclassificar IDs. CI verde em `ab61fe2` no PR #1, ainda não integrada à `main`. **D1:** sequência intercalada autorizada. **Atualizado:** 2026-11-17.
+**Próxima tarefa:** **F3-T09 — preview JPEG/canvas**, liberada por F3-T08 concluída. F3-T07 original permanece bloqueada no IT-3.04; sem nova GPU até causa concreta. F4-T01 continua bloqueada por ambiente/`E_ACCESSDENIED`; não iniciar a Fase 4 antes de avisar a conclusão da Fase 3. Fase 2 **APROVADA COM DESVIOS** (2026-11-16), sem reclassificar IDs. CI verde em `ab61fe2` no PR #1, ainda não integrada à `main`. **D1:** sequência intercalada autorizada. **Atualizado:** 2026-11-17.
 
 ## Política vigente de continuidade
 
@@ -52,8 +52,8 @@
 | [x] | F3-T04 | Estado vazio/QR e aba Conexão; UTs e AT-3.01 via UIA | T02, T14b, T14a | `docs/tasks/fase-3/F3-T04.md` |
 | [x] | F3-T05 | ApprovalDialog; UT/FT e AT-3.02/3.13/3.17 (AT-3.17 via event log) | T02, T14b, T14a | `docs/tasks/fase-3/F3-T05.md` |
 | [x] | F3-T06 | Dispositivos confiáveis, recuperação segura e revogação via UIA; UT-3.22 e AT-3.03 aprovados | T04 | `docs/tasks/fase-3/F3-T06.md` |
-| [ ] | F3-T08 | Composição NV12 em CPU; não exige certificação GPU | F3-T07-SW | `docs/tasks/fase-3/F3-T08.md` |
-| [ ] | F3-T09 | Preview JPEG/canvas | T08, T14a | `docs/tasks/fase-3/F3-T09.md` |
+| [x] | F3-T08 | Composição CPU 1920×1080 NV12; golden 48 combinações, rotações, espelho e letterbox | F3-T07-SW | `docs/tasks/fase-3/F3-T08.md` |
+| [~] | F3-T09 | Preview JPEG/canvas | T08, T14a | `docs/tasks/fase-3/F3-T09.md` |
 | [x] | F2-FIX-04 | Dez IDs classificados com fontes/destinos; nove PENDENTE e um N/A, sem aprovação indevida | F2-FIX-01 | `docs/tasks/fase-2/F2-FIX-04.md` |
 | [x] | F2-GATE-R | Relatório entregue; Fase 2 aprovada com desvios (7 parciais, 9 pendentes e RS-S aceitos) | FIX-02, FIX-03, FIX-04 | `docs/tasks/fase-2/F2-GATE-R.md` |
 | [ ] | F3-T10 | Regras de desempenho | T09 | `docs/tasks/fase-3/F3-T10.md` |
@@ -87,6 +87,7 @@
 
 ## Evidência recente
 
+- **F3-T08:** `cargo test -p desktop --test compose` — 4/4 passaram (UT-3.01 cobre 48 combinações; UT-3.02 todas as 16 somas hint+usuário); `cargo clippy -p desktop` sem warnings; rustfmt nos arquivos Rust, Prettier e `git diff --check` passaram. Golden independente e hash completo com pixels-chave. Composição NV12 CPU e contrato geométrico em `docs/composition.md`; F3-T09 agora é elegível. GPU não executada; F3-T07 continua bloqueada e obrigatória no gate.
 - **F3-T07-SW:** solução de continuidade solicitada pelo usuário: T08 agora depende do marco software, enquanto T07 original continua `[!]` e é exigida por F3-GATE. `decode`: 11 passaram/2 ignorados; desktop lib: 28 passaram/1 ignorado; Clippy all-targets com `-D warnings`, fmt e diff-check verdes. Guard: 8/8, incluindo rejeição de duplicata que mascararia GPU bloqueada. FT-3.01/05 reutilizados com caminho funcional inalterado, sem repetir soak. MFT dividido em módulos curtos sem mudar chamadas/ownership. Resultado e limitações em `docs/tests/fase-3-software.md`. Nenhuma GPU/VM/ADB/instalação executada; nenhuma aceitação implícita de desvio.
 - **R-04:** `docs/security/threat-model-lan.md` revisado contra o código de `fef3301`: bind `0.0.0.0:48650`, TCP sem TLS, ativos e superfície, nove ameaças com impacto/controle, limites reais (8 conexões, HELLO 5 s, aprovação 30 s, 5 falhas/60 s→300 s, 20 conexões/10 s), rotação do token, SHA-256 da `deviceKey` e `ct_eq`. Descoberta mDNS, `adb reverse` e periféricos virtuais registrados como **não implementados** neste commit (Fase 5). Auditorias com D3 autorizada: `cargo-audit 0.23.0` e `cargo-deny 0.21.0` instalados; `cargo audit` exit 0 com 5 advisories (proc-macro-error, zbus_names, zvariant, zvariant_derive, glib) e `async-executor 1.14.0` yanked, 6 warnings permitidos; `cargo deny check licenses` exit 4 por ausência de `deny.toml`, **bloqueado por configuração e nunca aprovado**. Sem teste dinâmico/MITM/DoS e sem segredos reais.
 - **R-02:** README reescrito com descrição, pré-requisitos derivados dos arquivos versionados (Node 22/pnpm 12.15.0, Rust 1.99.1, JDK 21/Java 17, SDK 36/minSdk 24, Gradle 8.14.3), comandos reais do `package.json`/`scripts/ci.ps1` e mapa de pastas. `soak-f1.csv` movido para `docs/perf/soak-f1.csv` com SHA-256 idêntico (`8F1664D1…EF15`); referências vivas atualizadas em `docs/perf/fase-1.md`, `docs/tests/fase-1.md` e `F1-GATE.md`, preservando registros históricos e instruções de move. `LocalCamera-docs.zip` removido com autorização D4 (SHA-256 `1EB7C17E…289B`, 211 986 bytes; recuperável no histórico Git), concluindo R-02 e liberando R-03.

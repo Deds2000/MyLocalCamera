@@ -1,4 +1,5 @@
 mod commands;
+pub mod compose;
 pub mod decode;
 mod events_pump;
 pub mod health;
