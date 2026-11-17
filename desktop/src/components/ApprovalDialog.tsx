@@ -1,4 +1,5 @@
 import { Shield } from "lucide-react";
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -24,6 +25,9 @@ export interface ApprovalDialogProps {
   onApproveAlways: () => void;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  totalSeconds?: number;
+  busy?: boolean;
+  hasError?: boolean;
 }
 
 /**
@@ -40,12 +44,41 @@ export function ApprovalDialog({
   onApproveAlways,
   open = true,
   onOpenChange,
+  totalSeconds = 30,
+  busy = false,
+  hasError = false,
 }: ApprovalDialogProps) {
   const { t } = useTranslation();
+  const rejectButtonRef = useRef<HTMLButtonElement>(null);
+  const remaining = Math.max(0, seconds);
+  const progress = totalSeconds > 0 ? remaining / totalSeconds : 0;
+  const circumference = 2 * Math.PI * 15;
 
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent data-testid="approval-dialog" className="w-full max-w-md gap-4">
+    <AlertDialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) onReject();
+        onOpenChange?.(nextOpen);
+      }}
+    >
+      <AlertDialogContent
+        data-testid="approval-dialog"
+        aria-busy={busy}
+        className="w-full max-w-md gap-4"
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          rejectButtonRef.current?.focus();
+        }}
+        onEscapeKeyDown={(event) => {
+          event.preventDefault();
+          onReject();
+        }}
+        onOutsidePointerDown={(event) => {
+          event.preventDefault();
+          onReject();
+        }}
+      >
         <div className="flex items-center gap-3">
           <Shield
             data-testid="approval-shield"
@@ -59,22 +92,37 @@ export function ApprovalDialog({
         <AlertDialogDescription data-testid="approval-body">
           {t("desktop.approval.body", { model: request.model ?? "", ip: request.ip })}
         </AlertDialogDescription>
-        <p
-          data-testid="approval-timer"
-          className="text-xs text-text-muted"
-        >
-          {t("desktop.approval.timer", { seconds })}
-        </p>
+        <div className="flex items-center gap-2 text-xs text-text-muted">
+          <svg data-testid="approval-countdown-ring" aria-hidden="true" className="size-8 -rotate-90" viewBox="0 0 36 36">
+            <circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" strokeOpacity="0.2" strokeWidth="3" />
+            <circle
+              cx="18"
+              cy="18"
+              r="15"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeDasharray={circumference}
+              strokeDashoffset={circumference * (1 - progress)}
+              strokeLinecap="round"
+            />
+          </svg>
+          <p data-testid="approval-timer" role="timer" aria-live="off">
+            {t("desktop.approval.timer", { seconds: remaining })}
+          </p>
+        </div>
+        {hasError && <p role="alert" className="text-sm text-danger">{t("common.errors.generic")}</p>}
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button variant="ghost" onClick={onReject} data-testid="approval-reject">
+          <Button ref={rejectButtonRef} variant="ghost" onClick={onReject} disabled={busy} data-testid="approval-reject">
             {t("desktop.approval.reject")}
           </Button>
-          <Button variant="secondary" onClick={onApproveOnce} data-testid="approval-once">
+          <Button variant="secondary" onClick={onApproveOnce} disabled={busy} data-testid="approval-once">
             {t("desktop.approval.once")}
           </Button>
           <Button
             variant="default"
             onClick={onApproveAlways}
+            disabled={busy}
             data-testid="approval-always"
             className="bg-gradient-to-r from-brand-strong to-brand text-bg hover:opacity-90"
           >

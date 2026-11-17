@@ -405,3 +405,27 @@ async fn shutdown_cancels_pending_approval_with_full_event_queue() {
         .expect("shutdown deve cancelar a aprovação pendente");
     drop((pending, peers));
 }
+
+// FT-3.10 — shutdown com pedido pendente envia recusa protocolar ao celular.
+#[tokio::test]
+async fn shutdown_refuses_pending_peer_with_not_approved() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let mut cfg = ServerConfig::for_tests(dir.path().to_path_buf(), false);
+    cfg.approval_timeout = Duration::from_secs(10);
+    let (mut handle, port) = spawn(cfg).await;
+    let mut c = TestClient::connect(port).await.expect("connect");
+    c.send(&TestClient::hello_pair(
+        &pair_token(&handle),
+        "shutdown-dev",
+    ))
+    .await
+    .expect("send hello");
+    take_pending(&mut c).await;
+
+    tokio::time::timeout(TIMEOUT, handle.shutdown())
+        .await
+        .expect("shutdown deve terminar");
+    let welcome = take_welcome(&mut c).await;
+    assert!(!welcome.accepted);
+    assert_eq!(welcome.reason, Some(Reason::NotApproved));
+}

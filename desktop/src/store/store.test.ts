@@ -12,6 +12,7 @@ const pendingApproval = {
   name: "Camera phone",
   model: "SM-G781B",
   ip: "192.168.1.20",
+  timeoutS: 30,
 };
 
 function connectionEvent(state: ConnectionEvent["state"], deviceId: string | null): ConnectionEvent {

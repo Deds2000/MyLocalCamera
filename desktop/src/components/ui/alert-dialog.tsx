@@ -27,10 +27,20 @@ AlertDialogOverlay.displayName = AlertDialogPrimitive.Overlay.displayName;
 
 const AlertDialogContent = React.forwardRef<
   React.ElementRef<typeof AlertDialogPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Content>
->(({ className, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Content> & {
+    onOutsidePointerDown?: (event: React.PointerEvent<HTMLDivElement>) => void;
+  }
+>(({ className, onOutsidePointerDown, ...props }, ref) => (
   <AlertDialogPortal>
-    <AlertDialogOverlay />
+    <AlertDialogOverlay
+      data-testid="alert-dialog-overlay"
+      onPointerDown={(event) => {
+        if (event.target === event.currentTarget) {
+          event.preventDefault();
+          onOutsidePointerDown?.(event);
+        }
+      }}
+    />
     <AlertDialogPrimitive.Content
       ref={ref}
       className={cn(

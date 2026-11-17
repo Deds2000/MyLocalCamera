@@ -27,7 +27,7 @@ export function createTrustSlice(set: AppSet, get: AppGet, client: TauriClient):
     run: () => Promise<void>,
   ) => {
     const trust = get().trust;
-    if (trust.pending?.requestId !== requestId) return;
+    if (trust.pending?.requestId !== requestId || trust.pendingAction) return;
     set({ trust: { ...trust, pendingAction: { requestId, kind }, errorCode: null } });
     try {
       await run();
@@ -46,15 +46,18 @@ export function createTrustSlice(set: AppSet, get: AppGet, client: TauriClient):
 
   return {
     trust: { pending: null, trusted: [], pendingAction: null, errorCode: null },
-    applyPendingApproval: (event) => set((state) => ({
-      trust: { ...state.trust, pending: event, pendingAction: null, errorCode: null },
-    })),
+    applyPendingApproval: (event) => {
+      if (get().trust.pending) return;
+      set((state) => ({
+        trust: { ...state.trust, pending: event, pendingAction: null, errorCode: null },
+      }));
+    },
     confirmTrustFromConnection: (event) => {
       const trust = get().trust;
       if (!trust.pending) return;
       const sameDevice = event.deviceId === trust.pending.deviceId;
       const approved = sameDevice && (event.state === "streaming" || event.state === "audioConnected");
-      const rejected = trust.pendingAction?.kind === "reject" && event.state === "idle";
+      const rejected = event.state === "idle";
       const failed = sameDevice && event.state === "error";
       if (approved || rejected || failed) {
         set({ trust: { ...trust, pending: null, pendingAction: null } });

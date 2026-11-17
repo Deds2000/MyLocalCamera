@@ -72,6 +72,7 @@ export interface PendingApprovalEvent {
   name: string;
   model: string;
   ip: string;
+  timeoutS: number;
 }
 
 export type ApprovalMode = "once" | "always";

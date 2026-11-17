@@ -178,6 +178,7 @@ async fn mock_sender_pending_event_payload_is_secret_free() {
     assert_eq!(payload["name"], "Smoke Camera");
     assert_eq!(payload["model"], "Mock");
     assert_eq!(payload["ip"], "127.0.0.1");
+    assert_eq!(payload["timeoutS"], 30);
     assert!(!payload.to_string().contains(&pairing_token));
     assert!(payload.get("token").is_none());
     assert!(payload.get("deviceKey").is_none());

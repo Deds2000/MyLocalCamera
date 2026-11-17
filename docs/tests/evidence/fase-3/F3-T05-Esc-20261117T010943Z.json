@@ -1,0 +1,12 @@
+{
+  "test": "AT-3.13",
+  "result": "BLOCKED",
+  "stage": "no CDP page",
+  "startedUtc": "2026-11-17T01:09:43.3585436Z",
+  "finishedUtc": "2026-11-17T01:09:43.5437357Z",
+  "desktopPid": 28564,
+  "cdpAddress": "127.0.0.1:9227",
+  "dialogObserved": false,
+  "uri": "withheld",
+  "token": "withheld"
+}

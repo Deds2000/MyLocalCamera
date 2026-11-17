@@ -1,0 +1,29 @@
+{
+  "test": "AT-3.13",
+  "result": "PASS",
+  "startedUtc": "2026-11-17T01:10:33.0683761Z",
+  "finishedUtc": "2026-11-17T01:10:34.7656359Z",
+  "desktopPid": 28564,
+  "cdpAddress": "127.0.0.1:9227",
+  "cdpVersion": {
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36 Edg/157.0.0.0",
+    "version": "tauri"
+  },
+  "dialogObserved": true,
+  "dialogText": "Permitir que \"F3-T05-Esc\" se conecte?\n\nModelo Mock · IP 100.97.112.37. Só aprove se for o seu aparelho.\n\nExpira em 30 s\n\nRecusar\nSó desta vez\nPermitir sempre",
+  "eventAttempts": [
+    "Input.dispatchKeyEvent:keyDown(Escape,key Escape,code Escape,windowsVirtualKeyCode 27,nativeVirtualKeyCode 27)"
+  ],
+  "closeMethod": null,
+  "mockExitCode": 2,
+  "mockReason": "not_approved",
+  "uri": "withheld",
+  "token": "withheld",
+  "stateFileContents": "withheld",
+  "versionInfo": {
+    "desktopExe": "0.1.0",
+    "mockSenderExe": null,
+    "os": "Microsoft Windows NT 10.0.26300.0"
+  },
+  "screenshotSha256": "853AB322A79FEA73B47DBB74C6FC15ABA1D976AB1334E50E2008B126A0FE4093"
+}

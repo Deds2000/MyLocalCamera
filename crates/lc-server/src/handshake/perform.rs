@@ -123,10 +123,15 @@ async fn perform_hello(
                             min_supported: None,
                         };
                     }
+                    PairApproval::Shutdown => {
+                        return Outcome::Denied {
+                            reason: Reason::NotApproved,
+                            min_supported: None,
+                        };
+                    }
                     PairApproval::Gone => {
-                        // pedido cancelado e
-                        // `ApprovalResolved{Cancelled}` emitidos em
-                        // `pending_approval`; o par já foi embora
+                        // Pedido cancelado e `ApprovalResolved{Cancelled}`
+                        // emitidos em `pending_approval`; o par já foi embora.
                         return Outcome::Close(CloseReason::PeerClosed);
                     }
                 }

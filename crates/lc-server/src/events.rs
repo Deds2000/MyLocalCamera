@@ -16,6 +16,8 @@ pub struct ApprovalRequest {
     pub model: String,
     /// IP de onde veio o pareamento.
     pub ip: String,
+    /// Prazo de decisão apresentado à UI, em segundos.
+    pub timeout_s: u32,
 }
 
 /// Decisão da UI sobre um pedido de aprovação.

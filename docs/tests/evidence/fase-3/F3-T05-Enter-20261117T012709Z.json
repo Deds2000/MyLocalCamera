@@ -1,0 +1,34 @@
+{
+  "test": "AT-3.13",
+  "result": "FAIL",
+  "startedUtc": "2026-11-17T01:27:09.7575956Z",
+  "finishedUtc": "2026-11-17T01:27:40.0494210Z",
+  "desktopPid": 7636,
+  "cdpAddress": "127.0.0.1:9227",
+  "cdpVersion": {
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36 Edg/157.0.0.0",
+    "version": "tauri"
+  },
+  "dialogObserved": true,
+  "dialogText": "Permitir que \"F3-T05-Enter\" se conecte?\n\nModelo Mock · IP 100.97.112.37. Só aprove se for o seu aparelho.\n\nExpira em 30 s\n\nRecusar\nSó desta vez\nPermitir sempre",
+  "eventAttempts": [
+    "Input.dispatchKeyEvent:keyDown(Enter)+keyUp(Enter); initial focused control verified as Recusar"
+  ],
+  "closeMethod": null,
+  "mockExitCode": null,
+  "mockReason": "not_approved",
+  "uri": "withheld",
+  "token": "withheld",
+  "stateFileContents": "withheld",
+  "versionInfo": {
+    "os": "Microsoft Windows NT 10.0.26300.0",
+    "desktopExe": "0.1.0",
+    "mockSenderExe": null
+  },
+  "screenshotSha256": "43868ADDCBF550B3CD629B119FF3D175D593C0F2E4A7E484A5A69A783C9C8800",
+  "screenshotFile": "F3-T05-Enter-20261117T012709Z.png",
+  "keyboardFocus": "Recusar",
+  "minimizedBeforeConnection": null,
+  "foregroundRestored": null,
+  "notificationFound": null
+}

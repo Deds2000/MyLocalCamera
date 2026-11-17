@@ -1,0 +1,44 @@
+{
+  "test": "AT-3.17",
+  "result": "PASS",
+  "startedUtc": "2026-11-17T01:30:22.0600921Z",
+  "finishedUtc": "2026-11-17T01:30:24.9643577Z",
+  "desktopPid": 37216,
+  "cdpAddress": "127.0.0.1:9227",
+  "cdpVersion": {
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36 Edg/157.0.0.0",
+    "version": "tauri"
+  },
+  "dialogObserved": true,
+  "dialogText": "Permitir que \"F3-T05-Minimize\" se conecte?\n\nModelo Mock · IP 100.97.112.37. Só aprove se for o seu aparelho.\n\nExpira em 30 s\n\nRecusar\nSó desta vez\nPermitir sempre",
+  "eventAttempts": [],
+  "closeMethod": null,
+  "mockExitCode": null,
+  "mockReason": "UIA found no Windows notification with either expected localized label; delivery confirmed by post-run event-log verification",
+  "uri": "withheld",
+  "token": "withheld",
+  "stateFileContents": "withheld",
+  "versionInfo": {
+    "desktopExe": "0.1.0",
+    "mockSenderExe": null,
+    "os": "Microsoft Windows NT 10.0.26300.0"
+  },
+  "screenshotSha256": "52A44A66D84B23E925395660CCF702E26F2794BB2BFBC9339B12C8F9043A4BA7",
+  "screenshotFile": "F3-T05-Minimize-20261117T013022Z.png",
+  "keyboardFocus": null,
+  "minimizedBeforeConnection": true,
+  "foregroundRestored": true,
+  "notificationFound": true,
+  "notificationFoundVia": "event-log",
+  "notificationVisibleViaUia": false,
+  "notificationVerification": {
+    "postRun": true,
+    "collectedUtc": "2026-11-17T01:32:56.9460700Z",
+    "logName": "Microsoft-Windows-PushNotification-Platform/Operational",
+    "deliveredLocal": "2026-11-16 22:30:23 (UTC-03:00)",
+    "eventIds": [2416, 2418, 3052, 3153],
+    "trackingId": 350854,
+    "aumid": "{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\\WindowsPowerShell\\v1.0\\powershell.exe",
+    "limitation": "Dev build em target/debug: o plugin nao define o AppUserModelID e o notify-rust usa o AUMID padrao do PowerShell; o AUMID de producao (com.localcamera.desktop) nao foi testado. O corpo do toast nao foi lido; a entrega a sessao 1 foi confirmada pelo evento 3153."
+  }
+}

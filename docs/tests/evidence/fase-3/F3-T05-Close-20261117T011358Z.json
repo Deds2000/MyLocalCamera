@@ -1,0 +1,26 @@
+{
+  "test": "FT-3.10",
+  "result": "FAIL",
+  "startedUtc": "2026-11-17T01:13:58.3132269Z",
+  "finishedUtc": "2026-11-17T01:14:00.0130719Z",
+  "desktopPid": 12776,
+  "cdpAddress": "127.0.0.1:9227",
+  "cdpVersion": {
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36 Edg/157.0.0.0",
+    "version": "tauri"
+  },
+  "dialogObserved": true,
+  "dialogText": "Permitir que \"F3-T05-Close\" se conecte?\n\nModelo Mock · IP 100.97.112.37. Só aprove se for o seu aparelho.\n\nExpira em 30 s\n\nRecusar\nSó desta vez\nPermitir sempre",
+  "eventAttempts": [],
+  "closeMethod": "Win32 WM_CLOSE (PostMessage to desktop main window)",
+  "mockExitCode": 1,
+  "mockReason": "not_confirmed",
+  "uri": "withheld",
+  "token": "withheld",
+  "stateFileContents": "withheld",
+  "versionInfo": {
+    "desktopExe": "0.1.0",
+    "mockSenderExe": null,
+    "os": "Microsoft Windows NT 10.0.26300.0"
+  }
+}

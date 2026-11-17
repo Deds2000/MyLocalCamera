@@ -1,0 +1,34 @@
+{
+  "test": "AT-3.13",
+  "result": "PASS",
+  "startedUtc": "2026-11-17T01:30:05.9675660Z",
+  "finishedUtc": "2026-11-17T01:30:07.6648044Z",
+  "desktopPid": 37216,
+  "cdpAddress": "127.0.0.1:9227",
+  "cdpVersion": {
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36 Edg/157.0.0.0",
+    "version": "tauri"
+  },
+  "dialogObserved": true,
+  "dialogText": "Permitir que \"F3-T05-Outside\" se conecte?\n\nModelo Mock · IP 100.97.112.37. Só aprove se for o seu aparelho.\n\nExpira em 30 s\n\nRecusar\nSó desta vez\nPermitir sempre",
+  "eventAttempts": [
+    "Input.dispatchMouseEvent mousePressed+mouseReleased at viewport coordinate (4,4), confirmed outside alertdialog bounds"
+  ],
+  "closeMethod": null,
+  "mockExitCode": 2,
+  "mockReason": "not_approved",
+  "uri": "withheld",
+  "token": "withheld",
+  "stateFileContents": "withheld",
+  "versionInfo": {
+    "os": "Microsoft Windows NT 10.0.26300.0",
+    "mockSenderExe": null,
+    "desktopExe": "0.1.0"
+  },
+  "screenshotSha256": "56ED271F9030C1CD0A738463F01F6C4E4BB30526DC0E2CAC5D82A4EF456758E8",
+  "screenshotFile": "F3-T05-Outside-20261117T013005Z.png",
+  "keyboardFocus": null,
+  "minimizedBeforeConnection": null,
+  "foregroundRestored": null,
+  "notificationFound": null
+}

@@ -55,6 +55,7 @@ struct PendingPayload {
     name: String,
     model: String,
     ip: String,
+    timeout_s: u32,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -194,6 +195,7 @@ fn dispatch<E: TauriEventSink>(
                     name: request.name,
                     model: request.model,
                     ip: request.ip,
+                    timeout_s: request.timeout_s,
                 },
             );
         }

@@ -51,6 +51,8 @@ pub(super) enum PairApproval {
     Decided(Decision),
     /// Estourou o prazo de aprovação (`not_approved`).
     TimedOut,
+    /// Servidor encerrando com pedido de aprovação pendente.
+    Shutdown,
     /// Celular desconectou (ou a conexão quebrou) antes da decisão.
     Gone,
     /// Já havia um pedido de aprovação pendente (`busy`).
@@ -102,6 +104,7 @@ pub(super) async fn pending_approval(
             name: device.name.clone(),
             model: device.model.clone(),
             ip: ip.to_owned(),
+            timeout_s,
         }))
         .await;
 
@@ -133,7 +136,7 @@ pub(super) async fn pending_approval(
                     break PairApproval::Gone;
                 }
             },
-            _ = events_tx.shutdown() => break PairApproval::Gone,
+            _ = events_tx.shutdown() => break PairApproval::Shutdown,
         }
     };
 
@@ -143,8 +146,8 @@ pub(super) async fn pending_approval(
             other => ApprovalOutcome::Approved(*other),
         },
         PairApproval::TimedOut => ApprovalOutcome::TimedOut,
-        // `Busy` não chega aqui (retorna antes do wait); `Cancelled`
-        // é o desfecho mais conservador.
+        PairApproval::Shutdown => ApprovalOutcome::Rejected,
+        // `Busy` não chega aqui (retorna antes do wait); `Gone` é cancelado.
         PairApproval::Gone | PairApproval::Busy => ApprovalOutcome::Cancelled,
     };
     cancel_resolved(ctx, events_tx, request_id, outcome).await;
