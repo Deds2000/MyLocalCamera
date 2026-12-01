@@ -132,6 +132,28 @@ async fn no_pong_closes_session() {
     handle.shutdown().await;
 }
 
+/// EOF sem BYE numa sessão ativa é perda de conexão, não fechamento limpo.
+#[tokio::test]
+async fn eof_without_bye_is_connection_lost() {
+    let (mut handle, port, _dir) = boot_cfg(
+        Duration::from_secs(30),
+        Duration::from_secs(90),
+        Duration::from_secs(5),
+    )
+    .await;
+    let (client, _sid) = pair(&handle, port, "dev-eof").await;
+    drop(client);
+
+    find_event(
+        handle.events(),
+        10,
+        ended_with(|r| matches!(r, CloseReason::ConnectionLost)),
+    )
+    .await
+    .expect("EOF sem BYE deve encerrar com ConnectionLost");
+    handle.shutdown().await;
+}
+
 /// FT-1.06 — half-open: o cliente para de ler/responder **sem fechar**
 /// o TCP; detecção em ≤ `liveness_timeout` + folga.
 #[tokio::test]

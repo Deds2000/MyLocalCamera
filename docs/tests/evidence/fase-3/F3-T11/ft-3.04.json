@@ -1,0 +1,103 @@
+{
+  "metadata": {
+    "wrapper": "4fedf6ad5bb54b9da79cc0f821a17a54",
+    "startedAt": "2026-12-01T06:09:14.0077372Z",
+    "finishedAt": "2026-12-01T06:11:40.7256599Z",
+    "elapsedSeconds": 146.667,
+    "exitCode": 0,
+    "watchdog": {
+      "hardSeconds": 300,
+      "idleSeconds": 65
+    },
+    "jobConfirmed": true,
+    "profileConfirmed": true,
+    "androidCleanupConfirmed": true,
+    "sourceSanitized": true
+  },
+  "report": {
+    "schema": "F3T11-FT304-v1",
+    "status": "PASS",
+    "failure": "NONE",
+    "elapsedMs": 145733,
+    "stages": [
+      "usb-selection",
+      "owned-desktop-runtime",
+      "pairing-broker",
+      "approval-and-stream-correlation",
+      "abrupt-app-cut"
+    ],
+    "usbSamsungSelected": true,
+    "packagesInstalled": true,
+    "packagesIdleBefore": true,
+    "appInstalledSha256": "CEDDCB6018D50A6B7D0E29E5FE60656940D1C1D99367087F469C9EB7C292CBEF",
+    "testInstalledSha256": "5BAF290901FE8115885221480BFB784F091E2BDCBE9BE9AA35F8F4F09668587A",
+    "appMatchesLocal": true,
+    "testMatchesLocal": true,
+    "brokerServed": true,
+    "dialogPeerMatched": true,
+    "dialogNameObserved": true,
+    "previewSocketOwned": true,
+    "appProcessObserved": true,
+    "appProcessStarted": true,
+    "instrumentationStarted": true,
+    "cutIssued": true,
+    "instrumentationAliveBeforeCut": true,
+    "instrumentationFailedBeforeCut": false,
+    "collectionInterruptedByDesign": true,
+    "junitPassRequired": false,
+    "desktopSha256": "2F542468FBE57736CB4AF770513322D487716CB92ADCC5CEA0E1BF929138B21B",
+    "profileProof": {
+      "tauriProfileVerified": true,
+      "webViewProfileVerified": true,
+      "loopbackCdpOwned": true
+    },
+    "androidCleanupConfirmed": true,
+    "disconnect": {
+      "readInterrupted": false,
+      "firstReconnectSample": {
+        "width": 835,
+        "sameCanvas": true,
+        "error": false,
+        "frames": 51,
+        "elapsedMs": 2125,
+        "overlay": true,
+        "height": 469,
+        "canvas": true
+      },
+      "elapsedMs": 32386,
+      "drawObserverRemoved": true,
+      "lastSample": {
+        "elapsedMs": 32304,
+        "overlay": false,
+        "canvas": false,
+        "sameCanvas": false,
+        "frames": 51,
+        "width": 0,
+        "height": 0,
+        "error": true
+      },
+      "drawCountChanged": false,
+      "overlayDisappeared": false,
+      "drawCountAdvanced": false,
+      "newCanvasObserved": false,
+      "canvasMeasurementsChanged": false,
+      "drawObserverInstalled": true,
+      "result": {
+        "status": "PASS",
+        "elapsedMs": 32383,
+        "reconnectAfterCutMs": 246,
+        "errorAfterCutMs": 30425,
+        "errorAfterOverlayMs": 30179,
+        "drawCountBefore": 1,
+        "drawCountBeforeCut": 8,
+        "drawCountFrozen": 51,
+        "reconnectObserved": true,
+        "canvasRetainedDuringReconnect": true,
+        "dimensionsUnchanged": true,
+        "webViewResponsive": true,
+        "previewErrorObserved": true,
+        "localizedConnectionLostMessage": true
+      }
+    }
+  }
+}

@@ -5,7 +5,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
 use bytes::Bytes;
-use lc_protocol::json::StreamConfig;
+use lc_protocol::json::{Presentation, StreamConfig};
 use tokio::sync::Notify;
 
 /// Limite de quadros pendentes por servidor (no máximo 32 MiB pelo limite
@@ -42,6 +42,10 @@ pub enum VideoSourceEvent {
         session_id: String,
         config: StreamConfig,
     },
+    Presentation {
+        session_id: String,
+        presentation: Presentation,
+    },
     Frame(VideoFrame),
 }
 
@@ -50,6 +54,7 @@ struct QueueState {
     session_id: Option<String>,
     frames: VecDeque<VideoFrame>,
     stream_configs: BTreeMap<u8, (String, StreamConfig)>,
+    presentation: Option<(String, Presentation)>,
     keyframe_needed: BTreeSet<KeyframeRequest>,
 }
 
@@ -86,6 +91,7 @@ impl VideoFrameQueue {
         if state.session_id.as_deref() != Some(frame.session_id.as_str()) {
             state.frames.clear();
             state.stream_configs.clear();
+            state.presentation = None;
             state.keyframe_needed.clear();
             state.session_id = Some(frame.session_id.clone());
         }
@@ -122,6 +128,7 @@ impl VideoFrameQueue {
         if state.session_id.as_deref() != Some(session_id.as_str()) {
             state.frames.clear();
             state.stream_configs.clear();
+            state.presentation = None;
             state.keyframe_needed.clear();
             state.session_id = Some(session_id.clone());
         }
@@ -129,6 +136,19 @@ impl VideoFrameQueue {
         state
             .stream_configs
             .insert(config.stream, (session_id, config));
+        drop(state);
+        self.ready.notify_one();
+    }
+
+    pub(crate) fn push_presentation(&self, session_id: String, presentation: Presentation) {
+        let mut state = self.state.lock().unwrap_or_else(|p| p.into_inner());
+        if state.session_id.as_deref() != Some(session_id.as_str()) {
+            state.frames.clear();
+            state.stream_configs.clear();
+            state.keyframe_needed.clear();
+            state.session_id = Some(session_id.clone());
+        }
+        state.presentation = Some((session_id, presentation));
         drop(state);
         self.ready.notify_one();
     }
@@ -147,6 +167,12 @@ impl VideoFrameQueue {
         if let Some((stream, (session_id, config))) = state.stream_configs.pop_first() {
             debug_assert_eq!(stream, config.stream);
             return Some(VideoSourceEvent::StreamConfig { session_id, config });
+        }
+        if let Some((session_id, presentation)) = state.presentation.take() {
+            return Some(VideoSourceEvent::Presentation {
+                session_id,
+                presentation,
+            });
         }
         state.frames.pop_front().map(VideoSourceEvent::Frame)
     }

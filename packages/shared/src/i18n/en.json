@@ -41,6 +41,7 @@
       "not_approved": "The connection wasn't approved on the PC.",
       "revoked": "This device was removed from the PC. Pair again with the QR code.",
       "busy": "The PC is already connected to another phone.",
+      "connection_lost": "The phone did not reconnect. Check the connection and try again.",
       "version_mismatch": {
         "phone": "Update the phone app (version {{phone}}; the PC uses {{pc}}).",
         "pc": "Update the PC app (version {{pc}}; the phone uses {{phone}})."
@@ -120,12 +121,16 @@
       "pendingTitle": "Waiting for your approval",
       "pendingAction": "Show prompt",
       "reconnecting": "Reconnecting… ({{stage}})",
+      "reconnectWaiting": "waiting for phone",
+      "reconnectHandshake": "connecting to phone",
       "stopWaiting": "Stop waiting",
+      "pairAgain": "Pair again",
       "dropped": "{{count}} dropped",
       "dualBack": "Back",
       "dualFront": "Front"
     },
     "toolbar": {
+      "aria": "Preview toolbar",
       "mirror": "Mirror",
       "rotate": "Rotate 90°",
       "switchCamera": "Switch camera",
@@ -134,7 +139,12 @@
       "exitFullscreen": "Exit fullscreen",
       "mute": "Mute microphone",
       "unmute": "Unmute microphone",
-      "applying": "Applying…"
+      "applying": "Applying…",
+      "disabled": {
+        "camera": "Available in phase 6.",
+        "pip": "Available in phase 7.",
+        "mute": "Available in phase 8."
+      }
     },
     "titlebar": {
       "logoLocal": "Local",
@@ -169,6 +179,7 @@
       "fps": "Frame rate",
       "bitrateAuto": "Automatic bitrate",
       "bitrate": "Bitrate",
+      "latency": "Latency",
       "lowered": "Lowered to {{value}} in this mode.",
       "image": "Image",
       "mirror": "Mirror",

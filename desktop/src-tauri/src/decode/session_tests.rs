@@ -73,6 +73,7 @@ fn decoder_keyframe_action_keeps_its_session_and_stream_identity() {
     let mut requests = Vec::new();
     let mut recovery_keyframe_pts = None;
     let mut recovered_after_keyframe = false;
+    let mut recovery_events = 0;
     for (index, range) in access_units.iter().enumerate() {
         let au = &data[range.clone()];
         for action in pipeline.handle(VideoSourceEvent::Frame(VideoFrame {
@@ -98,12 +99,17 @@ fn decoder_keyframe_action_keeps_its_session_and_stream_identity() {
                 {
                     recovered_after_keyframe = true;
                 }
+                DecodeAction::Recovered => recovery_events += 1,
                 _ => {}
             }
         }
     }
     assert_eq!(requests, vec![(session_id, 2)]);
     assert!(recovery_keyframe_pts.is_some() && recovered_after_keyframe);
+    assert_eq!(
+        recovery_events, 1,
+        "recovery emits once for the fault burst"
+    );
 }
 
 #[tokio::test]
@@ -140,10 +146,17 @@ async fn mock_sender_stream_config_and_video_decode_end_to_end() {
     let mut stage = "waiting for STREAM_CONFIG".to_owned();
     let result = tokio::time::timeout(Duration::from_secs(5), async {
         let mut pipeline = VideoDecoderSession::new(false);
-        let first = source.recv_event().await;
+        let first = loop {
+            let event = source.recv_event().await;
+            if matches!(event, VideoSourceEvent::Presentation { .. }) {
+                pipeline.handle(event);
+            } else {
+                break event;
+            }
+        };
         let session_id = match &first {
             VideoSourceEvent::StreamConfig { session_id, .. } => session_id.clone(),
-            VideoSourceEvent::Frame(_) => {
+            _ => {
                 return Err("VIDEO arrived before STREAM_CONFIG".to_owned());
             }
         };

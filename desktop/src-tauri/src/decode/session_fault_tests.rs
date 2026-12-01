@@ -52,6 +52,7 @@ fn handle_event(
             DecodeAction::Error { message, .. } => {
                 tracing::debug!(%message, "decoder reported a recoverable fault");
             }
+            DecodeAction::Recovered => {}
             DecodeAction::Configured { .. } | DecodeAction::SoftwareFallback { .. } => {}
         }
     }

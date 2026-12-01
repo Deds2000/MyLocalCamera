@@ -40,14 +40,23 @@ impl PreviewProcessor {
         height: u32,
         rotation_hint: u16,
     ) -> Result<&[u8], String> {
-        let rotation =
-            compose::total_rotation(rotation_hint, 0).map_err(|error| error.to_string())?;
+        self.encode_presented(data, width, height, rotation_hint, false)
+    }
+
+    fn encode_presented(
+        &mut self,
+        data: &[u8],
+        width: u32,
+        height: u32,
+        rotation: u16,
+        mirror: bool,
+    ) -> Result<&[u8], String> {
         compose::compose(
             data,
             width,
             height,
             rotation,
-            false,
+            mirror,
             Fit::Contain,
             &mut self.composed,
         )
@@ -81,11 +90,14 @@ impl PreviewProcessor {
     }
 
     pub fn encode_frame(&mut self, frame: &super::PreviewFrame) -> Result<&[u8], String> {
-        self.encode_nv12(
+        let rotation = compose::total_rotation(frame.rotation_hint, frame.user_rotation)
+            .map_err(|error| error.to_string())?;
+        self.encode_presented(
             &frame.frame.data,
             frame.frame.width,
             frame.frame.height,
-            frame.rotation_hint,
+            rotation,
+            frame.mirror,
         )
     }
 }

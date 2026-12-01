@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
+import { useStore } from "zustand";
 import Titlebar from "./Titlebar";
 import { panelWidth } from "./layout";
 import { ConnectionTab } from "@/features/connection/ConnectionTab";
 import { PreviewArea } from "@/features/preview/PreviewArea";
 import { HealthBar } from "@/features/health/HealthBar";
 import { useVisibility } from "@/hooks/useVisibility";
+import { appStore } from "@/store";
 
 /** Grade do app (F3-T01): titlebar 40 px · (preview + painel) · rodapé 32 px. */
 
@@ -23,26 +25,31 @@ function useWindowWidth(): number {
 export default function Shell() {
   useVisibility();
   const width = useWindowWidth();
+  const fullscreen = useStore(appStore, (state) => state.ui.fullscreen);
 
   return (
-    <div className="flex h-full flex-col bg-bg text-text">
-      <Titlebar />
+    <div className={`flex h-full flex-col ${fullscreen ? "bg-black" : "bg-bg text-text"}`}>
+      {!fullscreen ? <Titlebar /> : null}
       <div className="flex min-h-0 flex-1">
         <PreviewArea width={width} />
-        <aside
-          data-testid="panel"
-          className="h-full min-w-0 shrink-0 border-l border-glass-border bg-raised"
-          style={{ width: panelWidth(width) }}
-        >
-          <ConnectionTab />
-        </aside>
+        {!fullscreen ? (
+          <aside
+            data-testid="panel"
+            className="h-full min-w-0 shrink-0 border-l border-glass-border bg-raised"
+            style={{ width: panelWidth(width) }}
+          >
+            <ConnectionTab />
+          </aside>
+        ) : null}
       </div>
-      <footer
-        data-testid="footer"
-        className="h-8 shrink-0 border-t border-glass-border bg-raised"
-      >
-        <HealthBar />
-      </footer>
+      {!fullscreen ? (
+        <footer
+          data-testid="footer"
+          className="h-8 shrink-0 border-t border-glass-border bg-raised"
+        >
+          <HealthBar />
+        </footer>
+      ) : null}
     </div>
   );
 }

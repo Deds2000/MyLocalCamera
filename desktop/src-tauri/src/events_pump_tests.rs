@@ -3,7 +3,7 @@ use std::sync::atomic::Ordering;
 use std::time::Duration;
 
 use lc_server::config::ServerConfig;
-use lc_server::events::{Decision, ServerEvent};
+use lc_server::events::{CloseReason, Decision, ServerEvent};
 use mock_sender::config::{MockConfig, MockError};
 use mock_sender::faults::Faults;
 use serde::Serialize;
@@ -81,6 +81,42 @@ fn connection_loss_maps_to_reconnecting_and_stable_code() {
         close_reason_code(&CloseReason::ConnectionLost),
         Some("connection_lost")
     );
+}
+
+#[test]
+fn audio_close_does_not_override_connection_loss_state() {
+    let dir = tempfile::tempdir().expect("test data dir");
+    let state = AppState::new(dir.path().to_owned(), "test".to_owned());
+    let sink = CapturingSink::default();
+    let mut last_dropped = 0;
+    let mut last_health = None;
+
+    dispatch(
+        &sink,
+        &state,
+        ServerEvent::ConnectionClosed {
+            conn_id: 1,
+            reason: CloseReason::ConnectionLost,
+        },
+        &mut last_dropped,
+        &mut last_health,
+    );
+    dispatch(
+        &sink,
+        &state,
+        ServerEvent::AudioClosed {
+            session_id: "session".to_owned(),
+            reason: CloseReason::PeerClosed,
+        },
+        &mut last_dropped,
+        &mut last_health,
+    );
+
+    let events = sink.0.lock().unwrap_or_else(|poison| poison.into_inner());
+    assert_eq!(events.len(), 1, "audio close emits no connection event");
+    assert_eq!(events[0].0, "session://connection");
+    assert_eq!(events[0].1["state"], "reconnecting");
+    assert_eq!(events[0].1["errorCode"], "connection_lost");
 }
 
 #[test]

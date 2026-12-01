@@ -103,6 +103,7 @@ async fn it301_pattern_stream_runs_through_preview_pump_and_channel() {
                 }
                 event = source.recv_event(), if decoded_frames < EXPECTED_FRAMES => {
                     match event {
+                        VideoSourceEvent::Presentation { .. } => {}
                         VideoSourceEvent::StreamConfig { config, .. } => {
                             config_received += 1;
                             stage = "configuring software decoder".to_owned();
@@ -155,6 +156,8 @@ async fn it301_pattern_stream_runs_through_preview_pump_and_channel() {
                                     session_id,
                                     stream,
                                     rotation_hint,
+                                    user_rotation: 0,
+                                    mirror: false,
                                     frame,
                                 });
                                 decoded_frames += 1;

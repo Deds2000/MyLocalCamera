@@ -9,6 +9,8 @@ fn test_frame(pts_us: u64) -> PreviewFrame {
         session_id: "preview-test".to_owned(),
         stream: 0,
         rotation_hint: 0,
+        user_rotation: 0,
+        mirror: false,
         frame: DecodedFrame {
             data,
             width: crate::compose::OUTPUT_WIDTH as u32,
@@ -49,6 +51,41 @@ fn pause_epoch_rejects_a_popped_frame_after_fast_resume() {
     );
     state.publish(test_frame(1));
     assert_eq!(state.queue.len(), 1, "resumed publication is accepted");
+}
+
+#[test]
+fn local_presentation_overrides_phone_values_on_published_frames() {
+    let state = PreviewState::new();
+    state.control.active.store(true, Ordering::Release);
+
+    assert!(state.set_presentation(true, 90));
+    let mut frame = test_frame(1);
+    frame.user_rotation = 180;
+    frame.mirror = false;
+    state.publish(frame);
+
+    let queued = state.queue.try_pop().expect("frame published");
+    assert_eq!(queued.frame.user_rotation, 270);
+    assert!(queued.frame.mirror);
+    assert!(
+        !state.set_presentation(false, 45),
+        "invalid rotations are rejected"
+    );
+}
+
+#[test]
+fn presentation_change_invalidates_an_already_popped_frame() {
+    let state = PreviewState::new();
+    state.control.active.store(true, Ordering::Release);
+    state.publish(test_frame(0));
+    let in_flight = state.queue.try_pop().expect("frame published");
+    let generation = state.control.generation.load(Ordering::Acquire);
+    assert!(state.set_presentation(false, 90));
+    assert!(!is_current(
+        &state.control,
+        generation,
+        in_flight.pause_epoch
+    ));
 }
 
 #[test]

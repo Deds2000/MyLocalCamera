@@ -51,6 +51,7 @@ export class PreviewPlayer {
   private renderToken = 0;
   private busy = false;
   private paused = false;
+  private drawingBlocked = false;
   private resumePending = false;
   private commandRevision = 0;
   private stopped = true;
@@ -106,6 +107,17 @@ export class PreviewPlayer {
     this.onError?.();
   }
 
+  setDrawingBlocked(blocked: boolean): void {
+    if (this.stopped || this.drawingBlocked === blocked) return;
+    this.drawingBlocked = blocked;
+    if (blocked) {
+      this.renderToken++;
+      this.clearQueue();
+    } else {
+      this.scheduleDraw();
+    }
+  }
+
   async stop(): Promise<void> {
     if (this.stopped) return;
     this.stopped = true;
@@ -155,7 +167,7 @@ export class PreviewPlayer {
     if (this.stopped) return;
     this.framesReceived++;
     this.bytesReceived += buffer.byteLength;
-    if (this.paused) {
+    if (this.paused || this.drawingBlocked) {
       this.framesDropped++;
       return;
     }
@@ -171,7 +183,7 @@ export class PreviewPlayer {
   };
 
   private readonly resize = (): void => {
-    if (!this.canvasSizeChanged() || !this.lastFrame || this.stopped || this.busy) return;
+    if (!this.canvasSizeChanged() || !this.lastFrame || this.stopped || this.busy || this.drawingBlocked) return;
     void this.drawBuffer(this.lastFrame, true, false).catch(() => {
       if (!this.stopped) this.onError?.();
     });
@@ -207,7 +219,7 @@ export class PreviewPlayer {
   private async drain(): Promise<void> {
     this.busy = true;
     try {
-      while (!this.paused && !this.stopped) {
+      while (!this.paused && !this.stopped && !this.drawingBlocked) {
         const buffer = this.takeOldest();
         if (!buffer) break;
         try {
@@ -232,7 +244,7 @@ export class PreviewPlayer {
     // browser's binary Blob path instead of a JS byte-array or base64 conversion.
     const bitmap = await this.bitmapFactory(new Blob([buffer], { type: "image/jpeg" }));
     try {
-      if (this.stopped || (!allowPaused && this.paused) || token !== this.renderToken) {
+      if (this.stopped || this.drawingBlocked || (!allowPaused && this.paused) || token !== this.renderToken) {
         return;
       }
       const rect = this.canvas.getBoundingClientRect();

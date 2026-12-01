@@ -220,18 +220,10 @@ fn dispatch<E: TauriEventSink>(
             payload.error_code = Some("auth_blocked".to_owned());
             emit(app, CONNECTION_EVENT, payload);
         }
-        ServerEvent::AudioOpened { session_id } => {
-            let mut payload = ConnectionPayload::state("audioConnected");
-            payload.session_id = Some(session_id);
-            emit(app, CONNECTION_EVENT, payload);
-        }
-        ServerEvent::AudioClosed { session_id, reason } => {
-            let mut payload = ConnectionPayload::state("streaming");
-            payload.session_id = Some(session_id);
-            payload.error_code = close_reason_code(&reason).map(str::to_owned);
-            emit(app, CONNECTION_EVENT, payload);
-        }
-        ServerEvent::UsbWindowOpened | ServerEvent::UsbWindowClosed { .. } => {}
+        ServerEvent::AudioOpened { .. }
+        | ServerEvent::AudioClosed { .. }
+        | ServerEvent::UsbWindowOpened
+        | ServerEvent::UsbWindowClosed { .. } => {}
     }
 }
 

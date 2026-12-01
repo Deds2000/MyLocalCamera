@@ -26,6 +26,7 @@ impl From<String> for DecodeError {
 pub enum DecodeEvent {
     RequestKeyframe,
     SoftwareFallback,
+    Recovered,
 }
 
 /// Contadores agregados de perdas e recuperação; não incluem conteúdo dos quadros.
@@ -69,6 +70,7 @@ pub struct H264Decoder {
     parameter_sets: Option<Vec<Vec<u8>>>,
     pending_dimensions: Option<(u32, u32)>,
     keyframe_request_outstanding: bool,
+    recovery_pending: bool,
     last_output_pts_us: Option<u64>,
     diagnostics: DecodeDiagnostics,
     events: Vec<DecodeEvent>,
@@ -87,6 +89,7 @@ impl H264Decoder {
             parameter_sets: None,
             pending_dimensions: None,
             keyframe_request_outstanding: false,
+            recovery_pending: false,
             last_output_pts_us: None,
             diagnostics: DecodeDiagnostics::default(),
             events: Vec::new(),
@@ -212,7 +215,12 @@ impl H264Decoder {
         match result {
             Ok(frames) => {
                 self.process_frames(frames);
-                Ok(self.pending.pop_front())
+                let decoded = self.pending.pop_front();
+                if decoded.is_some() && self.recovery_pending {
+                    self.events.push(DecodeEvent::Recovered);
+                    self.recovery_pending = false;
+                }
+                Ok(decoded)
             }
             Err(error) => self.note_decode_error(error),
         }
@@ -275,6 +283,7 @@ impl H264Decoder {
                     self.diagnostics.corrupt_output_frames += 1;
                     self.waiting_for_keyframe = true;
                     self.restart_on_keyframe = true;
+                    self.recovery_pending = true;
                     self.request_keyframe_once();
                     self.pending.clear();
                     self.last_output_pts_us = Some(frame.pts_us);
@@ -288,6 +297,7 @@ impl H264Decoder {
                 self.diagnostics.timestamp_gaps += 1;
                 self.waiting_for_keyframe = true;
                 self.restart_on_keyframe = true;
+                self.recovery_pending = true;
                 self.request_keyframe_once();
                 self.pending.clear();
                 self.last_output_pts_us = Some(frame.pts_us);
@@ -316,6 +326,7 @@ impl H264Decoder {
         self.diagnostics.decode_errors += 1;
         self.waiting_for_keyframe = true;
         self.restart_on_keyframe = true;
+        self.recovery_pending = true;
         self.pending.clear();
         self.request_keyframe_once();
         Err(error)

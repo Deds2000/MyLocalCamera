@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import {
   createTauriPreviewTransport,
@@ -6,10 +6,22 @@ import {
   setActivePreviewPlayer,
 } from "@/lib/preview-player";
 
-export function PreviewCanvas() {
+interface PreviewCanvasProps {
+  fullscreen?: boolean;
+  reconnecting?: boolean;
+  onError?: () => void;
+}
+
+export function PreviewCanvas({ fullscreen = false, reconnecting = false, onError }: PreviewCanvasProps) {
   const { t } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [error, setError] = useState(false);
+  const playerRef = useRef<PreviewPlayer | null>(null);
+  const reconnectingRef = useRef(reconnecting);
+
+  useLayoutEffect(() => {
+    reconnectingRef.current = reconnecting;
+    playerRef.current?.setDrawingBlocked(reconnecting);
+  }, [reconnecting]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -18,12 +30,14 @@ export function PreviewCanvas() {
     const showError = () => {
       if (!mounted) return;
       canvas.setAttribute("aria-busy", "false");
-      setError(true);
+      onError?.();
     };
     const player = new PreviewPlayer(canvas, createTauriPreviewTransport(), undefined, showError);
+    playerRef.current = player;
     setActivePreviewPlayer(player);
-    void player
-      .start()
+    const start = player.start();
+    player.setDrawingBlocked(reconnectingRef.current);
+    void start
       .then(() => {
         if (document.visibilityState === "hidden") {
           return player.pause();
@@ -43,30 +57,26 @@ export function PreviewCanvas() {
       mounted = false;
       window.clearInterval(metricsTimer);
       setActivePreviewPlayer(null);
+      playerRef.current = null;
       void player.stop().catch(() => {
         console.warn("PREVIEW_STOP_FAILED");
       });
     };
-  }, []);
+  }, [onError]);
 
   return (
-    <div className="relative h-full w-full" data-testid="preview-canvas">
+    <div
+      data-testid="preview-canvas"
+      className={`relative h-full w-full ${fullscreen ? "grid place-items-center [container-type:size]" : ""}`}
+    >
       <canvas
         ref={canvasRef}
         role="img"
         aria-label={t("desktop.preview.canvasLabel")}
         aria-busy="true"
         data-testid="preview-image"
-        className="block h-full w-full"
+        className={`block ${fullscreen ? "aspect-video w-[min(100cqw,177.7778cqh)]" : "h-full w-full"}`}
       />
-      {error ? (
-        <p
-          role="status"
-          className="absolute inset-x-4 bottom-4 rounded-md bg-black/75 px-3 py-2 text-center text-sm text-white"
-        >
-          {t("desktop.preview.unavailable")}
-        </p>
-      ) : null}
     </div>
   );
 }

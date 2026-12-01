@@ -102,10 +102,16 @@ Regras: nenhuma frase vem da rede (só **códigos**); textos em pt-BR podem ser 
 | `desktop.preview.pendingTitle` | Aguardando sua aprovação | Waiting for your approval |
 | `desktop.preview.pendingAction` | Mostrar aviso | Show prompt |
 | `desktop.preview.reconnecting` | Reconectando… ({{stage}}) | Reconnecting… ({{stage}}) |
+| `desktop.preview.reconnectWaiting` | aguardando o celular | waiting for phone |
+| `desktop.preview.reconnectHandshake` | conectando ao celular | connecting to phone |
 | `desktop.preview.stopWaiting` | Parar de esperar | Stop waiting |
+| `desktop.preview.pairAgain` | Parear de novo | Pair again |
 | `desktop.preview.dropped` | {{count}} perdidos | {{count}} dropped |
 | `desktop.preview.dualBack` | Traseira | Back |
 | `desktop.preview.dualFront` | Frontal | Front |
+| `desktop.toolbar.disabled.camera` | Disponível na fase 6. | Available in phase 6. |
+| `desktop.toolbar.disabled.pip` | Disponível na fase 7. | Available in phase 7. |
+| `desktop.toolbar.disabled.mute` | Disponível na fase 8. | Available in phase 8. |
 | `desktop.toolbar.mirror` | Espelhar | Mirror |
 | `desktop.toolbar.rotate` | Girar 90° | Rotate 90° |
 | `desktop.toolbar.switchCamera` | Alternar câmera | Switch camera |
@@ -145,6 +151,7 @@ Regras: nenhuma frase vem da rede (só **códigos**); textos em pt-BR podem ser 
 | `desktop.camera.fps` | Taxa de quadros | Frame rate |
 | `desktop.camera.bitrateAuto` | Bitrate automático | Automatic bitrate |
 | `desktop.camera.bitrate` | Bitrate | Bitrate |
+| `desktop.camera.latency` | Latência | Latency |
 | `desktop.camera.lowered` | Reduzido para {{value}} neste modo. | Lowered to {{value}} in this mode. |
 | `desktop.camera.image` | Imagem | Image |
 | `desktop.camera.mirror` | Espelhar | Mirror |

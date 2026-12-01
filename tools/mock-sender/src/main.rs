@@ -3,6 +3,7 @@
 use clap::Parser;
 use mock_sender::cli::Cli;
 use mock_sender::session;
+use std::io::Read;
 
 /// Inicializa logs com nível vindo de `RUST_LOG` (padrão `info`).
 fn init_tracing() {
@@ -15,7 +16,29 @@ fn init_tracing() {
 #[tokio::main]
 async fn main() {
     init_tracing();
-    let cli = Cli::parse();
+    let mut cli = Cli::parse();
+    if cli.token_stdin {
+        let mut input = Vec::with_capacity(35);
+        if std::io::stdin().take(35).read_to_end(&mut input).is_err() {
+            eprintln!("erro: token stdin inválido");
+            std::process::exit(1);
+        }
+        if input.len() > 34 {
+            eprintln!("erro: token stdin inválido");
+            std::process::exit(1);
+        }
+        if input.last() == Some(&b'\n') {
+            input.pop();
+            if input.last() == Some(&b'\r') {
+                input.pop();
+            }
+        }
+        if input.len() != 32 || !input.iter().all(u8::is_ascii_hexdigit) {
+            eprintln!("erro: token stdin inválido");
+            std::process::exit(1);
+        }
+        cli.token = Some(String::from_utf8(input).expect("hex ASCII"));
+    }
     let config = match cli.into_config() {
         Ok(config) => config,
         Err(message) => {

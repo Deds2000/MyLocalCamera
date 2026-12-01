@@ -1,0 +1,127 @@
+{
+  "metadata": {
+    "wrapper": "56af41762d1f43b8a7da6b15b395e95a",
+    "startedAt": "2026-12-01T06:16:50.0519177Z",
+    "finishedAt": "2026-12-01T06:18:26.6497586Z",
+    "elapsedSeconds": 96.556,
+    "exitCode": 0,
+    "watchdog": {
+      "hardSeconds": 300,
+      "idleSeconds": 75
+    },
+    "cleanupConfirmed": true,
+    "sourceSanitized": true
+  },
+  "report": {
+    "schema": "F3T11-acceptance-v1",
+    "criterion": "AT307",
+    "startedUtc": "2026-12-01T06:16:51.5963895Z",
+    "finishedUtc": "2026-12-01T06:18:25.8302827Z",
+    "stage": "at307-restore",
+    "overall": "PASS",
+    "failureCode": "NONE",
+    "cleanupFailureCode": "NONE",
+    "cleanupConfirmed": true,
+    "fixtureSha256": "58D2F5DB1E4E046CB9E18B588331FF34453EE0C1B5B52A99D098A251CE2891AC",
+    "desktopSha256": "49DF7588E48C9CEA210BCA88C12A7220305A650A4553B48D3B24EECD57FA0FBB",
+    "F3T11ProfileProof": {
+      "tauriProfileVerified": true,
+      "webViewProfileVerified": true,
+      "loopbackCdpOwned": true
+    },
+    "AT307": {
+      "status": "PASS",
+      "failureCode": "NONE",
+      "checks": 9,
+      "passed": 9,
+      "cases": [
+        {
+          "rotation": 0,
+          "mirror": false,
+          "quadrantsPassed": 4,
+          "quadrantsTotal": 4,
+          "distinctColors": true,
+          "bordersPassed": 2
+        },
+        {
+          "rotation": 0,
+          "mirror": true,
+          "quadrantsPassed": 4,
+          "quadrantsTotal": 4,
+          "distinctColors": true,
+          "bordersPassed": 2
+        },
+        {
+          "rotation": 90,
+          "mirror": true,
+          "quadrantsPassed": 4,
+          "quadrantsTotal": 4,
+          "distinctColors": true,
+          "bordersPassed": 4
+        },
+        {
+          "rotation": 90,
+          "mirror": false,
+          "quadrantsPassed": 4,
+          "quadrantsTotal": 4,
+          "distinctColors": true,
+          "bordersPassed": 4
+        },
+        {
+          "rotation": 180,
+          "mirror": false,
+          "quadrantsPassed": 4,
+          "quadrantsTotal": 4,
+          "distinctColors": true,
+          "bordersPassed": 2
+        },
+        {
+          "rotation": 180,
+          "mirror": true,
+          "quadrantsPassed": 4,
+          "quadrantsTotal": 4,
+          "distinctColors": true,
+          "bordersPassed": 2
+        },
+        {
+          "rotation": 270,
+          "mirror": true,
+          "quadrantsPassed": 4,
+          "quadrantsTotal": 4,
+          "distinctColors": true,
+          "bordersPassed": 4
+        },
+        {
+          "rotation": 270,
+          "mirror": false,
+          "quadrantsPassed": 4,
+          "quadrantsTotal": 4,
+          "distinctColors": true,
+          "bordersPassed": 4
+        },
+        {
+          "rotation": 0,
+          "mirror": false,
+          "quadrantsPassed": 4,
+          "quadrantsTotal": 4,
+          "distinctColors": true,
+          "bordersPassed": 2
+        }
+      ],
+      "failureSamples": [],
+      "restoredState": true,
+      "maxColorError": 24,
+      "maxBorderError": 350
+    },
+    "AT314": {
+      "status": "FAIL",
+      "failureCode": "NOT_RUN",
+      "checks": 0,
+      "passed": 0,
+      "keys": [],
+      "maxColorError": 0,
+      "maxBorderError": 0
+    }
+  },
+  "scopeNote": "Eight distinct test states and one restoration; AT-3.14 was not run."
+}

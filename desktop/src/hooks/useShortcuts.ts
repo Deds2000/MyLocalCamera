@@ -1,0 +1,46 @@
+import { useEffect } from "react";
+import { appStore, type AppStore } from "@/store";
+import type { StoreApi } from "zustand";
+import type { UserRotation } from "@/store/ui";
+
+const rotations: UserRotation[] = [0, 90, 180, 270];
+
+function isEditableTarget(target: EventTarget | null): boolean {
+  const element = target instanceof Element ? target : document.activeElement;
+  return element instanceof Element && Boolean(element.closest(
+    "input, textarea, select, [contenteditable]",
+  ));
+}
+
+export function useShortcuts(store: StoreApi<AppStore> = appStore): void {
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.defaultPrevented || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+
+      const key = event.key.toLowerCase();
+      if (key === "escape") {
+        if (!store.getState().ui.fullscreen) return;
+        event.preventDefault();
+        store.getState().setFullscreen(false);
+        return;
+      }
+
+      if (event.shiftKey || isEditableTarget(event.target)) return;
+
+      const state = store.getState();
+      if (key === "m") {
+        event.preventDefault();
+        state.setMirror(!state.ui.mirror);
+      } else if (key === "r") {
+        event.preventDefault();
+        state.setRotation(rotations[(rotations.indexOf(state.ui.rotation) + 1) % rotations.length]!);
+      } else if (key === "f" || key === "f11") {
+        event.preventDefault();
+        state.setFullscreen(!state.ui.fullscreen);
+      }
+    }
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [store]);
+}

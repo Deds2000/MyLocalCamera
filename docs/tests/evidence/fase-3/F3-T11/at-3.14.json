@@ -1,0 +1,141 @@
+{
+  "metadata": {
+    "wrapper": "dc846e4cdd674d93a54d3c8998f099a2",
+    "startedAt": "2026-12-01T08:22:05.6532485Z",
+    "finishedAt": "2026-12-01T08:23:29.8715700Z",
+    "elapsedSeconds": 84.182,
+    "exitCode": 0,
+    "watchdog": {
+      "hardSeconds": 300,
+      "idleSeconds": 75
+    },
+    "cleanupConfirmed": true
+  },
+  "report": {
+    "schema": "F3T11-acceptance-v1",
+    "criterion": "AT314",
+    "startedUtc": "2026-12-01T08:22:07.1423820Z",
+    "finishedUtc": "2026-12-01T08:23:29.7549904Z",
+    "stage": "verify-complete",
+    "overall": "PASS",
+    "failureCode": "NONE",
+    "cleanupFailureCode": "NONE",
+    "cleanupConfirmed": true,
+    "fixtureSha256": "58D2F5DB1E4E046CB9E18B588331FF34453EE0C1B5B52A99D098A251CE2891AC",
+    "desktopSha256": "52B76A4EC2C107C911D994F5ED8509D64DFEAAE7FDB0FEAF52DA96DFB9C55FA8",
+    "F3T11ProfileProof": {
+      "tauriProfileVerified": true,
+      "webViewProfileVerified": true,
+      "loopbackCdpOwned": true
+    },
+    "AT307": {
+      "status": "FAIL",
+      "failureCode": "NOT_RUN",
+      "checks": 0,
+      "passed": 0,
+      "cases": [],
+      "failureSamples": [],
+      "restoredState": false,
+      "maxColorError": 0,
+      "maxBorderError": 0
+    },
+    "AT314": {
+      "status": "PASS",
+      "failureCode": "NONE",
+      "checks": 4,
+      "passed": 4,
+      "keys": [
+        {
+          "key": "M",
+          "verified": true,
+          "ariaPressed": true
+        },
+        {
+          "key": "R",
+          "verified": true,
+          "rotation": 90,
+          "mirror": true
+        },
+        {
+          "key": "F",
+          "verified": true,
+          "rect": {
+            "width": 1280,
+            "height": 800,
+            "viewportWidth": 1280,
+            "viewportHeight": 800
+          }
+        },
+        {
+          "key": "Esc",
+          "verified": true,
+          "rect": {
+            "width": 885,
+            "height": 728,
+            "viewportWidth": 1280,
+            "viewportHeight": 800,
+            "chromePresent": true
+          }
+        }
+      ],
+      "rotationGolden": {
+        "rotation": 90,
+        "mirror": true,
+        "quadrantsPassed": 4,
+        "quadrantsTotal": 4,
+        "bordersPassed": 4,
+        "pass": true
+      },
+      "focusProof": {
+        "documentHasFocus": true,
+        "activeTargetValid": true,
+        "activeTargetEditable": false,
+        "activeModal": false,
+        "ownForeground": true,
+        "nativeFocusOwn": true,
+        "tabAttempts": 0,
+        "tabChecks": [],
+        "tabGuardRefused": false
+      },
+      "focusChecks": [
+        {
+          "key": "M",
+          "ownForeground": true,
+          "documentHasFocus": true,
+          "activeTargetValid": true,
+          "activeTargetEditable": false,
+          "activeModal": false
+        },
+        {
+          "key": "R",
+          "ownForeground": true,
+          "documentHasFocus": true,
+          "activeTargetValid": true,
+          "activeTargetEditable": false,
+          "activeModal": false
+        },
+        {
+          "key": "F",
+          "ownForeground": true,
+          "documentHasFocus": true,
+          "activeTargetValid": true,
+          "activeTargetEditable": false,
+          "activeModal": false
+        },
+        {
+          "key": "Esc",
+          "ownForeground": true,
+          "documentHasFocus": true,
+          "activeTargetValid": true,
+          "activeTargetEditable": false,
+          "activeModal": false
+        }
+      ],
+      "tabGuardRefused": false,
+      "escapeFailureSample": null,
+      "maxColorError": 0,
+      "maxBorderError": 0
+    }
+  },
+  "scopeNote": "Four keyboard actions verified with owned focus; tabAttempts was 0. No fallback use is claimed."
+}

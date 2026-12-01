@@ -23,6 +23,8 @@ pub struct PreviewFrame {
     pub session_id: String,
     pub stream: u8,
     pub rotation_hint: u16,
+    pub user_rotation: u16,
+    pub mirror: bool,
     pub frame: DecodedFrame,
 }
 
@@ -32,6 +34,8 @@ struct PreviewControl {
     paused: AtomicBool,
     generation: AtomicU64,
     pause_epoch: AtomicU64,
+    user_rotation: AtomicU64,
+    mirror: AtomicBool,
 }
 
 struct QueuedPreviewFrame {
@@ -55,6 +59,8 @@ impl PreviewState {
                 paused: AtomicBool::new(false),
                 generation: AtomicU64::new(0),
                 pause_epoch: AtomicU64::new(0),
+                user_rotation: AtomicU64::new(0),
+                mirror: AtomicBool::new(false),
             }),
         }
     }
@@ -66,11 +72,34 @@ impl PreviewState {
         {
             return;
         }
+        let mut frame = frame;
+        let local_rotation = self.control.user_rotation.load(Ordering::Acquire) as u16;
+        let local_mirror = self.control.mirror.load(Ordering::Acquire);
+        frame.user_rotation = (frame.user_rotation + local_rotation) % 360;
+        frame.mirror ^= local_mirror;
         let pause_epoch = self.control.pause_epoch.load(Ordering::Acquire);
         self.queue.push(QueuedPreviewFrame {
             frame: Arc::new(frame),
             pause_epoch,
         });
+    }
+
+    pub fn set_presentation(&self, mirror: bool, rotation: u16) -> bool {
+        if !matches!(rotation, 0 | 90 | 180 | 270) {
+            return false;
+        }
+        let _gate = lock_gate(&self.control);
+        let changed = self.control.mirror.load(Ordering::Acquire) != mirror
+            || self.control.user_rotation.load(Ordering::Acquire) != u64::from(rotation);
+        self.control.mirror.store(mirror, Ordering::Release);
+        self.control
+            .user_rotation
+            .store(u64::from(rotation), Ordering::Release);
+        if changed {
+            self.control.pause_epoch.fetch_add(1, Ordering::AcqRel);
+            self.queue.clear();
+        }
+        true
     }
 
     pub fn start(&self, channel: Channel<InvokeResponseBody>) {
@@ -227,4 +256,16 @@ pub(crate) fn resume_preview(state: State<'_, PreviewState>) {
 #[tauri::command]
 pub(crate) fn stop_preview(state: State<'_, PreviewState>) {
     state.stop();
+}
+
+#[tauri::command(rename_all = "camelCase")]
+pub(crate) fn set_preview_presentation(
+    mirror: bool,
+    rotation: u16,
+    state: State<'_, PreviewState>,
+) -> Result<(), String> {
+    state
+        .set_presentation(mirror, rotation)
+        .then_some(())
+        .ok_or_else(|| "invalid preview presentation".to_owned())
 }

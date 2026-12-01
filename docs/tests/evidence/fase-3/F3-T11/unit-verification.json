@@ -1,0 +1,80 @@
+{
+  "scope": "isolated_frontend_unit_checks",
+  "criteria": {
+    "UT-3.20": {
+      "test": "states.test.tsx",
+      "classification": "frontend_isolated"
+    },
+    "UT-3.24": {
+      "test": "shortcuts.test.tsx",
+      "classification": "frontend_isolated"
+    }
+  },
+  "verification": {
+    "command": "pnpm --filter desktop exec vitest run features/preview store/stats.test.tsx",
+    "result": "passed",
+    "suite_summary": "20 passed / 7 files",
+    "per_criterion_counts": "not_asserted",
+    "wrapper": "694479828f81434288bbdaa8182ffc00",
+    "started_at": "2026-12-01T05:36:19.6451396Z",
+    "finished_at": "2026-12-01T05:37:19.6615095Z",
+    "duration_seconds": 59.976,
+    "typecheck": {
+      "result": "passed",
+      "exit_code": 0
+    },
+    "lint": {
+      "result": "passed",
+      "exit_code": 0
+    },
+    "cleanup": "confirmed"
+  },
+  "supporting_checks": [
+    {
+      "command": "Rust recovery test",
+      "result": "1 passed",
+      "wrapper": "068abbb50f8d4438b43d4e0cd38a972d",
+      "duration_seconds": 96.336,
+      "cleanup": "confirmed"
+    },
+    {
+      "command": "cargo test --locked -p desktop --lib presentation",
+      "result": "2 passed",
+      "wrapper": "891c4a42ee0648c48798bae476dec3d1",
+      "duration_seconds": 2.613,
+      "cleanup": "confirmed"
+    },
+    {
+      "command": "cargo test --locked -p lc-server --test keepalive && cargo build --locked -p mock-sender",
+      "result": "8 passed; build passed",
+      "wrapper": "9fe34062fb144969a009e1ca23928008",
+      "duration_seconds": 57.365,
+      "cleanup": "confirmed"
+    },
+    {
+      "command": "cargo test --locked -p desktop --lib audio_close_does_not_override_connection_loss_state",
+      "result": "1 passed",
+      "wrapper": "972d871515bc495182883f6d5d670826",
+      "duration_seconds": 20.805,
+      "cleanup": "confirmed"
+    },
+    {
+      "command": "pnpm --filter desktop exec vitest run features/preview/PreviewCanvas.test.tsx && pnpm --filter desktop typecheck && pnpm --filter desktop exec eslint src/features/preview/PreviewCanvas.tsx src/features/preview/PreviewCanvas.test.tsx",
+      "result": "3 passed; typecheck and targeted lint passed",
+      "wrapper": "3a6f67a4c5fe4eb4b3b0af3284e50b7a",
+      "duration_seconds": 26.601,
+      "cleanup": "confirmed"
+    },
+    {
+      "command": "pnpm --filter desktop exec vitest run features/preview/toolbar.test.tsx features/preview/shortcuts.test.tsx && pnpm --filter desktop typecheck && pnpm --filter desktop lint",
+      "result": "7 passed; typecheck and lint passed",
+      "wrapper": "906c87ace3db47639f38365e8c656493",
+      "duration_seconds": 28.678,
+      "cleanup": "confirmed"
+    }
+  ],
+  "limitations": [
+    "Unit and supporting checks are not FT/AT approval.",
+    "No runtime result is asserted."
+  ]
+}

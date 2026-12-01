@@ -65,7 +65,7 @@ pub(super) async fn session_loop(
         tokio::pin!(liveness);
         tokio::select! {
             res = stream.read(buf) => match res {
-                Ok(0) => return CloseReason::PeerClosed,
+                Ok(0) => return CloseReason::ConnectionLost,
                 Ok(n) => match reader.push(&buf[..n]) {
                     Ok(frames) => for frame in frames {
                         let msg = match Message::from_frame(&frame) {
@@ -105,6 +105,12 @@ pub(super) async fn session_loop(
                                 session.ctx.video_frames.push_stream_config(
                                     session.session_id.clone(),
                                     config,
+                                );
+                            }
+                            Message::State(value) => {
+                                session.ctx.video_frames.push_presentation(
+                                    session.session_id.clone(),
+                                    value.presentation,
                                 );
                             }
                             Message::AudioTicketRequest => {

@@ -44,6 +44,7 @@ pub fn run() {
             preview::pause_preview,
             preview::resume_preview,
             preview::stop_preview,
+            preview::set_preview_presentation,
         ])
         .setup(|app| {
             app.manage(preview::PreviewState::new());

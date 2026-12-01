@@ -1,5 +1,7 @@
-import { screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
+import { createI18n } from "@localcamera/shared/i18n";
 import { renderWithProviders } from "@localcamera/shared/test";
+import { I18nextProvider } from "react-i18next";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PreviewCanvas } from "./PreviewCanvas";
 
@@ -8,6 +10,7 @@ const previewMocks = vi.hoisted(() => ({
   pause: vi.fn(async () => undefined),
   resume: vi.fn(async () => undefined),
   stop: vi.fn(async () => undefined),
+  setDrawingBlocked: vi.fn(),
   getMetrics: vi.fn(() => ({
     fps: 30,
     framesReceived: 30,
@@ -24,6 +27,7 @@ vi.mock("@/lib/preview-player", () => ({
   createTauriPreviewTransport: vi.fn(() => ({})),
   PreviewPlayer: class {
     start = previewMocks.start;
+    setDrawingBlocked = previewMocks.setDrawingBlocked;
     pause = previewMocks.pause;
     resume = previewMocks.resume;
     stop = previewMocks.stop;
@@ -54,6 +58,23 @@ describe("PreviewCanvas", () => {
     unmount();
     await waitFor(() => expect(previewMocks.stop).toHaveBeenCalledOnce());
     expect(previewMocks.resume).not.toHaveBeenCalled();
+  });
+
+  it("blocks drawing from initial reconnecting state without restarting the player", async () => {
+    const i18n = await createI18n("pt-BR");
+    const view = render(<PreviewCanvas reconnecting />, {
+      wrapper: ({ children }) => <I18nextProvider i18n={i18n}>{children}</I18nextProvider>,
+    });
+    await waitFor(() => expect(previewMocks.start).toHaveBeenCalledOnce());
+    expect(previewMocks.setDrawingBlocked).toHaveBeenCalledWith(true);
+
+    view.rerender(<PreviewCanvas reconnecting={false} />);
+    expect(previewMocks.setDrawingBlocked).toHaveBeenLastCalledWith(false);
+    expect(previewMocks.start).toHaveBeenCalledOnce();
+    expect(previewMocks.stop).not.toHaveBeenCalled();
+
+    view.unmount();
+    await waitFor(() => expect(previewMocks.stop).toHaveBeenCalledOnce());
   });
 
   it("reports stop failure without updating UI after unmount", async () => {

@@ -50,7 +50,7 @@ fn parse_version(raw: &str) -> Result<(u16, u16), String> {
 )]
 pub struct Cli {
     /// URI de pareamento (`localcamera://connect?...`).
-    #[arg(long, conflicts_with_all = ["host", "token"])]
+    #[arg(long, conflicts_with_all = ["host", "token", "token_stdin"])]
     pub uri: Option<String>,
     /// Host do PC (use com `--token` ou com um estado já pareado).
     #[arg(long, conflicts_with = "uri")]
@@ -59,8 +59,11 @@ pub struct Cli {
     #[arg(long, default_value_t = 48650)]
     pub port: u16,
     /// Token de pareamento (32 hex).
-    #[arg(long)]
+    #[arg(long, conflicts_with = "token_stdin")]
     pub token: Option<String>,
+    /// Lê o token (32 hex) de stdin, sem expô-lo nos argumentos do processo.
+    #[arg(long, requires = "host", conflicts_with_all = ["uri", "token", "device_key"])]
+    pub token_stdin: bool,
     /// ID do dispositivo (padrão: do estado salvo ou um UUID novo).
     #[arg(long)]
     pub device_id: Option<String>,

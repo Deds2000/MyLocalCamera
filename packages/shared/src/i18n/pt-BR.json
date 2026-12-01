@@ -41,6 +41,7 @@
       "not_approved": "A conexão não foi aprovada no PC.",
       "revoked": "Este aparelho foi removido do PC. Pareie de novo com o QR code.",
       "busy": "O PC já está conectado a outro celular.",
+      "connection_lost": "O celular não reconectou. Verifique a conexão e tente de novo.",
       "version_mismatch": {
         "phone": "Atualize o app do celular (versão {{phone}}; o PC usa {{pc}}).",
         "pc": "Atualize o app do PC (versão {{pc}}; o celular usa {{phone}})."
@@ -120,12 +121,16 @@
       "pendingTitle": "Aguardando sua aprovação",
       "pendingAction": "Mostrar aviso",
       "reconnecting": "Reconectando… ({{stage}})",
+      "reconnectWaiting": "aguardando o celular",
+      "reconnectHandshake": "conectando ao celular",
       "stopWaiting": "Parar de esperar",
+      "pairAgain": "Parear de novo",
       "dropped": "{{count}} perdidos",
       "dualBack": "Traseira",
       "dualFront": "Frontal"
     },
     "toolbar": {
+      "aria": "Barra de ferramentas da prévia",
       "mirror": "Espelhar",
       "rotate": "Girar 90°",
       "switchCamera": "Alternar câmera",
@@ -134,7 +139,12 @@
       "exitFullscreen": "Sair da tela cheia",
       "mute": "Silenciar microfone",
       "unmute": "Ativar microfone",
-      "applying": "Aplicando…"
+      "applying": "Aplicando…",
+      "disabled": {
+        "camera": "Disponível na fase 6.",
+        "pip": "Disponível na fase 7.",
+        "mute": "Disponível na fase 8."
+      }
     },
     "titlebar": {
       "logoLocal": "Local",
@@ -169,6 +179,7 @@
       "fps": "Taxa de quadros",
       "bitrateAuto": "Bitrate automático",
       "bitrate": "Bitrate",
+      "latency": "Latência",
       "lowered": "Reduzido para {{value}} neste modo.",
       "image": "Imagem",
       "mirror": "Espelhar",

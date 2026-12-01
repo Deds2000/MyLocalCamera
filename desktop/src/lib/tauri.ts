@@ -66,6 +66,8 @@ export interface StatsEvent {
   lost: number;
 }
 
+export const DECODE_RECOVERED_EVENT = "session://decode-recovered";
+
 export interface PendingApprovalEvent {
   requestId: number;
   deviceId: string;

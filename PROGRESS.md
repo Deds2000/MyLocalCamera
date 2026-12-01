@@ -2,7 +2,7 @@
 
 > Legenda: `[ ]` a fazer · `[~]` em andamento · `[x]` pronta · `[!]` bloqueada. Executor: agente; testes de aparelho via IA + ADB.
 
-**Próxima tarefa:** **F3-T10 — regras de desempenho da UI** (stats ≤ 2 Hz, pausa ao minimizar/oculto com retomada < 200 ms), ativa desde o commit de F3-T09. F3-T07/IT-3.04 continua bloqueada e obrigatória no gate; sem nova GPU até causa concreta. F4 permanece bloqueada, sem início antes de concluir F3-GATE e avisar. Fase 2 **APROVADA COM DESVIOS**, sem reclassificar IDs. CI verde em `ab61fe2` no PR #1, ainda não integrada à `main`. **Atualizado:** 2026-11-17.
+**Próxima tarefa:** **F3-T14a2 — Painel lateral**. F3-T11 passou UT-3.20/3.24, FT-3.04 no Samsung e AT-3.07/3.14 no desktop, com [evidências](docs/tests/evidence/fase-3/F3-T11/README.md) e revisão Luna. LT-3.02 continua `INCOMPLETE` segundo os limites originais, com os desvios já aceitos pelo usuário; não repetir. F3-T07/GPU permanece bloqueada e obrigatória no F3-GATE.
 
 ## Política vigente de continuidade
 
@@ -60,7 +60,7 @@
 | [x] | F2-FIX-04 | Dez IDs classificados com fontes/destinos; nove PENDENTE e um N/A, sem aprovação indevida | F2-FIX-01 | `docs/tasks/fase-2/F2-FIX-04.md` |
 | [x] | F2-GATE-R | Relatório entregue; Fase 2 aprovada com desvios (7 parciais, 9 pendentes e RS-S aceitos) | FIX-02, FIX-03, FIX-04 | `docs/tasks/fase-2/F2-GATE-R.md` |
 | [x] | F3-T10 | Concluída com desvio formal do usuário: LT 10/10, retomada ≤407 ms, zero E/F; memória 62,879 MiB/h e FPS 28,169 seguem registrados fora dos limites originais | T09 | `docs/tasks/fase-3/F3-T10.md` |
-| [~] | F3-T11 | Estados do preview e toolbar | T10 | `docs/tasks/fase-3/F3-T11.md` |
+| [x] | F3-T11 | Estados, chips, toolbar, atalhos e composição local; UT-3.20/3.24, FT-3.04, AT-3.07/3.14 verdes | T10 | `docs/tasks/fase-3/F3-T11.md` |
 | [ ] | F3-T14a2 | Painel lateral | T04, T11, T14b | `docs/tasks/fase-3/F3-T14a2.md` |
 | [x] | F3-T12 | HealthBar — 5 indicadores, servidor dinâmico, popover e restart; FT-3.08 e testes direcionados verdes | T13, T14a, T02 | `docs/tasks/fase-3/F3-T12.md` |
 | [ ] | F3-T14c | Catálogo, capturas e axe | T14a2, T12, T05 | `docs/tasks/fase-3/F3-T14c.md` |

@@ -1,9 +1,12 @@
 use std::collections::HashMap;
 use std::time::Duration;
 
-use lc_protocol::{flags, json::StreamConfig};
+use lc_protocol::{
+    flags,
+    json::{Presentation, StreamConfig},
+};
 use lc_server::frames::{VideoFrame, VideoFrameSource, VideoSourceEvent};
-use tauri::{AppHandle, Manager, Runtime};
+use tauri::{AppHandle, Emitter, Manager, Runtime};
 
 use super::{DecodeEvent, DecodedFrame, H264Decoder};
 use crate::preview::{PreviewFrame, PreviewState};
@@ -19,6 +22,8 @@ pub(crate) enum DecodeAction {
         session_id: String,
         stream: u8,
         rotation_hint: u16,
+        user_rotation: u16,
+        mirror: bool,
         frame: DecodedFrame,
     },
     RequestKeyframe {
@@ -29,6 +34,7 @@ pub(crate) enum DecodeAction {
         session_id: String,
         stream: u8,
     },
+    Recovered,
     Error {
         session_id: String,
         stream: u8,
@@ -40,11 +46,13 @@ pub(crate) struct VideoDecoderSession {
     prefer_hw: bool,
     session_id: Option<String>,
     decoders: HashMap<u8, ConfiguredDecoder>,
+    presentation: Presentation,
 }
 
 struct ConfiguredDecoder {
     decoder: H264Decoder,
     rotation_hint: u16,
+    front: bool,
 }
 
 impl VideoDecoderSession {
@@ -53,6 +61,7 @@ impl VideoDecoderSession {
             prefer_hw,
             session_id: None,
             decoders: HashMap::new(),
+            presentation: Presentation::default(),
         }
     }
 
@@ -61,15 +70,33 @@ impl VideoDecoderSession {
             VideoSourceEvent::StreamConfig { session_id, config } => {
                 self.configure(session_id, config)
             }
+            VideoSourceEvent::Presentation {
+                session_id,
+                presentation,
+            } => {
+                self.select_session(&session_id);
+                if [presentation.rotation.front, presentation.rotation.back]
+                    .iter()
+                    .all(|angle| matches!(angle, 0 | 90 | 180 | 270))
+                {
+                    self.presentation = presentation;
+                }
+                Vec::new()
+            }
             VideoSourceEvent::Frame(frame) => self.decode(frame),
         }
     }
 
-    fn configure(&mut self, session_id: String, config: StreamConfig) -> Vec<DecodeAction> {
-        if self.session_id.as_deref() != Some(session_id.as_str()) {
+    fn select_session(&mut self, session_id: &str) {
+        if self.session_id.as_deref() != Some(session_id) {
             self.decoders.clear();
-            self.session_id = Some(session_id.clone());
+            self.presentation = Presentation::default();
+            self.session_id = Some(session_id.to_owned());
         }
+    }
+
+    fn configure(&mut self, session_id: String, config: StreamConfig) -> Vec<DecodeAction> {
+        self.select_session(&session_id);
         let stream = config.stream;
         let mut decoder = match H264Decoder::new(self.prefer_hw) {
             Ok(decoder) => decoder,
@@ -97,6 +124,7 @@ impl VideoDecoderSession {
             ConfiguredDecoder {
                 decoder,
                 rotation_hint: config.rotation_hint,
+                front: config.facing == "front",
             },
         );
         actions.push(DecodeAction::Configured { session_id, config });
@@ -107,7 +135,7 @@ impl VideoDecoderSession {
         if self.session_id.as_deref() != Some(frame.session_id.as_str()) {
             return Vec::new();
         }
-        let (result, events, rotation_hint) = {
+        let (result, events, rotation_hint, front) = {
             let Some(configured) = self.decoders.get_mut(&frame.stream) else {
                 return vec![DecodeAction::RequestKeyframe {
                     session_id: frame.session_id,
@@ -123,6 +151,7 @@ impl VideoDecoderSession {
                 result,
                 configured.decoder.take_events(),
                 configured.rotation_hint,
+                configured.front,
             )
         };
         let mut actions = Self::decoder_events(&frame.session_id, frame.stream, events);
@@ -131,6 +160,16 @@ impl VideoDecoderSession {
                 session_id: frame.session_id,
                 stream: frame.stream,
                 rotation_hint,
+                user_rotation: if front {
+                    self.presentation.rotation.front
+                } else {
+                    self.presentation.rotation.back
+                },
+                mirror: if front {
+                    self.presentation.mirror.front
+                } else {
+                    self.presentation.mirror.back
+                },
                 frame: decoded,
             }),
             Ok(None) => {}
@@ -155,6 +194,7 @@ impl VideoDecoderSession {
                     session_id: session_id.to_owned(),
                     stream,
                 },
+                DecodeEvent::Recovered => DecodeAction::Recovered,
             })
             .collect()
     }
@@ -203,6 +243,8 @@ fn dispatch_action<R: Runtime>(app: &AppHandle<R>, action: DecodeAction) {
             session_id,
             stream,
             rotation_hint,
+            user_rotation,
+            mirror,
             frame,
         } => {
             tracing::debug!(
@@ -218,6 +260,8 @@ fn dispatch_action<R: Runtime>(app: &AppHandle<R>, action: DecodeAction) {
                 session_id,
                 stream,
                 rotation_hint,
+                user_rotation,
+                mirror,
                 frame,
             });
         }
@@ -226,6 +270,9 @@ fn dispatch_action<R: Runtime>(app: &AppHandle<R>, action: DecodeAction) {
         }
         DecodeAction::SoftwareFallback { session_id, stream } => {
             tracing::warn!(%session_id, stream, "hardware decoder unavailable; using software");
+        }
+        DecodeAction::Recovered => {
+            let _ = app.emit("session://decode-recovered", ());
         }
         DecodeAction::Error {
             session_id,
