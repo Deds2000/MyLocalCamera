@@ -51,6 +51,8 @@ export class PreviewPlayer {
   private renderToken = 0;
   private busy = false;
   private paused = false;
+  private resumePending = false;
+  private commandRevision = 0;
   private stopped = true;
 
   constructor(
@@ -76,7 +78,9 @@ export class PreviewPlayer {
   }
 
   async pause(): Promise<void> {
-    if (this.stopped || this.paused) return;
+    if (this.stopped || (this.paused && !this.resumePending)) return;
+    this.commandRevision++;
+    this.resumePending = false;
     this.paused = true;
     this.renderToken++;
     this.clearQueue();
@@ -85,13 +89,28 @@ export class PreviewPlayer {
 
   async resume(): Promise<void> {
     if (this.stopped || !this.paused) return;
-    this.paused = false;
-    await enqueueTransportCommand(() => this.transport.resume());
+    if (this.resumePending) return;
+    const revision = ++this.commandRevision;
+    this.resumePending = true;
+    try {
+      await enqueueTransportCommand(() => this.transport.resume());
+      if (this.stopped || revision !== this.commandRevision) return;
+      this.paused = false;
+      this.scheduleDraw();
+    } finally {
+      if (revision === this.commandRevision) this.resumePending = false;
+    }
+  }
+
+  reportError(): void {
+    this.onError?.();
   }
 
   async stop(): Promise<void> {
     if (this.stopped) return;
     this.stopped = true;
+    this.commandRevision++;
+    this.resumePending = false;
     this.paused = false;
     this.renderToken++;
     this.clearQueue();
@@ -271,6 +290,10 @@ export function pauseActivePreview(): Promise<void> {
 
 export function resumeActivePreview(): Promise<void> {
   return activePlayer?.resume() ?? Promise.resolve();
+}
+
+export function reportActivePreviewError(): void {
+  activePlayer?.reportError();
 }
 
 export function createTauriPreviewTransport(): PreviewTransport {

@@ -22,18 +22,12 @@ export function PreviewCanvas() {
     };
     const player = new PreviewPlayer(canvas, createTauriPreviewTransport(), undefined, showError);
     setActivePreviewPlayer(player);
-    const syncVisibility = () => {
-      if (document.visibilityState === "hidden") {
-        void player.pause().catch(showError);
-      } else {
-        void player.resume().catch(showError);
-      }
-    };
-    document.addEventListener("visibilitychange", syncVisibility);
     void player
       .start()
       .then(() => {
-        if (document.visibilityState === "hidden") return player.pause();
+        if (document.visibilityState === "hidden") {
+          return player.pause();
+        }
       })
       .catch(showError);
 
@@ -48,9 +42,10 @@ export function PreviewCanvas() {
     return () => {
       mounted = false;
       window.clearInterval(metricsTimer);
-      document.removeEventListener("visibilitychange", syncVisibility);
       setActivePreviewPlayer(null);
-      void player.stop().catch(() => {});
+      void player.stop().catch(() => {
+        console.warn("PREVIEW_STOP_FAILED");
+      });
     };
   }, []);
 

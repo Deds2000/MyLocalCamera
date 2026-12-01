@@ -1,0 +1,226 @@
+{
+  "test": "F3-T10-AT-3.06",
+  "result": "PASS",
+  "failureCode": "NONE",
+  "cleanupFailureCode": null,
+  "startedUtc": "2026-11-18T04:17:24.8566255Z",
+  "finishedUtc": "2026-11-18T04:19:22.7976902Z",
+  "metrics": {
+    "releaseProcess": {
+      "pid": 37272,
+      "startUtc": "2026-11-18T04:17:33.3287352Z",
+      "path": "D:\\Repositorios\\MyLocalCamera\\target\\release\\desktop.exe"
+    },
+    "mockJobActiveCountAfterSpawn": 22,
+    "mockChildInOwnedJob": true,
+    "mockApprovalMode": "once",
+    "before": [
+      "STAGE cpu-before-start",
+      "STAGE cpu-before-complete samples=3",
+      {
+        "csv": "before.csv",
+        "samples": [
+          7.0,
+          6.9,
+          7.1
+        ]
+      }
+    ],
+    "uiTransition_minimize": {
+      "substage": "minimize-state-wait",
+      "patternObtained": true,
+      "stateBefore": "Normal",
+      "setReturned": true,
+      "stateAfter": "Normal",
+      "stateAtWaitEnd": "Minimized",
+      "waitDurationMs": 216,
+      "waitChecks": 2,
+      "exceptionType": null,
+      "exceptionHResult": null,
+      "exceptionHResultHex": null
+    },
+    "quiescent": {
+      "visibility": "visible",
+      "uniqueDrawCount": 528,
+      "lastReceivedId": 530,
+      "hiddenEvents": 0,
+      "visibleInterleaved": 0,
+      "stableDurationMs": 551,
+      "stable": true,
+      "timedOut": false,
+      "uiaState": "Minimized",
+      "durationMs": 568
+    },
+    "minimizedStart": {
+      "visibility": "visible",
+      "uniqueDrawCount": 528,
+      "lastReceivedId": 530,
+      "hiddenEvents": 0,
+      "visibleInterleaved": 0,
+      "stableDurationMs": 551,
+      "stable": true,
+      "timedOut": false,
+      "uiaState": "Minimized",
+      "durationMs": 568
+    },
+    "minimizedContinuity": {
+      "visibility": "visible",
+      "uniqueDrawCount": 528,
+      "lastReceivedId": 530,
+      "hiddenEvents": 0,
+      "visibleInterleaved": 0,
+      "uiaState": "Minimized",
+      "countersStable": true
+    },
+    "during": {
+      "csv": "during.csv",
+      "samples": [
+        2.3,
+        2.6,
+        2.0,
+        1.9,
+        1.5,
+        2.2,
+        1.8,
+        1.8,
+        1.9,
+        1.4,
+        1.6,
+        2.0,
+        1.6
+      ]
+    },
+    "minimizedEnd": {
+      "visibility": "visible",
+      "uniqueDrawCount": 528,
+      "lastReceivedId": 530,
+      "hiddenEvents": 0,
+      "visibleInterleaved": 0,
+      "uiaState": "Minimized",
+      "countersStable": true
+    },
+    "minimizedSampleElapsedSeconds": 66.2030889,
+    "uiTransition_restore": {
+      "substage": "restore-state-wait",
+      "patternObtained": true,
+      "stateBefore": "Minimized",
+      "setReturned": true,
+      "stateAfter": "Normal",
+      "stateAtWaitEnd": "Normal",
+      "waitDurationMs": 0,
+      "waitChecks": 1,
+      "exceptionType": null,
+      "exceptionHResult": null,
+      "exceptionHResultHex": null
+    },
+    "framesAfterResume": 34,
+    "resumeBoundary": 530,
+    "resumeLastReceived": 564,
+    "after": [
+      "STAGE cpu-after-start",
+      "STAGE cpu-after-complete samples=3",
+      {
+        "csv": "after.csv",
+        "samples": [
+          7.2,
+          6.3,
+          6.9
+        ]
+      }
+    ],
+    "resumeDrawDeltaMs": 81.60000002384186,
+    "cpuComparison": {
+      "minimizedAverage": 1.8923076923076925,
+      "afterAverage": 6.8,
+      "baselineAverage": 7.0,
+      "minimizedBelowBaseline": true
+    },
+    "screenshotGeometry": {
+      "devicePixelRatio": 1,
+      "clipDip": {
+        "y": 169.59375,
+        "height": 468.8125,
+        "width": 835.0,
+        "scale": 1,
+        "x": 25.0
+      },
+      "rect": {
+        "x": 25,
+        "y": 169.59375,
+        "width": 835,
+        "height": 468.8125
+      },
+      "cdpCssLayoutViewport": {
+        "pageX": 0,
+        "pageY": 0,
+        "clientWidth": 1265,
+        "clientHeight": 800
+      },
+      "visualViewportScale": 1,
+      "cssToDipZoom": 1.0,
+      "cdpCssContentSize": {
+        "x": 0,
+        "y": 0,
+        "width": 1265,
+        "height": 801
+      },
+      "cdpCssVisualViewport": {
+        "offsetX": 0,
+        "offsetY": 0,
+        "pageX": 0,
+        "pageY": 0,
+        "clientWidth": 1265,
+        "clientHeight": 800,
+        "scale": 1,
+        "zoom": 1
+      }
+    },
+    "screenshotDimensions": {
+      "width": 835,
+      "height": 469
+    },
+    "screenshotCaptured": true,
+    "runtimeStartup": {
+      "executablePath": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+      "diagnosticCode": null,
+      "stdoutDrainState": "pending",
+      "diagnosticReportValid": true,
+      "exitCode": null,
+      "stderrDrainState": "pending",
+      "startUtc": "2026-11-18T04:17:27.0697049Z",
+      "endUtc": "2026-11-18T04:19:22.6659936Z",
+      "diagnosticReportStatus": "valid",
+      "diagnosticReport": {
+        "pnpmResolved": true,
+        "phase": "pnpm-resolved",
+        "exceptionType": null,
+        "commandExitCode": null
+      },
+      "pid": 39692,
+      "rawStreamsCaptured": false
+    },
+    "streamTasks": {
+      "2656": {
+        "stdout": "complete",
+        "stderr": "complete"
+      },
+      "15932": {
+        "stdout": "complete",
+        "stderr": "complete"
+      },
+      "32684": {
+        "stdout": "complete",
+        "stderr": "complete"
+      },
+      "37132": {
+        "stdout": "complete",
+        "stderr": "complete"
+      },
+      "39692": {
+        "stdout": "complete",
+        "stderr": "complete"
+      }
+    }
+  },
+  "screenshot": "synthetic-preview.png"
+}

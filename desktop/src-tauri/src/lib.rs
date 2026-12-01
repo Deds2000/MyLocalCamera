@@ -1,6 +1,7 @@
 mod commands;
 pub mod compose;
 pub mod decode;
+mod error_counter;
 mod events_pump;
 pub mod health;
 pub mod preview;
@@ -16,6 +17,8 @@ use crate::window as window_state;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // Install before Tauri plugins/setup so process-wide tracing errors are observed.
+    error_counter::install();
     tauri::Builder::default()
         // Instância única: a 2ª execução foca a janela existente (F3-T01).
         // Registrado antes dos demais plugins, por convenção do plugin.
@@ -35,6 +38,7 @@ pub fn run() {
             commands::list_trusted,
             commands::revoke_trusted,
             commands::get_health,
+            commands::get_error_instrumentation,
             commands::restart_server,
             preview::start_preview,
             preview::pause_preview,

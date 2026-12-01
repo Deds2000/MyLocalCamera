@@ -20,7 +20,21 @@ export function useTauriEvents(
           store.getState().applyConnectionEvent(event);
           store.getState().confirmTrustFromConnection(event);
         }),
-        () => client.onStats((event) => store.getState().applyStatsEvent(event)),
+        () => client.onStats((event) => {
+          store.getState().applyStatsEvent(event);
+          if (import.meta.env.DEV) {
+            const sink = (window as Window & {
+              __F3T10StatsEvent?: (timestampMs: number) => void;
+            }).__F3T10StatsEvent;
+            if (typeof sink === "function") {
+              try {
+                sink(performance.now());
+              } catch {
+                // Optional development instrumentation must not affect stats handling.
+              }
+            }
+          }
+        }),
         () => client.onPendingApproval((event) => store.getState().applyPendingApproval(event)),
         () => client.listen<CameraStateEvent>("session://state", (event) => store.getState().applyCameraState(event)),
       ];

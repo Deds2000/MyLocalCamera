@@ -164,6 +164,11 @@ pub(crate) fn get_health(state: State<'_, AppState>) -> Result<HealthInfo, Comma
 }
 
 #[tauri::command]
+pub(crate) fn get_error_instrumentation() -> crate::error_counter::ErrorInstrumentation {
+    crate::error_counter::snapshot()
+}
+
+#[tauri::command]
 pub(crate) async fn restart_server(
     app: AppHandle,
     state: State<'_, AppState>,

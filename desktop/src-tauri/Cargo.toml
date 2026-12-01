@@ -27,6 +27,8 @@ lc-server = { path = "../../crates/lc-server" }
 lc-protocol = { path = "../../crates/lc-protocol" }
 if-addrs = "0.15.0"
 tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", default-features = false, features = ["registry"] }
+tracing-log = "0.2"
 tokio = { version = "1.54.1", features = ["sync", "time"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -43,6 +45,7 @@ windows = { version = "0.62.2", features = [
 ] }
 
 [dev-dependencies]
+log = "0.4"
 bytes = "1.12.1"
 lc-testkit = { path = "../../crates/lc-testkit" }
 mock-sender = { path = "../../tools/mock-sender" }

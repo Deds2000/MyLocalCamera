@@ -924,6 +924,7 @@ dependencies = [
  "lc-protocol",
  "lc-server",
  "lc-testkit",
+ "log",
  "mock-sender",
  "serde",
  "serde_json",
@@ -935,6 +936,8 @@ dependencies = [
  "tempfile",
  "tokio",
  "tracing",
+ "tracing-log",
+ "tracing-subscriber",
  "windows",
 ]
 

@@ -4,6 +4,7 @@ import { panelWidth } from "./layout";
 import { ConnectionTab } from "@/features/connection/ConnectionTab";
 import { PreviewArea } from "@/features/preview/PreviewArea";
 import { HealthBar } from "@/features/health/HealthBar";
+import { useVisibility } from "@/hooks/useVisibility";
 
 /** Grade do app (F3-T01): titlebar 40 px · (preview + painel) · rodapé 32 px. */
 
@@ -20,6 +21,7 @@ function useWindowWidth(): number {
 }
 
 export default function Shell() {
+  useVisibility();
   const width = useWindowWidth();
 
   return (

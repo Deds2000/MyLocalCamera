@@ -1,0 +1,965 @@
+{
+  "test": "F3-T10-LT-3.02",
+  "result": "INCOMPLETE",
+  "failureCode": "ROOT_MEMORY_GROWTH_RATE_EXCEEDED",
+  "cleanupFailureCode": null,
+  "startedUtc": "2026-12-01T03:31:57.6664912Z",
+  "finishedUtc": "2026-12-01T03:45:28.0783025Z",
+  "metrics": {
+    "scenario": "Cycles",
+    "expectedCycles": 10,
+    "slotSeconds": 72.0,
+    "measurementSeconds": 720,
+    "cycles": [
+      {
+        "cycle": 1,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 549,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "latencyMs": 78.79999999701977,
+        "restoreState": "Normal",
+        "firstFreshFrameId": 63,
+        "resumeTiming": {
+          "cycle": 1,
+          "boundaryCdpRoundTripMs": 3.3436,
+          "restoreRequestMs": 0.041,
+          "restoreAndUiaWaitMs": 0.2608,
+          "firstReceiveAfterBoundaryMs": 77.0,
+          "firstDrawAfterBoundaryMs": 78.79999999701977
+        },
+        "postBoundaryDistinctIds": 2,
+        "boundary": 62,
+        "minimizeState": "Minimized"
+      },
+      {
+        "cycle": 2,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 562,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "latencyMs": 406.79999999701977,
+        "restoreState": "Normal",
+        "firstFreshFrameId": 1997,
+        "resumeTiming": {
+          "cycle": 2,
+          "boundaryCdpRoundTripMs": 2.5268,
+          "restoreRequestMs": 0.0328,
+          "restoreAndUiaWaitMs": 0.23,
+          "firstReceiveAfterBoundaryMs": 405.09999999403954,
+          "firstDrawAfterBoundaryMs": 406.79999999701977
+        },
+        "postBoundaryDistinctIds": 2,
+        "boundary": 1996,
+        "minimizeState": "Minimized"
+      },
+      {
+        "cycle": 3,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 552,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "latencyMs": 63.20000000298023,
+        "restoreState": "Normal",
+        "firstFreshFrameId": 4015,
+        "resumeTiming": {
+          "cycle": 3,
+          "boundaryCdpRoundTripMs": 2.0915,
+          "restoreRequestMs": 0.0329,
+          "restoreAndUiaWaitMs": 0.1993,
+          "firstReceiveAfterBoundaryMs": 61.400000005960464,
+          "firstDrawAfterBoundaryMs": 63.20000000298023
+        },
+        "postBoundaryDistinctIds": 2,
+        "boundary": 4014,
+        "minimizeState": "Minimized"
+      },
+      {
+        "cycle": 4,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 548,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "latencyMs": 70.1000000089407,
+        "restoreState": "Normal",
+        "firstFreshFrameId": 5932,
+        "resumeTiming": {
+          "cycle": 4,
+          "boundaryCdpRoundTripMs": 2.5495,
+          "restoreRequestMs": 0.0575,
+          "restoreAndUiaWaitMs": 0.296,
+          "firstReceiveAfterBoundaryMs": 68.29999999701977,
+          "firstDrawAfterBoundaryMs": 70.1000000089407
+        },
+        "postBoundaryDistinctIds": 2,
+        "boundary": 5931,
+        "minimizeState": "Minimized"
+      },
+      {
+        "cycle": 5,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 543,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "latencyMs": 58.30000001192093,
+        "restoreState": "Normal",
+        "firstFreshFrameId": 7964,
+        "resumeTiming": {
+          "cycle": 5,
+          "boundaryCdpRoundTripMs": 3.5634,
+          "restoreRequestMs": 0.032,
+          "restoreAndUiaWaitMs": 0.2389,
+          "firstReceiveAfterBoundaryMs": 56.6000000089407,
+          "firstDrawAfterBoundaryMs": 58.30000001192093
+        },
+        "postBoundaryDistinctIds": 2,
+        "boundary": 7963,
+        "minimizeState": "Minimized"
+      },
+      {
+        "cycle": 6,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 538,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "latencyMs": 64.90000000596046,
+        "restoreState": "Normal",
+        "firstFreshFrameId": 9907,
+        "resumeTiming": {
+          "cycle": 6,
+          "boundaryCdpRoundTripMs": 2.4806,
+          "restoreRequestMs": 0.0301,
+          "restoreAndUiaWaitMs": 0.2815,
+          "firstReceiveAfterBoundaryMs": 63.20000000298023,
+          "firstDrawAfterBoundaryMs": 64.90000000596046
+        },
+        "postBoundaryDistinctIds": 2,
+        "boundary": 9906,
+        "minimizeState": "Minimized"
+      },
+      {
+        "cycle": 7,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 552,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "latencyMs": 43.599999994039536,
+        "restoreState": "Normal",
+        "firstFreshFrameId": 11974,
+        "resumeTiming": {
+          "cycle": 7,
+          "boundaryCdpRoundTripMs": 2.6691,
+          "restoreRequestMs": 0.0327,
+          "restoreAndUiaWaitMs": 0.1968,
+          "firstReceiveAfterBoundaryMs": 41.79999999701977,
+          "firstDrawAfterBoundaryMs": 43.599999994039536
+        },
+        "postBoundaryDistinctIds": 2,
+        "boundary": 11973,
+        "minimizeState": "Minimized"
+      },
+      {
+        "cycle": 8,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 536,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "latencyMs": 68.29999999701977,
+        "restoreState": "Normal",
+        "firstFreshFrameId": 13935,
+        "resumeTiming": {
+          "cycle": 8,
+          "boundaryCdpRoundTripMs": 2.0973,
+          "restoreRequestMs": 0.0324,
+          "restoreAndUiaWaitMs": 0.1822,
+          "firstReceiveAfterBoundaryMs": 66.3999999910593,
+          "firstDrawAfterBoundaryMs": 68.29999999701977
+        },
+        "postBoundaryDistinctIds": 2,
+        "boundary": 13934,
+        "minimizeState": "Minimized"
+      },
+      {
+        "cycle": 9,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 536,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "latencyMs": 73.40000000596046,
+        "restoreState": "Normal",
+        "firstFreshFrameId": 16049,
+        "resumeTiming": {
+          "cycle": 9,
+          "boundaryCdpRoundTripMs": 3.0106,
+          "restoreRequestMs": 0.0347,
+          "restoreAndUiaWaitMs": 0.2112,
+          "firstReceiveAfterBoundaryMs": 71.5,
+          "firstDrawAfterBoundaryMs": 73.40000000596046
+        },
+        "postBoundaryDistinctIds": 1,
+        "boundary": 16048,
+        "minimizeState": "Minimized"
+      },
+      {
+        "cycle": 10,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 544,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "latencyMs": 61.20000000298023,
+        "restoreState": "Normal",
+        "firstFreshFrameId": 17997,
+        "resumeTiming": {
+          "cycle": 10,
+          "boundaryCdpRoundTripMs": 2.3161,
+          "restoreRequestMs": 0.0326,
+          "restoreAndUiaWaitMs": 0.1911,
+          "firstReceiveAfterBoundaryMs": 59.29999999701977,
+          "firstDrawAfterBoundaryMs": 61.20000000298023
+        },
+        "postBoundaryDistinctIds": 2,
+        "boundary": 17996,
+        "minimizeState": "Minimized"
+      }
+    ],
+    "checkpoints": [
+      {
+        "workingSetBytes": 130187264,
+        "handles": 557,
+        "csvHandles": 557,
+        "elapsedSeconds": 1.0986958,
+        "cycle": 1,
+        "privateBytes": 105492480,
+        "csvWorkingSetMb": 124.15625
+      },
+      {
+        "workingSetBytes": 127660032,
+        "handles": 555,
+        "csvHandles": 555,
+        "elapsedSeconds": 73.3740965,
+        "cycle": 2,
+        "privateBytes": 106790912,
+        "csvWorkingSetMb": 121.74609375
+      },
+      {
+        "workingSetBytes": 129331200,
+        "handles": 555,
+        "csvHandles": 555,
+        "elapsedSeconds": 145.102579,
+        "cycle": 3,
+        "privateBytes": 111185920,
+        "csvWorkingSetMb": 123.33984375
+      },
+      {
+        "workingSetBytes": 134279168,
+        "handles": 555,
+        "csvHandles": 555,
+        "elapsedSeconds": 217.1343998,
+        "cycle": 4,
+        "privateBytes": 107388928,
+        "csvWorkingSetMb": 128.05859375
+      },
+      {
+        "workingSetBytes": 134934528,
+        "handles": 555,
+        "csvHandles": 555,
+        "elapsedSeconds": 289.0255552,
+        "cycle": 5,
+        "privateBytes": 107921408,
+        "csvWorkingSetMb": 128.68359375
+      },
+      {
+        "workingSetBytes": 132907008,
+        "handles": 561,
+        "csvHandles": 561,
+        "elapsedSeconds": 361.0747859,
+        "cycle": 6,
+        "privateBytes": 107962368,
+        "csvWorkingSetMb": 126.75
+      },
+      {
+        "workingSetBytes": 133173248,
+        "handles": 561,
+        "csvHandles": 561,
+        "elapsedSeconds": 433.0415031,
+        "cycle": 7,
+        "privateBytes": 108810240,
+        "csvWorkingSetMb": 127.00390625
+      },
+      {
+        "workingSetBytes": 129458176,
+        "handles": 555,
+        "csvHandles": 555,
+        "elapsedSeconds": 505.0034684,
+        "cycle": 8,
+        "privateBytes": 108130304,
+        "csvWorkingSetMb": 123.4609375
+      },
+      {
+        "workingSetBytes": 132460544,
+        "handles": 556,
+        "csvHandles": 556,
+        "elapsedSeconds": 577.0721932,
+        "cycle": 9,
+        "privateBytes": 105164800,
+        "csvWorkingSetMb": 126.32421875
+      },
+      {
+        "workingSetBytes": 135725056,
+        "handles": 558,
+        "csvHandles": 558,
+        "elapsedSeconds": 649.0836945,
+        "cycle": 10,
+        "privateBytes": 108625920,
+        "csvWorkingSetMb": 129.4375
+      }
+    ],
+    "streamTasks": [
+      {
+        "stdout": "RanToCompletion",
+        "stderr": "RanToCompletion"
+      },
+      {
+        "stdout": "RanToCompletion",
+        "stderr": "RanToCompletion"
+      },
+      {
+        "stdout": "RanToCompletion",
+        "stderr": "RanToCompletion"
+      }
+    ],
+    "temperatureSamples": [
+      {
+        "elapsedSeconds": 0.2017396,
+        "utc": "2026-12-01T03:32:24.1666864Z",
+        "batteryTemperatureC": 34.4,
+        "healthCode": 2,
+        "desktopReceivedFrameId": 60,
+        "desktopUniqueDrawCount": 60,
+        "receivedFrameIdDelta": 60,
+        "uniqueDrawCountDelta": 60,
+        "elapsedGapSeconds": 0.0,
+        "streamTestAlive": true,
+        "trackedPreviewCallbacks": 7,
+        "serverStatsCount": 6,
+        "serverFpsSum": 171.58331199999998,
+        "serverDroppedFrames": 0
+      },
+      {
+        "elapsedSeconds": 60.4118539,
+        "utc": "2026-12-01T03:33:24.3769546Z",
+        "batteryTemperatureC": 35.7,
+        "healthCode": 2,
+        "desktopReceivedFrameId": 1700,
+        "desktopUniqueDrawCount": 1699,
+        "receivedFrameIdDelta": 1640,
+        "uniqueDrawCountDelta": 1639,
+        "elapsedGapSeconds": 60.210114299999994,
+        "streamTestAlive": true,
+        "trackedPreviewCallbacks": 7,
+        "serverStatsCount": 126,
+        "serverFpsSum": 3769.1628160000014,
+        "serverDroppedFrames": 0
+      },
+      {
+        "elapsedSeconds": 120.5248589,
+        "utc": "2026-12-01T03:34:24.4895636Z",
+        "batteryTemperatureC": 36.4,
+        "healthCode": 2,
+        "desktopReceivedFrameId": 3339,
+        "desktopUniqueDrawCount": 3338,
+        "receivedFrameIdDelta": 1639,
+        "uniqueDrawCountDelta": 1639,
+        "elapsedGapSeconds": 60.113005,
+        "streamTestAlive": true,
+        "trackedPreviewCallbacks": 7,
+        "serverStatsCount": 245,
+        "serverFpsSum": 7340.676614000004,
+        "serverDroppedFrames": 0
+      },
+      {
+        "elapsedSeconds": 180.6479641,
+        "utc": "2026-12-01T03:35:24.6125489Z",
+        "batteryTemperatureC": 37.1,
+        "healthCode": 2,
+        "desktopReceivedFrameId": 4976,
+        "desktopUniqueDrawCount": 4974,
+        "receivedFrameIdDelta": 1637,
+        "uniqueDrawCountDelta": 1636,
+        "elapsedGapSeconds": 60.1231052,
+        "streamTestAlive": true,
+        "trackedPreviewCallbacks": 7,
+        "serverStatsCount": 364,
+        "serverFpsSum": 10907.175614000005,
+        "serverDroppedFrames": 0
+      },
+      {
+        "elapsedSeconds": 240.7772836,
+        "utc": "2026-12-01T03:36:24.7417463Z",
+        "batteryTemperatureC": 37.7,
+        "healthCode": 2,
+        "desktopReceivedFrameId": 6639,
+        "desktopUniqueDrawCount": 6637,
+        "receivedFrameIdDelta": 1663,
+        "uniqueDrawCountDelta": 1663,
+        "elapsedGapSeconds": 60.12931950000001,
+        "streamTestAlive": true,
+        "trackedPreviewCallbacks": 7,
+        "serverStatsCount": 484,
+        "serverFpsSum": 14503.155083,
+        "serverDroppedFrames": 0
+      },
+      {
+        "elapsedSeconds": 300.9362026,
+        "utc": "2026-12-01T03:37:24.9005445Z",
+        "batteryTemperatureC": 38.2,
+        "healthCode": 2,
+        "desktopReceivedFrameId": 8323,
+        "desktopUniqueDrawCount": 8321,
+        "receivedFrameIdDelta": 1684,
+        "uniqueDrawCountDelta": 1684,
+        "elapsedGapSeconds": 60.158919,
+        "streamTestAlive": true,
+        "trackedPreviewCallbacks": 7,
+        "serverStatsCount": 604,
+        "serverFpsSum": 18102.348246999998,
+        "serverDroppedFrames": 0
+      },
+      {
+        "elapsedSeconds": 361.1884671,
+        "utc": "2026-12-01T03:38:25.1526905Z",
+        "batteryTemperatureC": 38.7,
+        "healthCode": 2,
+        "desktopReceivedFrameId": 9914,
+        "desktopUniqueDrawCount": 9911,
+        "receivedFrameIdDelta": 1591,
+        "uniqueDrawCountDelta": 1590,
+        "elapsedGapSeconds": 60.252264500000024,
+        "streamTestAlive": true,
+        "trackedPreviewCallbacks": 7,
+        "serverStatsCount": 724,
+        "serverFpsSum": 21701.318786,
+        "serverDroppedFrames": 0
+      },
+      {
+        "elapsedSeconds": 421.3507055,
+        "utc": "2026-12-01T03:39:25.3148082Z",
+        "batteryTemperatureC": 39.2,
+        "healthCode": 2,
+        "desktopReceivedFrameId": 11676,
+        "desktopUniqueDrawCount": 11673,
+        "receivedFrameIdDelta": 1762,
+        "uniqueDrawCountDelta": 1762,
+        "elapsedGapSeconds": 60.16223839999998,
+        "streamTestAlive": true,
+        "trackedPreviewCallbacks": 7,
+        "serverStatsCount": 844,
+        "serverFpsSum": 25300.38505700002,
+        "serverDroppedFrames": 0
+      },
+      {
+        "elapsedSeconds": 481.4977977,
+        "utc": "2026-12-01T03:40:25.4617797Z",
+        "batteryTemperatureC": 39.6,
+        "healthCode": 2,
+        "desktopReceivedFrameId": 13301,
+        "desktopUniqueDrawCount": 13297,
+        "receivedFrameIdDelta": 1625,
+        "uniqueDrawCountDelta": 1624,
+        "elapsedGapSeconds": 60.147092199999975,
+        "streamTestAlive": true,
+        "trackedPreviewCallbacks": 7,
+        "serverStatsCount": 964,
+        "serverFpsSum": 28900.103669000033,
+        "serverDroppedFrames": 0
+      },
+      {
+        "elapsedSeconds": 541.6423049,
+        "utc": "2026-12-01T03:41:25.6061675Z",
+        "batteryTemperatureC": 40.0,
+        "healthCode": 2,
+        "desktopReceivedFrameId": 15028,
+        "desktopUniqueDrawCount": 15024,
+        "receivedFrameIdDelta": 1727,
+        "uniqueDrawCountDelta": 1727,
+        "elapsedGapSeconds": 60.14450720000002,
+        "streamTestAlive": true,
+        "trackedPreviewCallbacks": 7,
+        "serverStatsCount": 1084,
+        "serverFpsSum": 32497.29793900004,
+        "serverDroppedFrames": 0
+      },
+      {
+        "elapsedSeconds": 601.8077965,
+        "utc": "2026-12-01T03:42:25.7715392Z",
+        "batteryTemperatureC": 40.4,
+        "healthCode": 2,
+        "desktopReceivedFrameId": 16746,
+        "desktopUniqueDrawCount": 16742,
+        "receivedFrameIdDelta": 1718,
+        "uniqueDrawCountDelta": 1718,
+        "elapsedGapSeconds": 60.165491599999996,
+        "streamTestAlive": true,
+        "trackedPreviewCallbacks": 9,
+        "serverStatsCount": 1204,
+        "serverFpsSum": 36096.051794000035,
+        "serverDroppedFrames": 0
+      },
+      {
+        "elapsedSeconds": 661.9926596,
+        "utc": "2026-12-01T03:43:25.9562813Z",
+        "batteryTemperatureC": 40.8,
+        "healthCode": 2,
+        "desktopReceivedFrameId": 18386,
+        "desktopUniqueDrawCount": 18381,
+        "receivedFrameIdDelta": 1640,
+        "uniqueDrawCountDelta": 1639,
+        "elapsedGapSeconds": 60.18486310000003,
+        "streamTestAlive": true,
+        "trackedPreviewCallbacks": 7,
+        "serverStatsCount": 1324,
+        "serverFpsSum": 39697.34384100003,
+        "serverDroppedFrames": 0
+      },
+      {
+        "elapsedSeconds": 720.3414179,
+        "utc": "2026-12-01T03:44:24.3049225Z",
+        "batteryTemperatureC": 41.0,
+        "healthCode": 2,
+        "desktopReceivedFrameId": 20118,
+        "desktopUniqueDrawCount": 20114,
+        "receivedFrameIdDelta": 1732,
+        "uniqueDrawCountDelta": 1733,
+        "elapsedGapSeconds": 58.348758299999986,
+        "streamTestAlive": true,
+        "trackedPreviewCallbacks": 7,
+        "serverStatsCount": 1440,
+        "serverFpsSum": 43176.197731000015,
+        "serverDroppedFrames": 0
+      },
+      {
+        "elapsedSeconds": 780.7802986,
+        "utc": "2026-12-01T03:45:24.7436805Z",
+        "batteryTemperatureC": 41.4,
+        "healthCode": 2,
+        "desktopReceivedFrameId": 21913,
+        "desktopUniqueDrawCount": 21909,
+        "receivedFrameIdDelta": 1795,
+        "uniqueDrawCountDelta": 1795,
+        "elapsedGapSeconds": 60.43888070000003,
+        "streamTestAlive": true,
+        "trackedPreviewCallbacks": 7,
+        "serverStatsCount": 1560,
+        "serverFpsSum": 46778.366486,
+        "serverDroppedFrames": 0
+      }
+    ],
+    "hardTimeoutSeconds": 840,
+    "rootIdentityValidation": "PID/path/StartTime at every cycle, checkpoints, and final; sampler pinned to root PID/path/StartTime",
+    "previewResumeLimitMs": 2000,
+    "androidPreflight": {
+      "packagesInstalled": true,
+      "deviceConnected": true,
+      "localArtifactsInstalled": true,
+      "preexistingProcesses": false,
+      "networkAddressCount": 1
+    },
+    "phonePairing": {
+      "desktopTcpObserved": true,
+      "approvalDialogObserved": true,
+      "approvalInvoked": true,
+      "brokerRequestServed": true,
+      "mediaTransport": "Wifi",
+      "holdStreamingMilliseconds": 780000,
+      "testMethod": "DeepLinkDispatchTest.actionView_deliversAndRedactsPairingData",
+      "adbTransport": "Usb",
+      "routeVerified": true
+    },
+    "rootBaseline": {
+      "workingSetBytes": 131977216.0,
+      "handles": 558,
+      "privateBytes": 108421120
+    },
+    "baselineElapsedSeconds": 0,
+    "samplerStartUtc": "2026-12-01T03:32:23.9652464Z",
+    "errorCounter": {
+      "newErrorEvents": 0,
+      "frontendFinal": {
+        "status": "active",
+        "consoleErrorCount": 0,
+        "windowErrorCount": 0,
+        "unhandledRejectionCount": 0
+      },
+      "baselineErrorEvents": 0,
+      "finalErrorEvents": 0,
+      "observations": [
+        {
+          "checkpoint": "baseline",
+          "elapsedSeconds": 0.0313151,
+          "frontend": {
+            "status": "active",
+            "consoleErrorCount": 0,
+            "windowErrorCount": 0,
+            "unhandledRejectionCount": 0
+          },
+          "errorEvents": 0
+        },
+        {
+          "checkpoint": "cycle-1",
+          "elapsedSeconds": 1.1083903,
+          "frontend": {
+            "status": "active",
+            "consoleErrorCount": 0,
+            "windowErrorCount": 0,
+            "unhandledRejectionCount": 0
+          },
+          "errorEvents": 0
+        },
+        {
+          "checkpoint": "cycle-2",
+          "elapsedSeconds": 73.3824854,
+          "frontend": {
+            "status": "active",
+            "consoleErrorCount": 0,
+            "windowErrorCount": 0,
+            "unhandledRejectionCount": 0
+          },
+          "errorEvents": 0
+        },
+        {
+          "checkpoint": "cycle-3",
+          "elapsedSeconds": 145.1128617,
+          "frontend": {
+            "status": "active",
+            "consoleErrorCount": 0,
+            "windowErrorCount": 0,
+            "unhandledRejectionCount": 0
+          },
+          "errorEvents": 0
+        },
+        {
+          "checkpoint": "cycle-4",
+          "elapsedSeconds": 217.1437881,
+          "frontend": {
+            "status": "active",
+            "consoleErrorCount": 0,
+            "windowErrorCount": 0,
+            "unhandledRejectionCount": 0
+          },
+          "errorEvents": 0
+        },
+        {
+          "checkpoint": "cycle-5",
+          "elapsedSeconds": 289.0339221,
+          "frontend": {
+            "status": "active",
+            "consoleErrorCount": 0,
+            "windowErrorCount": 0,
+            "unhandledRejectionCount": 0
+          },
+          "errorEvents": 0
+        },
+        {
+          "checkpoint": "cycle-6",
+          "elapsedSeconds": 361.0837932,
+          "frontend": {
+            "status": "active",
+            "consoleErrorCount": 0,
+            "windowErrorCount": 0,
+            "unhandledRejectionCount": 0
+          },
+          "errorEvents": 0
+        },
+        {
+          "checkpoint": "cycle-7",
+          "elapsedSeconds": 433.0504405,
+          "frontend": {
+            "status": "active",
+            "consoleErrorCount": 0,
+            "windowErrorCount": 0,
+            "unhandledRejectionCount": 0
+          },
+          "errorEvents": 0
+        },
+        {
+          "checkpoint": "cycle-8",
+          "elapsedSeconds": 505.0132923,
+          "frontend": {
+            "status": "active",
+            "consoleErrorCount": 0,
+            "windowErrorCount": 0,
+            "unhandledRejectionCount": 0
+          },
+          "errorEvents": 0
+        },
+        {
+          "checkpoint": "cycle-9",
+          "elapsedSeconds": 577.0819661,
+          "frontend": {
+            "status": "active",
+            "consoleErrorCount": 0,
+            "windowErrorCount": 0,
+            "unhandledRejectionCount": 0
+          },
+          "errorEvents": 0
+        },
+        {
+          "checkpoint": "cycle-10",
+          "elapsedSeconds": 649.092001,
+          "frontend": {
+            "status": "active",
+            "consoleErrorCount": 0,
+            "windowErrorCount": 0,
+            "unhandledRejectionCount": 0
+          },
+          "errorEvents": 0
+        },
+        {
+          "checkpoint": "final",
+          "elapsedSeconds": 783.6128662,
+          "frontend": {
+            "status": "active",
+            "consoleErrorCount": 0,
+            "windowErrorCount": 0,
+            "unhandledRejectionCount": 0
+          },
+          "errorEvents": 0
+        }
+      ],
+      "status": "active",
+      "frontendBaseline": {
+        "status": "active",
+        "consoleErrorCount": 0,
+        "windowErrorCount": 0,
+        "unhandledRejectionCount": 0
+      }
+    },
+    "fpsSegments": [
+      {
+        "fps": 27.19353435717386,
+        "uniqueFrames": 1932.0,
+        "fromCycle": 1,
+        "toCycle": 2,
+        "activeSeconds": 71.04629999999702
+      },
+      {
+        "fps": 28.45452146016091,
+        "uniqueFrames": 2016.0,
+        "fromCycle": 2,
+        "toCycle": 3,
+        "activeSeconds": 70.84989999999105
+      },
+      {
+        "fps": 26.909763717092627,
+        "uniqueFrames": 1914.0,
+        "fromCycle": 3,
+        "toCycle": 4,
+        "activeSeconds": 71.12659999999404
+      },
+      {
+        "fps": 28.582813421818134,
+        "uniqueFrames": 2030.0,
+        "fromCycle": 4,
+        "toCycle": 5,
+        "activeSeconds": 71.02169999998807
+      },
+      {
+        "fps": 27.23127200516037,
+        "uniqueFrames": 1939.0,
+        "fromCycle": 5,
+        "toCycle": 6,
+        "activeSeconds": 71.20489999999106
+      },
+      {
+        "fps": 29.043506159075868,
+        "uniqueFrames": 2064.0,
+        "fromCycle": 6,
+        "toCycle": 7,
+        "activeSeconds": 71.06580000001192
+      },
+      {
+        "fps": 27.548170627098205,
+        "uniqueFrames": 1959.0,
+        "fromCycle": 7,
+        "toCycle": 8,
+        "activeSeconds": 71.11179999999702
+      },
+      {
+        "fps": 29.65746470804075,
+        "uniqueFrames": 2112.0,
+        "fromCycle": 8,
+        "toCycle": 9,
+        "activeSeconds": 71.21309999999404
+      },
+      {
+        "fps": 27.365783208433026,
+        "uniqueFrames": 1946.0,
+        "fromCycle": 9,
+        "toCycle": 10,
+        "activeSeconds": 71.11070000000298
+      },
+      {
+        "fps": 29.705109784029037,
+        "uniqueFrames": 2117.0,
+        "fromCycle": 10,
+        "toCycle": "final",
+        "activeSeconds": 71.26719999998808
+      }
+    ],
+    "uiTransition_minimize": {
+      "substage": "minimize-state-wait",
+      "patternObtained": false,
+      "stateBefore": "Other",
+      "setReturned": true,
+      "stateAfter": "Other",
+      "stateAtWaitEnd": "Minimized",
+      "waitDurationMs": 200,
+      "waitChecks": 2,
+      "exceptionType": null,
+      "exceptionHResult": null,
+      "exceptionHResultHex": null,
+      "requestDurationMs": 0.0363
+    },
+    "quiescent": {
+      "visibility": "visible",
+      "uniqueDrawCount": 17992,
+      "lastReceivedId": 17996,
+      "hiddenEvents": 0,
+      "visibleInterleaved": 0,
+      "stableDurationMs": 544,
+      "stable": true,
+      "timedOut": false,
+      "uiaState": "Minimized",
+      "durationMs": 547
+    },
+    "lastResume": {
+      "cycle": 10,
+      "boundaryCdpRoundTripMs": 2.3161,
+      "restoreRequestMs": 0.0326,
+      "restoreAndUiaWaitMs": 0.1911,
+      "firstReceiveAfterBoundaryMs": 59.29999999701977,
+      "firstDrawAfterBoundaryMs": 61.20000000298023
+    },
+    "uiTransition_restore": {
+      "substage": "restore-state-wait",
+      "patternObtained": false,
+      "stateBefore": "Other",
+      "setReturned": true,
+      "stateAfter": "Other",
+      "stateAtWaitEnd": "Normal",
+      "waitDurationMs": 0,
+      "waitChecks": 1,
+      "exceptionType": null,
+      "exceptionHResult": null,
+      "exceptionHResultHex": null,
+      "requestDurationMs": 0.0326
+    },
+    "completedCycleCount": 10,
+    "fpsActiveAverage": 28.169469689939294,
+    "fpsTotalUniqueFrames": 20029.0,
+    "fpsTotalActiveSeconds": 711.0179999999554,
+    "final": {
+      "elapsedSeconds": 720.353072,
+      "workingSetBytes": 145170432,
+      "privateBytes": 117964800,
+      "handles": 555
+    },
+    "rootWorkingSetGrowthMbPerHour": 62.87924931738178,
+    "rootMaxHandleVariancePercent": 0.5376344086021506,
+    "samplerExitUtc": "2026-12-01T03:44:25.1471513Z",
+    "samplerExitCode": 1,
+    "runtimeStartup": {
+      "rawStreamsCaptured": false,
+      "diagnosticReportStatus": "valid",
+      "stdoutDrainState": "pending",
+      "diagnosticCode": null,
+      "diagnosticReportValid": true,
+      "endUtc": "2026-12-01T03:44:27.1657155Z",
+      "stderrDrainState": "pending",
+      "diagnosticReport": {
+        "exceptionType": null,
+        "commandExitCode": null,
+        "pnpmResolved": true,
+        "phase": "pnpm-resolved"
+      },
+      "exitCode": null
+    },
+    "androidLogMonitor": {
+      "monitorHealthy": true,
+      "cleanupAck": true,
+      "firstErrorCategory": "",
+      "wrapperAck": true,
+      "markerSeen": true,
+      "lossModel": "bounded observed Logcat stream; no lossless guarantee",
+      "errorCount": 0,
+      "sequence": 404,
+      "firstErrorElapsedMs": -1,
+      "finished": true
+    },
+    "phoneStream": {
+      "temperatureSpanSeconds": 780.578559,
+      "zeroObservedAndroidEFAfterMarker": true,
+      "desktopFrameProgressAtSamples": "both lastReceivedId and uniqueDrawCount advanced strictly at every sample",
+      "healthCodes": [
+        2
+      ],
+      "maxBatteryTemperatureC": null,
+      "instrumentationExitCode": 0,
+      "temperatureMaxGapSeconds": 60.43888070000003,
+      "androidLogcatLossless": false,
+      "temperatureSamples": 14,
+      "androidAppErrorLevels": [
+        "E",
+        "F"
+      ],
+      "holdMilliseconds": 780000,
+      "connectionStateAssertionCadence": "monotonic start-to-start <=1.05s, inclusive final assertion",
+      "androidAppErrorObservationSource": "host streaming parser; bounded line/byte/record/time and loss-indicator checks; independent heartbeat stale >8s fails; no universal Logcat losslessness claim",
+      "temperatureTailSeconds": 2.83393609999996,
+      "streamConnectedForHold": true,
+      "temperatureUnit": "Celsius",
+      "temperatureSource": "adb dumpsys battery temperature"
+    },
+    "failureLocation": {
+      "script": "LT-3.02.ps1",
+      "line": 322,
+      "exceptionType": "RuntimeException"
+    },
+    "androidCleanup": {
+      "testPairingCleanupSucceeded": true,
+      "testAndAppProcessesStopped": true,
+      "forcedStop": false,
+      "instrumentationExited": true
+    },
+    "androidInstrumentation": {
+      "success": true,
+      "failed": false,
+      "handshakeError": "UNKNOWN",
+      "controls": [],
+      "failure": "UNKNOWN",
+      "handshakeStep": "UNKNOWN"
+    }
+  },
+  "csv": "root-soak.csv",
+  "temperatureCsv": "phone-temperature.csv"
+}
