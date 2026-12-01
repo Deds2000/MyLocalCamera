@@ -5,14 +5,14 @@ import { QRCard } from "./QRCard";
 describe("QRCard (F3-T02)", () => {
   const props = {
     uri: "localcamera://pair?token=abc123",
+    label: "QR code de pareamento",
     hosts: ["192.168.0.10", "PC-DESKTOP"],
     port: 48651,
   };
 
   it("renderiza o QR (220 px) dentro da margem clara de 16 px", () => {
-    const { container } = render(<QRCard {...props} />);
-    const qr = container.querySelector("svg");
-    expect(qr).not.toBeNull();
+    render(<QRCard {...props} />);
+    const qr = screen.getByRole("img", { name: props.label });
     // QR de 220 px
     expect(qr?.getAttribute("width")).toBe("220");
     // margem clara: 16 px (p-4) de fundo branco ao redor

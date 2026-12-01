@@ -34,6 +34,14 @@ export default defineConfig({
       },
     },
     {
+      name: "desktop-1100x800",
+      testMatch: "catalog-desktop.spec.ts",
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 1100, height: 800 },
+      },
+    },
+    {
       name: "mobile",
       use: {
         ...devices["iPhone 13"],

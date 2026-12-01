@@ -135,6 +135,7 @@ export function PairingQrCard({
       <div role="img" aria-label={t("desktop.connection.qrLabel")}>
         <QRCard
           uri={pairingLink.uri}
+          label={t("desktop.connection.qrLabel")}
           hosts={pairingLink.hosts}
           port={info.effectivePort}
           size={compact ? 140 : 220}

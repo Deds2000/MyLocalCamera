@@ -2,7 +2,9 @@
 
 > Legenda: `[ ]` a fazer · `[~]` em andamento · `[x]` pronta · `[!]` bloqueada. Executor: agente; testes de aparelho via IA + ADB.
 
-**Próxima tarefa:** **F3-T14c — Catálogo, capturas e axe**. LT-3.02 continua `INCOMPLETE` segundo os limites originais, com os desvios já aceitos pelo usuário; não repetir. F3-T07/GPU permanece bloqueada e obrigatória no F3-GATE.
+**Próxima tarefa:** **F3-T17 — Instrumentação de latência e desempenho**. Reutilizar PT-3.05/PT-3.08 aprovados; avaliar pré-condições das medições e dos soaks antes de iniciar. LT-3.02 não será repetida; F3-T07/GPU continua obrigatória no F3-GATE. Não iniciar Fase 4 antes do gate e do aviso.
+
+**F3-T14c (2026-12-01):** catálogo desktop somente em dev web, com dados fictícios. **UT-3.26**: axe sem violações sérias/críticas em 3 larguras. **UT-3.27**: [capturas](docs/ui/screens/desktop/) de 960×640, 1100×800 e 1280×800 conferidas visualmente e comparadas aos baselines sem atualizá-los. **AT-3.12 (catálogo)**: estados, pt-BR/en, pseudo +40%, tabulação/foco, setas, alvos ativos ≥28 px no cenário exercitado, reduced motion, limite de blur e ausência de corte nos textos de estresse. Vídeo/perfil real tem evidência F3-T09/T10; leitor de tela real e demais itens que exigem Tauri ficam pendentes no F3-GATE, sem inferência pela suíte web. Playwright **13 passaram** (15 skips por projeto/cobertura), lint/build/DCE PASS, exit 0 em 60,007 s, cleanup confirmado (`831ef3458dc848358b0f3393b654dfed`); UT QR/conexão **5/5**, revisão Luna PASS.
 
 **F3-T14a2 (2026-12-01):** painel lateral concluído. **AT-3.11 PASS** no app Windows por UIA, sem celular: 1280/1100/960→380/340/300 px, rótulos completos nas duas primeiras larguras, ícones em 960 e dica USB inteira. [Relatório e capturas sanitizadas](docs/tests/evidence/fase-3/F3-T14a2/at-3.11.json) conferidos visualmente e por SHA-256; QR/legenda de rede ocultos sem mudar geometria. Wrapper `2ad1c042e9854c96b12d6b4e3051fc26`, 58,620 s, exit 0, cleanup confirmado. Suíte prescrita **131/131**; após corrigir o layout, revalidação dirigida **9/9**, typecheck e lint PASS (`4ebf6e96a328480eadd71f23097e4164`); Rust reload aprovado, revisão Luna independente PASS.
 
@@ -65,7 +67,7 @@
 | [x] | F3-T11 | Estados, chips, toolbar, atalhos e composição local; UT-3.20/3.24, FT-3.04, AT-3.07/3.14 verdes | T10 | `docs/tasks/fase-3/F3-T11.md` |
 | [x] | F3-T14a2 | Painel lateral com 4 abas; AT-3.11 via UIA aprovado nas três larguras | T04, T11, T14b | `docs/tasks/fase-3/F3-T14a2.md` |
 | [x] | F3-T12 | HealthBar — 5 indicadores, servidor dinâmico, popover e restart; FT-3.08 e testes direcionados verdes | T13, T14a, T02 | `docs/tasks/fase-3/F3-T12.md` |
-| [ ] | F3-T14c | Catálogo, capturas e axe | T14a2, T12, T05 | `docs/tasks/fase-3/F3-T14c.md` |
+| [x] | F3-T14c | Catálogo dev, axe e três capturas; checklist web aprovado, itens Tauri/leitor de tela no gate | T14a2, T12, T05 | `docs/tasks/fase-3/F3-T14c.md` |
 | [ ] | F3-T17 | Instrumentação/soaks de desempenho | T10, T14a2 | `docs/tasks/fase-3/F3-T17.md` |
 | [ ] | F3-GATE | Gate explícito; software pronta não aprova GPU nem libera a fase | F3-T07, F3-T14c, F3-T17 | `docs/tasks/fase-3/F3-GATE.md` |
 | [x] | R-02 | README atualizado, `soak-f1.csv` movido para `docs/perf` e ZIP removido com autorização D4 | R-01 | `docs/tasks/R-02.md` |
