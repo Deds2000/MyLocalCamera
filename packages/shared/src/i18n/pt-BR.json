@@ -55,7 +55,8 @@
       "connection": "Conexão",
       "camera": "Câmera",
       "audio": "Áudio",
-      "settings": "Ajustes"
+      "settings": "Ajustes",
+      "panel": "Abas do painel"
     },
     "empty": {
       "title": "Conecte seu celular",
@@ -166,6 +167,7 @@
     },
     "camera": {
       "source": "Câmera",
+      "sourceDual": "Duas câmeras",
       "dualUnavailable": "Seu aparelho não permite usar as duas câmeras ao mesmo tempo.",
       "dualOutput": "Saída no modo dual",
       "dualSeparate": "Duas webcams",
@@ -197,7 +199,9 @@
       "gainWarn": "Pode distorcer.",
       "delay": "Atraso do áudio",
       "delayHint": "Aumente se o som chegar antes da imagem.",
-      "output": "Saída (modo interino)"
+      "output": "Saída (modo interino)",
+      "virtualMic": "Microfone virtual",
+      "virtualMicStatus": "Status do microfone virtual"
     },
     "settings": {
       "language": "Idioma",
@@ -214,9 +218,25 @@
       "vcam": "Câmera virtual",
       "repair": "Reparar",
       "logLevel": "Nível de log",
+      "logError": "Erro",
+      "logWarn": "Aviso",
+      "logInfo": "Informação",
+      "logDebug": "Depuração",
+      "logLevelFailed": "Não foi possível alterar o nível de log.",
       "openLogs": "Abrir pasta de logs",
+      "openLogsFailed": "Não foi possível abrir a pasta de logs.",
       "exportDiagnostics": "Exportar diagnóstico",
-      "about": "Sobre"
+      "about": "Sobre",
+      "editPort": "Editar porta",
+      "disabled": {
+        "phase4": "Disponível na fase 4.",
+        "phase5": "Disponível na fase 5.",
+        "phase6": "Disponível na fase 6.",
+        "phase7": "Disponível na fase 7.",
+        "phase8": "Disponível na fase 8.",
+        "phase9": "Disponível na fase 9.",
+        "diagnostics": "Em breve: após a instrumentação da Fase 3 (F3-T17)."
+      }
     },
     "health": {
       "server": {

@@ -151,7 +151,7 @@ export function PreviewArea({ width, store = appStore, client = tauri }: Preview
       </div>
     </div>
   ) : connection.state === "waiting" ? (
-    <div className="h-full w-full overflow-hidden p-3">
+    <div className="h-full w-full overflow-x-hidden overflow-y-auto px-3 py-1">
       <EmptyState />
     </div>
   ) : connection.state === "connecting" ? (

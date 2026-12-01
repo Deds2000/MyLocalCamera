@@ -2,7 +2,7 @@ use std::sync::atomic::Ordering;
 
 use lc_server::events::Decision;
 use serde::Serialize;
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Manager, State};
 
 use crate::health::HealthInfo;
 use crate::server::{AppState, lock_server};
@@ -21,6 +21,7 @@ pub(crate) enum CommandError {
     PersistenceFailure,
     InterfaceEnumerationFailed,
     ServerUnavailable,
+    LogDirectoryUnavailable,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -166,6 +167,26 @@ pub(crate) fn get_health(state: State<'_, AppState>) -> Result<HealthInfo, Comma
 #[tauri::command]
 pub(crate) fn get_error_instrumentation() -> crate::error_counter::ErrorInstrumentation {
     crate::error_counter::snapshot()
+}
+
+#[tauri::command]
+pub(crate) fn set_log_level(level: String) -> Result<(), CommandError> {
+    crate::error_counter::set_log_level(&level).map_err(|_| CommandError::InvalidInput)
+}
+
+#[tauri::command]
+pub(crate) fn get_log_level() -> Result<String, CommandError> {
+    crate::error_counter::get_log_level().map_err(|_| CommandError::ServerUnavailable)
+}
+
+#[tauri::command]
+pub(crate) fn prepare_log_directory(app: AppHandle) -> Result<String, CommandError> {
+    let path = app
+        .path()
+        .app_log_dir()
+        .map_err(|_| CommandError::LogDirectoryUnavailable)?;
+    std::fs::create_dir_all(&path).map_err(|_| CommandError::LogDirectoryUnavailable)?;
+    Ok(path.to_string_lossy().into_owned())
 }
 
 #[tauri::command]

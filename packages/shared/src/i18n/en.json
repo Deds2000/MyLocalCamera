@@ -55,7 +55,8 @@
       "connection": "Connection",
       "camera": "Camera",
       "audio": "Audio",
-      "settings": "Settings"
+      "settings": "Settings",
+      "panel": "Panel tabs"
     },
     "empty": {
       "title": "Connect your phone",
@@ -166,6 +167,7 @@
     },
     "camera": {
       "source": "Camera",
+      "sourceDual": "Two cameras",
       "dualUnavailable": "Your device can't use both cameras at the same time.",
       "dualOutput": "Dual mode output",
       "dualSeparate": "Two webcams",
@@ -197,7 +199,9 @@
       "gainWarn": "May distort.",
       "delay": "Audio delay",
       "delayHint": "Increase it if the sound arrives before the picture.",
-      "output": "Output (interim mode)"
+      "output": "Output (interim mode)",
+      "virtualMic": "Virtual microphone",
+      "virtualMicStatus": "Virtual microphone status"
     },
     "settings": {
       "language": "Language",
@@ -214,9 +218,25 @@
       "vcam": "Virtual camera",
       "repair": "Repair",
       "logLevel": "Log level",
+      "logError": "Error",
+      "logWarn": "Warning",
+      "logInfo": "Info",
+      "logDebug": "Debug",
+      "logLevelFailed": "The log level could not be changed.",
       "openLogs": "Open logs folder",
+      "openLogsFailed": "The logs folder could not be opened.",
       "exportDiagnostics": "Export diagnostics",
-      "about": "About"
+      "about": "About",
+      "editPort": "Edit port",
+      "disabled": {
+        "phase4": "Available in phase 4.",
+        "phase5": "Available in phase 5.",
+        "phase6": "Available in phase 6.",
+        "phase7": "Available in phase 7.",
+        "phase8": "Available in phase 8.",
+        "phase9": "Available in phase 9.",
+        "diagnostics": "Coming soon: after Phase 3 instrumentation (F3-T17)."
+      }
     },
     "health": {
       "server": {

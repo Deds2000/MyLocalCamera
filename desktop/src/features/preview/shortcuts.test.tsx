@@ -79,6 +79,33 @@ describe("useShortcuts", () => {
     unmount();
   });
 
+  it("selects sidebar tabs with Ctrl+1…4 and Ctrl+, but not from editable fields", () => {
+    const { container, unmount } = render(
+      <>
+        <Harness store={isolated} />
+        <input data-testid="tab-shortcut-input" />
+      </>,
+    );
+
+    act(() => {
+      press("2", window, { ctrlKey: true });
+      expect(isolated.getState().ui.activeTab).toBe("camera");
+      press("3", window, { ctrlKey: true });
+      expect(isolated.getState().ui.activeTab).toBe("audio");
+      press("4", window, { ctrlKey: true });
+      expect(isolated.getState().ui.activeTab).toBe("settings");
+      press(",", window, { ctrlKey: true });
+      press("1", window, { ctrlKey: true });
+    });
+    expect(isolated.getState().ui.activeTab).toBe("connection");
+
+    const input = container.querySelector<HTMLInputElement>("[data-testid='tab-shortcut-input']")!;
+    input.focus();
+    act(() => press("2", input, { ctrlKey: true }));
+    expect(isolated.getState().ui.activeTab).toBe("connection");
+    unmount();
+  });
+
   it("does not override prevented or repeated keydown events", () => {
     const view = render(<Harness store={isolated} />);
     act(() => {

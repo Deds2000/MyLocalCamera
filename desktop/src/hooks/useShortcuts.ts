@@ -15,7 +15,24 @@ function isEditableTarget(target: EventTarget | null): boolean {
 export function useShortcuts(store: StoreApi<AppStore> = appStore): void {
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if (event.defaultPrevented || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.defaultPrevented || event.repeat || event.altKey) return;
+
+      if (event.ctrlKey && !event.metaKey && !event.shiftKey && !isEditableTarget(event.target)) {
+        const tabs: Record<string, string> = {
+          "1": "connection",
+          "2": "camera",
+          "3": "audio",
+          "4": "settings",
+          ",": "settings",
+        };
+        const tab = tabs[event.key];
+        if (tab) {
+          event.preventDefault();
+          store.getState().setActiveTab(tab);
+          return;
+        }
+      }
+      if (event.ctrlKey || event.metaKey) return;
 
       const key = event.key.toLowerCase();
       if (key === "escape") {

@@ -1,0 +1,91 @@
+{
+  "schema": "F3-T14a2-AT311-v1",
+  "criterion": "AT-3.11",
+  "startedUtc": "2026-12-01T18:48:08.8601706Z",
+  "finishedUtc": "2026-12-01T18:49:06.8708660Z",
+  "status": "PASS",
+  "failureCode": "NONE",
+  "cleanupConfirmed": true,
+  "screenshotCleanupConfirmed": true,
+  "windowOwnershipConfirmed": true,
+  "panelWidthsPass": true,
+  "iconBreakpointPass": true,
+  "noClippingPass": true,
+  "failureStage": null,
+  "resizeAttempt": null,
+  "desktopSha256": "F5195D290DB2E18DF01400153B42F60DD37E0824831B8CEEE9E5A8C6BE98E51F",
+  "pairingRedacted": true,
+  "viewports": [
+    {
+      "requestedWidth": 1280,
+      "viewportWidth": 1280,
+      "viewportHeight": 800,
+      "panelWidth": 380,
+      "panelWidthHook": 380,
+      "compactTabs": false,
+      "fourAccessibleTabs": true,
+      "labelVisibilityMatchesBreakpoint": true,
+      "labelsFit": true,
+      "previewHintVisible": true,
+      "noHorizontalOverflow": true,
+      "noVerticalClipping": true,
+      "screenshot": "at-3.11-1280.png"
+    },
+    {
+      "requestedWidth": 1100,
+      "viewportWidth": 1100,
+      "viewportHeight": 800,
+      "panelWidth": 340,
+      "panelWidthHook": 340,
+      "compactTabs": false,
+      "fourAccessibleTabs": true,
+      "labelVisibilityMatchesBreakpoint": true,
+      "labelsFit": true,
+      "previewHintVisible": true,
+      "noHorizontalOverflow": true,
+      "noVerticalClipping": true,
+      "screenshot": "at-3.11-1100.png"
+    },
+    {
+      "requestedWidth": 960,
+      "viewportWidth": 960,
+      "viewportHeight": 800,
+      "panelWidth": 300,
+      "panelWidthHook": 300,
+      "compactTabs": true,
+      "fourAccessibleTabs": true,
+      "labelVisibilityMatchesBreakpoint": true,
+      "labelsFit": true,
+      "previewHintVisible": true,
+      "noHorizontalOverflow": true,
+      "noVerticalClipping": true,
+      "screenshot": "at-3.11-960.png"
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "at-3.11-1280.png",
+      "width": 1280,
+      "height": 800,
+      "viewportWidth": 1280,
+      "viewportHeight": 800,
+      "sha256": "50889C5402660FDECDF2A6EC6C1A28B1134E03ADD91A3D9EB612AC674FE35C61"
+    },
+    {
+      "file": "at-3.11-1100.png",
+      "width": 1100,
+      "height": 800,
+      "viewportWidth": 1100,
+      "viewportHeight": 800,
+      "sha256": "64C174C39B72738F6D48DE71DD3EB20B91820FF8C69695FDF1774C05BCFAE2D9"
+    },
+    {
+      "file": "at-3.11-960.png",
+      "width": 960,
+      "height": 800,
+      "viewportWidth": 960,
+      "viewportHeight": 800,
+      "sha256": "03553E152E1F8B0A8D3AC667C9542018890D3AF0B013E0171B2C521AB4FAD196"
+    }
+  ]
+}

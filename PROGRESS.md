@@ -2,7 +2,9 @@
 
 > Legenda: `[ ]` a fazer · `[~]` em andamento · `[x]` pronta · `[!]` bloqueada. Executor: agente; testes de aparelho via IA + ADB.
 
-**Próxima tarefa:** **F3-T14a2 — Painel lateral**. F3-T11 passou UT-3.20/3.24, FT-3.04 no Samsung e AT-3.07/3.14 no desktop, com [evidências](docs/tests/evidence/fase-3/F3-T11/README.md) e revisão Luna. LT-3.02 continua `INCOMPLETE` segundo os limites originais, com os desvios já aceitos pelo usuário; não repetir. F3-T07/GPU permanece bloqueada e obrigatória no F3-GATE.
+**Próxima tarefa:** **F3-T14c — Catálogo, capturas e axe**. LT-3.02 continua `INCOMPLETE` segundo os limites originais, com os desvios já aceitos pelo usuário; não repetir. F3-T07/GPU permanece bloqueada e obrigatória no F3-GATE.
+
+**F3-T14a2 (2026-12-01):** painel lateral concluído. **AT-3.11 PASS** no app Windows por UIA, sem celular: 1280/1100/960→380/340/300 px, rótulos completos nas duas primeiras larguras, ícones em 960 e dica USB inteira. [Relatório e capturas sanitizadas](docs/tests/evidence/fase-3/F3-T14a2/at-3.11.json) conferidos visualmente e por SHA-256; QR/legenda de rede ocultos sem mudar geometria. Wrapper `2ad1c042e9854c96b12d6b4e3051fc26`, 58,620 s, exit 0, cleanup confirmado. Suíte prescrita **131/131**; após corrigir o layout, revalidação dirigida **9/9**, typecheck e lint PASS (`4ebf6e96a328480eadd71f23097e4164`); Rust reload aprovado, revisão Luna independente PASS.
 
 ## Política vigente de continuidade
 
@@ -61,7 +63,7 @@
 | [x] | F2-GATE-R | Relatório entregue; Fase 2 aprovada com desvios (7 parciais, 9 pendentes e RS-S aceitos) | FIX-02, FIX-03, FIX-04 | `docs/tasks/fase-2/F2-GATE-R.md` |
 | [x] | F3-T10 | Concluída com desvio formal do usuário: LT 10/10, retomada ≤407 ms, zero E/F; memória 62,879 MiB/h e FPS 28,169 seguem registrados fora dos limites originais | T09 | `docs/tasks/fase-3/F3-T10.md` |
 | [x] | F3-T11 | Estados, chips, toolbar, atalhos e composição local; UT-3.20/3.24, FT-3.04, AT-3.07/3.14 verdes | T10 | `docs/tasks/fase-3/F3-T11.md` |
-| [ ] | F3-T14a2 | Painel lateral | T04, T11, T14b | `docs/tasks/fase-3/F3-T14a2.md` |
+| [x] | F3-T14a2 | Painel lateral com 4 abas; AT-3.11 via UIA aprovado nas três larguras | T04, T11, T14b | `docs/tasks/fase-3/F3-T14a2.md` |
 | [x] | F3-T12 | HealthBar — 5 indicadores, servidor dinâmico, popover e restart; FT-3.08 e testes direcionados verdes | T13, T14a, T02 | `docs/tasks/fase-3/F3-T12.md` |
 | [ ] | F3-T14c | Catálogo, capturas e axe | T14a2, T12, T05 | `docs/tasks/fase-3/F3-T14c.md` |
 | [ ] | F3-T17 | Instrumentação/soaks de desempenho | T10, T14a2 | `docs/tasks/fase-3/F3-T17.md` |

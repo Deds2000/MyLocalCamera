@@ -52,6 +52,7 @@ Regras: nenhuma frase vem da rede (só **códigos**); textos em pt-BR podem ser 
 | `desktop.tabs.camera` | Câmera | Camera |
 | `desktop.tabs.audio` | Áudio | Audio |
 | `desktop.tabs.settings` | Ajustes | Settings |
+| `desktop.tabs.panel` | Abas do painel | Panel tabs |
 | `desktop.empty.title` | Conecte seu celular | Connect your phone |
 | `desktop.empty.subtitle` | Escaneie o QR code com o app LocalCamera ou plugue o cabo USB. | Scan the QR code with the LocalCamera app or plug in a USB cable. |
 | `desktop.empty.network` | Rede: {{ip}} · Porta {{port}} | Network: {{ip}} · Port {{port}} |
@@ -138,6 +139,7 @@ Regras: nenhuma frase vem da rede (só **códigos**); textos em pt-BR podem ser 
 | Chave | pt-BR | en |
 |---|---|---|
 | `desktop.camera.source` | Câmera | Camera |
+| `desktop.camera.sourceDual` | Duas câmeras | Two cameras |
 | `desktop.camera.dualUnavailable` | Seu aparelho não permite usar as duas câmeras ao mesmo tempo. | Your device can't use both cameras at the same time. |
 | `desktop.camera.dualOutput` | Saída no modo dual | Dual mode output |
 | `desktop.camera.dualSeparate` | Duas webcams | Two webcams |
@@ -168,6 +170,8 @@ Regras: nenhuma frase vem da rede (só **códigos**); textos em pt-BR podem ser 
 | `desktop.audio.delay` | Atraso do áudio | Audio delay |
 | `desktop.audio.delayHint` | Aumente se o som chegar antes da imagem. | Increase it if the sound arrives before the picture. |
 | `desktop.audio.output` | Saída (modo interino) | Output (interim mode) |
+| `desktop.audio.virtualMic` | Microfone virtual | Virtual microphone |
+| `desktop.audio.virtualMicStatus` | Status do microfone virtual | Virtual microphone status |
 | `desktop.settings.language` | Idioma | Language |
 | `desktop.settings.languageSystem` | Sistema | System |
 | `desktop.settings.languagePortuguese` | Português | Português |
@@ -182,9 +186,23 @@ Regras: nenhuma frase vem da rede (só **códigos**); textos em pt-BR podem ser 
 | `desktop.settings.vcam` | Câmera virtual | Virtual camera |
 | `desktop.settings.repair` | Reparar | Repair |
 | `desktop.settings.logLevel` | Nível de log | Log level |
+| `desktop.settings.logError` | Erro | Error |
+| `desktop.settings.logWarn` | Aviso | Warning |
+| `desktop.settings.logInfo` | Informação | Info |
+| `desktop.settings.logDebug` | Depuração | Debug |
+| `desktop.settings.logLevelFailed` | Não foi possível alterar o nível de log. | The log level could not be changed. |
 | `desktop.settings.openLogs` | Abrir pasta de logs | Open logs folder |
+| `desktop.settings.openLogsFailed` | Não foi possível abrir a pasta de logs. | The logs folder could not be opened. |
 | `desktop.settings.exportDiagnostics` | Exportar diagnóstico | Export diagnostics |
 | `desktop.settings.about` | Sobre | About |
+| `desktop.settings.editPort` | Editar porta | Edit port |
+| `desktop.settings.disabled.phase4` | Disponível na fase 4. | Available in phase 4. |
+| `desktop.settings.disabled.phase5` | Disponível na fase 5. | Available in phase 5. |
+| `desktop.settings.disabled.phase6` | Disponível na fase 6. | Available in phase 6. |
+| `desktop.settings.disabled.phase7` | Disponível na fase 7. | Available in phase 7. |
+| `desktop.settings.disabled.phase8` | Disponível na fase 8. | Available in phase 8. |
+| `desktop.settings.disabled.phase9` | Disponível na fase 9. | Available in phase 9. |
+| `desktop.settings.disabled.diagnostics` | Em breve: após a instrumentação da Fase 3 (F3-T17). | Coming soon: after Phase 3 instrumentation (F3-T17). |
 
 ## desktop — saúde, assistente e erros
 

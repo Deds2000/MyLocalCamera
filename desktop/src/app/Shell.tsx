@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useStore } from "zustand";
 import Titlebar from "./Titlebar";
 import { panelWidth } from "./layout";
-import { ConnectionTab } from "@/features/connection/ConnectionTab";
+import { SidePanel } from "@/components/SidePanel";
 import { PreviewArea } from "@/features/preview/PreviewArea";
 import { HealthBar } from "@/features/health/HealthBar";
 import { useVisibility } from "@/hooks/useVisibility";
@@ -35,10 +35,11 @@ export default function Shell() {
         {!fullscreen ? (
           <aside
             data-testid="panel"
+            data-panel-width={panelWidth(width)}
             className="h-full min-w-0 shrink-0 border-l border-glass-border bg-raised"
             style={{ width: panelWidth(width) }}
           >
-            <ConnectionTab />
+            <SidePanel width={width} />
           </aside>
         ) : null}
       </div>
