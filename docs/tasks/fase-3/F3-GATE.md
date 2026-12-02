@@ -18,6 +18,7 @@ Este cartão, a matriz/checklist §§7–8 da especificação e os relatórios/e
 2. Conferir todos os cartões F3, inclusive T14a/b/a2/c, e reconciliar todos os IDs da matriz em `docs/tests/fase-3.md`.
 3. Para IT-3.04, exigir evidência integral hardware/software com 300 AUs, PTS comparáveis e média de luma ≤2/255. Ignorado, filtrado ou diagnóstico parcial continuam pendentes; não repetir GPU sem causa concreta resolvida.
 4. Conferir `docs/composition.md`, capturas do catálogo, `docs/perf/fase-3.md`, decisão do preview e metas de desempenho. Medição software não aprova PT-3.01, cujo cenário especifica decodificação GPU.
+   Aplicar a decisão do usuário (2026-12-02): AT-3.10, LT-3.01 e PT-3.07 estão retirados do escopo. PT-3.01/3.06 usam medições breves no cenário exigido; PT-3.01 conserva o requisito de decodificação GPU. Preservar a evidência histórica de LT-3.02, concluído com desvios aceitos.
 5. Conferir RS-S e smoke AT-1.xx/AT-2.xx. A aprovação da Fase 2 com desvios não aprova automaticamente a regressão da Fase 3.
 6. Reutilizar evidência aplicável; não repetir soaks/medições apenas para formatar relatório.
 7. Registrar APROVADA, APROVADA COM DESVIOS (somente com decisão explícita) ou NÃO APROVADA. Não reclassificar pendência como conformidade.

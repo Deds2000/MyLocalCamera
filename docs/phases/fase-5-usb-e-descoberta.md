@@ -131,9 +131,11 @@ Conectar por **cabo USB** com um clique e **reconectar por Wi-Fi sem escanear o 
 ### 7.7 Longa duração
 | ID | Cenário | Critério | Auto |
 |---|---|---|---|
-| LT-5.01 | 30 plugs/unplugs do cabo | Sem vazamento de processos `adb` nem de `reverse` | ✋ |
-| LT-5.02 | 60 min por USB com o celular real | Estável; fps e latência estáveis | ✋ |
-| LT-5.03 | 24 h com o desktop aberto e anunciando mDNS (sem celular) | CPU ≈ 0%; memória estável | 🔧 |
+| LT-5.01 | 30 plugs/unplugs do cabo, limite total ≤10 min | Sem vazamento de processos `adb` nem de `reverse` | ✋ |
+
+**Cenário por ciclos LT-5.01:** limite total de 10 min; interromper e registrar incompleto se excedido.
+
+**Retirados por decisão do usuário (não são PASS):** LT-5.02 (60 min por USB); LT-5.03 (24 h anunciando mDNS).
 
 ### 7.8 Regressão
 **RS-S** + AT-2.xx (pareamento, reconexão) + AT-4.14.

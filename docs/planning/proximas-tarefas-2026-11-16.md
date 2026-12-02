@@ -1,6 +1,6 @@
 # Próximas tarefas — plano de execução (2026-11-16)
 
-**Estado: plano consolidado; execução condicionada.** Planejamento solicitado pelo usuário enquanto a F3-T06 é retomada, com detalhamento de 13 cartões seguintes. Este documento não aprova testes, não substitui cartões e não libera dependências bloqueadas.
+**Estado: planejamento histórico de 2026-11-16.** Para a ordem e os critérios vigentes, consultar `PROGRESS.md` e os cartões ativos.
 
 ## Regras de execução
 
@@ -11,7 +11,7 @@
 - Aparelho/desktop: IA por ADB, UIA e harnesses permitidos. Sem pedir operação, coleta ou inspeção manual ao usuário. Simulação não equivalente não aprova critério.
 - Segredos nunca inteiros em saída, log ou evidência; CDP de diagnóstico somente em loopback e temporário. Cleanup limitado a processos e dados criados pela tarefa.
 - Duas falhas no mesmo ponto: parar, registrar erro/tentativas em `PROGRESS.md` e solicitar decisão técnica. Não executar novamente sem mudança de causa.
-- Testes acima de 15 minutos: somente se exigidos pelo cartão e sem evidência equivalente, com duração informada antes. Sem driver experimental na máquina principal.
+- Limite vigente desde 2026-12-02: até 10 minutos de execução real por teste. Sem driver experimental na máquina principal.
 - Novos módulos de código: até aproximadamente 300 linhas; textos UI por chaves pt-BR/en e backend por códigos estáveis. Não criar arquitetura, APIs, flags ou versões por suposição.
 
 ## Ordem condicionada ao estado atual
@@ -101,7 +101,7 @@ Os blocos abaixo detalham os cartões, não sua aprovação. Comandos são os pr
 1. Conferir stats Rust→pump→slice, agregador existente `crates/lc-server/src/stats.rs` e seus testes/evidências; não reescrever nem repetir UT-3.10 se já coberto na mesma versão/critério. Limite normativo **≤2 Hz**: o passo “≤2 eventos/500 ms” é inconsistente e não autoriza 4 Hz.
 2. Ligar `visibilitychange`/minimização a pause/resume de backend e player, mantendo canvas e sem afetar futura câmera virtual. Confirmar eventos/APIs Tauri instalados; provar retomada <200 ms com stub de transporte.
 3. Profiler por 5 s de mock30fps: nenhum render por quadro, stats≤2 Hz, PT-3.05≤4 renders/s e seletores estreitos. Não criar medidor de áudio da Fase 8.
-4. AT-3.06: minimizar por 1 min via UIA, CPU antes/durante/depois (amostras cada 5 s), restaurar e evidenciar retomada. LT-3.02: 100 ciclos automatizados, WS/handles a cada 10, sem vazamento; duração efetiva depende do harness e deve ser anunciada se >15 min.
+4. AT-3.06: minimizar por 1 min via UIA, CPU antes/durante/depois (amostras cada 5 s), restaurar e evidenciar retomada. LT-3.02 já foi concluído com desvios aceitos; preservar o registro, sem repetir.
 5. Verificações do cartão: `pnpm --filter desktop test -- features/preview hooks`; `cargo test -p desktop`; `pnpm --filter desktop typecheck`. A suíte Rust inclui critério GPU bloqueado no estado atual: não dispará-la agora nem ocultar esse teste; resolver dependências/decisão antes.
 6. Pronto: UT-3.10, AT-3.06/08, PT-3.05, LT-3.02, retomada e queda de CPU comprovados. Commit: `feat(desktop): regras de desempenho 2Hz + pausa ao minimizar (F3-T10)`.
 
@@ -155,17 +155,9 @@ Os blocos abaixo detalham os cartões, não sua aprovação. Comandos são os pr
 
 ### F3-T17 — instrumentação e desempenho (condicionada a T10/T14a2)
 
-**Estimativa:** ~3 h + medições/soaks, sem total fechado. **Arquivos:** `src-tauri/src/metrics.rs`, integrações mínimas decode/compose/preview/commands, `src/lib/preview-player.ts`, `features/settings/SettingsTab.tsx`, `src-tauri/tests/metrics.rs`, `scripts/soak-f3.ps1`, `docs/perf/fase-3.md` e CSVs de evidência.
-
-1. Ring de quatro timestamps monotônicos/frame, p50/p95 por estágio/total, fps/drops; draw stats no player. Teste sintético de percentis conhecidos: `cargo test -p desktop --test metrics`.
-2. Implementar relatórios/comandos previstos (`get_latency_report`, `get_preview_draw_stats`, `export_perf_report`), respeitando `LOCALCAMERA_DOCS_DIR` e fallback app-data com warn; habilitar Exportar diagnóstico sem segredos.
-3. Sampler de15s, cultura invariável e saída incremental. Reutilizar padrão F1, não seus limites WS/handles. GPU por PDH filtrado `pid_<PID>` em processo separado; set indisponível não é valor zero nem autorização para reexecutar IT-3.04.
-4. PT-3.01: CPU1080p30 por10min≤15% em PC6núcleos; PT-3.02 recepção→composto p95≤15ms; PT-3.03 recepção→canvas p95≤50ms. Ambiente/fixture/build precisam constar no relatório.
-5. PT-3.04/AT-3.05: vidro-a-vidro por Wi-Fi alvo≤250ms com método/correlação documentados. Mock sem aparelho/rede equivalente não aprova critério real. PT-3.06 registra GPU sem picos100%; PT-3.07 memória estável10min.
-6. PT-3.05 reutiliza T10≤4renders/s e PT-3.08 reutiliza cold start T01≤2s, somente após conferir artefato/versão; planejamento não confirma equivalência. AT-3.04 evidencia~30fps.
-7. AT-3.10:30min sem crescimento de memória/quedafps; LT-3.01:uma execução60min (~70min reais), WS≤+20MB/h, handles/fps estáveis e sem frames vazados. Anunciar durações e confirmar ausência de evidência equivalente antes de iniciar; não repetir por intervalo/formato.
-8. Verificação final `Test-Path "docs\perf\fase-3.md"` True não basta: tabelas/CSV/IDs e botão de exportação devem estar completos; metas perdidas são desvios para decisão/ADR no gate, não conformidade. Reconfirmar decisão B conforme cartão.
-9. Commit: `feat(desktop): instrumentacao de latencia + docs/perf/fase-3.md (F3-T17)`.
+O [cartão F3-T17](../tasks/fase-3/F3-T17.md) contém o plano vigente:
+medições breves no Samsung real via ADB. AT-3.10, LT-3.01 e PT-3.07 foram
+retirados por decisão do usuário em 2026-12-02.
 
 ### R-02 — README e raiz
 

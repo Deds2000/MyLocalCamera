@@ -12,7 +12,7 @@
 
 ## Resultados
 
-| ID | Tipo | Resultado (OK / FALHA / N/A) | Medição | Evidência | Observações |
+| ID | Tipo | Resultado (OK / FALHA / N/A / RETIRADO) | Medição | Evidência | Observações |
 |---|---|---|---|---|---|
 | UT-N.01 | UT | | | | |
 | IT-N.01 | IT | | | | |

@@ -152,8 +152,9 @@ Um celular real **pareia** com o desktop (QR → aprovação), **reconecta com a
 ### 7.7 Longa duração
 | ID | Cenário | Critério | Auto |
 |---|---|---|---|
-| LT-2.01 | **30 min** transmitindo | fps estável; memória do app estável; temperatura registrada; sem desconexão | ✋ |
-| LT-2.02 | 50 ciclos de conectar/parar | Sem vazamento; sem *crash* | ✋ |
+| LT-2.02 | 50 ciclos de conectar/parar, em até 10 min | Sem vazamento; sem *crash* | ✋ |
+
+LT-2.01 tem [evidência histórica aprovada](../tests/fase-2.md) e saiu do plano de novas execuções.
 
 ### 7.8 Regressão
 Reexecutar **RS-S** e **AT-1.xx** (servidor) após qualquer mudança no protocolo.

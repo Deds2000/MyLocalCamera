@@ -132,7 +132,6 @@ Candidatas conhecidas (**confirmar URL, licença e estado atual**):
 | AT-8.07 | Discord, OBS e Zoom com o microfone virtual | Funcionam | ✋ |
 | AT-8.08 | Fechar o desktop durante uma chamada | Microfone fica mudo (silêncio), sem travar o app | ✋ |
 | AT-8.09 | Dois escritores tentando abrir o driver | O segundo é recusado | ✋ |
-| AT-8.10 | 30 min de áudio contínuo | Sem acúmulo de latência nem *underruns* audíveis | ✋ |
 | AT-8.11 | `docs/spikes/S4.md` | Lista Secure Boot, HVCI, modo de teste e anti-cheat com o resultado nos seus jogos | ✋ |
 | AT-8.12 | Um app em **modo exclusivo** e um que peça 16 kHz/44,1 kHz | Funcionam (conversão do Windows) | ✋ |
 | AT-8.13 | Chave de privacidade do microfone do Android ligada | Aviso claro no celular e no PC | ✋ |
@@ -158,7 +157,6 @@ Candidatas conhecidas (**confirmar URL, licença e estado atual**):
 |---|---|---|---|
 | ST-8.01 | **Driver Verifier** ligado no driver por todo o conjunto de testes | Sem violações | ✋ |
 | ST-8.02 | Análise estática do driver (ferramentas do WDK/CodeQL, **confirmar**) | Sem achados críticos | 🔧 |
-| ST-8.03 | Fuzz de IOCTL (tamanhos e conteúdos aleatórios) por 30 min | Sem tela azul nem vazamento | 🔧 |
 | ST-8.04 | ACL da interface do dispositivo | Apenas contas esperadas escrevem | ✋ |
 | ST-8.05 | Teste de prontidão do HLK para HVCI (ou verificação equivalente) | Compatível | ✋ |
 | ST-8.06 | Conteúdo do áudio nos logs | **Nunca** registrado | ✋ |
@@ -170,18 +168,16 @@ Candidatas conhecidas (**confirmar URL, licença e estado atual**):
 | PT-8.01 | Latência de áudio (celular → app no PC), Wi-Fi | ≤ 150 ms (medir com palmas + gravação loopback) | ✋ |
 | PT-8.02 | CPU do pipeline de áudio no PC | ≤ 3% de um núcleo | 🔧 |
 | PT-8.03 | Erro de sincronia A/V após calibração | ≤ 40 ms | ✋ |
-| PT-8.04 | *Underruns* em 30 min | 0 audíveis (contador ≤ 1) | 🔧 |
-| PT-8.05 | Deriva em 30 min | Ocupação do buffer estável (± 20 ms) | 🔧 |
 
 ### 8.8 Longa duração
 | ID | Cenário | Critério | Auto |
 |---|---|---|---|
-| LT-8.01 | **2 h** de áudio contínuo com `audio-probe`/`soak.ps1` | Sem estalos; deriva dentro do limite; memória estável | 🔧 |
-| LT-8.02 | 1 h de webcam + microfone em chamada real | Estável; A/V sincronizados | ✋ |
-| LT-8.03 | 50 ciclos de instalar/desinstalar o driver (VM) | Sem resíduos; sem tela azul | ✋ |
+| LT-8.03 | 50 ciclos de instalar/desinstalar o driver (VM), limite total ≤10 min | Sem resíduos; sem tela azul | ✋ |
+
+**Retirados por decisão do usuário (não são PASS):** AT-8.10 (30 min contínuos); ST-8.03 (fuzz por 30 min); PT-8.04 e PT-8.05 (métricas avaliadas em 30 min); LT-8.01 (2 h); LT-8.02 (1 h). UT-8.02 permanece: “30 min simulados”, somente se o tempo real de execução for ≤10 min. Ciclos LT-8.03: limite total de 10 min.
 
 ### 8.9 Regressão
-**RS-S** + AT-4 (câmera) + AT-6 (controles) + o **RS-F** antes de `v0.4.0`.
+**RS-S** + AT-4 (câmera) + AT-6 (controles) e **RS-F** com os testes em escopo antes de `v0.4.0`.
 
 ## 9. Entrega do marco M4 (`v0.4.0`)
 - [ ] Testes obrigatórios aprovados; instruções de instalação **e de reversão** documentadas; impacto no sistema (Secure Boot/HVCI/anti-cheat) registrado.

@@ -2,6 +2,8 @@
 
 **Data:** 2026-11-02 · **Escopo:** planejamento documental, sem alteração de arquitetura ou dispensa de testes.
 
+**Status:** registro histórico da retomada da Fase 2. Os ensaios com mais de 10 minutos de execução real foram retirados dos planos em 2026-12-02; as evidências concluídas estão em [`docs/tests/fase-2.md`](../tests/fase-2.md).
+
 ## 1. Base e limites da revisão
 
 Base: `PROGRESS.md`, `LocalCamera-PLAN.md`, cartões F1-T17/F2-T14/F2-T15/F2-GATE e especificações das Fases 2/3. Os resultados abaixo são **registros anteriores**, não testes reexecutados nesta revisão. A situação dos aparelhos e de processos descritos em 2026-10-31 precisa ser reconfirmada; “suíte rodando” não é resultado.
@@ -35,7 +37,7 @@ Ordem de retomada proposta **dentro dos cartões existentes**. Não autoriza pul
 | 3. Fechar validações de origem | Agente + humano, T05/T06/T07/T08/T12/T13/T16 | Evidências de armazenamento/backup, probe, câmera, encoder, notificação, plugin e rede; fechar cada cartão somente após seu critério |
 | 4. Integração LAN | Agente + humano, F2-T14 | IT-2.05/2.06: parear, transmitir e reconectar com chave; registrar aprovação, encoder, resolução e fps reais |
 | 5. Aceitação, falhas e segurança | Agente + humano, F2-T14 | AT/FT/PT/ST do cartão com evidência individual; resolver lacuna de QR e limitações do método de backup |
-| 6. Sustentação | Agente + humano, F2-T15, após T14 | LT-2.01 de 30 min, LT-2.02 de 50 ciclos, PT-2.03/2.04 e matriz de aparelhos; CSV invariável e logs |
+| 6. Sustentação | Agente + humano, F2-T15, após T14 | LT-2.02, PT-2.03 e matriz de aparelhos; evidência histórica de LT-2.01 no relatório da fase |
 | 7. Portão | Agente, F2-GATE | CI/vetores/regressão aplicável, relatório e decisão explícita sobre desvios; só então solicitar cartões da Fase 3 |
 
 **Parada do diagnóstico:** há três falhas já registradas no Samsung. Não abrir nova rodada de tentativas sem combinar a retomada com o usuário. Após reinício, se o problema persistir, coletar a evidência e propor um cartão corretivo delimitado; watchdog ou troca de implementação não estão aprovados por este documento.
@@ -62,7 +64,7 @@ No F2-T14, manter uma linha por ID; F2-T15 complementa PT/LT; F2-GATE consolida 
 Campos mínimos: **ID · aparelho/API · build/commit · data · método · resultado · caminho da evidência · limitação/desvio e aprovação**. Separar “não executado”, “bloqueado”, “falhou” e “aprovado”; compilação de androidTest não é aprovação de IT.
 
 - Aproveitar a sessão de 10 min do AT-2.05 para PT-2.01/2.03/2.04, preservando condições, horários e valores de início/fim. Se faltar coleta, a métrica permanece pendente.
-- Executar LT-2.01 e LT-2.02 após T14, conforme a dependência atual; a coleta de 10 min não substitui os ensaios longos.
+- Usar a evidência histórica de LT-2.01; LT-2.02 segue o limite de execução da estratégia de testes.
 - Para bateria, registrar se o aparelho estava carregando por USB; não inferir consumo válido de uma carga que permaneceu constante enquanto carregava.
 - Registrar condições de rede/carga do PC, perfis/encoder, aquecimento e cadência real. Não transpor números do spike ou do Samsung para o Moto G.
 - Logs, URI e capturas não devem expor token/chave/ticket completos; usar redação de no máximo quatro caracteres.

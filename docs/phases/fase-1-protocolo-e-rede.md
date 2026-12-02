@@ -169,8 +169,9 @@ Implementar o protocolo e o **servidor do desktop** (sem UI final) e criar o **`
 ### 7.7 Longa duração
 | ID | Cenário | Critério | Auto |
 |---|---|---|---|
-| LT-1.01 | Mock a 30 fps/8 Mbps + áudio por **30 min** | Memória estável (≤ 5 MB de crescimento); sem *handles* vazando; contadores consistentes | 🔧 |
-| LT-1.02 | 500 reconexões | Sem vazamento | 🔧 |
+| LT-1.02 | 500 reconexões, em até 10 min | Sem vazamento | 🔧 |
+
+LT-1.01 tem [evidência histórica aprovada](../tests/fase-1.md) e saiu do plano de novas execuções.
 
 ### 7.8 Regressão
 Reexecutar **RS-S** ao final. Os vetores passam a fazer parte do CI para sempre.

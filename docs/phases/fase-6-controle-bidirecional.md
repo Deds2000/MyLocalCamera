@@ -133,14 +133,12 @@ Acrescentar ao `STATE` o campo opcional **`rejected: [{ key, reason }]`** (`reas
 | ST-6.02 | `SET` antes do `WELCOME` ou em socket de áudio | Conexão encerrada | ✅ |
 | ST-6.03 | Nenhum valor de `SET` é usado em comando de shell/arquivo | Revisão de código + teste com *payloads* de injeção | ✅ |
 
-### 7.7 Longa duração
-| ID | Cenário | Critério | Auto |
-|---|---|---|---|
-| LT-6.01 | 30 min com `--chaos` (controles aleatórios) | Sem *crash*; estados convergem a cada 10 s; memória estável | 🔧 |
-| LT-6.02 | 30 min no celular real com alternâncias a cada 30 s | Sem queda de fps; sem vazamento de encoders | ✋ |
+### 7.7 Ensaios retirados
+
+LT-6.01 e LT-6.02 foram retirados do escopo por decisão do usuário (2026-12-02).
 
 ### 7.8 Regressão
-**RS-S** + AT-3/4/5 (smoke) e o **RS-F** completo antes de `v0.2.0`.
+**RS-S** + AT-3/4/5 (smoke) e **RS-F** com os testes em escopo antes de `v0.2.0`.
 
 ## 8. Entrega do marco M2 (`v0.2.0`)
 - [ ] Fases 5 e 6 completas e testes obrigatórios aprovados; protocolo 1.1 documentado.

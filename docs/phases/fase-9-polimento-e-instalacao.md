@@ -6,7 +6,7 @@
 ## 1. Objetivo e resultado observável
 Fechar a versão 1.0: comportamento em segundo plano configurável no celular, acabamento, i18n completo, acessibilidade, diagnóstico, empacotamento e documentação de instalação **reproduzível em outra máquina**.
 
-**Resultado observável:** alguém instala do zero **só com o README** e usa webcam + microfone no dia a dia; a regressão completa (RS-F + RS-L) passa.
+**Resultado observável:** instalação validada pelo README e uso de webcam + microfone; a regressão RS-F passa.
 
 ## 2. Leitura obrigatória
 `docs/ui-spec.md` (§4–§8), `docs/ui/mobile.md` §3.11–§3.13, `docs/ui/desktop.md` §2.10, `docs/protocol.md` §2 e §12, `docs/testing.md` (§9 suítes).
@@ -36,7 +36,7 @@ Fechar a versão 1.0: comportamento em segundo plano configurável no celular, a
 - [ ] **F9-T14** Android: APK de release assinado com chave local; versão sincronizada com o desktop; instruções de `adb install`.
 - [ ] **F9-T15** Documentação: `README` (requisitos, instalação, uso, solução de problemas), `docs/devices.md`, `docs/security.md` (modelo de ameaça: **sem criptografia**, token/chave, aprovação, o que **não** protege), changelog.
 - [ ] **F9-T16** Instalação limpa em VM/PC novo seguindo **somente** o README.
-- [ ] **F9-T17** Regressão final: RS-F completa + RS-L (8 h de webcam, 2 h de áudio).
+- [ ] **F9-T17** Regressão final: RS-F completa.
 
 ## 5. Plano de testes
 ### 5.1 Unitários
@@ -83,7 +83,6 @@ Fechar a versão 1.0: comportamento em segundo plano configurável no celular, a
 |---|---|---|---|
 | PT-9.01 | Partida a frio do desktop / do app Android | ≤ 2 s / ≤ 1,5 s | ✋ |
 | PT-9.02 | CPU do desktop ocioso (sem celular) | ≈ 0% | 🔧 |
-| PT-9.03 | Bateria do celular em 30 min de 1080p30 (tela apagada) | Registrar (comparar com PT-2.04) | ✋ |
 | PT-9.04 | Tamanho do instalador e do APK | Registrar | 🔧 |
 ### 5.6 Segurança
 | ID | Cenário | Resultado esperado | Auto |
@@ -93,14 +92,11 @@ Fechar a versão 1.0: comportamento em segundo plano configurável no celular, a
 | ST-9.03 | Desktop de release | DevTools desativadas; CSP aplicada; nenhuma requisição externa | ✋ |
 | ST-9.04 | Revisão do modelo de ameaça (`docs/security.md`) | Honesto sobre "sem criptografia" e como mitigar | ✋ |
 | ST-9.05 | APK de release assinado; checagem da assinatura | Válida | ✋ |
-### 5.7 Longa duração
-| ID | Cenário | Critério | Auto |
-|---|---|---|---|
-| LT-9.01 | **8 h** de webcam (RS-L) | Sem queda; memória/handles estáveis; temperatura registrada | ✋ |
-| LT-9.02 | **2 h** de áudio contínuo | Sem estalos; deriva dentro do limite | ✋ |
-| LT-9.03 | 24 h com o desktop aberto sem celular | CPU ≈ 0%; memória estável | 🔧 |
+### 5.7 Ensaios retirados
+
+PT-9.03, LT-9.01, LT-9.02, LT-9.03 e RS-L foram retirados do escopo por decisão do usuário (2026-12-02).
 ### 5.8 Regressão
-**RS-F completa** + **RS-L** antes da tag `v1.0.0`.
+**RS-F** com os testes em escopo antes da tag `v1.0.0`.
 
 ## 6. Entrega do marco M5 (`v1.0.0`)
 - [ ] Todos os testes obrigatórios aprovados; changelog; README validado em instalação limpa; `docs/tests/fase-9.md` aprovado; tag `v1.0.0`.

@@ -5,11 +5,12 @@ Documento transversal: cada fase tem seu **plano de testes** em `docs/phases/`, 
 ## 1. Princípios
 
 1. **Automatizar o que dá; medir o que não dá.** Lógica pura (protocolo, estado, composição, filas, algoritmos) é 100% testada em automático. Hardware (câmera, codec, GPU, Frame Server, driver, Wi-Fi) é testado em **aparelhos reais**, com procedimento escrito e evidência guardada.
-2. **Determinismo.** Todo teste de rede usa o `mock-sender` (celular simulado) e relógios controlados (`tokio::time::pause`, relógio injetável no Kotlin). Nada de `sleep` arbitrário.
+2. **Determinismo.** Testes de lógica isolada podem usar relógios controlados (`tokio::time::pause`, relógio injetável no Kotlin). Para comprovar transmissão e comportamento de ponta a ponta do produto, usar o celular real via ADB.
 3. **Teste negativo vale tanto quanto o positivo.** Para cada caminho feliz, há pelo menos um caso de falha (entrada inválida, desconexão, tempo esgotado, recurso ausente).
 4. **Cada bug corrigido ganha um teste** que o reproduz (regressão) antes da correção.
 5. **Evidência.** Todo teste manual registra data, build, aparelho, resultado e, quando útil, captura de tela/log em `docs/tests/fase-N.md`.
 6. **Sem testes "pulados" em silêncio.** Teste desabilitado exige comentário com motivo e ADR; teste instável (*flaky*) é corrigido ou colocado em quarentena com prazo.
+7. **Até 10 minutos por teste.** Por decisão do usuário em 2026-12-02, cenários que exigem mais de 10 minutos de execução real ficam fora do plano. O limite é por teste individual; uma suíte pode reunir vários testes independentes. Não fracionar um ensaio contínuo para contornar o limite. Guardar os resultados históricos.
 
 ## 2. Tipos de teste e identificadores
 
@@ -21,7 +22,7 @@ Documento transversal: cada fase tem seu **plano de testes** em `docs/phases/`, 
 | **FT** | Falha e caos (desconexões, entradas inválidas, recursos indisponíveis) | CI local (se simulável) ou bancada | `FT-2.05` |
 | **PT** | Desempenho e latência (com metas numéricas) | Bancada | `PT-3.02` |
 | **ST** | Segurança | CI local e bancada | `ST-1.04` |
-| **LT** | Longa duração (*soak*) | Bancada | `LT-4.01` |
+| **LT** | Estabilidade | Bancada | `LT-4.02` |
 | **RT** | Regressão (lista do que reexecutar) | Conforme a fase | `RT-5` |
 
 Coluna **Auto** nas tabelas: ✅ automático no CI · 🔧 automático na máquina de dev (precisa de GPU/Windows/Android) · ✋ manual guiado.
@@ -110,8 +111,7 @@ Registrar em `docs/devices.md` (modelo, Android, SoC, encoders H.264, suporte a 
 | Variação do intervalo entre quadros da câmera virtual (desvio-padrão) | ≤ 3 ms | 4 |
 | CPU do desktop (decodificação por GPU + composição + preview) com 1080p30 | ≤ 15% de um PC de 6 núcleos | 3 |
 | Renderizações do React durante o stream | ≤ 4/s (só estatísticas) | 3 |
-| Crescimento de memória | ≤ 20 MB/h no desktop · estável no celular | LT |
-| *Handles* do processo | Estáveis (± 5%) em 60 min | LT |
+| Crescimento de memória e *handles* | Limites do cenário em escopo; não extrapolar amostras curtas para aprovar ensaios retirados | LT |
 | Troca de câmera | ≤ 1,5 s (p95) | 6 |
 | Mudança de resolução/fps | ≤ 2 s (p95) | 6 |
 | Convergência do bitrate adaptativo após limitar a banda | ≤ 5 s | 6 |
@@ -121,23 +121,22 @@ Registrar em `docs/devices.md` (modelo, Android, SoC, encoders H.264, suporte a 
 | Erro de sincronia A/V (com ajuste) | ≤ 40 ms | 8 |
 | Partida a frio do desktop / do app Android | ≤ 2 s / ≤ 1,5 s | 9 |
 
-## 8. Critérios de aprovação para testes longos (LT)
+## 8. Critérios de aprovação para cenários de estabilidade (LT)
 
-Usar `scripts/soak.ps1`. **Aprovado** se, na duração indicada: sem crash nem desconexão não recuperada; fps médio dentro da meta; crescimento de memória e *handles* dentro dos limites do §7; nenhum erro novo nos logs; temperatura do celular registrada (sem desligamento por superaquecimento).
+Para os cenários que continuam em escopo, seguir o procedimento e os limites do cartão. **Aprovado** se, na duração indicada (até 10 minutos): sem crash nem desconexão não recuperada; fps médio dentro da meta; crescimento de memória e *handles* dentro dos limites do cenário; nenhum erro novo nos logs; temperatura do celular registrada quando aplicável (sem desligamento por superaquecimento).
 
 ## 9. Suítes de regressão
 
 | Suíte | Conteúdo | Quando |
 |---|---|---|
-| **RS-S (smoke, ~15 min)** | `pnpm ci`; mock → desktop → `vcam-probe` (1 min); um fluxo real: QR → aprovação → vídeo → Zoom/Meet vendo a câmera; USB (a partir da Fase 5) | No fim de **cada fase** |
-| **RS-F (completa, ~1 dia)** | Todos os UT/IT; todos os AT das fases concluídas; FT principais; PT e um LT de 30 min; matriz de apps | Antes de cada **tag de marco** |
-| **RS-L (longa)** | LT de 8 h (webcam) e de 2 h (áudio) | Antes de `v1.0.0` |
+| **RS-S (smoke)** | `pnpm ci`; celular real → desktop → `vcam-probe` (1 min); fluxo real: QR → aprovação → vídeo → Zoom/Meet vendo a câmera; USB (a partir da Fase 5) | No fim de **cada fase** |
+| **RS-F (completa)** | UT/IT e AT das fases concluídas que continuam em escopo; FT principais; PT em escopo; matriz de apps. Cada teste segue o teto de 10 minutos do §1. | Antes de cada **tag de marco** |
 
 ## 10. Relatório de testes
 
 Para cada fase, `docs/tests/fase-N.md` (copiar `docs/tests/_template.md`):
 - **Cabeçalho:** data, *commit*, versão do desktop e do APK, PC (CPU/GPU/Windows), celular (modelo/Android), rede.
-- **Tabela de resultados:** ID · resultado (aprovado/reprovado/não aplicável) · medição · evidência (arquivo/captura) · observações.
+- **Tabela de resultados:** ID · resultado (aprovado, reprovado, não aplicável ou retirado do escopo) · medição · evidência (arquivo/captura) · observações.
 - **Defeitos encontrados** (com ID, severidade, situação) e **desvios aceitos** (com ADR).
 - **Veredito:** a fase só fecha com **todos os AT/FT/PT/ST obrigatórios aprovados** ou desvio aceito por escrito.
 

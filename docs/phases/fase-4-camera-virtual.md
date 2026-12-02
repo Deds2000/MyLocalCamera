@@ -137,12 +137,13 @@ Projeto (confirmar cada item na documentação):
 ### 7.7 Longa duração
 | ID | Cenário | Critério | Auto |
 |---|---|---|---|
-| LT-4.01 | **60 min** com `vcam-probe` + Meet aberto | Sem queda de fps; memória/handles estáveis; **0** quadros fora de ordem | 🔧 |
-| LT-4.02 | 100 conexões/desconexões do celular (mock) com a câmera aberta | Sem vazamento; câmera sempre ativa | 🔧 |
-| LT-4.03 | Abrir/fechar a câmera 200× pelo probe | Handles estáveis | 🔧 |
+| LT-4.02 | 100 conexões/desconexões do celular (mock), limite total ≤10 min | Sem vazamento; câmera sempre ativa | 🔧 |
+| LT-4.03 | Abrir/fechar a câmera até 200× pelo probe, limite total ≤10 min | Handles estáveis | 🔧 |
+
+**Retirados por decisão do usuário (não são PASS):** LT-4.01 (soak contínuo de 60 min). Os cenários por ciclos LT-4.02/03 permanecem somente se concluídos em até 10 min cada; interromper ao atingir o limite.
 
 ### 7.8 Regressão
-**RS-S** + AT-1/2/3 (smoke). Antes da tag `v0.1.0`, rodar **RS-F** (exceto itens das fases futuras).
+**RS-S** + AT-1/2/3 (smoke). Antes da tag `v0.1.0`, rodar **RS-F** com os testes em escopo, conforme [`docs/testing.md` §9](../testing.md#9-suítes-de-regressão).
 
 ## 8. Entrega do marco M1 (`v0.1.0`)
 - [ ] Todos os testes obrigatórios das Fases 0–4 aprovados; PT dentro das metas ou desvio por ADR.

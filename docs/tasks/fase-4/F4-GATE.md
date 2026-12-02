@@ -10,6 +10,7 @@ Consolidar evidências e limitações da câmera virtual antes da decisão de ap
 
 1. Conferir que F4-T01–T12 estão concluídas ou têm classificação explícita; F4-T08 é N/A conforme ADR 0002.
 2. Auditar os 54 IDs UT/IT/AT/FT/PT/ST/LT contra `docs/tests/fase-4.md`; cada ID deve ter resultado, evidência e versão, ou limitação precisa como PENDENTE/PARCIAL/bloqueado/N/A justificado.
+   - IDs retirados por decisão do usuário devem constar em lista própria, sem classificação PASS, e continuam contabilizados na reconciliação.
 3. Confirmar que nenhuma simulação foi promovida a resultado de app real, celular, outra conta, rede remota, suspensão, RDP ou latência física.
 4. Verificar relatório, README/matriz de apps, comandos de reprodução, versões e cleanup.
 5. Conferir `RS-S` e os smoke tests `AT-1/2/3`, além dos gates exigidos pela especificação para Fases 0–4. Não repetir soaks nem testes longos se houver evidência aprovada que cubra exatamente versão e critério.

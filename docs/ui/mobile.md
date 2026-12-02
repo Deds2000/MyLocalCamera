@@ -274,4 +274,3 @@ mobile/src/
 - Durante a transmissão: sem blur, sem animações além do anel, `will-change` apenas no anel; atualizar estatísticas a ≤ 2 Hz.
 - Não manter WebView renderizando em segundo plano: pausar timers de UI quando `document.hidden`.
 - Nenhuma imagem raster pesada; SVG inline.
-- Medir consumo (bateria e temperatura) após 30 min na Fase 9 e registrar em `docs/perf/v1.md`.

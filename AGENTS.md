@@ -43,7 +43,7 @@ Projeto: celular Android vira webcam e microfone para Windows 11 (Wi-Fi ou USB).
 - Execute uma vez cada verificação prescrita pelo cartão. Depois de uma mudança localizada, prefira o teste direcionado; não repita a suíte inteira se nada nela mudou. Não reexecute tarefas já verdes para “completar” um relatório.
 - Para comandos longos, informe a duração esperada e deixe o progresso visível. Não combine execução em background com `Select-Object -Last` (isso retém a saída até o fim). Se usar background, grave saída incremental e continue apenas com trabalho independente; não deixe o usuário esperando sem atualização.
 - Use os timers/watchdogs acima também para comandos longos; não espere o agente “perceber” um processo travado. Enquanto roda, avance somente em trabalho independente e aguarde notificações automáticas.
-- Soaks e testes com duração inerente acima de 15 minutos só podem ser iniciados quando o cartão exigir e não existir evidência aprovada equivalente; informe a duração antes. Não interrompa nem repita um teste obrigatório silenciosamente.
+- **Limite por teste: 10 minutos de execução real** (decisão do usuário em 2026-12-02). Retire dos planos qualquer cenário que exija mais tempo; não o fragmente nem trate um teste mais curto como evidência equivalente. Suítes podem agrupar testes independentes dentro do limite. Preserve as evidências históricas.
 - Mantenha a resposta focada em resultado, bloqueio e próxima ação concreta; não narre leituras/comandos rotineiros.
 
 ## Mandato de testes: IA + ADB (obrigatório)

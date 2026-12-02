@@ -257,7 +257,8 @@ Não estimar a entrega restante pelo número de caixas marcadas: testes com hard
 - **Frontends:** Vitest + React Testing Library; ESLint com `no-literal-string` (i18n).
 - **Kotlin:** unitários do `ProtocolCodec`, `SendQueue`, `StateReducer`, `PairingStore`.
 - **Matriz manual de aceitação (câmera):** Câmera do Windows, Chrome/Meet, OBS, Zoom, Teams, Discord, **NVIDIA Broadcast**. **(Microfone):** Configurações do Windows, Audacity, Discord, OBS.
-- **Medições recorrentes:** latência ponta a ponta (câmera apontada para um cronômetro na tela do PC), fps real, CPU/GPU no PC, temperatura e bateria no celular após 30 min.
+- **Medições recorrentes:** latência ponta a ponta (câmera apontada para um cronômetro na tela do PC), fps real e CPU/GPU no PC. Registrar temperatura e bateria quando forem parte de um cenário ativo.
+- **Limite por teste:** até 10 minutos de execução real. Cenários mais longos foram retirados do plano; ver [`docs/testing.md`](docs/testing.md).
 
 ---
 

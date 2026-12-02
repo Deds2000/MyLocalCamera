@@ -115,7 +115,6 @@ Janela única completa (dark glassmorphism), com estado vazio e QR, diálogo de 
 | AT-3.07 | Espelhar e girar 90/180/270 | Igual a `docs/composition.md` | ✋ |
 | AT-3.08 | React Profiler durante o stream | Nenhuma renderização por quadro; estatísticas a ≤ 2 Hz | ✋ |
 | AT-3.09 | Trocar idioma pt-BR ↔ en em tempo real | Todos os textos mudam | ✋ |
-| AT-3.10 | Rodar 30 min | Sem crescimento de memória; sem queda de fps | ✋ |
 | AT-3.11 | Redimensionar de 1280 a 960 px | Painel 380→340→300 px; abas só com ícone; nada corta | ✋ |
 | AT-3.12 | Checklist de `ui-spec` §8 (teclado, leitor de tela, pt-BR e en) | Todos os itens marcados | ✋ |
 | AT-3.13 | Diálogo de aprovação: `Esc`, clique fora, `Enter` | Nenhum aprova; foco em Recusar | ✋ |
@@ -147,7 +146,6 @@ Janela única completa (dark glassmorphism), com estado vazio e QR, diálogo de 
 | PT-3.04 | Latência vidro a vidro (cronômetro) | ≤ 250 ms Wi-Fi | ✋ |
 | PT-3.05 | Renderizações do React durante o stream | ≤ 4/s | ✋ |
 | PT-3.06 | Estimativa de GPU (Gerenciador de Tarefas) | Registrar; sem picos de 100% | ✋ |
-| PT-3.07 | Memória do processo (UI + Rust) após 10 min | Estável | ✋ |
 | PT-3.08 | Partida a frio do desktop | ≤ 2 s até a janela utilizável | ✋ |
 
 ### 7.7 Segurança
@@ -160,11 +158,11 @@ Janela única completa (dark glassmorphism), com estado vazio e QR, diálogo de 
 | ST-3.05 | DevTools em release | Desativadas | ✋ |
 | ST-3.06 | Diálogo de aprovação: tentativa de aprovar via IPC sem pedido pendente | Recusado | ✅ |
 
-### 7.8 Longa duração
-| ID | Cenário | Critério | Auto |
-|---|---|---|---|
-| LT-3.01 | **60 min** de stream (mock ou celular) com `soak.ps1` | Memória ≤ +20 MB/h; *handles* estáveis; fps estável; sem vazamento de `VideoFrame/ImageBitmap` | 🔧 |
-| LT-3.02 | 100 ciclos minimizar/restaurar | Sem vazamento; preview sempre retoma | 🔧 |
+### 7.8 Ensaios retirados e histórico
+
+AT-3.10, PT-3.07 e LT-3.01 foram retirados do escopo por decisão do usuário
+(2026-12-02). LT-3.02 permanece apenas como evidência histórica, concluído com
+desvios aceitos em [F3-T10](../tasks/fase-3/F3-T10.md).
 
 ### 7.9 Regressão
 **RS-S** completa + AT-1.xx e AT-2.xx (smoke).

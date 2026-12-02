@@ -90,7 +90,6 @@ Transmitir **frontal e traseira ao mesmo tempo** (em aparelhos que suportem). No
 | AT-7.06 | Alternar entre os dois modos de saída | Câmeras recriadas sem travar o desktop; apps se recuperam ao reabrir | ✋ |
 | AT-7.07 | Pedir resolução acima do limite simultâneo | Rebaixa automaticamente e informa | ✋ |
 | AT-7.08 | Receber ligação ou abrir outro app de câmera no modo dual | Volta a `single` com aviso; conexão mantida | ✋ |
-| AT-7.09 | 30 min em dual | Sem queda de fps; temperatura aceitável (registrar) | ✋ |
 | AT-7.10 | NVIDIA Broadcast com a câmera PiP | Funciona como na Fase 4 | ✋ |
 | AT-7.11 | Espelhar só a frontal e girar só a traseira (duas webcams e PiP) | Cada câmera respeita o seu ajuste | ✋ |
 | AT-7.12 | OBS capturando "Back" e Zoom usando "Front" ao mesmo tempo | Ambos fluidos | ✋ |
@@ -115,7 +114,6 @@ Transmitir **frontal e traseira ao mesmo tempo** (em aparelhos que suportem). No
 | PT-7.02 | Tempo de composição do PiP por quadro | ≤ 4 ms (p95) | 🔧 |
 | PT-7.03 | Variação do intervalo entre quadros (cada câmera virtual) | Desvio-padrão ≤ 3 ms | 🔧 |
 | PT-7.04 | Latência de cada stream | ≤ 250 ms Wi-Fi | ✋ |
-| PT-7.05 | Temperatura e bateria do celular em 30 min dual | Registrar; sem *throttling* que derrube o fps abaixo de 25 | ✋ |
 | PT-7.06 | Tempo para alternar o modo de saída | ≤ 3 s | ✋ |
 
 ### 7.6 Segurança
@@ -127,12 +125,12 @@ Transmitir **frontal e traseira ao mesmo tempo** (em aparelhos que suportem). No
 ### 7.7 Longa duração
 | ID | Cenário | Critério | Auto |
 |---|---|---|---|
-| LT-7.01 | **60 min** em dual (mock) com `vcam-probe` em ambos os modos | Sem perdas; memória/handles estáveis | 🔧 |
-| LT-7.02 | 100 alternâncias de modo de saída | Sem câmeras órfãs; sem vazamento | 🔧 |
-| LT-7.03 | 30 min no celular real em dual | Estável; temperatura registrada | ✋ |
+| LT-7.02 | 100 alternâncias de modo de saída, limite total ≤10 min | Sem câmeras órfãs; sem vazamento | 🔧 |
+
+**Retirados por decisão do usuário (não são PASS):** AT-7.09 (30 min em dual); PT-7.05 (medição em janela de 30 min); LT-7.01 (60 min em dual); LT-7.03 (30 min no celular real). LT-7.02 permanece condicionado ao limite total de 10 min.
 
 ### 7.8 Regressão
-**RS-S** + AT-4 (matriz de apps no modo PiP) + AT-6 (controles) e o **RS-F** antes de `v0.3.0`.
+**RS-S** + AT-4 (matriz de apps no modo PiP) + AT-6 (controles) e **RS-F** com os testes em escopo antes de `v0.3.0`.
 
 ## 8. Entrega do marco M3 (`v0.3.0`)
 - [ ] Testes obrigatórios aprovados; `docs/devices.md` atualizado; `docs/tests/fase-7.md` aprovado; tag `v0.3.0`.
