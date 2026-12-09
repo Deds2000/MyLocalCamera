@@ -27,8 +27,10 @@ $bootPin = Get-LcFunctionText 'Set-LcPinnedDll.ps1' $bootNames
 $bootSetup = Get-LcFunctionText '..\dev-setup.ps1' $bootNames
 $manInst = Get-LcFunctionText 'Install-LcElevatedTask.ps1' @('Get-LcManifest')
 $manHelper = Get-LcFunctionText 'Get-LcElevatedManifest.ps1' @('Get-LcManifest')
+$restartExec = Get-LcFunctionText 'LcElevated.Actions.ps1' @('Test-LcServiceRestarted')
 . ([scriptblock]::Create($bootExec))
 . ([scriptblock]::Create($manInst))
+. ([scriptblock]::Create($restartExec))
 
 $script:failures = 0
 $script:count = 0
@@ -119,6 +121,18 @@ Assert-Lc 'acl-dono-usuarios' (-not (Test-LcTrustedAcl (New-LcSec 'O:BUD:P(A;OIC
 Assert-Lc 'acl-nao-protegida' (-not (Test-LcTrustedAcl (New-LcSec 'O:BAD:(A;OICI;FA;;;BA)') $true))
 Assert-Lc 'acl-write-dac' (-not (Test-LcTrustedAcl (New-LcSec 'O:BAD:P(A;;FA;;;BA)(A;;WD;;;WD)') $true))
 Assert-Lc 'sha256-hex' ((Test-LcSha256Hex ('a' * 64)) -and -not (Test-LcSha256Hex ('a' * 63)) -and -not (Test-LcSha256Hex ('g' * 64)))
+
+# --- Prova de reinício do FrameServer (decisão pura; nenhum serviço é tocado) ---
+$t0 = [datetime]'2026-12-09T19:00:00Z'; $t1 = $t0.AddSeconds(1)
+$running12 = @{ present = $true; state = 'Running'; processId = 12 }
+$running34 = @{ present = $true; state = 'Running'; processId = 34 }
+$stopped = @{ present = $true; state = 'Stopped'; processId = 0 }
+Assert-Lc 'restart-pid-novo-e-processo-mais-recente' (Test-LcServiceRestarted $running12 $running34 $t0 $t1)
+Assert-Lc 'restart-mesmo-pid' (-not (Test-LcServiceRestarted $running12 $running12 $t0 $t1))
+Assert-Lc 'restart-antes-parado' (-not (Test-LcServiceRestarted $stopped $running34 $t0 $t1))
+Assert-Lc 'restart-depois-parado' (-not (Test-LcServiceRestarted $running12 $stopped $t0 $t1))
+Assert-Lc 'restart-processo-mais-antigo' (-not (Test-LcServiceRestarted $running12 $running34 $t1 $t0))
+Assert-Lc 'restart-inicio-processo-desconhecido' (Test-LcServiceRestarted $running12 $running34 $null $null)
 
 # --- Validação em memória ---
 $good = '{"id":"3f2a9c1e-0b7d-4c55-9e1a-2b3c4d5e6f70","action":"status","params":{}}'

@@ -10,8 +10,9 @@ F4-T09 com o Samsung REAL (sem mock), dentro de Invoke-LcWithCamera.ps1 (câmera
                          pelo probe (-FramesPerCycle quadros cada). Exige todos os ciclos OK, fps sem queda
                          (quando FramesPerCycle >= 30) e handles do desktop/Frame Server estáveis (<= +50).
   -Scenario FrameServerRestart: FT-4.02. Com o Samsung transmitindo e um consumidor aberto, a E1 reinicia o
-                         serviço Frame Server; um novo consumidor precisa receber vídeo vivo (câmera de vida
-                         System volta e a DLL reconecta ao pipe) com o desktop e o preview vivos o tempo todo.
+                         serviço Frame Server e precisa provar PID novo com processo mais recente; um novo
+                         consumidor precisa receber vídeo vivo (câmera de vida System volta e a DLL reconecta
+                         ao pipe) com o desktop e o preview vivos o tempo todo.
 Serial/IP só em memória; evidência sem identificadores.
 #>
 [CmdletBinding()]
@@ -58,7 +59,12 @@ function Invoke-E1([string]$Action) {
     $ps51 = Join-Path ([Environment]::SystemDirectory) 'WindowsPowerShell\v1.0\powershell.exe'
     $client = Join-Path $Repo 'scripts\elevated\Request-LcElevated.ps1'
     $out = & $ps51 -NoProfile -ExecutionPolicy Bypass -File $client -Action $Action -TimeoutSec 120 2>&1 | Out-String
-    try { ($out | ConvertFrom-Json).code } catch { "EXIT_$LASTEXITCODE" }
+    try { $result = $out | ConvertFrom-Json -ErrorAction Stop }
+    catch { $result = $null }
+    if ($null -eq $result) {
+        return [pscustomobject]@{ ok = $false; code = "EXIT_$LASTEXITCODE"; data = $null }
+    }
+    return $result
 }
 function Get-PreviewFrames { [int](Invoke-PreviewJS "Number(document.querySelector('[data-testid=preview-image]')?.dataset.previewFrames||0)") }
 function Get-Segments($probeReport) { @($probeReport.segments | ForEach-Object { $_.kind }) -join '>' }
@@ -142,10 +148,16 @@ try {
                 $framesBefore = Get-PreviewFrames
                 Add-Stage 'restart-frameserver'
                 $sw = [Diagnostics.Stopwatch]::StartNew()
-                $code = Invoke-E1 'restart-frameserver'
-                $report.checks['restartCode'] = $code
-                $report.checks['restartOk'] = ($code -eq 'OK')
+                $e1 = Invoke-E1 'restart-frameserver'
+                $e1Data = $e1.data
+                $report.checks['restartCode'] = $e1.code
+                $report.checks['restartOk'] = ($e1.ok -eq $true)
                 $report.checks['restartMs'] = [int]$sw.ElapsedMilliseconds
+                $report.checks['restartPidChanged'] = ($null -ne $e1Data -and $e1Data.pidChanged -eq $true)
+                $report.checks['restartAfterRunning'] = ($null -ne $e1Data -and $null -ne $e1Data.after -and
+                    $e1Data.after.state -ceq 'Running')
+                $report.checks['restartMonitorPresent'] = ($null -ne $e1Data -and $null -ne $e1Data.monitorBefore -and
+                    $null -ne $e1Data.monitorAfter -and $e1Data.monitorBefore.present -and $e1Data.monitorAfter.present)
                 $ra = Wait-CameraProbe $a
                 $report['consumerA'] = [ordered]@{ exit = $ra.exit; frames = $ra.report.frames; errors = @($ra.report.errors) }
                 Add-Stage 'consumer-b-open'

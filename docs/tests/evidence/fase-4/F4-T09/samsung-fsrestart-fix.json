@@ -1,0 +1,24 @@
+{
+  "schema": "F4-samsung-lifecycle-v1",
+  "scenario": "FrameServerRestart",
+  "status": "INCOMPLETE",
+  "failure": "LT302_USB_SERVER_UNAVAILABLE",
+  "source": "Samsung real via USB/ADB (sem mock)",
+  "parameters": {
+    "drops": 3,
+    "cycles": 50,
+    "framesPerCycle": 60,
+    "deadlineS": 280
+  },
+  "stages": [
+    "usb-selection@0s"
+  ],
+  "sessions": [],
+  "handles": [],
+  "probe": null,
+  "cycles": null,
+  "checks": {},
+  "androidCleanupConfirmed": false,
+  "elapsedMs": 51,
+  "errorDetail": "LT302_USB_SERVER_UNAVAILABLE"
+}

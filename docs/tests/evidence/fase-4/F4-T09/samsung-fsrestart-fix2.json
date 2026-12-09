@@ -1,0 +1,109 @@
+{
+  "schema": "F4-samsung-lifecycle-v1",
+  "scenario": "FrameServerRestart",
+  "status": "PASS",
+  "failure": "NONE",
+  "source": "Samsung real via USB/ADB (sem mock)",
+  "parameters": {
+    "drops": 3,
+    "cycles": 50,
+    "framesPerCycle": 60,
+    "deadlineS": 280
+  },
+  "stages": [
+    "usb-selection@0s",
+    "pairing-broker@41s",
+    "approve-one-time@44s",
+    "streaming@50s",
+    "consumer-a-open@50s",
+    "restart-frameserver@54s",
+    "consumer-b-open@61s"
+  ],
+  "sessions": [
+    {
+      "paired": true,
+      "approved": true,
+      "previewDrawing": true,
+      "streamSeconds": 150,
+      "androidIdleAfter": true
+    }
+  ],
+  "handles": [],
+  "probe": {
+    "device": "LocalCamera (Câmera Virtual do Windows)",
+    "width": 1920,
+    "height": 1080,
+    "subtype": "NV12",
+    "frames": 150,
+    "fps": 29.994538578311207,
+    "jitter_ms": {
+      "p50": 0.1389999999999958,
+      "p95": 0.41199999999999903,
+      "max": 0.8950000000000031
+    },
+    "delta_ms": {
+      "p50": 33.33,
+      "p95": 33.685,
+      "max": 34.225
+    },
+    "repeats": 5,
+    "out_of_order": 0,
+    "gaps": 0,
+    "dropped_estimate": 0,
+    "delta_std_ms": 0.22238040808226206,
+    "segments": [
+      {
+        "kind": "live",
+        "frames": 150
+      }
+    ],
+    "stream_ticks": 1,
+    "seq_gaps": 0,
+    "pts_violations": 0,
+    "pattern": {
+      "frames_decoded": 0,
+      "quadrant_mismatches": 0,
+      "seq_gaps": 0,
+      "seq_repeats": 0,
+      "seq_out_of_order": 0,
+      "loop_wraps": 0,
+      "leading_undecoded": 150,
+      "undecoded_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "geometry": null,
+    "errors": [],
+    "pass": true
+  },
+  "cycles": null,
+  "checks": {
+    "restartCode": "OK",
+    "restartOk": true,
+    "restartMs": 6416,
+    "restartPidChanged": true,
+    "restartAfterRunning": true,
+    "restartMonitorPresent": true,
+    "consumerBAttempts": 1,
+    "liveAfterRestart": true,
+    "desktopAlive": true,
+    "previewKeptDrawing": true,
+    "phoneStillStreaming": true
+  },
+  "androidCleanupConfirmed": true,
+  "elapsedMs": 67989,
+  "consumerA": {
+    "exit": 1,
+    "frames": 0,
+    "errors": [
+      "error:ReadSample: Exceção no serviço ao manipular a requisição de controle. (0x80070428)"
+    ]
+  }
+}

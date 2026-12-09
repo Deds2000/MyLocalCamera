@@ -179,12 +179,73 @@ function Invoke-LcFirewallAdd {
     return New-LcResult $true 'OK' @{ port = $c.Port; protocol = 'TCP'; profile = 'Private' }
 }
 
+function Get-LcServiceProcessStart([int]$ProcessId) {
+    if ($ProcessId -le 0) { return $null }
+    try { return (Get-Process -Id $ProcessId -ErrorAction Stop).StartTime.ToUniversalTime() }
+    catch { return $null }
+}
+
+function Get-LcServiceCommandError($ErrorRecord) {
+    $ex = $ErrorRecord.Exception
+    $inner = $ex.InnerException
+    $native = $null
+    if ($inner -and ($inner.PSObject.Properties.Name -contains 'ErrorCode')) {
+        $native = [int]$inner.PSObject.Properties['ErrorCode'].Value
+    }
+    return @{ type = $ex.GetType().Name; hresult = '0x{0:x8}' -f $ex.HResult
+        innerType = $(if ($inner) { $inner.GetType().Name } else { $null }); nativeErrorCode = $native }
+}
+
+# FrameServer é demand-start e tem gatilho RPC: um cliente pode reiniciá-lo durante o
+# Restart-Service. A prova de FT-4.02 é PID novo e processo mais recente, não o exit do cmdlet.
+function Test-LcServiceRestarted($Before, $After, $OldStartUtc, $NewStartUtc) {
+    if (-not $Before.present -or -not $After.present) { return $false }
+    if ($Before.state -cne 'Running' -or $After.state -cne 'Running') { return $false }
+    if ($Before.processId -le 0 -or $After.processId -le 0 -or
+        $Before.processId -eq $After.processId) { return $false }
+    if ($null -ne $OldStartUtc -and $null -ne $NewStartUtc) { return ($NewStartUtc -gt $OldStartUtc) }
+    return $true
+}
+
 function Invoke-LcRestartFrameServer {
     $before = Get-LcServiceState 'FrameServer'
+    $monitorBefore = Get-LcServiceState 'FrameServerMonitor'
     if (-not $before.present) { return New-LcResult $false 'SERVICE_MISSING' $null }
-    Restart-Service -Name 'FrameServer' -Force
-    (Get-Service -Name 'FrameServer').WaitForStatus('Running', [TimeSpan]::FromSeconds(60))
-    return New-LcResult $true 'OK' @{ before = $before; after = (Get-LcServiceState 'FrameServer') }
+    if ($before.state -cne 'Running' -or $before.processId -le 0) {
+        return New-LcResult $false 'SERVICE_NOT_RUNNING' @{ before = $before; monitorBefore = $monitorBefore }
+    }
+    $oldStart = Get-LcServiceProcessStart $before.processId
+    $commandError = $null; $startError = $null; $startAttempted = $false
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    try { Restart-Service -Name 'FrameServer' -Force -ErrorAction Stop }
+    catch { $commandError = Get-LcServiceCommandError $_ }
+    $commandMs = [int]$sw.ElapsedMilliseconds
+    $deadlineSeconds = $(if ($commandError) { 15 } else { 60 })
+    $after = $before
+    do {
+        $after = Get-LcServiceState 'FrameServer'
+        if ($after.state -ceq 'Running' -and $after.processId -ne $before.processId) { break }
+        if (-not $startAttempted -and $after.state -ceq 'Stopped') {
+            try { Start-Service -Name 'FrameServer' -ErrorAction Stop }
+            catch { $startError = Get-LcServiceCommandError $_ }
+            $startAttempted = $true
+        }
+        if ($sw.Elapsed.TotalSeconds -ge $deadlineSeconds) { break }
+        Start-Sleep -Milliseconds 250
+    } while ($true)
+    $newStart = Get-LcServiceProcessStart $after.processId
+    $restarted = Test-LcServiceRestarted $before $after $oldStart $newStart
+    $code = if ($restarted) { 'OK' }
+            elseif ($commandError) { 'RESTART_COMMAND_FAILED' }
+            elseif ($after.state -cne 'Running') { 'RESTART_TIMEOUT' }
+            else { 'RESTART_NOT_OBSERVED' }
+    return New-LcResult $restarted $code @{
+        before = $before; after = $after; monitorBefore = $monitorBefore
+        monitorAfter = (Get-LcServiceState 'FrameServerMonitor')
+        pidChanged = ($after.processId -ne $before.processId); processStartChecked = ($null -ne $oldStart -and $null -ne $newStart)
+        commandError = $commandError; startAttempted = $startAttempted; startError = $startError
+        commandMs = $commandMs; elapsedMs = [int]$sw.ElapsedMilliseconds
+    }
 }
 
 
