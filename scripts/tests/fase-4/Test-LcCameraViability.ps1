@@ -13,10 +13,14 @@ param(
     [string]$Repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path,
     [string]$EvidencePath,
     [ValidateRange(60, 540)][int]$BudgetSeconds = 540,
-    [int]$Frames = 90
+    [int]$Frames = 90,
+    # ST-4.05: inspeção estática dos fontes + rastreamento ETW (etw-start/etw-stop da E1) em volta da leitura.
+    [switch]$Etw
 )
 $ErrorActionPreference = 'Stop'
-if (!$EvidencePath) { $EvidencePath = Join-Path $Repo 'docs\tests\evidence\fase-4\F4-T01\viability.json' }
+if (!$EvidencePath) {
+    $EvidencePath = Join-Path $Repo ('docs\tests\evidence\fase-4\F4-T01\' + $(if ($Etw) { 'st-4.05.json' } else { 'viability.json' }))
+}
 $ps51 = Join-Path ([Environment]::SystemDirectory) 'WindowsPowerShell\v1.0\powershell.exe'
 $client = Join-Path $Repo 'scripts\elevated\Request-LcElevated.ps1'
 $baselineScript = Join-Path $Repo 'scripts\tests\fase-4\Get-LcHostBaseline.ps1'
@@ -29,6 +33,17 @@ $report = [ordered]@{
     startUtc = [DateTime]::UtcNow.ToString('o'); endUtc = $null; classification = $null
     dllSha256 = $null; steps = [Collections.ArrayList]::new(); probe = $null; listing = $null
     baselineEqual = $null; baselineDifferences = $null; cleanupConfirmed = $false
+    st405 = $null
+}
+
+# ST-4.05, parte estática: APIs/caminhos de perfil do usuário nos fontes da DLL (devem ser 0).
+function Get-LcStaticProfileScan {
+    $pattern = 'SHGetKnownFolderPath|SHGetFolderPath|SHGetSpecialFolder|FOLDERID_|CSIDL_|GetUserProfileDirectory|' +
+        'USERPROFILE|LOCALAPPDATA|APPDATA|HOMEPATH|getenv|GetEnvironmentVariable|ExpandEnvironmentStrings|\\\\Users\\\\'
+    $files = @(Get-ChildItem -Path (Join-Path $Repo 'virtualcam\src'), (Join-Path $Repo 'virtualcam\include') -Recurse -Include *.cpp, *.h, *.def)
+    $hits = @($files | Select-String -Pattern $pattern | ForEach-Object { "$($_.Filename):$($_.LineNumber)" })
+    $fileApi = @($files | Select-String -Pattern 'CreateFile[AW]?\(' | ForEach-Object { "$($_.Filename):$($_.LineNumber)" })
+    [ordered]@{ sourceFiles = $files.Count; profileApiHits = $hits; createFileCalls = $fileApi }
 }
 
 function Add-LcStep([string]$Name, $Code, $Detail) {
@@ -79,11 +94,22 @@ try {
         $names = @(($l.out -split "`r?`n") | Where-Object { $_.Trim() })
         $report.listing = [ordered]@{ exit = $l.exit; deviceLines = $names.Count; localCameraListed = [bool]($names | Where-Object { $_ -match 'LocalCamera' }) }
         Add-LcStep 'probe-list' $l.exit $report.listing
+        if ($Etw) { $report.st405 = [ordered]@{ static = (Get-LcStaticProfileScan); etwStarted = (Invoke-LcE1 'etw-start'); etw = $null } }
         $json = Join-Path $work 'probe.json'
         $r = Invoke-LcBounded $probe @('--name', 'LocalCamera', '--frames', "$Frames", '--timeout-s', '45', '--expect-placeholder', '--json', "`"$json`"") 75
         $report.probe = if (Test-Path $json) { Get-Content -Raw $json | ConvertFrom-Json } else { $null }
         Add-LcStep 'probe-camera' $(if ($r.timedOut) { 'HARNESS_TIMEOUT' } else { $r.exit }) ($r.err | Select-Object -First 1)
         if (-not $r.timedOut -and $r.exit -eq 0 -and $report.listing.localCameraListed) { $exitCode = 0 }
+        if ($Etw) {
+            $e = Invoke-LcBounded $ps51 @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$client`"", '-Action', 'etw-stop', '-TimeoutSec', '420') 450
+            $ej = try { $e.out | ConvertFrom-Json } catch { $null }
+            Add-LcStep 'etw-stop' $(if ($ej) { $ej.code } else { "EXIT_$($e.exit)" }) $null
+            $report.st405.etw = if ($ej) { $ej.data } else { $null }
+            $d = $report.st405.etw
+            $report.st405['pass'] = ($null -ne $d -and $report.st405.static.profileApiHits.Count -eq 0 -and
+                $d.dllLoadProcesses -ge 1 -and $d.loadedInFrameServer -and $d.profileHits -eq 0)
+            if (-not $report.st405.pass) { $exitCode = 1 }
+        }
     }
 } catch {
     Add-LcStep 'error' 'EXCEPTION' "$($_.Exception.Message)"

@@ -153,3 +153,102 @@ function Invoke-LcRemoveCamera {
     if ($hr -ge 0 -and $left -eq 0) { return New-LcResult $true 'OK' @{ cameraCount = 0 } }
     return New-LcResult $false 'CAMERA_REMOVE_FAILED' @{ cameraCount = $left; hresult = (Format-LcHresult $hr) }
 }
+
+# --- ST-4.05 (F4-T01): rastreamento ETW de I/O de arquivo dos processos que carregam a DLL ---
+# Duas sessões de nome fixo, sem parâmetros vindos do pedido: Kernel-File só com aberturas
+# (KERNEL_FILE_KEYWORD_CREATE 0x80 = evento 12; CREATE_NEW_FILE 0x1000 = evento 30) e
+# Kernel-Process só com ImageLoad (0x40 = evento 5; "Process %3 had an image loaded with name %7").
+# Arquivos .etl circulares de no máximo 256 MB em tmp\ (só Administradores/SYSTEM). A análise roda
+# aqui, como SYSTEM, e devolve só contagens e até 5 caminhos sanitizados; os .etl são apagados.
+$LcEtwSessions = [ordered]@{
+    'LocalCameraST405File'  = @{ provider = '{EDD08927-9CC4-4E65-B970-C2560FB5C289}'; keywords = '0x1080' }
+    'LocalCameraST405Image' = @{ provider = '{22FB2CD6-0E7B-422B-A0C7-2FAD1FD0E716}'; keywords = '0x40' }
+}
+
+function Invoke-LcLogman([string[]]$Arguments) {
+    $exe = Join-Path ([Environment]::SystemDirectory) 'logman.exe'
+    $null = & $exe @Arguments 2>&1
+    return $LASTEXITCODE
+}
+
+function Stop-LcEtwSessions {
+    foreach ($n in $LcEtwSessions.Keys) { $null = Invoke-LcLogman @('stop', $n, '-ets') }
+}
+
+function Invoke-LcEtwStart {
+    Stop-LcEtwSessions  # idempotente: recomeça do zero
+    foreach ($n in $LcEtwSessions.Keys) {
+        $etl = "$($LcConst.TmpDir)\$n.etl"
+        if ([IO.File]::Exists($etl)) { [IO.File]::Delete($etl) }
+        $s = $LcEtwSessions[$n]
+        $code = Invoke-LcLogman @('start', $n, '-ets', '-p', $s.provider, $s.keywords, '4', '-o', $etl, '-f', 'bincirc', '-max', '256')
+        if ($code -ne 0) {
+            Stop-LcEtwSessions
+            return New-LcResult $false 'ETW_START_FAILED' @{ session = $n; exitCode = $code }
+        }
+    }
+    return New-LcResult $true 'OK' @{ sessions = @($LcEtwSessions.Keys) }
+}
+
+# Lê um .etl em ordem (EventLogReader, sem módulo); devolve os eventos com os IDs pedidos.
+function Read-LcEtl([string]$Path, [int[]]$Ids) {
+    $q = New-Object Diagnostics.Eventing.Reader.EventLogQuery($Path, [Diagnostics.Eventing.Reader.PathType]::FilePath)
+    $reader = New-Object Diagnostics.Eventing.Reader.EventLogReader($q)
+    $list = New-Object Collections.ArrayList
+    try {
+        while ($null -ne ($e = $reader.ReadEvent())) {
+            try {
+                if ($Ids -contains $e.Id) {
+                    $props = @($e.Properties | ForEach-Object { $_.Value })
+                    [void]$list.Add(@{ id = $e.Id; pid = $e.ProcessId; props = $props })
+                }
+            } finally { $e.Dispose() }
+        }
+    } finally { $reader.Dispose() }
+    return $list.ToArray()
+}
+
+function Invoke-LcEtwStop {
+    Stop-LcEtwSessions
+    $fileEtl = "$($LcConst.TmpDir)\LocalCameraST405File.etl"
+    $imageEtl = "$($LcConst.TmpDir)\LocalCameraST405Image.etl"
+    if (-not [IO.File]::Exists($fileEtl) -or -not [IO.File]::Exists($imageEtl)) { return New-LcResult $false 'ETW_NOT_RUNNING' $null }
+    try {
+        # Processos que carregaram a DLL (ImageLoad: %3 = processo, %7 = imagem).
+        $pids = New-Object Collections.Generic.HashSet[int]
+        $imageEvents = @(Read-LcEtl $imageEtl @(5))
+        foreach ($e in $imageEvents) {
+            $image = @($e.props | Where-Object { $_ -is [string] -and $_.EndsWith("\$($LcConst.DllName)", 'OrdinalIgnoreCase') })
+            if ($image.Count -gt 0) {
+                $p = if ($e.props.Count -ge 3 -and $e.props[2] -is [ValueType]) { [int]$e.props[2] } else { [int]$e.pid }
+                [void]$pids.Add($p)
+            }
+        }
+        $fs = Get-CimInstance -ClassName Win32_Service -Filter "Name='FrameServer'"
+        $fsPid = if ($fs) { [int]$fs.ProcessId } else { 0 }
+        $leaf = Split-Path -Leaf (Split-Path -Parent (Split-Path -Parent (Split-Path -Parent (Split-Path -Parent (Get-LcUserElevatedDir (Get-LcAllowedUserSid))))))
+        $profileMark = "\Users\$leaf\"
+        $total = 0; $profileHits = 0; $otherUsersHits = 0
+        $samples = New-Object Collections.ArrayList
+        foreach ($e in @(Read-LcEtl $fileEtl @(12, 30))) {
+            if (-not $pids.Contains([int]$e.pid)) { continue }
+            $total++
+            $name = @($e.props | Where-Object { $_ -is [string] -and $_.StartsWith('\') }) | Select-Object -First 1
+            if ($null -eq $name) { continue }
+            $i = $name.IndexOf($profileMark, [StringComparison]::OrdinalIgnoreCase)
+            if ($i -ge 0) {
+                $profileHits++
+                if ($samples.Count -lt 5) {
+                    $rest = @($name.Substring($i + $profileMark.Length).Split('\') | Select-Object -First 3) -join '\'
+                    [void]$samples.Add("<perfil>\$rest")
+                }
+            } elseif ($name.IndexOf('\Users\', [StringComparison]::OrdinalIgnoreCase) -ge 0 -and
+                $name.IndexOf('\Users\Public\', [StringComparison]::OrdinalIgnoreCase) -lt 0) { $otherUsersHits++ }
+        }
+        return New-LcResult $true 'OK' @{ imageLoadEvents = $imageEvents.Count; dllLoadProcesses = $pids.Count
+            loadedInFrameServer = ($fsPid -ne 0 -and $pids.Contains($fsPid)); dllProcessFileOpens = $total
+            profileHits = $profileHits; otherUsersHits = $otherUsersHits; profileSamples = @($samples) }
+    } finally {
+        foreach ($f in $fileEtl, $imageEtl) { if ([IO.File]::Exists($f)) { [IO.File]::Delete($f) } }
+    }
+}

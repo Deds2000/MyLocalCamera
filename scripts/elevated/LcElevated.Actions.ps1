@@ -50,7 +50,7 @@ function Invoke-LcStatus {
         clsid = $clsid; dll = $dll; installDirPresent = [IO.Directory]::Exists($c.InstallDir)
         stagingFilePresent = $staged; firewallRulePresent = ($fw.Count -gt 0); dllPinned = [IO.File]::Exists($c.PinFile)
         frameServer = (Get-LcServiceState 'FrameServer'); frameServerMonitor = (Get-LcServiceState 'FrameServerMonitor')
-        etw = 'NOT_IMPLEMENTED'; cameraCount = @(Get-LcCameraEntries).Count; virtualCameraInterfaces = @(Get-LcVirtualCameraDiag)
+        cameraCount = @(Get-LcCameraEntries).Count; virtualCameraInterfaces = @(Get-LcVirtualCameraDiag)
     }
 }
 
@@ -187,8 +187,6 @@ function Invoke-LcRestartFrameServer {
     return New-LcResult $true 'OK' @{ before = $before; after = (Get-LcServiceState 'FrameServer') }
 }
 
-# A sessão ETW de ST-4.05 (nome e provedores) ainda não está definida no plano.
-function Invoke-LcEtw { New-LcResult $false 'NOT_IMPLEMENTED_ETW_SESSION_UNDEFINED' $null }
 
 # Remove só os artefatos fixos desta lista; inventário registrado antes de mudar.
 function Invoke-LcCleanupAll([scriptblock]$Logger) {
@@ -218,8 +216,8 @@ function Invoke-LcAction([string]$Name, [scriptblock]$Logger) {
         'firewall-add' { return Invoke-LcFirewallAdd }
         'firewall-remove' { return Invoke-LcFirewallRemove }
         'restart-frameserver' { return Invoke-LcRestartFrameServer }
-        'etw-start' { return Invoke-LcEtw }
-        'etw-stop' { return Invoke-LcEtw }
+        'etw-start' { return Invoke-LcEtwStart }
+        'etw-stop' { return Invoke-LcEtwStop }
         'cleanup-all' { return Invoke-LcCleanupAll $Logger }
         'create-camera' { return Invoke-LcCreateCamera }
         'remove-camera' { return Invoke-LcRemoveCamera }
