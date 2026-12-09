@@ -1,0 +1,86 @@
+{
+  "schema": "F4-at412-v1",
+  "status": "PASS",
+  "failure": "NONE",
+  "source": "Samsung real via USB/ADB + desktop real (sem mock)",
+  "token": {
+    "elevated": false,
+    "acceptedEquivalence": true,
+    "limitation": "sessao nao elevada da conta atual; conta pode estar em Administrators"
+  },
+  "parameters": {
+    "deadlineS": 180
+  },
+  "stages": [
+    "usb-selection@0s",
+    "pairing-broker@41s",
+    "approve-one-time@44s",
+    "streaming@50s",
+    "registered-state@50s",
+    "consumer-open@50s",
+    "consumer-close@55s"
+  ],
+  "sessions": [
+    {
+      "paired": true,
+      "approved": true,
+      "previewDrawing": true,
+      "streamSeconds": 90,
+      "androidIdleAfter": true
+    }
+  ],
+  "checks": {
+    "registered": {
+      "api": {
+        "state": "registered",
+        "errorCode": null,
+        "consumers": 0
+      },
+      "dom": {
+        "assistantPresent": false,
+        "indicatorPresent": true,
+        "detail": "Câmera pronta",
+        "dotClass": "h-2 w-2 shrink-0 rounded-full bg-ok",
+        "name": "Câmera virtual: Câmera pronta"
+      }
+    },
+    "inUse": {
+      "api": {
+        "state": "in_use",
+        "errorCode": null,
+        "consumers": 1
+      },
+      "dom": {
+        "assistantPresent": false,
+        "indicatorPresent": true,
+        "detail": "Câmera em uso (1)",
+        "dotClass": "h-2 w-2 shrink-0 rounded-full bg-brand",
+        "name": "Câmera virtual: Câmera em uso (1)"
+      }
+    },
+    "consumer": {
+      "exit": 0,
+      "frames": 119,
+      "errors": []
+    },
+    "leftInUse": {
+      "api": {
+        "state": "registered",
+        "errorCode": null,
+        "consumers": 0
+      },
+      "dom": {
+        "assistantPresent": false,
+        "indicatorPresent": true,
+        "detail": "Câmera pronta",
+        "dotClass": "h-2 w-2 shrink-0 rounded-full bg-ok",
+        "name": "Câmera virtual: Câmera pronta"
+      }
+    },
+    "desktopAlive": true,
+    "phoneStillStreaming": true,
+    "at412": true
+  },
+  "androidCleanupConfirmed": true,
+  "elapsedMs": 56897
+}
