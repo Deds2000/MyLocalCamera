@@ -133,8 +133,8 @@ Nenhum pendente. AT-4.01, AT-4.03, AT-4.06 e PT-4.04 foram retirados e AT-4.14/R
 - [x] Todos os testes obrigatórios aprovados (ou desvio aceito acima): 36 PASS, 6 DESVIO ACEITO, 12 RETIRADO, 0 PENDENTE; auditoria `scripts/tests/fase-4-gate.ps1` consistente (54 IDs únicos, links de evidência existentes)
 - [x] RS-S.b PASS; RS-S.d com desvio aceito (Meet não testado; cadeia demonstrada na Câmera do Windows e no OBS)
 - [x] Documentação atualizada (README com apps testados e não testados; matriz)
-- [ ] RS-F antes da tag `v0.1.0` e reavaliação/remoção da tarefa E1: aguardam decisão e UAC do usuário
+- [ ] RS-F antes da tag `v0.1.0` e remoção da tarefa E1: aguardam decisão e UAC do usuário
 
 Confirmação do cartão (passo 3): nenhuma simulação foi promovida a app real, outra conta, rede remota, suspensão, RDP ou latência física. IT-4.01, IT-4.02 e IT-4.06 usam o mock por aceite explícito do usuário (padrão sintético); os demais testes de câmera usam o Samsung real. Retirados (incl. PT-4.04, FT-4.05/06/09, ST-4.01/02) não contam como PASS.
 
-**Resultado:** APROVADA COM DESVIOS, sujeita à confirmação do usuário; tag `v0.1.0` não criada.
+**Resultado:** APROVADA COM DESVIOS. Aprovação confirmada pelo usuário em 2026-12-09 ("Confirmo a aprovação"). Tag `v0.1.0` não criada: falta decidir o RS-F (ou dispensa) e remover a tarefa E1.
