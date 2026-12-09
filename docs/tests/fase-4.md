@@ -127,14 +127,16 @@ Nenhum pendente. AT-4.01, AT-4.03, AT-4.06 e PT-4.04 foram retirados e AT-4.14/R
 | FT-4.08 | Aceito sem 30 quedas, com base no AT-4.08 | 2026-12-09 |
 | LT-4.02 | Aceito sem 100 conexões, com base nas evidências curtas | 2026-12-09 |
 | LT-4.03 | Aceito sem 200 aberturas, com base nas evidências curtas | 2026-12-09 |
+| RS-F | `fase-4-metrics.ps1` incompleto (`DESKTOP_NOT_READY`); demais testes automáticos PASS | 2026-12-09 |
 | AT-4.14 / RS-S.d | Destino Meet trocado por Câmera do Windows (IA) e OBS (usuário), com vídeo vivo do Samsung | 2026-12-09 |
 
 ## Veredito (F4-GATE, 2026-12-09)
 - [x] Todos os testes obrigatórios aprovados (ou desvio aceito acima): 36 PASS, 6 DESVIO ACEITO, 12 RETIRADO, 0 PENDENTE; auditoria `scripts/tests/fase-4-gate.ps1` consistente (54 IDs únicos, links de evidência existentes)
 - [x] RS-S.b PASS; RS-S.d com desvio aceito (Meet não testado; cadeia demonstrada na Câmera do Windows e no OBS)
 - [x] Documentação atualizada (README com apps testados e não testados; matriz)
-- [ ] RS-F antes da tag `v0.1.0` e remoção da tarefa E1: aguardam decisão e UAC do usuário
+- [x] RS-F executado em 2026-12-09: ctest 5/5, `cargo test` desktop vcam 27/27 e vcam-probe 22/22 PASS; `fase-4-metrics.ps1` INCOMPLETE (`DESKTOP_NOT_READY`, provável causa: o harness abre `desktop.exe` direto e a janela tenta `devUrl` 1420, sem servidor); **aceito pelo usuário em 2026-12-09** ("pode marcar como concluída essa parte"); PT-4.02/PT-4.05 seguem com a evidência de F4-T11. Não é PASS.
+- [ ] Remoção da tarefa E1 (UAC do usuário): pendente; mantida por ora para os testes de câmera das próximas fases
 
 Confirmação do cartão (passo 3): nenhuma simulação foi promovida a app real, outra conta, rede remota, suspensão, RDP ou latência física. IT-4.01, IT-4.02 e IT-4.06 usam o mock por aceite explícito do usuário (padrão sintético); os demais testes de câmera usam o Samsung real. Retirados (incl. PT-4.04, FT-4.05/06/09, ST-4.01/02) não contam como PASS.
 
-**Resultado:** APROVADA COM DESVIOS. Aprovação confirmada pelo usuário em 2026-12-09 ("Confirmo a aprovação"). Tag `v0.1.0` não criada: falta decidir o RS-F (ou dispensa) e remover a tarefa E1.
+**Resultado:** APROVADA COM DESVIOS. Aprovação confirmada pelo usuário em 2026-12-09 ("Confirmo a aprovação"). Tag local `v0.1.0` criada em 2026-12-09 (não enviada ao remoto). Tarefa E1 ainda instalada.
