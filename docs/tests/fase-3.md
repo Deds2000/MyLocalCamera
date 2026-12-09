@@ -155,11 +155,8 @@ USB em RS-S só vale a partir da Fase 5 e não tem linha.
 
 ## Pendências
 
-Sem decisão de desvio, o gate não pode ser aprovado enquanto estes itens existirem:
+Situação em 2026-12-09, após as decisões do usuário:
 
-- IT-3.05: opcional pela especificação (§7.3); não executado e não bloqueia o gate.
-- AT-3.12: faltam leitor de tela real e os itens do checklist `ui-spec` §8 que exigem o app Tauri.
-- AT-3.16: o caso de DPIs diferentes não foi exercitado, e o PC só tem monitores a 96 DPI. Precisa de decisão de desvio.
-- RS-S.a: falta rodar o CI (`pnpm ci`/`scripts/ci.ps1`) na árvore final da Fase 3. A árvore está suja, com alterações de várias tarefas.
-- Documentação: atualizar `docs/perf/fase-3.md` com os desvios aceitos e a decisão final do preview.
-- Conferir ST-3.01 com ressalva: a evidência é por processo (`desktop.exe`), e o WebView2 tem conexões próprias do runtime.
+- RS-S.a: o CI hospedado está rodando sobre a árvore final no PR Deds2000/MyLocalCamera#2 (branch `ci/fase-3-final` = main + workflow). Antes do push, os checks locais passaram: lint, typecheck, rustfmt, clippy `-D warnings`, `pnpm test` e `cargo test --workspace`.
+- IT-3.05: opcional (§7.3); não executado e não bloqueia o gate.
+- ST-3.01 (ressalva informativa): a evidência é por processo (`desktop.exe`); as conexões externas observadas pertencem ao runtime WebView2.
