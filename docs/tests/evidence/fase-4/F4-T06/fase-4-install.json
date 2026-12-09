@@ -1,0 +1,188 @@
+{
+  "card": "F4-T06",
+  "startUtc": "2026-12-09T15:58:29.4558880Z",
+  "endUtc": "2026-12-09T15:59:55.1524090Z",
+  "classification": "verde",
+  "criteria": {
+    "FT-4.04": "verde",
+    "ST-4.03": "verde",
+    "ST-4.06": "verde"
+  },
+  "steps": [
+    {
+      "label": "inventoryBefore",
+      "action": "status",
+      "code": "OK",
+      "exit": 0
+    },
+    {
+      "label": "install1:install-files",
+      "action": "install-files",
+      "code": "OK",
+      "exit": 0
+    },
+    {
+      "label": "install1:register-clsid",
+      "action": "register-clsid",
+      "code": "OK",
+      "exit": 0
+    },
+    {
+      "label": "install1:create-camera",
+      "action": "create-camera",
+      "code": "OK",
+      "exit": 0
+    },
+    {
+      "label": "install1:firewall-add",
+      "action": "firewall-add",
+      "code": "OK",
+      "exit": 0
+    },
+    {
+      "label": "inventoryInstall1",
+      "action": "status",
+      "code": "OK",
+      "exit": 0
+    },
+    {
+      "label": "install2:install-files",
+      "action": "install-files",
+      "code": "ALREADY_CURRENT",
+      "exit": 0
+    },
+    {
+      "label": "install2:register-clsid",
+      "action": "register-clsid",
+      "code": "OK",
+      "exit": 0
+    },
+    {
+      "label": "install2:create-camera",
+      "action": "create-camera",
+      "code": "ALREADY_PRESENT",
+      "exit": 0
+    },
+    {
+      "label": "install2:firewall-add",
+      "action": "firewall-add",
+      "code": "OK",
+      "exit": 0
+    },
+    {
+      "label": "inventoryInstall2",
+      "action": "status",
+      "code": "OK",
+      "exit": 0
+    },
+    {
+      "label": "missing:install-files",
+      "action": "install-files",
+      "code": "SOURCE_MISSING",
+      "exit": 1
+    },
+    {
+      "label": "inventoryAfterMissing",
+      "action": "status",
+      "code": "OK",
+      "exit": 0
+    },
+    {
+      "label": "inventoryBeforeUninstall",
+      "action": "status",
+      "code": "OK",
+      "exit": 0
+    },
+    {
+      "label": "uninstall:remove-camera",
+      "action": "remove-camera",
+      "code": "OK",
+      "exit": 0
+    },
+    {
+      "label": "uninstall:firewall-remove",
+      "action": "firewall-remove",
+      "code": "OK",
+      "exit": 0
+    },
+    {
+      "label": "uninstall:unregister-clsid",
+      "action": "unregister-clsid",
+      "code": "OK",
+      "exit": 0
+    },
+    {
+      "label": "uninstall:remove-files",
+      "action": "remove-files",
+      "code": "DEST_IN_USE",
+      "exit": 1
+    },
+    {
+      "label": "uninstall:remove-files-retry",
+      "action": "remove-files",
+      "code": "OK",
+      "exit": 0
+    },
+    {
+      "label": "inventoryAfterUninstall",
+      "action": "status",
+      "code": "OK",
+      "exit": 0
+    }
+  ],
+  "notes": [
+    "FRAMESERVER_IDLE_WAIT 24s status=Stopped"
+  ],
+  "baselineEqual": true,
+  "elevatedHarness": false,
+  "exitCode": 0,
+  "inventoryBefore": {
+    "clsid": false,
+    "allowedUserSid": false,
+    "dllInstalled": false,
+    "installDir": false,
+    "firewallRule": false,
+    "cameraCount": 0
+  },
+  "inventoryInstall1": {
+    "clsid": true,
+    "allowedUserSid": true,
+    "dllInstalled": true,
+    "installDir": true,
+    "firewallRule": true,
+    "cameraCount": 1
+  },
+  "inventoryInstall2": {
+    "clsid": true,
+    "allowedUserSid": true,
+    "dllInstalled": true,
+    "installDir": true,
+    "firewallRule": true,
+    "cameraCount": 1
+  },
+  "inventoryAfterMissing": {
+    "clsid": true,
+    "allowedUserSid": true,
+    "dllInstalled": true,
+    "installDir": true,
+    "firewallRule": true,
+    "cameraCount": 1
+  },
+  "inventoryBeforeUninstall": {
+    "clsid": true,
+    "allowedUserSid": true,
+    "dllInstalled": true,
+    "installDir": true,
+    "firewallRule": true,
+    "cameraCount": 1
+  },
+  "inventoryAfterUninstall": {
+    "clsid": false,
+    "allowedUserSid": false,
+    "dllInstalled": false,
+    "installDir": false,
+    "firewallRule": false,
+    "cameraCount": 0
+  },
+  "elapsedSec": 85.7
+}
