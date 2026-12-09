@@ -1,7 +1,11 @@
 #include "localcamera/media_stream.h"
 
+#include <new>
+
+#include "localcamera/frame_channel.h"
 #include "localcamera/media_source.h"
 #include "localcamera/module_state.h"
+#include "localcamera/placeholder.h"
 
 namespace localcamera {
 
@@ -152,6 +156,17 @@ HRESULT MediaStream::RequestSample(IUnknown* token) {
     return MF_E_INVALIDREQUEST;
   }
 
+  // F4-T02/T03: o quadro vem do slot alimentado pela thread do pipe; o
+  // scheduler nunca bloqueia (so le o slot e o relogio monotonico).
+  if (scheduler_ == nullptr) {
+    try {
+      scheduler_ = std::make_unique<FrameScheduler>(slot_, clock_);
+    } catch (...) {
+      return E_OUTOFMEMORY;
+    }
+  }
+  const ScheduledFrame frame = scheduler_->Next();
+
   IMFMediaBuffer* buffer = nullptr;
   IMF2DBuffer2* buffer2D = nullptr;
   IMFSample* sample = nullptr;
@@ -187,9 +202,9 @@ HRESULT MediaStream::RequestSample(IUnknown* token) {
                                 &bufferStart, &bufferLength);
       if (SUCCEEDED(hr)) {
         if (pitch <= 0 || data != bufferStart ||
-            !FillNv12PatternWithStride(bufferStart, bufferLength,
-                                       static_cast<std::uint32_t>(pitch),
-                                       frameIndex_)) {
+            !CopyNv12ToStrided(frame.data, kFrameWidth, kFrameHeight,
+                               bufferStart, bufferLength,
+                               static_cast<std::uint32_t>(pitch))) {
           hr = E_UNEXPECTED;
         } else {
           frameBufferLength = static_cast<DWORD>(
@@ -208,7 +223,8 @@ HRESULT MediaStream::RequestSample(IUnknown* token) {
       if (SUCCEEDED(hr)) {
         if (maxLength < kFrameBytes) {
           hr = E_UNEXPECTED;
-        } else if (!FillNv12Pattern(data, maxLength, frameIndex_)) {
+        } else if (!CopyNv12ToStrided(frame.data, kFrameWidth, kFrameHeight,
+                                      data, maxLength, kFrameWidth)) {
           hr = E_UNEXPECTED;
         }
         const HRESULT unlockHr = buffer->Unlock();
@@ -225,13 +241,7 @@ HRESULT MediaStream::RequestSample(IUnknown* token) {
     hr = sample->SetUnknown(MFSampleExtension_Token, token);
   }
   if (SUCCEEDED(hr)) {
-    const LONGLONG now = MFGetSystemTime();
-    const LONGLONG timestamp =
-        (lastTimestamp_ == 0 || now > lastTimestamp_)
-            ? now
-            : lastTimestamp_ + kFrameDuration100ns;
-    lastTimestamp_ = timestamp;
-    hr = sample->SetSampleTime(timestamp);
+    hr = sample->SetSampleTime(frame.timestamp100ns);
   }
   if (SUCCEEDED(hr)) {
     hr = sample->SetSampleDuration(kFrameDuration100ns);
@@ -263,7 +273,24 @@ HRESULT MediaStream::SetStreamState(MF_STREAM_STATE state) {
   if (shutdown_) {
     return MF_E_SHUTDOWN;
   }
+  if (state == MF_STREAM_STATE_RUNNING) {
+    if (pipe_ == nullptr) {
+      try {
+        pipe_ = std::make_unique<PipeClient>(kPipeName, slot_);
+      } catch (...) {
+        return E_OUTOFMEMORY;
+      }
+    }
+    if (!pipe_->Start()) {
+      return E_FAIL;  // estado anterior preservado
+    }
+    state_ = state;
+    return S_OK;
+  }
   state_ = state;
+  if (state == MF_STREAM_STATE_STOPPED && pipe_ != nullptr) {
+    pipe_->Stop();
+  }
   return S_OK;
 }
 
@@ -306,6 +333,9 @@ HRESULT MediaStream::Shutdown() noexcept {
   }
   shutdown_ = true;
   state_ = MF_STREAM_STATE_STOPPED;
+  if (pipe_ != nullptr) {
+    pipe_->Stop();
+  }
   if (events_ != nullptr) {
     events_->Shutdown();
   }

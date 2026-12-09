@@ -1,6 +1,12 @@
 #pragma once
 
+#include <memory>
+
+#include "localcamera/clock.h"
+#include "localcamera/frame_scheduler.h"
+#include "localcamera/frame_slot.h"
 #include "localcamera/mf_headers.h"
+#include "localcamera/pipe_client.h"
 
 namespace localcamera {
 
@@ -54,6 +60,11 @@ class MediaStream final : public IMFMediaStream2 {
   std::uint64_t frameIndex_{};
   LONGLONG lastTimestamp_{};
   bool shutdown_{};
+  // Canal de quadros (ordem importa: pipe_ usa slot_ e para antes dele).
+  LatestFrameSlot slot_;
+  SteadyClock clock_;
+  std::unique_ptr<FrameScheduler> scheduler_;
+  std::unique_ptr<PipeClient> pipe_;
 };
 
 }  // namespace localcamera
