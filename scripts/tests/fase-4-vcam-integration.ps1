@@ -13,7 +13,10 @@ param(
     [string]$EvidencePath,
     [int]$Frames = 300,
     [int]$BudgetSeconds = 540,
-    [int]$BuildTimeoutSeconds = 540
+    [int]$BuildTimeoutSeconds = 540,
+    # Basic = IT-4.01; Loss5 = IT-4.06 (mock com 5% de perda); TwoProbes = IT-4.05; Transitions = IT-4.04
+    # (probe aberto antes do mock, que encerra cedo: placeholder -> vídeo -> placeholder); Jitter5m = PT-4.01.
+    [ValidateSet('Basic', 'Loss5', 'TwoProbes', 'Transitions', 'Jitter5m')][string]$Scenario = 'Basic'
 )
 $ErrorActionPreference = 'Stop'
 if (!$EvidencePath) { $EvidencePath = Join-Path $Repo 'docs\tests\evidence\fase-4\F4-T12\pipe-chain.json' }
@@ -26,7 +29,8 @@ Add-Type -Path (Join-Path $ev 'F3-T10\F3T10OwnedJob.cs')
 
 $clock = [Diagnostics.Stopwatch]::StartNew()
 $report = [ordered]@{
-    schema = 'F4T12-chain-v1'; target = $Target; status = 'INCOMPLETE'; failure = 'NOT_STARTED'
+    schema = 'F4T12-chain-v2'; target = $Target; scenario = $Scenario; status = 'INCOMPLETE'; failure = 'NOT_STARTED'
+    probeReport2 = $null; scenarioChecks = $null; scenarioPass = $null
     startedUtc = [DateTime]::UtcNow.ToString('o'); endedUtc = $null; elapsedMs = 0
     buildPerformed = $false; buildExit = $null
     desktopExeUtc = $null; fixture = 'pattern1080.h264'; frames = $Frames
@@ -37,7 +41,7 @@ $report = [ordered]@{
     errorDetail = $null; probeOutputTail = $null; mockOutputTail = $null; uiSnapshot = $null
 }
 $script:stage = 'init'; $script:mockOut = $null; $script:mockErr = $null
-$job = $null; $desktop = $null; $mock = $null; $probe = $null
+$job = $null; $desktop = $null; $mock = $null; $probe = $null; $probe2 = $null
 $profileRoot = Join-Path ([IO.Path]::GetTempPath()) ('F4T12-' + [guid]::NewGuid().ToString('N'))
 function Left([int]$cap = 0) { [Math]::Max(5, $BudgetSeconds - [int]$clock.Elapsed.TotalSeconds) }
 function Stage([string]$n) { $script:stage = $n; Write-Output ("STAGE {0} t={1}s" -f $n, [int]$clock.Elapsed.TotalSeconds) }
@@ -78,6 +82,31 @@ function Start-Owned([string]$Path, [string[]]$Arguments, [switch]$NeedsInput, [
     $job.AssignProcess($p)
     return $p
 }
+
+# Probe independente com JSON próprio; o prazo interno é --timeout-s e o externo, +10 s.
+function Start-Probe([string]$Tag) {
+    $json = Join-Path $profileRoot "probe-$Tag.json"
+    [string[]]$a = if ($Target -eq 'Pipe') { @('--pipe') } else { @('--name', 'LocalCamera') }
+    # Câmera: exige vídeo vivo; placeholder (DLL sem conexão ao pipe) não pode passar (F4-T12).
+    # lc-pattern: quadrantes na ordem e contador sem retrocesso (placeholder do Transitions não decodifica).
+    if ($Target -eq 'Camera' -and $Scenario -ne 'Transitions') { $a += @('--expect-live', '--expect-pattern') }
+    $t = [int][Math]::Min($probeTimeoutCap, (Left) - 15)
+    $a += @('--frames', [string]$probeFrames, '--timeout-s', [string]$t, '--json', $json)
+    $p = Start-Owned $probeExe $a
+    [pscustomobject]@{ p = $p; json = $json; t = $t; sw = [Diagnostics.Stopwatch]::StartNew()
+        out = $p.StandardOutput.ReadToEndAsync(); err = $p.StandardError.ReadToEndAsync() }
+}
+function Wait-Probe($h) {
+    $rest = [int][Math]::Max(1000, ($h.t + 10) * 1000 - $h.sw.ElapsedMilliseconds)
+    if (!$h.p.WaitForExit($rest)) { try { $h.p.Kill($true) } catch { }; throw 'PROBE_HARD_TIMEOUT' }
+    [void]$h.p.WaitForExit(2000)
+    [pscustomobject]@{ exit = $h.p.ExitCode; ms = [int]$h.sw.ElapsedMilliseconds
+        tail = @(Tail-Lines ([string]$h.out.Result + "`n" + [string]$h.err.Result) 20)
+        report = $(if (Test-Path -LiteralPath $h.json) { Get-Content -Raw $h.json | ConvertFrom-Json } else { $null }) }
+}
+$probeFrames = switch ($Scenario) { 'Jitter5m' { 9000 } 'Transitions' { 600 } default { $Frames } }
+$probeTimeoutCap = if ($Scenario -eq 'Jitter5m') { 330 } else { 90 }
+$report.frames = $probeFrames
 
 try {
     Stage 'preflight'
@@ -130,6 +159,7 @@ try {
     }
     if (!$ready) { throw 'DESKTOP_NOT_READY' }
     $hwnd = [IntPtr]$desktop.MainWindowHandle
+    if ($Scenario -eq 'Transitions') { Stage 'probe-early'; $ph = Start-Probe 'a'; $probe = $ph.p; Start-Sleep -Seconds 3 }
 
     Stage 'pairing-and-mock'
     $pairing = Invoke-PreviewJS "window.__TAURI_INTERNALS__.invoke('get_connection_info')"
@@ -139,9 +169,13 @@ try {
         throw 'PAIRING_INVALID'
     }
     $deviceId = 'F4-T12-' + [guid]::NewGuid().ToString('N')
-    $mock = Start-Owned $mockExe @('--host', '127.0.0.1', '--port', [string]$port, '--token-stdin',
+    $mockSeconds = switch ($Scenario) {
+        'Transitions' { 10 } 'Jitter5m' { [int][Math]::Min(380, (Left) - 20) } default { [int][Math]::Min(120, (Left) - 20) }
+    }
+    [string[]]$mockExtra = if ($Scenario -eq 'Loss5') { @('--loss', '5') } else { @() }
+    $mock = Start-Owned $mockExe (@('--host', '127.0.0.1', '--port', [string]$port, '--token-stdin',
         '--device-id', $deviceId, '--name', $deviceId, '--file', $fixture, '--loop', '--fps', '30',
-        '--seconds', [string][int][Math]::Min(120, (Left) - 20)) -NeedsInput
+        '--seconds', [string]$mockSeconds) + $mockExtra) -NeedsInput
     $report.mockStarted = $true
     $mock.StandardInput.WriteLine($token); $mock.StandardInput.Close()
     $token = $null; $pairing = $null; $query = $null
@@ -168,23 +202,42 @@ try {
     [void](Wait-PreviewJS "(() => { const c=document.querySelector('[data-testid=preview-image]'); return !!c && Number(c.dataset.previewFrames)>=30; })()" 20)
 
     Stage 'probe'
-    $jsonTmp = Join-Path $profileRoot 'probe.json'
-    # Câmera: exige vídeo vivo; placeholder (DLL sem conexão ao pipe) não pode passar (F4-T12).
-    [string[]]$probeArgs = if ($Target -eq 'Pipe') { @('--pipe') } else { @('--name', 'LocalCamera', '--expect-live') }
-    $probeTimeout = [int][Math]::Min(90, (Left) - 15)
-    $probeArgs += @('--frames', [string][int]$Frames, '--timeout-s', [string]$probeTimeout, '--json', $jsonTmp)
-    $pw = [Diagnostics.Stopwatch]::StartNew()
-    $probe = Start-Owned $probeExe $probeArgs
-    $script:probeOut = $probe.StandardOutput.ReadToEndAsync(); $script:probeErr = $probe.StandardError.ReadToEndAsync()
-    if (!$probe.WaitForExit(($probeTimeout + 10) * 1000)) {
-        try { $probe.Kill($true) } catch { }
-        throw 'PROBE_HARD_TIMEOUT'
+    if ($Scenario -ne 'Transitions') { $ph = Start-Probe 'a'; $probe = $ph.p }
+    if ($Scenario -eq 'TwoProbes') { $ph2 = Start-Probe 'b'; $probe2 = $ph2.p }
+    $r1 = Wait-Probe $ph
+    $report.probeElapsedMs = $r1.ms; $report.probeExit = $r1.exit; $report.probeOutputTail = $r1.tail; $report.probeReport = $r1.report
+    $checks = [ordered]@{}
+    if ($ph2) {
+        $r2 = Wait-Probe $ph2
+        $report.probeReport2 = $r2.report
+        # IT-4.05: "dois probes corretos ou documenta o comportamento". Recusa limpa do 2º consumidor
+        # (erro MF explícito no prazo, sem afetar o 1º, que precisa passar) é comportamento documentado.
+        $secondPass = ($r2.exit -eq 0 -and $r2.report -and $r2.report.pass)
+        $secondErr = if ($r2.report) { [string](@($r2.report.errors) | Select-Object -First 1) } else { 'NO_REPORT' }
+        $checks['secondProbeOutcome'] = if ($secondPass) { 'pass' } else { 'refused:' + (Sanitize $secondErr 120) }
+        $checks['secondProbeCleanOutcome'] = ($secondPass -or ($r2.exit -in 2, 3 -and $secondErr -match 'ReadSample.*0x[0-9A-F]{8}'))
     }
-    $report.probeElapsedMs = [int]$pw.ElapsedMilliseconds
-    $report.probeExit = $probe.ExitCode
-    [void]$probe.WaitForExit(2000)
-    $report.probeOutputTail = @(Tail-Lines ([string]$script:probeOut.Result + "`n" + [string]$script:probeErr.Result) 20)
-    if (Test-Path -LiteralPath $jsonTmp) { $report.probeReport = Get-Content -Raw $jsonTmp | ConvertFrom-Json }
+    $pr1 = $r1.report
+    switch ($Scenario) {
+        'Basic' {
+            $checks['patternSeqGaps'] = $pr1.pattern.seq_gaps; $checks['patternSeqRepeats'] = $pr1.pattern.seq_repeats
+            $checks['patternNoLossOrRepeat'] = ($Target -ne 'Camera' -or ($pr1.pattern -and $pr1.pattern.seq_gaps -eq 0 -and $pr1.pattern.seq_repeats -eq 0))
+        }
+        'Loss5' { $checks['repeatsUnderLoss'] = ($pr1 -and $pr1.repeats -ge 1) }
+        'Transitions' {
+            $kinds = @($pr1.segments | ForEach-Object { $_.kind })
+            $checks['segments'] = ($kinds -join '>')
+            $checks['placeholderLivePlaceholder'] = (($kinds -join '>') -match 'placeholder>live>placeholder')
+            $checks['cameraStayedOpen'] = ($pr1 -and $pr1.frames -ge $probeFrames)
+        }
+        'Jitter5m' {
+            $checks['deltaStdMs'] = $pr1.delta_std_ms; $checks['deltaMaxMs'] = $pr1.delta_ms.max
+            $checks['stdWithin3ms'] = ($pr1 -and $pr1.delta_std_ms -le 3.0)
+            $checks['noIntervalOver66ms'] = ($pr1 -and $pr1.delta_ms.max -le 66.0)
+        }
+    }
+    $report.scenarioChecks = $checks
+    $report.scenarioPass = -not @($checks.Values | Where-Object { $_ -is [bool] -and -not $_ }).Count
     $desktop.Refresh(); $report.desktopAliveAtProbeEnd = !$desktop.HasExited
     $report.failure = 'NONE'
 } catch {
@@ -213,7 +266,7 @@ try {
             $report.cleanupConfirmed = [bool]$ok
         } catch { $report.cleanupConfirmed = $false }
     } else { $report.cleanupConfirmed = $true }
-    $ids = @($desktop.Id, $mock.Id, $probe.Id)
+    $ids = @($desktop.Id, $mock.Id, $probe.Id, $probe2.Id)
     $cw = [Diagnostics.Stopwatch]::StartNew()
     do {
         $left = @(Get-Process desktop, mock-sender, vcam-probe -ErrorAction SilentlyContinue | Where-Object { $_.Id -in $ids })
@@ -233,7 +286,7 @@ try {
 
 $pr = $report.probeReport
 $report.status = if ($report.failure -eq 'NONE' -and $report.probeExit -eq 0 -and $pr -and $pr.pass -and
-    $report.cleanupConfirmed) { 'PASS' } else { 'FAIL' }
+    $report.scenarioPass -and $report.cleanupConfirmed) { 'PASS' } else { 'FAIL' }
 $report.endedUtc = [DateTime]::UtcNow.ToString('o')
 $report.elapsedMs = [int]$clock.ElapsedMilliseconds
 $report.harnessExit = if ($report.status -eq 'PASS') { 0 } else { 1 }

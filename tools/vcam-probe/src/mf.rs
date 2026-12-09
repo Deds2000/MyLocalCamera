@@ -18,6 +18,8 @@ pub struct Capture {
     pub height: u32,
     pub subtype: String,
     pub obs: Vec<FrameObs>,
+    /// lc-pattern decodificado por quadro (`None`: placeholder/ilegível).
+    pub pattern: Vec<Option<crate::pattern::Decoded>>,
     /// Quantidade de STREAMTICK recebidos.
     pub ticks: usize,
 }
@@ -42,7 +44,9 @@ mod imp {
     use std::hash::{Hash, Hasher};
     use windows::core::{GUID, PWSTR};
     use windows::Win32::Media::MediaFoundation::*;
-    use windows::Win32::System::Com::{CoInitializeEx, CoTaskMemFree, CoUninitialize, COINIT_MULTITHREADED};
+    use windows::Win32::System::Com::{
+        CoInitializeEx, CoTaskMemFree, CoUninitialize, COINIT_MULTITHREADED,
+    };
 
     fn err<E: std::fmt::Display>(ctx: &str) -> impl FnOnce(E) -> ProbeError + '_ {
         move |e| ProbeError::Other(format!("{ctx}: {e}"))
@@ -53,7 +57,9 @@ mod imp {
     impl MfGuard {
         fn new() -> Result<Self, ProbeError> {
             unsafe {
-                CoInitializeEx(None, COINIT_MULTITHREADED).ok().map_err(err("CoInitializeEx"))?;
+                CoInitializeEx(None, COINIT_MULTITHREADED)
+                    .ok()
+                    .map_err(err("CoInitializeEx"))?;
                 if let Err(e) = MFStartup(MF_VERSION, MFSTARTUP_FULL) {
                     CoUninitialize();
                     return Err(ProbeError::Other(format!("MFStartup: {e}")));
@@ -87,7 +93,10 @@ mod imp {
         MFCreateAttributes(&mut attrs, 1).map_err(err("MFCreateAttributes"))?;
         let attrs = attrs.ok_or_else(|| ProbeError::Other("MFCreateAttributes: null".into()))?;
         attrs
-            .SetGUID(&MF_DEVSOURCE_ATTRIBUTE_SOURCE_TYPE, &MF_DEVSOURCE_ATTRIBUTE_SOURCE_TYPE_VIDCAP_GUID)
+            .SetGUID(
+                &MF_DEVSOURCE_ATTRIBUTE_SOURCE_TYPE,
+                &MF_DEVSOURCE_ATTRIBUTE_SOURCE_TYPE_VIDCAP_GUID,
+            )
             .map_err(err("SetGUID"))?;
         let mut arr: *mut Option<IMFActivate> = std::ptr::null_mut();
         let mut count = 0u32;
@@ -127,7 +136,10 @@ mod imp {
             .GetUINT64(&MF_MT_FRAME_SIZE)
             .map(|v| ((v >> 32) as u32, v as u32))
             .unwrap_or((0, 0));
-        let sub = t.GetGUID(&MF_MT_SUBTYPE).map(|g| fourcc_name(g.data1)).unwrap_or_default();
+        let sub = t
+            .GetGUID(&MF_MT_SUBTYPE)
+            .map(|g| fourcc_name(g.data1))
+            .unwrap_or_default();
         (w, h, sub)
     }
 
@@ -137,22 +149,36 @@ mod imp {
             let needle = name.to_lowercase();
             let act = enum_activates()?
                 .into_iter()
-                .find(|a| get_string(a, &MF_DEVSOURCE_ATTRIBUTE_FRIENDLY_NAME).to_lowercase().contains(&needle))
+                .find(|a| {
+                    get_string(a, &MF_DEVSOURCE_ATTRIBUTE_FRIENDLY_NAME)
+                        .to_lowercase()
+                        .contains(&needle)
+                })
                 .ok_or_else(|| ProbeError::NotFound(name.to_string()))?;
             let device = get_string(&act, &MF_DEVSOURCE_ATTRIBUTE_FRIENDLY_NAME);
             let source: IMFMediaSource = act.ActivateObject().map_err(err("ActivateObject"))?;
             let reader = MFCreateSourceReaderFromMediaSource(&source, None::<&IMFAttributes>)
                 .map_err(err("MFCreateSourceReader"))?;
             let stream = MF_SOURCE_READER_FIRST_VIDEO_STREAM.0 as u32;
-            let mut cap = Capture { device, width: 0, height: 0, subtype: String::new(), obs: Vec::new(), ticks: 0 };
+            let mut cap = Capture {
+                device,
+                width: 0,
+                height: 0,
+                subtype: String::new(),
+                obs: Vec::new(),
+                pattern: Vec::new(),
+                ticks: 0,
+            };
 
             // Tipo nativo antes de pedir NV12 (reportado se a conversão falhar).
             if let Ok(t) = reader.GetCurrentMediaType(stream) {
                 (cap.width, cap.height, cap.subtype) = media_info(&t);
             }
             let want = MFCreateMediaType().map_err(err("MFCreateMediaType"))?;
-            want.SetGUID(&MF_MT_MAJOR_TYPE, &MFMediaType_Video).map_err(err("SetGUID"))?;
-            want.SetGUID(&MF_MT_SUBTYPE, &MFVideoFormat_NV12).map_err(err("SetGUID"))?;
+            want.SetGUID(&MF_MT_MAJOR_TYPE, &MFMediaType_Video)
+                .map_err(err("SetGUID"))?;
+            want.SetGUID(&MF_MT_SUBTYPE, &MFVideoFormat_NV12)
+                .map_err(err("SetGUID"))?;
             if reader.SetCurrentMediaType(stream, None, &want).is_err() {
                 let _ = source.Shutdown();
                 return Ok(cap); // sem quadros; a validação acusa o formato
@@ -169,12 +195,20 @@ mod imp {
                 let (mut flags, mut ts) = (0u32, 0i64);
                 let mut sample: Option<IMFSample> = None;
                 reader
-                    .ReadSample(stream, 0, None, Some(&mut flags), Some(&mut ts), Some(&mut sample))
+                    .ReadSample(
+                        stream,
+                        0,
+                        None,
+                        Some(&mut flags),
+                        Some(&mut ts),
+                        Some(&mut sample),
+                    )
                     .map_err(err("ReadSample"))?;
                 if flags & MF_SOURCE_READERF_STREAMTICK.0 as u32 != 0 {
                     cap.ticks += 1;
                 }
-                if flags & (MF_SOURCE_READERF_ERROR.0 | MF_SOURCE_READERF_ENDOFSTREAM.0) as u32 != 0 {
+                if flags & (MF_SOURCE_READERF_ERROR.0 | MF_SOURCE_READERF_ENDOFSTREAM.0) as u32 != 0
+                {
                     break;
                 }
                 if flags & MF_SOURCE_READERF_CURRENTMEDIATYPECHANGED.0 as u32 != 0 {
@@ -183,13 +217,29 @@ mod imp {
                     }
                 }
                 let Some(sample) = sample else { continue };
-                let buf = sample.ConvertToContiguousBuffer().map_err(err("ConvertToContiguousBuffer"))?;
+                let buf = sample
+                    .ConvertToContiguousBuffer()
+                    .map_err(err("ConvertToContiguousBuffer"))?;
                 let (mut p, mut len) = (std::ptr::null_mut::<u8>(), 0u32);
-                buf.Lock(&mut p, None, Some(&mut len)).map_err(err("Lock"))?;
+                buf.Lock(&mut p, None, Some(&mut len))
+                    .map_err(err("Lock"))?;
+                let bytes = std::slice::from_raw_parts(p, len as usize);
                 let mut h = std::collections::hash_map::DefaultHasher::new();
-                std::slice::from_raw_parts(p, len as usize).hash(&mut h);
+                bytes.hash(&mut h);
+                // Buffer contíguo NV12: len = stride * altura * 3/2.
+                let (fw, fh) = (cap.width as usize, cap.height as usize);
+                let stride = if fh > 0 && (bytes.len() * 2) % (3 * fh) == 0 {
+                    bytes.len() * 2 / (3 * fh)
+                } else {
+                    fw
+                };
+                cap.pattern
+                    .push(crate::pattern::decode(bytes, fw, fh, stride));
                 let _ = buf.Unlock();
-                cap.obs.push(FrameObs { ts, hash: h.finish() });
+                cap.obs.push(FrameObs {
+                    ts,
+                    hash: h.finish(),
+                });
             }
             let _ = source.Shutdown();
             Ok(cap)

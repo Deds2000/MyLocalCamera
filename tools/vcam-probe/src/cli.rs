@@ -42,6 +42,12 @@ pub struct Cli {
     /// Heurística: espera vídeo vivo (poucos quadros idênticos).
     #[arg(long = "expect-live")]
     pub expect_live: bool,
+    /// Exige o lc-pattern: quadrantes na ordem esperada e contador sem retrocesso.
+    #[arg(long = "expect-pattern")]
+    pub expect_pattern: bool,
+    /// Cores esperadas (sup-esq, sup-dir, inf-esq, inf-dir), separadas por vírgula.
+    #[arg(long = "expect-colors", default_value = "red,green,blue,yellow")]
+    pub expect_colors: String,
 }
 
 #[cfg(test)]
@@ -51,8 +57,14 @@ mod tests {
     #[test]
     fn defaults() {
         let c = Cli::try_parse_from(["vcam-probe"]).unwrap();
-        assert_eq!((c.name.as_str(), c.frames, c.timeout_s), ("LocalCamera", 90, 20));
-        assert_eq!((c.expect_width, c.expect_height, c.expect_fps), (1920, 1080, 30.0));
+        assert_eq!(
+            (c.name.as_str(), c.frames, c.timeout_s),
+            ("LocalCamera", 90, 20)
+        );
+        assert_eq!(
+            (c.expect_width, c.expect_height, c.expect_fps),
+            (1920, 1080, 30.0)
+        );
         assert_eq!(c.max_jitter_ms, 10.0);
     }
 
@@ -67,6 +79,8 @@ mod tests {
 
     #[test]
     fn placeholder_and_live_conflict() {
-        assert!(Cli::try_parse_from(["vcam-probe", "--expect-placeholder", "--expect-live"]).is_err());
+        assert!(
+            Cli::try_parse_from(["vcam-probe", "--expect-placeholder", "--expect-live"]).is_err()
+        );
     }
 }

@@ -38,7 +38,9 @@ fn check_mode(s: &Summary, mode: Mode, out: &mut Vec<String>) {
     let ratio = s.repeats as f64 / intervals;
     match mode {
         Mode::Any => {}
-        Mode::Placeholder if ratio < 0.95 => out.push(format!("not_placeholder:repeat_ratio={ratio:.2}")),
+        Mode::Placeholder if ratio < 0.95 => {
+            out.push(format!("not_placeholder:repeat_ratio={ratio:.2}"))
+        }
         Mode::Live if ratio >= 0.5 => out.push(format!("not_live:repeat_ratio={ratio:.2}")),
         _ => {}
     }
@@ -51,7 +53,10 @@ pub fn validate(m: &Measured, s: &Summary, e: &Expect) -> Vec<String> {
         out.push(format!("frames_short:{}/{}", s.frames, e.frames));
     }
     if (m.width, m.height) != (e.width, e.height) {
-        out.push(format!("resolution:{}x{}!={}x{}", m.width, m.height, e.width, e.height));
+        out.push(format!(
+            "resolution:{}x{}!={}x{}",
+            m.width, m.height, e.width, e.height
+        ));
     }
     if !m.subtype.eq_ignore_ascii_case(&e.format) {
         out.push(format!("format:{}!={}", m.subtype, e.format));
@@ -60,7 +65,10 @@ pub fn validate(m: &Measured, s: &Summary, e: &Expect) -> Vec<String> {
         out.push(format!("fps:{:.2}!={:.2}", s.fps, e.fps));
     }
     if s.jitter_ms.max > e.max_jitter_ms {
-        out.push(format!("jitter:{:.2}>{:.2}", s.jitter_ms.max, e.max_jitter_ms));
+        out.push(format!(
+            "jitter:{:.2}>{:.2}",
+            s.jitter_ms.max, e.max_jitter_ms
+        ));
     }
     if s.out_of_order > 0 {
         out.push(format!("out_of_order:{}", s.out_of_order));
@@ -78,12 +86,34 @@ mod tests {
     use crate::stats::Dist;
 
     fn expect() -> Expect {
-        Expect { width: 1920, height: 1080, fps: 30.0, fps_tol: 0.3, format: "NV12".into(), max_jitter_ms: 10.0, frames: 90, mode: Mode::Any }
+        Expect {
+            width: 1920,
+            height: 1080,
+            fps: 30.0,
+            fps_tol: 0.3,
+            format: "NV12".into(),
+            max_jitter_ms: 10.0,
+            frames: 90,
+            mode: Mode::Any,
+        }
     }
     fn good() -> (Measured, Summary) {
         (
-            Measured { width: 1920, height: 1080, subtype: "NV12".into() },
-            Summary { frames: 90, fps: 30.0, jitter_ms: Dist { p50: 0.1, p95: 1.0, max: 2.0 }, ..Summary::default() },
+            Measured {
+                width: 1920,
+                height: 1080,
+                subtype: "NV12".into(),
+            },
+            Summary {
+                frames: 90,
+                fps: 30.0,
+                jitter_ms: Dist {
+                    p50: 0.1,
+                    p95: 1.0,
+                    max: 2.0,
+                },
+                ..Summary::default()
+            },
         )
     }
 
@@ -104,8 +134,19 @@ mod tests {
         s.out_of_order = 1;
         s.dropped_estimate = 2;
         let errs = validate(&m, &s, &expect());
-        for p in ["frames_short", "resolution", "format", "fps", "jitter", "out_of_order", "dropped"] {
-            assert!(errs.iter().any(|e| e.starts_with(p)), "faltou {p}: {errs:?}");
+        for p in [
+            "frames_short",
+            "resolution",
+            "format",
+            "fps",
+            "jitter",
+            "out_of_order",
+            "dropped",
+        ] {
+            assert!(
+                errs.iter().any(|e| e.starts_with(p)),
+                "faltou {p}: {errs:?}"
+            );
         }
     }
 
@@ -117,10 +158,14 @@ mod tests {
         e.mode = Mode::Placeholder;
         assert!(validate(&m, &s, &e).is_empty());
         e.mode = Mode::Live;
-        assert!(validate(&m, &s, &e).iter().any(|x| x.starts_with("not_live")));
+        assert!(validate(&m, &s, &e)
+            .iter()
+            .any(|x| x.starts_with("not_live")));
         s.repeats = 0;
         assert!(validate(&m, &s, &e).is_empty());
         e.mode = Mode::Placeholder;
-        assert!(validate(&m, &s, &e).iter().any(|x| x.starts_with("not_placeholder")));
+        assert!(validate(&m, &s, &e)
+            .iter()
+            .any(|x| x.starts_with("not_placeholder")));
     }
 }

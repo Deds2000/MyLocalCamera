@@ -16,6 +16,16 @@ pub struct Dist {
     pub max: f64,
 }
 
+/// Trecho contínuo de quadros: `placeholder` (imagem parada) ou `live`.
+#[derive(Debug, Clone, Serialize, PartialEq)]
+pub struct Segment {
+    pub kind: &'static str,
+    pub frames: usize,
+}
+
+/// Quadros idênticos seguidos a partir dos quais o trecho conta como placeholder (~0,5 s a 30 fps).
+pub const PLACEHOLDER_RUN: usize = 16;
+
 /// Resumo das métricas temporais e de repetição.
 #[derive(Debug, Clone, Default, Serialize, PartialEq)]
 pub struct Summary {
@@ -33,6 +43,36 @@ pub struct Summary {
     pub gaps: usize,
     /// Estimativa de quadros perdidos (intervalos > 1,5x o nominal).
     pub dropped_estimate: usize,
+    /// Desvio-padrão (populacional) dos intervalos.
+    pub delta_std_ms: f64,
+    /// Sequência de trechos placeholder/live (IT-4.04).
+    pub segments: Vec<Segment>,
+}
+
+/// Agrupa quadros idênticos consecutivos; grupos >= `PLACEHOLDER_RUN` são placeholder.
+pub fn segments(obs: &[FrameObs]) -> Vec<Segment> {
+    let mut out: Vec<Segment> = Vec::new();
+    let mut i = 0;
+    while i < obs.len() {
+        let mut j = i + 1;
+        while j < obs.len() && obs[j].hash == obs[i].hash {
+            j += 1;
+        }
+        let kind = if j - i >= PLACEHOLDER_RUN {
+            "placeholder"
+        } else {
+            "live"
+        };
+        match out.last_mut() {
+            Some(last) if last.kind == kind => last.frames += j - i,
+            _ => out.push(Segment {
+                kind,
+                frames: j - i,
+            }),
+        }
+        i = j;
+    }
+    out
 }
 
 /// Percentil por ranking mais próximo; `sorted` deve estar ordenado.
@@ -58,6 +98,7 @@ fn dist(values: &[f64]) -> Dist {
 pub fn summarize(obs: &[FrameObs], gap_ms: f64, nominal_ms: f64) -> Summary {
     let mut s = Summary {
         frames: obs.len(),
+        segments: segments(obs),
         ..Summary::default()
     };
     if obs.len() < 2 {
@@ -82,6 +123,9 @@ pub fn summarize(obs: &[FrameObs], gap_ms: f64, nominal_ms: f64) -> Summary {
         s.fps = (obs.len() - 1) as f64 / span_s;
     }
     s.delta_ms = dist(&deltas);
+    let mean = deltas.iter().sum::<f64>() / deltas.len() as f64;
+    s.delta_std_ms =
+        (deltas.iter().map(|d| (d - mean).powi(2)).sum::<f64>() / deltas.len() as f64).sqrt();
     let med = s.delta_ms.p50;
     let dev: Vec<f64> = deltas.iter().map(|d| (d - med).abs()).collect();
     s.jitter_ms = dist(&dev);
@@ -106,7 +150,10 @@ mod tests {
         ts_ms
             .iter()
             .zip(hashes)
-            .map(|(t, h)| FrameObs { ts: (*t * 10_000.0) as i64, hash: *h })
+            .map(|(t, h)| FrameObs {
+                ts: (*t * 10_000.0) as i64,
+                hash: *h,
+            })
             .collect()
     }
 
@@ -125,7 +172,10 @@ mod tests {
         let s = summarize(&obs(&ts, &h), 66.0, 33.333);
         assert!((s.fps - 30.0).abs() < 0.01);
         assert!(s.jitter_ms.max < 0.01);
-        assert_eq!((s.repeats, s.out_of_order, s.gaps, s.dropped_estimate), (0, 0, 0, 0));
+        assert_eq!(
+            (s.repeats, s.out_of_order, s.gaps, s.dropped_estimate),
+            (0, 0, 0, 0)
+        );
     }
 
     #[test]
@@ -138,6 +188,24 @@ mod tests {
         assert_eq!(s.gaps, 1);
         assert_eq!(s.dropped_estimate, 2);
         assert!(s.jitter_ms.max > 60.0);
+    }
+
+    #[test]
+    fn std_and_segments() {
+        let ts: Vec<f64> = (0..60).map(|i| i as f64 * 1000.0 / 30.0).collect();
+        // 20 placeholder, 20 vivos, 20 placeholder (com um quadro repetido isolado no meio).
+        let mut h: Vec<u64> = vec![7; 20];
+        h.extend((100..120).map(|x| if x == 110 { 109 } else { x }));
+        h.extend(vec![7; 20]);
+        let s = summarize(&obs(&ts, &h), 66.0, 33.333);
+        assert!(s.delta_std_ms < 0.01);
+        let kinds: Vec<(&str, usize)> = s.segments.iter().map(|g| (g.kind, g.frames)).collect();
+        assert_eq!(
+            kinds,
+            vec![("placeholder", 20), ("live", 20), ("placeholder", 20)]
+        );
+        let alt = summarize(&obs(&[0.0, 30.0, 70.0], &[1, 2, 3]), 66.0, 33.333);
+        assert!((alt.delta_std_ms - 5.0).abs() < 1e-9);
     }
 
     #[test]

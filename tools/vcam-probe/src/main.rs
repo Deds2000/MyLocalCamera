@@ -1,6 +1,7 @@
 //! vcam-probe: consumidor Media Foundation independente (valida o contrato da câmera virtual).
 mod cli;
 mod mf;
+mod pattern;
 mod pipe;
 mod report;
 mod stats;
@@ -64,14 +65,24 @@ fn main() {
     });
     let result = match rx.recv_timeout(Duration::from_secs(args.timeout_s.max(1))) {
         Ok(r) => r,
-        Err(_) => finish(&args, Report::failure(&args.name, format!("timeout:{}s", args.timeout_s)), EXIT_NOT_FOUND_OR_TIMEOUT),
+        Err(_) => finish(
+            &args,
+            Report::failure(&args.name, format!("timeout:{}s", args.timeout_s)),
+            EXIT_NOT_FOUND_OR_TIMEOUT,
+        ),
     };
     let cap = match result {
         Ok(c) => c,
-        Err(mf::ProbeError::NotFound(n)) => {
-            finish(&args, Report::failure(&n, "device_not_found".into()), EXIT_NOT_FOUND_OR_TIMEOUT)
-        }
-        Err(mf::ProbeError::Other(m)) => finish(&args, Report::failure(&args.name, format!("error:{m}")), EXIT_OTHER),
+        Err(mf::ProbeError::NotFound(n)) => finish(
+            &args,
+            Report::failure(&n, "device_not_found".into()),
+            EXIT_NOT_FOUND_OR_TIMEOUT,
+        ),
+        Err(mf::ProbeError::Other(m)) => finish(
+            &args,
+            Report::failure(&args.name, format!("error:{m}")),
+            EXIT_OTHER,
+        ),
     };
 
     let nominal = 1000.0 / args.expect_fps.max(1.0);
@@ -91,25 +102,92 @@ fn main() {
         frames: args.frames,
         mode,
     };
-    let measured = Measured { width: cap.width, height: cap.height, subtype: cap.subtype.clone() };
-    let errors = validate::validate(&measured, &summary, &expect);
-    let report = Report::new(&cap.device, cap.width, cap.height, &cap.subtype, &summary, cap.ticks, errors);
+    let measured = Measured {
+        width: cap.width,
+        height: cap.height,
+        subtype: cap.subtype.clone(),
+    };
+    let mut errors = validate::validate(&measured, &summary, &expect);
+    let order: Vec<usize> = args
+        .expect_colors
+        .split(',')
+        .filter_map(|c| {
+            pattern::COLORS
+                .iter()
+                .position(|(n, _)| n.eq_ignore_ascii_case(c.trim()))
+        })
+        .collect();
+    let expected = <[usize; 4]>::try_from(order).ok();
+    let pat = pattern::summarize(&cap.pattern, expected.unwrap_or([0, 1, 2, 3]));
+    if args.expect_pattern {
+        if expected.is_some() {
+            errors.extend(pattern_errors(&pat, cap.obs.len()));
+        } else {
+            errors.push("expect_colors_invalid".into());
+        }
+    }
+    let mut report = Report::new(
+        &cap.device,
+        cap.width,
+        cap.height,
+        &cap.subtype,
+        &summary,
+        cap.ticks,
+        errors,
+    );
+    report.pattern = Some(pat);
     let code = report.exit_code();
     finish(&args, report, code)
+}
+
+/// Com --expect-pattern: todo quadro vivo decodificado, quadrantes certos, contador sem retrocesso.
+fn pattern_errors(p: &pattern::Summary, frames: usize) -> Vec<String> {
+    let mut out = Vec::new();
+    if p.frames_decoded < frames {
+        out.push(format!(
+            "pattern_undecoded:{}/{}",
+            frames - p.frames_decoded,
+            frames
+        ));
+    }
+    if p.quadrant_mismatches > 0 {
+        out.push(format!("quadrants:{}", p.quadrant_mismatches));
+    }
+    if p.seq_out_of_order > 0 {
+        out.push(format!("pattern_out_of_order:{}", p.seq_out_of_order));
+    }
+    out
 }
 
 /// Modo `--pipe`: mesma validação/relatório/códigos de saída do modo câmera.
 fn run_pipe(args: &cli::Cli, pipe_name: &str) -> ! {
     let (tx, rx) = mpsc::channel();
-    let (n, frames, w, h) = (pipe_name.to_string(), args.frames, args.expect_width, args.expect_height);
+    let (n, frames, w, h) = (
+        pipe_name.to_string(),
+        args.frames,
+        args.expect_width,
+        args.expect_height,
+    );
     std::thread::spawn(move || {
         let _ = tx.send(pipe::capture(&n, frames, w, h));
     });
     let cap = match rx.recv_timeout(Duration::from_secs(args.timeout_s.max(1))) {
         Ok(Ok(c)) => c,
-        Ok(Err(e)) if e.starts_with("pipe_unavailable") => finish(args, Report::failure(pipe_name, e), EXIT_NOT_FOUND_OR_TIMEOUT),
-        Ok(Err(e)) => finish(args, Report::failure(pipe_name, format!("error:{e}")), EXIT_OTHER),
-        Err(_) => finish(args, Report::failure(pipe_name, format!("timeout:{}s", args.timeout_s)), EXIT_NOT_FOUND_OR_TIMEOUT),
+        Ok(Err(e)) if e.starts_with("pipe_unavailable") => finish(
+            args,
+            Report::failure(pipe_name, e),
+            EXIT_NOT_FOUND_OR_TIMEOUT,
+        ),
+        Ok(Err(e)) => finish(
+            args,
+            Report::failure(pipe_name, format!("error:{e}")),
+            EXIT_OTHER,
+        ),
+        Err(_) => finish(
+            args,
+            Report::failure(pipe_name, format!("timeout:{}s", args.timeout_s)),
+            EXIT_NOT_FOUND_OR_TIMEOUT,
+        ),
     };
     let nominal = 1000.0 / args.expect_fps.max(1.0);
     let summary = stats::summarize(&cap.obs, 66.0, nominal);
@@ -127,7 +205,11 @@ fn run_pipe(args: &cli::Cli, pipe_name: &str) -> ! {
             _ => Mode::Any,
         },
     };
-    let measured = Measured { width: cap.width, height: cap.height, subtype: "NV12".into() };
+    let measured = Measured {
+        width: cap.width,
+        height: cap.height,
+        subtype: "NV12".into(),
+    };
     let mut errors = validate::validate(&measured, &summary, &expect);
     errors.extend(cap.errors.iter().cloned());
     if cap.tracker.seq_gaps > 0 {
@@ -139,7 +221,15 @@ fn run_pipe(args: &cli::Cli, pipe_name: &str) -> ! {
     if cap.tracker.pts_violations > 0 {
         errors.push(format!("pts_not_monotonic:{}", cap.tracker.pts_violations));
     }
-    let mut report = Report::new(&cap.device, cap.width, cap.height, "NV12", &summary, 0, errors);
+    let mut report = Report::new(
+        &cap.device,
+        cap.width,
+        cap.height,
+        "NV12",
+        &summary,
+        0,
+        errors,
+    );
     report.seq_gaps = cap.tracker.seq_gaps;
     report.pts_violations = cap.tracker.pts_violations;
     let code = report.exit_code();

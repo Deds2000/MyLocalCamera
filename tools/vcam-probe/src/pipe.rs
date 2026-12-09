@@ -19,7 +19,13 @@ pub struct Header {
 pub fn parse_header(b: &[u8; HEADER_SIZE]) -> Header {
     let u32_at = |i: usize| u32::from_le_bytes(b[i..i + 4].try_into().unwrap());
     let u64_at = |i: usize| u64::from_le_bytes(b[i..i + 8].try_into().unwrap());
-    Header { w: u32_at(0), h: u32_at(4), format: u32_at(8), seq: u64_at(12), pts_us: u64_at(20) }
+    Header {
+        w: u32_at(0),
+        h: u32_at(4),
+        format: u32_at(8),
+        seq: u64_at(12),
+        pts_us: u64_at(20),
+    }
 }
 
 /// Tamanho do payload NV12 compacto; erro se as dimensões forem inválidas.
@@ -27,7 +33,13 @@ pub fn payload_len(h: &Header) -> Result<usize, String> {
     if h.format != FORMAT_NV12 {
         return Err(format!("bad_format:{}", h.format));
     }
-    if h.w == 0 || h.h == 0 || !h.w.is_multiple_of(2) || !h.h.is_multiple_of(2) || h.w > MAX_DIM || h.h > MAX_DIM {
+    if h.w == 0
+        || h.h == 0
+        || !h.w.is_multiple_of(2)
+        || !h.h.is_multiple_of(2)
+        || h.w > MAX_DIM
+        || h.h > MAX_DIM
+    {
         return Err(format!("bad_dims:{}x{}", h.w, h.h));
     }
     Ok(h.w as usize * h.h as usize * 3 / 2)
@@ -94,9 +106,17 @@ pub fn capture(pipe: &str, frames: usize, _exp_w: u32, _exp_h: u32) -> Result<Pi
             .open(pipe);
         match r {
             Ok(f) => break f,
-            Err(e) if matches!(e.raw_os_error(), Some(ERROR_PIPE_BUSY | ERROR_FILE_NOT_FOUND)) => {
+            Err(e)
+                if matches!(
+                    e.raw_os_error(),
+                    Some(ERROR_PIPE_BUSY | ERROR_FILE_NOT_FOUND)
+                ) =>
+            {
                 if start.elapsed() > Duration::from_secs(60) {
-                    return Err(format!("pipe_unavailable:{}", e.raw_os_error().unwrap_or(0)));
+                    return Err(format!(
+                        "pipe_unavailable:{}",
+                        e.raw_os_error().unwrap_or(0)
+                    ));
                 }
                 std::thread::sleep(Duration::from_millis(50));
             }
@@ -104,7 +124,14 @@ pub fn capture(pipe: &str, frames: usize, _exp_w: u32, _exp_h: u32) -> Result<Pi
         }
     };
 
-    let mut cap = PipeCapture { device: pipe.to_string(), width: 0, height: 0, obs: Vec::new(), tracker: SeqTracker::default(), errors: Vec::new() };
+    let mut cap = PipeCapture {
+        device: pipe.to_string(),
+        width: 0,
+        height: 0,
+        obs: Vec::new(),
+        tracker: SeqTracker::default(),
+        errors: Vec::new(),
+    };
     let mut hb = [0u8; HEADER_SIZE];
     let mut buf: Vec<u8> = Vec::new();
     let t0 = Instant::now();
@@ -136,7 +163,10 @@ pub fn capture(pipe: &str, frames: usize, _exp_w: u32, _exp_h: u32) -> Result<Pi
         let mut hs = std::collections::hash_map::DefaultHasher::new();
         buf.hash(&mut hs);
         // Tempo de chegada em unidades de 100 ns.
-        cap.obs.push(FrameObs { ts: (at.as_nanos() / 100) as i64, hash: hs.finish() });
+        cap.obs.push(FrameObs {
+            ts: (at.as_nanos() / 100) as i64,
+            hash: hs.finish(),
+        });
     }
     Ok(cap)
 }
@@ -158,15 +188,28 @@ mod tests {
     #[test]
     fn parses_little_endian_header() {
         let h = parse_header(&bytes(1920, 1080, 1, 7, 233_333));
-        assert_eq!(h, Header { w: 1920, h: 1080, format: 1, seq: 7, pts_us: 233_333 });
+        assert_eq!(
+            h,
+            Header {
+                w: 1920,
+                h: 1080,
+                format: 1,
+                seq: 7,
+                pts_us: 233_333
+            }
+        );
         assert_eq!(payload_len(&h), Ok(1920 * 1080 * 3 / 2));
     }
 
     #[test]
     fn rejects_bad_format_and_dims() {
-        assert!(payload_len(&parse_header(&bytes(1920, 1080, 2, 0, 0))).unwrap_err().starts_with("bad_format"));
+        assert!(payload_len(&parse_header(&bytes(1920, 1080, 2, 0, 0)))
+            .unwrap_err()
+            .starts_with("bad_format"));
         for (w, h) in [(0, 1080), (1921, 1080), (1920, 0), (100_000, 2)] {
-            assert!(payload_len(&parse_header(&bytes(w, h, 1, 0, 0))).unwrap_err().starts_with("bad_dims"));
+            assert!(payload_len(&parse_header(&bytes(w, h, 1, 0, 0)))
+                .unwrap_err()
+                .starts_with("bad_dims"));
         }
     }
 

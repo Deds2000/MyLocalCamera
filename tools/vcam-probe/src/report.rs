@@ -21,17 +21,29 @@ pub struct Report {
     pub out_of_order: usize,
     pub gaps: usize,
     pub dropped_estimate: usize,
+    pub delta_std_ms: f64,
+    pub segments: Vec<crate::stats::Segment>,
     pub stream_ticks: usize,
     /// Quadros ausentes na sequência do pipe (modo `--pipe`).
     pub seq_gaps: usize,
     /// Violações de pts monotônico (modo `--pipe`).
     pub pts_violations: usize,
+    /// lc-pattern (modo câmera); `None` no modo pipe ou em falhas.
+    pub pattern: Option<crate::pattern::Summary>,
     pub errors: Vec<String>,
     pub pass: bool,
 }
 
 impl Report {
-    pub fn new(device: &str, w: u32, h: u32, subtype: &str, s: &Summary, ticks: usize, errors: Vec<String>) -> Self {
+    pub fn new(
+        device: &str,
+        w: u32,
+        h: u32,
+        subtype: &str,
+        s: &Summary,
+        ticks: usize,
+        errors: Vec<String>,
+    ) -> Self {
         Report {
             device: device.to_string(),
             width: w,
@@ -45,9 +57,12 @@ impl Report {
             out_of_order: s.out_of_order,
             gaps: s.gaps,
             dropped_estimate: s.dropped_estimate,
+            delta_std_ms: s.delta_std_ms,
+            segments: s.segments.clone(),
             stream_ticks: ticks,
             seq_gaps: 0,
             pts_violations: 0,
+            pattern: None,
             pass: errors.is_empty(),
             errors,
         }
@@ -64,7 +79,11 @@ impl Report {
 
     /// Código de saída para um relatório de validação.
     pub fn exit_code(&self) -> i32 {
-        if self.pass { EXIT_OK } else { EXIT_VALIDATION }
+        if self.pass {
+            EXIT_OK
+        } else {
+            EXIT_VALIDATION
+        }
     }
 }
 
@@ -76,7 +95,18 @@ mod tests {
     fn json_has_contract_fields_and_exit_codes() {
         let ok = Report::new("cam", 1920, 1080, "NV12", &Summary::default(), 0, vec![]);
         let v: serde_json::Value = serde_json::from_str(&ok.to_json()).unwrap();
-        for k in ["device", "width", "height", "subtype", "frames", "fps", "jitter_ms", "repeats", "errors", "pass"] {
+        for k in [
+            "device",
+            "width",
+            "height",
+            "subtype",
+            "frames",
+            "fps",
+            "jitter_ms",
+            "repeats",
+            "errors",
+            "pass",
+        ] {
             assert!(v.get(k).is_some(), "falta {k}");
         }
         assert!(v["jitter_ms"].get("p95").is_some());
