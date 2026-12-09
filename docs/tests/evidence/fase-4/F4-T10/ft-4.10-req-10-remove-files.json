@@ -1,0 +1,18 @@
+{
+  "action": "remove-files",
+  "exitCode": 0,
+  "elapsedMs": 3052,
+  "result": {
+    "id": "6e5c1d8f-0d1c-4f33-8272-6ebc256a0f22",
+    "action": "remove-files",
+    "ok": true,
+    "code": "OK",
+    "data": {
+      "installDirLeftNotEmpty": false
+    },
+    "runId": "8d0b85217f9a",
+    "startUtc": "2026-12-09T20:21:01.8752212Z",
+    "endUtc": "2026-12-09T20:21:02.1083954Z",
+    "executorSha256": "f75c6e04dc1939e354c471b364fa6a8d20fc9ee7440f8437a5ff1c8a2e71bd95"
+  }
+}

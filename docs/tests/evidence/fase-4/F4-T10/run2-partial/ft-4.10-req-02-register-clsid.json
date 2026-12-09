@@ -1,0 +1,19 @@
+{
+  "action": "register-clsid",
+  "exitCode": 0,
+  "elapsedMs": 2982,
+  "result": {
+    "id": "bfbeb389-4be4-48bc-a4f7-d9d1ce7b0a78",
+    "action": "register-clsid",
+    "ok": true,
+    "code": "OK",
+    "data": {
+      "allowedUserSidSet": true,
+      "dllInstalled": true
+    },
+    "runId": "611eea3034cd",
+    "startUtc": "2026-12-09T20:14:07.4574807Z",
+    "endUtc": "2026-12-09T20:14:07.6789488Z",
+    "executorSha256": "f75c6e04dc1939e354c471b364fa6a8d20fc9ee7440f8437a5ff1c8a2e71bd95"
+  }
+}

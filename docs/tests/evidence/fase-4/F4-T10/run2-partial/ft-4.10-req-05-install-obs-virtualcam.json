@@ -1,0 +1,24 @@
+{
+  "action": "install-obs-virtualcam",
+  "exitCode": 1,
+  "elapsedMs": 3012,
+  "result": {
+    "id": "efb10ba3-544d-4145-925b-fe7283ff123a",
+    "action": "install-obs-virtualcam",
+    "ok": false,
+    "code": "PARTIAL",
+    "data": {
+      "clsid32": true,
+      "inproc64": "C:\\Program Files\\obs-studio\\core\\win-dshow\\data\\obs-virtualcam-module64.dll",
+      "steps": {
+        "regsvr32-64": "REGSVR_EXIT_",
+        "regsvr32-32": "REGSVR_EXIT_"
+      },
+      "clsid64": true
+    },
+    "runId": "b8eeadbeaa03",
+    "startUtc": "2026-12-09T20:14:18.6288289Z",
+    "endUtc": "2026-12-09T20:14:18.9582028Z",
+    "executorSha256": "f75c6e04dc1939e354c471b364fa6a8d20fc9ee7440f8437a5ff1c8a2e71bd95"
+  }
+}

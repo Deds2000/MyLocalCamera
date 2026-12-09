@@ -1,0 +1,101 @@
+{
+  "schema": "lc-ft410/1",
+  "startedUtc": "2026-12-09T20:12:31.8449661Z",
+  "steps": {
+    "registryBefore": {
+      "localCamera": {
+        "v64": {
+          "present": false
+        },
+        "v32": {
+          "present": false
+        }
+      },
+      "obsVirtualCam": {
+        "v64": {
+          "inproc": "C:\\Program Files\\obs-studio\\core\\win-dshow\\data\\obs-virtualcam-module64.dll",
+          "present": true
+        },
+        "v32": {
+          "inproc": "C:\\Program Files\\obs-studio\\core\\win-dshow\\data\\obs-virtualcam-module32.dll",
+          "present": true
+        }
+      }
+    },
+    "statusBefore": 0,
+    "install": {
+      "exitCode": 0,
+      "code": "ALREADY_PRESENT",
+      "success": null,
+      "steps": null
+    },
+    "registryAfterInstall": {
+      "localCamera": {
+        "v64": {
+          "present": false
+        },
+        "v32": {
+          "present": false
+        }
+      },
+      "obsVirtualCam": {
+        "v64": {
+          "inproc": "C:\\Program Files\\obs-studio\\core\\win-dshow\\data\\obs-virtualcam-module64.dll",
+          "present": true
+        },
+        "v32": {
+          "inproc": "C:\\Program Files\\obs-studio\\core\\win-dshow\\data\\obs-virtualcam-module32.dll",
+          "present": true
+        }
+      }
+    },
+    "probe": {
+      "exitCode": 3,
+      "pass": false,
+      "frames": 1,
+      "kinds": []
+    },
+    "remove": {
+      "exitCode": 0,
+      "code": "OK",
+      "success": null,
+      "steps": null
+    },
+    "registryAfterRemove": {
+      "localCamera": {
+        "v64": {
+          "present": false
+        },
+        "v32": {
+          "present": false
+        }
+      },
+      "obsVirtualCam": {
+        "v64": {
+          "present": false
+        },
+        "v32": {
+          "present": false
+        }
+      }
+    },
+    "statusAfter": 0
+  },
+  "obs": {
+    "version": "33.0.3",
+    "dll64Sha256": "CD6585BC6BAF4189CA77D8E57E8B18482F31FCCEF1CF7722159CD179DFCA9311",
+    "dll32Sha256": "AD9BC0FF695723C28A8DC3CE9D30236A7F0CDE4F71F5D79BB3863AAAC99BBF28"
+  },
+  "verdict": {
+    "obs64RegisteredDuring": true,
+    "obs32RegisteredDuring": true,
+    "localCameraIntactDuring": false,
+    "localCameraProbeOk": false,
+    "obsRemovedCleanly": true,
+    "localCameraIntactAfter": false,
+    "installExit": 0,
+    "removeExit": 0
+  },
+  "ok": false,
+  "endedUtc": "2026-12-09T20:12:47.4710324Z"
+}

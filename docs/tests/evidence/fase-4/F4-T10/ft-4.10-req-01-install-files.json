@@ -1,0 +1,20 @@
+{
+  "action": "install-files",
+  "exitCode": 0,
+  "elapsedMs": 3267,
+  "result": {
+    "id": "12a2d151-79b3-4156-9f08-0a15addc5c37",
+    "action": "install-files",
+    "ok": true,
+    "code": "OK",
+    "data": {
+      "sizeBytes": 168448,
+      "sha256": "24f8e7f39f6c3ebacc3006e19de3ac13c805c04f8febe73c49486ed92a60ea9e",
+      "pinned": false
+    },
+    "runId": "ceb4ed797124",
+    "startUtc": "2026-12-09T20:19:58.1607758Z",
+    "endUtc": "2026-12-09T20:19:58.5003711Z",
+    "executorSha256": "f75c6e04dc1939e354c471b364fa6a8d20fc9ee7440f8437a5ff1c8a2e71bd95"
+  }
+}

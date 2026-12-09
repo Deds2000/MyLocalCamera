@@ -1,0 +1,131 @@
+{
+  "schema": "lc-ft410/2",
+  "startedUtc": "2026-12-09T20:19:55.4354426Z",
+  "steps": {
+    "registryBase": {
+      "localCamera": {
+        "v64": {
+          "present": false
+        }
+      },
+      "obsVirtualCam": {
+        "v64": {
+          "present": false
+        },
+        "v32": {
+          "present": false
+        }
+      }
+    },
+    "cameraInstall": "ok",
+    "statusCameraInstalled": {
+      "cameraCount": 1,
+      "clsidPresent": true,
+      "installDirPresent": true,
+      "interfaces": 1
+    },
+    "obsInstall": {
+      "exitCode": 0,
+      "ok": true,
+      "code": "OK",
+      "steps": {
+        "regsvr32-64": "OK",
+        "regsvr32-32": "OK"
+      }
+    },
+    "registryDuring": {
+      "localCamera": {
+        "v64": {
+          "inproc": "C:\\Program Files\\LocalCamera\\LocalCameraMediaSource.dll",
+          "present": true
+        }
+      },
+      "obsVirtualCam": {
+        "v64": {
+          "inproc": "C:\\Program Files\\obs-studio\\core\\win-dshow\\data\\obs-virtualcam-module64.dll",
+          "present": true
+        },
+        "v32": {
+          "inproc": "C:\\Program Files\\obs-studio\\core\\win-dshow\\data\\obs-virtualcam-module32.dll",
+          "present": true
+        }
+      }
+    },
+    "probeDuring": [
+      true,
+      {
+        "exitCode": 0,
+        "pass": true,
+        "frames": 60,
+        "kinds": [
+          "placeholder"
+        ],
+        "errors": []
+      }
+    ],
+    "obsRemove": {
+      "exitCode": 0,
+      "ok": true,
+      "code": "OK",
+      "steps": {
+        "regsvr32-64": "OK",
+        "regsvr32-32": "OK"
+      }
+    },
+    "registryAfterRemove": {
+      "localCamera": {
+        "v64": {
+          "inproc": "C:\\Program Files\\LocalCamera\\LocalCameraMediaSource.dll",
+          "present": true
+        }
+      },
+      "obsVirtualCam": {
+        "v64": {
+          "present": false
+        },
+        "v32": {
+          "present": false
+        }
+      }
+    },
+    "probeAfterRemove": [
+      true,
+      {
+        "exitCode": 0,
+        "pass": true,
+        "frames": 60,
+        "kinds": [
+          "placeholder"
+        ],
+        "errors": []
+      }
+    ],
+    "cameraCleanup": "ok",
+    "statusFinal": {
+      "cameraCount": 0,
+      "clsidPresent": false,
+      "installDirPresent": false,
+      "interfaces": 0
+    }
+  },
+  "obs": {
+    "version": "33.0.3",
+    "dll64Sha256": "CD6585BC6BAF4189CA77D8E57E8B18482F31FCCEF1CF7722159CD179DFCA9311",
+    "dll32Sha256": "AD9BC0FF695723C28A8DC3CE9D30236A7F0CDE4F71F5D79BB3863AAAC99BBF28"
+  },
+  "verdict": {
+    "cameraInstalledDuring": true,
+    "obsInstallOk": true,
+    "obs64RegisteredDuring": true,
+    "obs32RegisteredDuring": true,
+    "localCameraIntactDuring": true,
+    "probeDuringOk": true,
+    "obsRemoveOk": true,
+    "obsGoneAfterRemove": true,
+    "localCameraIntactAfterRemove": true,
+    "probeAfterRemoveOk": true,
+    "baselineRestored": true
+  },
+  "ok": true,
+  "endedUtc": "2026-12-09T20:21:07.0337019Z"
+}

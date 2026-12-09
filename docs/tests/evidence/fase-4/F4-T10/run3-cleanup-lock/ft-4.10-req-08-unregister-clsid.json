@@ -1,0 +1,16 @@
+{
+  "action": "unregister-clsid",
+  "exitCode": 0,
+  "elapsedMs": 3016,
+  "result": {
+    "id": "9cc3418c-4150-49cf-88ec-dd06aaa699bc",
+    "action": "unregister-clsid",
+    "ok": true,
+    "code": "OK",
+    "data": null,
+    "runId": "b46507e4fd68",
+    "startUtc": "2026-12-09T20:18:45.0525251Z",
+    "endUtc": "2026-12-09T20:18:45.298246Z",
+    "executorSha256": "f75c6e04dc1939e354c471b364fa6a8d20fc9ee7440f8437a5ff1c8a2e71bd95"
+  }
+}

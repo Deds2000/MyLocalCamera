@@ -1,0 +1,18 @@
+{
+  "action": "create-camera",
+  "exitCode": 0,
+  "elapsedMs": 3532,
+  "result": {
+    "id": "3e266170-77b9-4ce0-b12d-af6bf0a9afde",
+    "action": "create-camera",
+    "ok": true,
+    "code": "OK",
+    "data": {
+      "cameraCount": 1
+    },
+    "runId": "b6c7d0714aa0",
+    "startUtc": "2026-12-09T20:20:04.2114708Z",
+    "endUtc": "2026-12-09T20:20:04.7470698Z",
+    "executorSha256": "f75c6e04dc1939e354c471b364fa6a8d20fc9ee7440f8437a5ff1c8a2e71bd95"
+  }
+}

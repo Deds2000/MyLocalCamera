@@ -1,0 +1,23 @@
+{
+  "action": "remove-obs-virtualcam",
+  "exitCode": 0,
+  "elapsedMs": 3003,
+  "result": {
+    "id": "5d328542-f148-470e-b67e-30df070bfc9b",
+    "action": "remove-obs-virtualcam",
+    "ok": true,
+    "code": "OK",
+    "data": {
+      "clsid32": false,
+      "steps": {
+        "regsvr32-64": "OK",
+        "regsvr32-32": "OK"
+      },
+      "clsid64": false
+    },
+    "runId": "ee2d62ee3f6b",
+    "startUtc": "2026-12-09T20:20:17.4959341Z",
+    "endUtc": "2026-12-09T20:20:17.8290961Z",
+    "executorSha256": "f75c6e04dc1939e354c471b364fa6a8d20fc9ee7440f8437a5ff1c8a2e71bd95"
+  }
+}

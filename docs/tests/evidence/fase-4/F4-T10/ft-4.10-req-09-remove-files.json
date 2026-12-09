@@ -1,0 +1,18 @@
+{
+  "action": "remove-files",
+  "exitCode": 1,
+  "elapsedMs": 3017,
+  "result": {
+    "id": "1105e87d-3d36-462f-a9a0-0bfacf942f72",
+    "action": "remove-files",
+    "ok": false,
+    "code": "DEST_IN_USE",
+    "data": {
+      "error": "ERROR_MethodInvocationException"
+    },
+    "runId": "aae681882ca7",
+    "startUtc": "2026-12-09T20:20:28.7703051Z",
+    "endUtc": "2026-12-09T20:20:29.0067756Z",
+    "executorSha256": "f75c6e04dc1939e354c471b364fa6a8d20fc9ee7440f8437a5ff1c8a2e71bd95"
+  }
+}

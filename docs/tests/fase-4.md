@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Data | 2026-12-09 (em andamento até o F4-GATE) |
-| Commit | `d06ef26` (branch `fase-4-host`); cada ID referencia a evidência com o build usado |
+| Commit | `569203a` (branch `fase-4-host`); cada ID referencia a evidência com o build usado |
 | Versão do desktop · APK · protocolo | conforme os campos de build de cada JSON de evidência (`desktopExeUtc`, APK e fixture sanitizados) |
 | PC | Intel Core i7-10700F · 64 GB RAM · NVIDIA GeForce RTX 3090 (driver 32.0.16.2147) · Windows 11 Pro build 26300 |
 | Celular | Samsung físico via USB/ADB (identificação sanitizada em cada evidência; serial/IP nunca persistidos) |
@@ -12,16 +12,16 @@
 
 Fonte dos IDs: `docs/phases/fase-4-camera-virtual.md` §matrizes e `docs/tasks/fase-4/F4-CARDS.md`. Cartões em `../tasks/fase-4/`; evidências em `evidence/fase-4/`. Estados: PASS · DESVIO ACEITO · RETIRADO · PENDENTE. Nada foi reclassificado como conformidade sem evidência rastreável. **Retirado não equivale a PASS.**
 
-Decisões do usuário (2026-12-09) que afetam esta matriz: (1) ambiente só no PC principal + Samsung, sem VM — retirados FT-4.05, FT-4.06, FT-4.09, ST-4.01, ST-4.02 e LT-4.01; (2) PT-4.03 desvio aceito (p95 48,2 ms contra meta 30); (3) AT-4.11, LT-4.02, LT-4.03 e FT-4.08 aceitos sem as contagens longas; (4) ST-4.05 PASS por atribuição (ETW por processo); (5) AT-4.12 com a sessão atual não elevada como token sem privilégios (conta no grupo Administrators; não alega conta comum isolada); (6) **Zoom e Teams retirados do escopo** ("Eu não vou utilizar esses aplicativos") — AT-4.05 e AT-4.15 RETIRADOS; (7) método do PT-4.04 aceito: tela-a-tela sincronizada (cronômetro no celular via ADB + captura simultânea do desktop no Meet), incerteza documentada, aprovação só com ≤250 ms; (8) FT-4.10 com E1 estendida (`install-obs-virtualcam`/`remove-obs-virtualcam`, commit `d06ef26`), reinstalação elevada pelo usuário; (9) apps com login testados pelo usuário quando solicitado.
+Decisões do usuário (2026-12-09) que afetam esta matriz: (1) ambiente só no PC principal + Samsung, sem VM — retirados FT-4.05, FT-4.06, FT-4.09, ST-4.01, ST-4.02 e LT-4.01; (2) PT-4.03 desvio aceito (p95 48,2 ms contra meta 30); (3) AT-4.11, LT-4.02, LT-4.03 e FT-4.08 aceitos sem as contagens longas; (4) ST-4.05 PASS por atribuição (ETW por processo); (5) AT-4.12 com a sessão atual não elevada como token sem privilégios (conta no grupo Administrators; não alega conta comum isolada); (6) **Zoom e Teams retirados do escopo** ("Eu não vou utilizar esses aplicativos") — AT-4.05 e AT-4.15 RETIRADOS; (7) método do PT-4.04 aceito: tela-a-tela sincronizada (cronômetro no celular via ADB + captura simultânea do desktop no Meet), incerteza documentada, aprovação só com ≤250 ms; (8) FT-4.10 com E1 estendida (`install-obs-virtualcam`/`remove-obs-virtualcam`, commit `d06ef26`), reinstalação elevada pelo usuário; (9) apps com login testados pelo usuário quando solicitado; (10) OBS do host reparado em 2026-12-09 (instalador oficial 32.1.2 + auto-update do próprio OBS → **33.0.3** funcional); decisão do usuário: **não reinstalar o OBS de novo**; E1 adaptada ao layout 33.x (`core\win-dshow\data`, `20df739`) e com veredicto pelo registro + captura robusta do regsvr32 (`569203a`), reinstalada com manifesto `c69486e1…`.
 
 ## Resumo
 
 | Estado | Linhas |
 |---|---:|
-| PASS | 32 |
+| PASS | 33 |
 | DESVIO ACEITO (usuário) | 5 |
 | RETIRADO (decisão do usuário) | 8 |
-| PENDENTE | 9 |
+| PENDENTE | 8 |
 | **Total** | **54** |
 
 RS-S herdadas da F3 (obrigatórias no gate): **RS-S.b PASS** (evidência `evidence/fase-4/F4-T02/samsung-reconnect.json`: celular real → desktop → `vcam-probe`, câmera aberta 120 s, 3600 quadros a 30,0 fps) · **RS-S.d PENDENTE** (parte Zoom retirada; atendida via Meet, teste do usuário).
@@ -57,7 +57,7 @@ RS-S herdadas da F3 (obrigatórias no gate): **RS-S.b PASS** (evidência `eviden
 | AT-4.01 | NVIDIA Broadcast lista a câmera, mostra imagem, efeitos aplicáveis | F4-T10 | — (app 2.3.0 instalado; teste pelo usuário por decisão 2026-12-09) | PENDENTE |
 | AT-4.02 | Câmera do Windows lista e mostra imagem | F4-T10 | — (app 2026.2610.4.0 instalado; automação UIA pela IA pendente) | PENDENTE |
 | AT-4.03 | Chrome (Google Meet) lista e exibe vídeo fluido | F4-T10 | — (Chrome 158.0.8127.109 instalado; teste pelo usuário por decisão 2026-12-09) | PENDENTE |
-| AT-4.04 | OBS (captura de vídeo) lista e exibe 1080p30 | F4-T10 | — (OBS 32.1.2 instalado; automação UIA pela IA pendente) | PENDENTE |
+| AT-4.04 | OBS (captura de vídeo) lista e exibe 1080p30 | F4-T10 | — (OBS 33.0.3 instalado e funcional no host; automação UIA pela IA pendente) | PENDENTE |
 | AT-4.05 | Zoom e Teams listam e exibem vídeo fluido | F4-T10 | Decisão do usuário 2026-12-09: Zoom e Teams retirados do escopo (usuário não utiliza os apps) | RETIRADO |
 | AT-4.06 | Discord lista e exibe vídeo fluido | F4-T10 | — (Discord 1.0.9272 instalado; teste pelo usuário por decisão 2026-12-09) | PENDENTE |
 | AT-4.07 | App de vídeo aberto antes do celular: placeholder → imagem entra sem reabrir | F4-T09 | [samsung-reconnect.json](evidence/fase-4/F4-T02/samsung-reconnect.json): câmera aberta antes da conexão; placeholder 1543 > vídeo 301 > placeholder 1453 > vídeo 303 | PASS |
@@ -82,7 +82,7 @@ RS-S herdadas da F3 (obrigatórias no gate): **RS-S.b PASS** (evidência `eviden
 | FT-4.07 | Pipe cheio: produção não bloqueia e descartes são contados | F4-T04 | PROGRESS (F4-T04): pipe real, `cargo test` 26/26 + clippy | PASS |
 | FT-4.08 | 30 quedas do celular numa vida do desktop | F4-T09 | Decisão do usuário 2026-12-09: aceito com base no AT-4.08 (3 quedas reais, handles estáveis); execução de 30 interrompida a pedido | DESVIO ACEITO |
 | FT-4.09 | Sessão remota (RDP) | F4-T10 | Decisão do usuário 2026-12-09: retirado (sem VM/ambiente RDP) | RETIRADO |
-| FT-4.10 | OBS VirtualCam instalado ao mesmo tempo: sem conflito de nomes/CLSID | F4-T10 | E1 estendida em `d06ef26` (`install-obs-virtualcam`/`remove-obs-virtualcam`); execução pendente da reinstalação elevada | PENDENTE |
+| FT-4.10 | OBS VirtualCam instalado ao mesmo tempo: sem conflito de nomes/CLSID | F4-T10 | [ft-4.10-summary.json](evidence/fase-4/F4-T10/ft-4.10-summary.json): CLSIDs distintos coexistentes (64+32, `InprocServer32` correto), LocalCamera íntegro e com vídeo nos dois probes (60 quadros, placeholder ~29,98 fps), remoção limpa, base restaurada; OBS 33.0.3; runs 1–3 arquivadas | PASS |
 
 ### Desempenho (5)
 | ID | Critério (curto) | Cartão | Evidência | Estado |
@@ -122,7 +122,6 @@ RS-S herdadas da F3 (obrigatórias no gate): **RS-S.b PASS** (evidência `eviden
 | AT-4.10 | Dois apps reais sem login (Câmera do Windows + OBS) | Automação pela IA; comportamento documentado (expectativa: 2º consumidor recusado, cf. IT-4.05) |
 | AT-4.14 | Meet exige login; resto (QR/aprovação/celular) automatizável | IA prepara desktop+ADB; usuário opera o Meet; imagem do celular no Meet |
 | PT-4.04 | Meet exige login; método tela-a-tela aceito | IA cronometra via ADB + captura desktop; usuário mantém o Meet aberto com a câmera selecionada; aprovar só com ≤250 ms e incerteza documentada |
-| FT-4.10 | Reinstalação elevada da E1 pendente (usuário) | Após reinstalar: `install-obs-virtualcam` → coexistência de CLSIDs e `LocalCamera` funcional → `remove-obs-virtualcam` → ausência confirmada e base restaurada |
 | RS-S.d | Parte Zoom retirada; Meet exige login | Atendida via Meet (mesma execução do AT-4.03/AT-4.14) |
 
 ## Defeitos encontrados

@@ -1,0 +1,21 @@
+{
+  "action": "install-obs-virtualcam",
+  "exitCode": 0,
+  "elapsedMs": 3027,
+  "result": {
+    "id": "d67d5673-bb3b-49aa-aea9-e28c68ba6548",
+    "action": "install-obs-virtualcam",
+    "ok": true,
+    "code": "ALREADY_PRESENT",
+    "data": {
+      "clsid64": true,
+      "clsid32": true
+    },
+    "runId": "6dec5a0a6303",
+    "startUtc": "2026-12-09T20:12:39.2309109Z",
+    "endUtc": "2026-12-09T20:12:39.457294Z",
+    "executorSha256": "f75c6e04dc1939e354c471b364fa6a8d20fc9ee7440f8437a5ff1c8a2e71bd95"
+  },
+  "stdoutTail": null,
+  "stderrTail": null
+}

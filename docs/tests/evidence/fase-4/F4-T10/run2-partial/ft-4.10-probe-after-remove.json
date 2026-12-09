@@ -1,0 +1,54 @@
+{
+  "device": "LocalCamera (Câmera Virtual do Windows)",
+  "width": 1920,
+  "height": 1080,
+  "subtype": "NV12",
+  "frames": 60,
+  "fps": 29.98375795077785,
+  "jitter_ms": {
+    "p50": 0.17300000000000182,
+    "p95": 0.6370000000000005,
+    "max": 1.3449999999999989
+  },
+  "delta_ms": {
+    "p50": 33.331,
+    "p95": 33.898,
+    "max": 34.676
+  },
+  "repeats": 59,
+  "out_of_order": 0,
+  "gaps": 0,
+  "dropped_estimate": 0,
+  "delta_std_ms": 0.3209996048864539,
+  "segments": [
+    {
+      "kind": "placeholder",
+      "frames": 60
+    }
+  ],
+  "stream_ticks": 1,
+  "seq_gaps": 0,
+  "pts_violations": 0,
+  "pattern": {
+    "frames_decoded": 0,
+    "quadrant_mismatches": 0,
+    "seq_gaps": 0,
+    "seq_repeats": 0,
+    "seq_out_of_order": 0,
+    "loop_wraps": 0,
+    "leading_undecoded": 60,
+    "undecoded_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "geometry": null,
+  "errors": [],
+  "pass": true
+}

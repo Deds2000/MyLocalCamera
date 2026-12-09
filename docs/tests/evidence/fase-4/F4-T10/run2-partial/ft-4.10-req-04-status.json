@@ -1,0 +1,51 @@
+{
+  "action": "status",
+  "exitCode": 0,
+  "elapsedMs": 4537,
+  "result": {
+    "id": "021238db-1f20-418e-87db-fdbbe78aa56c",
+    "action": "status",
+    "ok": true,
+    "code": "OK",
+    "data": {
+      "installDirPresent": true,
+      "clsid": {
+        "threadingBoth": true,
+        "inprocMatches": true,
+        "allowedUserSidPresent": true,
+        "present": true
+      },
+      "firewallRulePresent": false,
+      "stagingFilePresent": false,
+      "frameServerMonitor": {
+        "processId": 10680,
+        "state": "Running",
+        "startMode": "Manual",
+        "present": true
+      },
+      "cameraCount": 1,
+      "frameServer": {
+        "processId": 13816,
+        "state": "Running",
+        "startMode": "Manual",
+        "present": true
+      },
+      "dllPinned": false,
+      "dll": {
+        "sha256": "24f8e7f39f6c3ebacc3006e19de3ac13c805c04f8febe73c49486ed92a60ea9e",
+        "sourcePresent": true,
+        "installed": true
+      },
+      "virtualCameraInterfaces": [
+        {
+          "matches": true,
+          "name": "LocalCamera (C�mera Virtual do�Windows)"
+        }
+      ]
+    },
+    "runId": "45468b336b0c",
+    "startUtc": "2026-12-09T20:14:14.0260669Z",
+    "endUtc": "2026-12-09T20:14:15.6115741Z",
+    "executorSha256": "f75c6e04dc1939e354c471b364fa6a8d20fc9ee7440f8437a5ff1c8a2e71bd95"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "action": "remove-camera",
+  "exitCode": 0,
+  "elapsedMs": 3022,
+  "result": {
+    "id": "c4d74afd-e41e-4da0-90a7-0fa66295459b",
+    "action": "remove-camera",
+    "ok": true,
+    "code": "OK",
+    "data": {
+      "cameraCount": 0
+    },
+    "runId": "1233fd0665a6",
+    "startUtc": "2026-12-09T20:18:42.0239525Z",
+    "endUtc": "2026-12-09T20:18:42.4150371Z",
+    "executorSha256": "f75c6e04dc1939e354c471b364fa6a8d20fc9ee7440f8437a5ff1c8a2e71bd95"
+  }
+}

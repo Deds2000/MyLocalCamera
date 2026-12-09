@@ -1,0 +1,48 @@
+{
+  "action": "status",
+  "exitCode": 0,
+  "elapsedMs": 4528,
+  "result": {
+    "id": "8131b069-4600-4635-b0bd-75292dba8f3f",
+    "action": "status",
+    "ok": true,
+    "code": "OK",
+    "data": {
+      "installDirPresent": false,
+      "clsid": {
+        "threadingBoth": false,
+        "inprocMatches": false,
+        "allowedUserSidPresent": false,
+        "present": false
+      },
+      "firewallRulePresent": false,
+      "stagingFilePresent": false,
+      "frameServerMonitor": {
+        "processId": 0,
+        "state": "Stopped",
+        "startMode": "Manual",
+        "present": true
+      },
+      "cameraCount": 0,
+      "frameServer": {
+        "processId": 0,
+        "state": "Stopped",
+        "startMode": "Manual",
+        "present": true
+      },
+      "dllPinned": false,
+      "dll": {
+        "sha256": null,
+        "sourcePresent": true,
+        "installed": false
+      },
+      "virtualCameraInterfaces": []
+    },
+    "runId": "3dad145ec1dd",
+    "startUtc": "2026-12-09T20:12:45.3321348Z",
+    "endUtc": "2026-12-09T20:12:46.809206Z",
+    "executorSha256": "f75c6e04dc1939e354c471b364fa6a8d20fc9ee7440f8437a5ff1c8a2e71bd95"
+  },
+  "stdoutTail": null,
+  "stderrTail": null
+}
