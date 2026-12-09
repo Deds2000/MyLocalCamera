@@ -24,6 +24,7 @@ $bootNames = @('Test-LcTrustedAcl', 'Test-LcTrustedDir', 'Read-LcVerifiedText')
 $bootExec = Get-LcFunctionText 'Invoke-LcElevated.ps1' $bootNames
 $bootUninst = Get-LcFunctionText 'Uninstall-LcElevatedTask.ps1' $bootNames
 $bootPin = Get-LcFunctionText 'Set-LcPinnedDll.ps1' $bootNames
+$bootSetup = Get-LcFunctionText '..\dev-setup.ps1' $bootNames
 $manInst = Get-LcFunctionText 'Install-LcElevatedTask.ps1' @('Get-LcManifest')
 $manHelper = Get-LcFunctionText 'Get-LcElevatedManifest.ps1' @('Get-LcManifest')
 . ([scriptblock]::Create($bootExec))
@@ -47,11 +48,53 @@ function Test-LcCase([string]$Name, [byte[]]$Bytes, [string]$ExpectedCode, [stri
 Assert-Lc 'bootstrap-extraido' ($bootExec.Length -gt 500 -and $bootExec -match 'function Read-LcVerifiedText')
 Assert-Lc 'bootstrap-identico-uninstall' ($bootExec -ceq $bootUninst)
 Assert-Lc 'bootstrap-identico-pin' ($bootExec -ceq $bootPin)
+Assert-Lc 'bootstrap-identico-dev-setup' ($bootExec -ceq $bootSetup)
+
+# --- Preâmbulo dos pontos de entrada elevados e resolução de cmdlets numa sessão limpa ---
+# Cada ponto de entrada: 1ª instrução redefine PSModulePath; 2ª desliga o autoload; módulos
+# importados por caminho. Um powershell.exe filho (sem perfil) reproduz isso e confere se todo
+# comando usado (no script e nos módulos que ele carrega) resolve sem autoload.
+$ourFunctions = New-Object Collections.Generic.HashSet[string]
+$allFiles = @('Invoke-LcElevated.ps1', 'LcElevated.Common.ps1', 'LcElevated.Actions.ps1', 'LcElevated.Camera.ps1',
+    'Uninstall-LcElevatedTask.ps1', 'Set-LcPinnedDll.ps1', 'Install-LcElevatedTask.ps1', '..\dev-setup.ps1')
+$astOf = @{}
+foreach ($f in $allFiles) {
+    $t = $null; $e = $null
+    $astOf[$f] = [Management.Automation.Language.Parser]::ParseFile("$PSScriptRoot\$f", [ref]$t, [ref]$e)
+    foreach ($d in $astOf[$f].FindAll({ param($n) $n -is [Management.Automation.Language.FunctionDefinitionAst] }, $true)) { [void]$ourFunctions.Add($d.Name) }
+}
+$modulesUsed = @('LcElevated.Common.ps1', 'LcElevated.Actions.ps1', 'LcElevated.Camera.ps1')
+$entries = @{ 'Invoke-LcElevated.ps1' = $modulesUsed; 'Uninstall-LcElevatedTask.ps1' = $modulesUsed
+    'Set-LcPinnedDll.ps1' = @(); 'Install-LcElevatedTask.ps1' = @(); '..\dev-setup.ps1' = $modulesUsed }
+$childScript = Join-Path ([IO.Path]::GetTempPath()) ('lc-e1-cmdcheck-' + [guid]::NewGuid().ToString('N') + '.ps1')
+foreach ($entry in $entries.Keys) {
+    $stmts = @($astOf[$entry].EndBlock.Statements)
+    $first = $stmts[0].Extent.Text; $second = $stmts[1].Extent.Text
+    Assert-Lc "preambulo-$entry" (($first -ceq '$env:PSModulePath = "$([Environment]::SystemDirectory)\WindowsPowerShell\v1.0\Modules"') -and
+        ($second -ceq '$PSModuleAutoLoadingPreference = ''None'''))
+    $importLine = [regex]::Match([IO.File]::ReadAllText("$PSScriptRoot\$entry"), "foreach \(\`$LcMod in @\(([^)]*)\)\)").Groups[1].Value
+    $names = New-Object Collections.Generic.HashSet[string]
+    foreach ($f in @($entry) + $entries[$entry]) {
+        foreach ($c in $astOf[$f].FindAll({ param($n) $n -is [Management.Automation.Language.CommandAst] }, $true)) {
+            $n = $c.GetCommandName()
+            if ($n -and -not $ourFunctions.Contains($n)) { [void]$names.Add($n) }
+        }
+    }
+    $list = ($names | ForEach-Object { "'$_'" }) -join ','
+    $code = '$env:PSModulePath = "$([Environment]::SystemDirectory)\WindowsPowerShell\v1.0\Modules"' + "`n" +
+        '$PSModuleAutoLoadingPreference = ''None''' + "`n" +
+        "foreach (`$LcMod in @($importLine)) { Import-Module `"`$env:PSModulePath\`$LcMod\`$LcMod.psd1`" -ErrorAction Stop }`n" +
+        "`$missing = @(@($list) | Where-Object { -not (Get-Command -Name `$_ -ErrorAction SilentlyContinue) }); [Console]::Out.Write(`$missing -join ',')"
+    [IO.File]::WriteAllText($childScript, $code, (New-Object Text.UTF8Encoding($true)))
+    $missing = & powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $childScript
+    Assert-Lc "cmdlets-resolvem-$entry" ([string]::IsNullOrWhiteSpace([string]$missing)) "(faltam: $missing)"
+}
+Remove-Item -LiteralPath $childScript -Force
 Assert-Lc 'manifesto-identico-helper' ($manInst.Length -gt 200 -and $manInst -ceq $manHelper)
-$listRe = "'Invoke-LcElevated\.ps1', 'LcElevated\.Common\.ps1', 'LcElevated\.Actions\.ps1',\s+'Uninstall-LcElevatedTask\.ps1', 'Set-LcPinnedDll\.ps1'"
+$listRe = "'Invoke-LcElevated\.ps1', 'LcElevated\.Common\.ps1', 'LcElevated\.Actions\.ps1',\s+'Uninstall-LcElevatedTask\.ps1', 'Set-LcPinnedDll\.ps1', 'LcElevated\.Camera\.ps1'\)"
 Assert-Lc 'lista-instalada-identica' (([IO.File]::ReadAllText("$PSScriptRoot\Install-LcElevatedTask.ps1") -match $listRe) -and
     ([IO.File]::ReadAllText("$PSScriptRoot\Get-LcElevatedManifest.ps1") -match $listRe) -and
-    ((@($LcConst.ScriptNames) -join ',') -ceq 'Invoke-LcElevated.ps1,LcElevated.Common.ps1,LcElevated.Actions.ps1,Uninstall-LcElevatedTask.ps1,Set-LcPinnedDll.ps1'))
+    ((@($LcConst.ScriptNames) -join ',') -ceq 'Invoke-LcElevated.ps1,LcElevated.Common.ps1,LcElevated.Actions.ps1,Uninstall-LcElevatedTask.ps1,Set-LcPinnedDll.ps1,LcElevated.Camera.ps1'))
 
 # --- DACL confiável (descritores sintéticos, nada é aplicado) ---
 function New-LcSec([string]$Sddl) { $s = New-Object Security.AccessControl.DirectorySecurity; $s.SetSecurityDescriptorSddlForm($Sddl); $s }

@@ -1,5 +1,5 @@
 ﻿# LcElevated.Actions.ps1 - lista fechada de ações do executor E1 (fase-4-execucao.md §3.3).
-# Requer LcElevated.Common.ps1 carregado antes. Toda ação é idempotente e usa apenas
+# Requer LcElevated.Common.ps1 e LcElevated.Camera.ps1 carregados. Toda ação é idempotente e usa apenas
 # valores fixos ($LcConst); nenhuma recebe caminho, comando ou GUID vindos do pedido.
 # Carregar este arquivo só define funções.
 
@@ -50,7 +50,7 @@ function Invoke-LcStatus {
         clsid = $clsid; dll = $dll; installDirPresent = [IO.Directory]::Exists($c.InstallDir)
         stagingFilePresent = $staged; firewallRulePresent = ($fw.Count -gt 0); dllPinned = [IO.File]::Exists($c.PinFile)
         frameServer = (Get-LcServiceState 'FrameServer'); frameServerMonitor = (Get-LcServiceState 'FrameServerMonitor')
-        etw = 'NOT_IMPLEMENTED'
+        etw = 'NOT_IMPLEMENTED'; cameraCount = @(Get-LcCameraEntries).Count
     }
 }
 
@@ -87,6 +87,11 @@ function Invoke-LcInstallFiles {
             return New-LcResult $false 'PIN_MISMATCH' @{ stagedSha256 = $hash }
         }
     }
+    # Idempotente: DLL instalada idêntica não é recopiada (evita falha com a DLL em uso pelo Frame Server).
+    if ([IO.File]::Exists($c.DllDest) -and (Get-LcSha256 $c.DllDest) -ceq $hash) {
+        [IO.File]::Delete($staged)
+        return New-LcResult $true 'ALREADY_CURRENT' @{ sha256 = $hash; sizeBytes = $size; pinned = $pinned }
+    }
     if (-not [IO.Directory]::Exists($c.InstallDir)) { New-Item -ItemType Directory -Path $c.InstallDir | Out-Null }
     if (-not (Test-LcPathSafe $c.DllDest)) { return New-LcResult $false 'DEST_UNSAFE_PATH' $null }
     Set-LcProtectedAcl $c.InstallDir $LcDllReaders
@@ -118,10 +123,11 @@ function Invoke-LcRemoveFiles {
     return New-LcResult $true $code @{ installDirLeftNotEmpty = $dirLeft }
 }
 
-# CLSID em HKLM + HKLM\SOFTWARE\LocalCamera\AllowedUserSid (REG_SZ) com o SID do arquivo
-# protegido: com esse valor presente, a DLL recusa servidor de pipe de outro usuário.
-function Invoke-LcRegisterClsid {
-    $sid = Get-LcAllowedUserSid
+# CLSID em HKLM + HKLM\SOFTWARE\LocalCamera\AllowedUserSid (REG_SZ) com o SID do arquivo protegido do E1
+# ou o passado por dev-setup.ps1: com esse valor presente, a DLL recusa servidor de pipe de outro usuário.
+function Invoke-LcRegisterClsid([string]$AllowedSid) {
+    if ([string]::IsNullOrEmpty($AllowedSid)) { $sid = Get-LcAllowedUserSid } else { $sid = $AllowedSid }
+    if (-not (Test-LcUserSid $sid)) { return New-LcResult $false 'ALLOWED_SID_INVALID' $null }
     $str = [Microsoft.Win32.RegistryValueKind]::String
     $base = [Microsoft.Win32.RegistryKey]::OpenBaseKey('LocalMachine', 'Registry64')
     try {
@@ -189,7 +195,7 @@ function Invoke-LcCleanupAll([scriptblock]$Logger) {
     $inventory = (Invoke-LcStatus).data
     if ($null -ne $Logger) { & $Logger @{ event = 'inventory'; inventory = $inventory } }
     $steps = [ordered]@{}
-    foreach ($n in @('firewall-remove', 'unregister-clsid', 'remove-files')) {
+    foreach ($n in @('remove-camera', 'firewall-remove', 'unregister-clsid', 'remove-files')) {
         try { $steps[$n] = (Invoke-LcAction $n).code } catch { $steps[$n] = Get-LcErrorCode $_ }
     }
     $staged = "$($LcConst.StagingDir)\$($LcConst.DllName)"
@@ -215,6 +221,8 @@ function Invoke-LcAction([string]$Name, [scriptblock]$Logger) {
         'etw-start' { return Invoke-LcEtw }
         'etw-stop' { return Invoke-LcEtw }
         'cleanup-all' { return Invoke-LcCleanupAll $Logger }
+        'create-camera' { return Invoke-LcCreateCamera }
+        'remove-camera' { return Invoke-LcRemoveCamera }
     }
     return New-LcResult $false 'ACTION_UNKNOWN' $null
 }

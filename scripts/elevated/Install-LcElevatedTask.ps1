@@ -1,7 +1,8 @@
 ﻿# Install-LcElevatedTask.ps1 - instala a tarefa elevada E1 (docs/planning/fase-4-execucao.md §3.3).
-# Executado pelo usuário, numa sessão PowerShell elevada, a partir do repositório:
-#   powershell -NoProfile -ExecutionPolicy Bypass -File scripts\elevated\Install-LcElevatedTask.ps1 -ExpectedManifestSha256 <hash>
-# Autocontido (não carrega outros arquivos do repositório). Confere o manifesto (caminho relativo +
+# Executado pelo administrador num powershell.exe -NoProfile elevado, a partir de uma cópia de
+# scripts\elevated\ numa pasta só de administradores (ver README):
+#   powershell -NoProfile -ExecutionPolicy Bypass -File <cópia>\Install-LcElevatedTask.ps1 -ExpectedManifestSha256 <hash>
+# Autocontido (não carrega outros arquivos). Imprime o próprio SHA-256. Confere o manifesto (nome +
 # SHA-256 de cada arquivo instalado) contra o hash informado, cria de forma atômica
 # C:\Program Files\LocalCameraDev\elevated\ com a DACL final, copia os arquivos, confere o manifesto
 # das cópias, grava o SID de quem instala em allowed-user.sid, cria a origem do Event Log e
@@ -14,20 +15,26 @@ param(
     [string]$ExpectedManifestSha256
 )
 
+# Preâmbulo (antes de qualquer cmdlet): módulos só do diretório do sistema (caminho via API, não
+# por variável de ambiente), sem autoload, e importação explícita por caminho completo.
+$env:PSModulePath = "$([Environment]::SystemDirectory)\WindowsPowerShell\v1.0\Modules"
+$PSModuleAutoLoadingPreference = 'None'
+if ($PSVersionTable.PSEdition -ne 'Desktop') { throw 'Use o Windows PowerShell 5.1 (powershell.exe).' }
+foreach ($LcMod in @('Microsoft.PowerShell.Utility', 'Microsoft.PowerShell.Management', 'Microsoft.PowerShell.Security', 'ScheduledTasks')) {
+    Import-Module "$env:PSModulePath\$LcMod\$LcMod.psd1" -ErrorAction Stop
+}
+
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 2.0
-# Módulos só dos diretórios do sistema/PowerShell (o caminho de módulos do usuário é gravável por ele).
-$env:PSModulePath = "$PSHOME\Modules;$([Environment]::SystemDirectory)\WindowsPowerShell\v1.0\Modules"
 
 # Constantes (mesmos valores de LcElevated.Common.ps1).
 $TaskName = 'LocalCamera-DevElevated'
 $EventSource = 'LocalCamera-DevElevated'
-$RepoRoot = 'D:\Repositorios\MyLocalCamera'
 $DevRoot = 'C:\Program Files\LocalCameraDev'
 $ElevRoot = 'C:\Program Files\LocalCameraDev\elevated'
 $AllowedUserFile = "$ElevRoot\allowed-user.sid"
 $InstallNames = @('Invoke-LcElevated.ps1', 'LcElevated.Common.ps1', 'LcElevated.Actions.ps1',
-    'Uninstall-LcElevatedTask.ps1', 'Set-LcPinnedDll.ps1')
+    'Uninstall-LcElevatedTask.ps1', 'Set-LcPinnedDll.ps1', 'LcElevated.Camera.ps1')
 $SidAdmins = 'S-1-5-32-544'; $SidSystem = 'S-1-5-18'; $SidUsers = 'S-1-5-32-545'
 # Pastas na ordem de criação e seus leitores (tmp\: só Administradores/SYSTEM).
 $Tree = @(
@@ -102,8 +109,8 @@ if (-not (New-Object Security.Principal.WindowsPrincipal($identity)).IsInRole([S
 }
 $sid = $identity.User.Value
 if ($sid -cnotmatch '^S-1-5-21-\d{1,10}-\d{1,10}-\d{1,10}-\d{1,10}$') { throw 'O SID atual não é de uma conta de usuário.' }
-$repo = (Get-Item -LiteralPath (Join-Path $PSScriptRoot '..\..')).FullName.TrimEnd('\')
-if (-not [string]::Equals($repo, $RepoRoot, 'OrdinalIgnoreCase')) { throw "O repositório precisa estar em $RepoRoot." }
+# Próprio SHA-256, para o administrador comparar com o valor publicado (pode rodar de qualquer pasta).
+Write-Host "SHA-256 deste instalador: $((Get-FileHash -LiteralPath $PSCommandPath -Algorithm SHA256).Hash.ToLowerInvariant())"
 
 # 2) Manifesto das origens contra o hash informado.
 $srcManifest = Get-LcManifest $PSScriptRoot $InstallNames

@@ -9,7 +9,7 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 2.0
 # Mesma lista do instalador.
 $InstallNames = @('Invoke-LcElevated.ps1', 'LcElevated.Common.ps1', 'LcElevated.Actions.ps1',
-    'Uninstall-LcElevatedTask.ps1', 'Set-LcPinnedDll.ps1')
+    'Uninstall-LcElevatedTask.ps1', 'Set-LcPinnedDll.ps1', 'LcElevated.Camera.ps1')
 
 # --- Manifesto (texto idêntico em Get-LcElevatedManifest.ps1) ---
 # Linhas "<sha256 minúsculo><2 espaços><nome>\n" em ordem ordinal do nome; UTF-8 sem BOM.

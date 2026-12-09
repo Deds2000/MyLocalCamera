@@ -19,7 +19,7 @@ $LcConst = @{
     ProductRegKey   = 'SOFTWARE\LocalCamera'  # HKLM; valor REG_SZ AllowedUserSid (lido pela DLL)
     AllowedSidValue = 'AllowedUserSid'
     ScriptNames     = @('Invoke-LcElevated.ps1', 'LcElevated.Common.ps1', 'LcElevated.Actions.ps1',
-        'Uninstall-LcElevatedTask.ps1', 'Set-LcPinnedDll.ps1')
+        'Uninstall-LcElevatedTask.ps1', 'Set-LcPinnedDll.ps1', 'LcElevated.Camera.ps1')
     ResultMaxAgeHours = 24
     RepoRoot        = $LcRepoRoot
     DllSource       = "$LcRepoRoot\build\virtualcam-vs2022\Release\LocalCameraMediaSource.dll"
@@ -36,7 +36,7 @@ $LcConst = @{
     WatchdogMs      = 600000
     Actions         = @('status', 'install-files', 'remove-files', 'register-clsid',
         'unregister-clsid', 'firewall-add', 'firewall-remove', 'restart-frameserver',
-        'etw-start', 'etw-stop', 'cleanup-all')
+        'etw-start', 'etw-stop', 'cleanup-all', 'create-camera', 'remove-camera')
 }
 # SIDs bem conhecidos: Administradores, SYSTEM, Usuários, LocalService, ALL APPLICATION PACKAGES.
 $LcSid = @{ Admins = 'S-1-5-32-544'; System = 'S-1-5-18'; Users = 'S-1-5-32-545'

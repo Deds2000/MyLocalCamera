@@ -8,6 +8,15 @@
 [CmdletBinding()]
 param()
 
+# Preâmbulo (antes de qualquer cmdlet): módulos só do diretório do sistema (caminho via API, não
+# por variável de ambiente), sem autoload, e importação explícita por caminho completo.
+$env:PSModulePath = "$([Environment]::SystemDirectory)\WindowsPowerShell\v1.0\Modules"
+$PSModuleAutoLoadingPreference = 'None'
+if ($PSVersionTable.PSEdition -ne 'Desktop') { throw 'Use o Windows PowerShell 5.1 (powershell.exe).' }
+foreach ($LcMod in @('Microsoft.PowerShell.Utility', 'Microsoft.PowerShell.Management', 'Microsoft.PowerShell.Security', 'CimCmdlets', 'NetSecurity', 'ScheduledTasks')) {
+    Import-Module "$env:PSModulePath\$LcMod\$LcMod.psd1" -ErrorAction Stop
+}
+
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 2.0
 $LcDevRoot = 'C:\Program Files\LocalCameraDev'
@@ -24,7 +33,6 @@ $principal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.
 if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     throw 'Execute este script numa sessão PowerShell elevada (Executar como administrador).'
 }
-$env:PSModulePath = "$PSHOME\Modules;$([Environment]::SystemDirectory)\WindowsPowerShell\v1.0\Modules"
 $env:TMP = "$LcElevRoot\tmp"
 $env:TEMP = "$LcElevRoot\tmp"
 
@@ -68,7 +76,7 @@ function Read-LcVerifiedText([string]$Path) {
 foreach ($d in @($LcDevRoot, $LcElevRoot, "$LcElevRoot\tmp")) {
     if (-not (Test-LcTrustedDir $d $true)) { throw "Pasta não confiável: $d. Nada foi alterado; inspecione manualmente." }
 }
-foreach ($m in @('LcElevated.Common.ps1', 'LcElevated.Actions.ps1')) {
+foreach ($m in @('LcElevated.Common.ps1', 'LcElevated.Actions.ps1', 'LcElevated.Camera.ps1')) {
     . ([scriptblock]::Create((Read-LcVerifiedText "$LcElevRoot\$m")))
 }
 Initialize-LcNative

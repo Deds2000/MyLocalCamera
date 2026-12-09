@@ -12,6 +12,15 @@ param(
     [switch]$Clear
 )
 
+# Preâmbulo (antes de qualquer cmdlet): módulos só do diretório do sistema (caminho via API, não
+# por variável de ambiente), sem autoload, e importação explícita por caminho completo.
+$env:PSModulePath = "$([Environment]::SystemDirectory)\WindowsPowerShell\v1.0\Modules"
+$PSModuleAutoLoadingPreference = 'None'
+if ($PSVersionTable.PSEdition -ne 'Desktop') { throw 'Use o Windows PowerShell 5.1 (powershell.exe).' }
+foreach ($LcMod in @('Microsoft.PowerShell.Utility', 'Microsoft.PowerShell.Management', 'Microsoft.PowerShell.Security')) {
+    Import-Module "$env:PSModulePath\$LcMod\$LcMod.psd1" -ErrorAction Stop
+}
+
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 2.0
 $LcDevRoot = 'C:\Program Files\LocalCameraDev'

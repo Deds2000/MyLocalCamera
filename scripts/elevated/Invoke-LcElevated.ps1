@@ -9,15 +9,22 @@
 # Códigos de saída: 0 ok; 1 ação/pedido com falha; 10-14 recusa de ambiente; 124 watchdog.
 param()
 
+# Preâmbulo (antes de qualquer cmdlet): módulos só do diretório do sistema (caminho via API, não
+# por variável de ambiente), sem autoload, e importação explícita por caminho completo.
+$env:PSModulePath = "$([Environment]::SystemDirectory)\WindowsPowerShell\v1.0\Modules"
+$PSModuleAutoLoadingPreference = 'None'
+if ($PSVersionTable.PSEdition -ne 'Desktop') { throw 'Use o Windows PowerShell 5.1 (powershell.exe).' }
+foreach ($LcMod in @('Microsoft.PowerShell.Utility', 'Microsoft.PowerShell.Management', 'Microsoft.PowerShell.Security', 'CimCmdlets', 'NetSecurity')) {
+    Import-Module "$env:PSModulePath\$LcMod\$LcMod.psd1" -ErrorAction Stop
+}
+
 $ErrorActionPreference = 'Stop'
 $ConfirmPreference = 'None'
 $ProgressPreference = 'SilentlyContinue'
 Set-StrictMode -Version 2.0
 
-# Defesa em profundidade: antes de qualquer autoload de módulo ou compilação, restringe módulos
-# ao diretório do sistema e o TEMP à pasta tmp\ (só Administradores/SYSTEM).
+# TEMP na pasta tmp\ (só Administradores/SYSTEM), antes de qualquer compilação.
 $LcSystemDir = [Environment]::SystemDirectory
-$env:PSModulePath = "$LcSystemDir\WindowsPowerShell\v1.0\Modules"
 $LcDevRoot = 'C:\Program Files\LocalCameraDev'
 $LcElevRoot = 'C:\Program Files\LocalCameraDev\elevated'
 $env:TMP = "$LcElevRoot\tmp"
@@ -88,7 +95,7 @@ foreach ($d in @('log', 'staging', 'results', 'tmp')) {
     if (-not (Test-LcTrustedDir "$LcElevRoot\$d" $true)) { Exit-LcRefused 12 'UNSAFE_TREE' }
 }
 # 4) Módulos lidos e verificados no handle, executados da memória (sem dot-source por caminho).
-foreach ($m in @('LcElevated.Common.ps1', 'LcElevated.Actions.ps1')) {
+foreach ($m in @('LcElevated.Common.ps1', 'LcElevated.Actions.ps1', 'LcElevated.Camera.ps1')) {
     try { $LcModuleText = Read-LcVerifiedText "$LcElevRoot\$m" } catch { Exit-LcRefused 12 'UNSAFE_SCRIPT' }
     . ([scriptblock]::Create($LcModuleText))
 }
@@ -100,7 +107,6 @@ if (-not $LcMutex.WaitOne(0)) { Exit-LcRefused 13 'BUSY' }
 
 # 6) Watchdog interno de 10 min (independente do ExecutionTimeLimit da tarefa).
 [LcNative]::StartWatchdog($LcConst.WatchdogMs, (Get-LcLogPath))
-Import-Module "$LcSystemDir\WindowsPowerShell\v1.0\Modules\NetSecurity\NetSecurity.psd1"
 
 $runId = [guid]::NewGuid().ToString('N').Substring(0, 12)
 $startUtc = [DateTime]::UtcNow.ToString('o')

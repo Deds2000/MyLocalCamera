@@ -10,7 +10,7 @@
 param(
     [Parameter(Mandatory = $true)]
     [ValidateSet('status', 'install-files', 'remove-files', 'register-clsid', 'unregister-clsid',
-        'firewall-add', 'firewall-remove', 'restart-frameserver', 'etw-start', 'etw-stop', 'cleanup-all')]
+        'firewall-add', 'firewall-remove', 'restart-frameserver', 'etw-start', 'etw-stop', 'cleanup-all', 'create-camera', 'remove-camera')]
     [string]$Action,
     [ValidateRange(5, 900)]
     [int]$TimeoutSec = 600,
