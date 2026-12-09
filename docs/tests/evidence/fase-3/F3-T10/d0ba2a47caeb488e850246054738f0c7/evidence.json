@@ -1,0 +1,145 @@
+{
+  "test": "F3-T10-LT-3.02",
+  "result": "INCOMPLETE",
+  "failureCode": "UNCLASSIFIED_FAILURE",
+  "cleanupFailureCode": "ANDROID_LOG_MONITOR_CLEANUP_FAILED",
+  "startedUtc": "2026-11-30T04:42:16.7568483Z",
+  "finishedUtc": "2026-11-30T04:42:58.1003961Z",
+  "metrics": {
+    "expectedCycles": 100,
+    "slotSeconds": 12.0,
+    "measurementSeconds": 1200,
+    "cycles": [
+      {
+        "postBoundaryDistinctIds": 3,
+        "cycle": 1,
+        "boundary": 59,
+        "quiescence": {
+          "uiaState": "Minimized",
+          "stableDurationMs": 546,
+          "stable": true,
+          "visibility": "visible"
+        },
+        "restoreState": "Normal",
+        "firstFreshFrameId": 60,
+        "minimizeState": "Minimized",
+        "latencyMs": 60.399999998509884
+      }
+    ],
+    "checkpoints": [],
+    "streamTasks": [
+      {
+        "stdout": "RanToCompletion",
+        "stderr": "RanToCompletion"
+      },
+      {
+        "stdout": "RanToCompletion",
+        "stderr": "RanToCompletion"
+      },
+      {
+        "stdout": "RanToCompletion",
+        "stderr": "RanToCompletion"
+      }
+    ],
+    "temperatureSamples": [
+      {
+        "elapsedSeconds": 0.226374,
+        "utc": "2026-11-30T04:42:41.8563319Z",
+        "batteryTemperatureC": 31.8,
+        "healthCode": 2,
+        "desktopReceivedFrameId": 56,
+        "desktopUniqueDrawCount": 56,
+        "receivedFrameIdDelta": 56,
+        "uniqueDrawCountDelta": 56,
+        "elapsedGapSeconds": 0.0,
+        "streamTestAlive": true
+      }
+    ],
+    "hardTimeoutSeconds": 1440,
+    "rootIdentityValidation": "PID/path/StartTime at every cycle, checkpoints, and final; sampler pinned to root PID/path/StartTime",
+    "androidPreflight": {
+      "packagesInstalled": true,
+      "preexistingProcesses": false,
+      "networkAddressCount": 1,
+      "deviceConnected": true,
+      "localArtifactsInstalled": true
+    },
+    "phonePairing": {
+      "brokerRequestServed": true,
+      "testMethod": "DeepLinkDispatchTest.actionView_deliversAndRedactsPairingData",
+      "routeVerified": true,
+      "holdStreamingMilliseconds": 1260000,
+      "adbTransport": "Usb",
+      "mediaTransport": "Wifi"
+    },
+    "rootBaseline": {
+      "handles": 560,
+      "workingSetBytes": 132734976.0
+    },
+    "baselineElapsedSeconds": 0,
+    "samplerStartUtc": "2026-11-30T04:42:41.6302756Z",
+    "errorCounter": {
+      "frontendBaseline": {
+        "status": "active",
+        "consoleErrorCount": 0,
+        "windowErrorCount": 0,
+        "unhandledRejectionCount": 0
+      },
+      "observations": [
+        {
+          "frontend": {
+            "status": "active",
+            "consoleErrorCount": 0,
+            "windowErrorCount": 0,
+            "unhandledRejectionCount": 0
+          },
+          "checkpoint": "baseline",
+          "errorEvents": 0,
+          "elapsedSeconds": 0.0359628
+        }
+      ],
+      "baselineErrorEvents": 0,
+      "status": "active"
+    },
+    "uiTransition_minimize": {
+      "substage": "minimize-state-wait",
+      "patternObtained": true,
+      "stateBefore": "Normal",
+      "setReturned": true,
+      "stateAfter": "Normal",
+      "stateAtWaitEnd": "Minimized",
+      "waitDurationMs": 2,
+      "waitChecks": 1,
+      "exceptionType": null,
+      "exceptionHResult": null,
+      "exceptionHResultHex": null
+    },
+    "quiescent": {
+      "visibility": "visible",
+      "uniqueDrawCount": 58,
+      "lastReceivedId": 59,
+      "hiddenEvents": 0,
+      "visibleInterleaved": 0,
+      "stableDurationMs": 546,
+      "stable": true,
+      "timedOut": false,
+      "uiaState": "Minimized",
+      "durationMs": 668
+    },
+    "uiTransition_restore": {
+      "substage": "restore-state-wait",
+      "patternObtained": true,
+      "stateBefore": "Minimized",
+      "setReturned": true,
+      "stateAfter": "Normal",
+      "stateAtWaitEnd": "Normal",
+      "waitDurationMs": 0,
+      "waitChecks": 1,
+      "exceptionType": null,
+      "exceptionHResult": null,
+      "exceptionHResultHex": null
+    }
+  },
+  "csv": "root-soak.csv",
+  "temperatureCsv": "phone-temperature.csv"
+}

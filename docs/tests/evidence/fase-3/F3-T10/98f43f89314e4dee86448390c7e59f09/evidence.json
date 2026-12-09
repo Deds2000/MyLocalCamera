@@ -1,0 +1,129 @@
+{
+  "test": "F3-T10-LT-3.02",
+  "result": "INCOMPLETE",
+  "failureCode": "ANDROID_APP_EF_LOGS_OBSERVED",
+  "cleanupFailureCode": "ANDROID_LOG_MONITOR_CLEANUP_FAILED",
+  "startedUtc": "2026-11-30T14:54:21.4011846Z",
+  "finishedUtc": "2026-11-30T14:54:50.0804277Z",
+  "metrics": {
+    "scenario": "Controls",
+    "expectedCycles": 0,
+    "slotSeconds": 0,
+    "measurementSeconds": 45,
+    "cycles": [],
+    "checkpoints": [],
+    "streamTasks": [
+      {
+        "stdout": "RanToCompletion",
+        "stderr": "RanToCompletion"
+      },
+      {
+        "stdout": "RanToCompletion",
+        "stderr": "RanToCompletion"
+      }
+    ],
+    "temperatureSamples": [
+      {
+        "elapsedSeconds": 0.1715868,
+        "utc": "2026-11-30T14:54:43.3401145Z",
+        "batteryTemperatureC": 35.7,
+        "healthCode": 2,
+        "desktopReceivedFrameId": 58,
+        "desktopUniqueDrawCount": 58,
+        "receivedFrameIdDelta": 58,
+        "uniqueDrawCountDelta": 58,
+        "elapsedGapSeconds": 0.0,
+        "streamTestAlive": true,
+        "trackedPreviewCallbacks": 7,
+        "serverStatsCount": 6,
+        "serverFpsSum": 176.66421300000002,
+        "serverDroppedFrames": 0
+      }
+    ],
+    "hardTimeoutSeconds": 180,
+    "rootIdentityValidation": "PID/path/StartTime at every cycle, checkpoints, and final; sampler pinned to root PID/path/StartTime",
+    "androidPreflight": {
+      "networkAddressCount": 1,
+      "preexistingProcesses": false,
+      "deviceConnected": true,
+      "localArtifactsInstalled": true,
+      "packagesInstalled": true
+    },
+    "phonePairing": {
+      "routeVerified": true,
+      "adbTransport": "Usb",
+      "desktopTcpObserved": true,
+      "brokerRequestServed": true,
+      "mediaTransport": "Wifi",
+      "approvalInvoked": true,
+      "approvalDialogObserved": true,
+      "testMethod": "DeepLinkDispatchTest.actionView_deliversAndRedactsPairingData",
+      "holdStreamingMilliseconds": 60000
+    },
+    "rootBaseline": {
+      "handles": 560,
+      "workingSetBytes": 129069056.0,
+      "privateBytes": 105488384
+    },
+    "baselineElapsedSeconds": 0,
+    "samplerStartUtc": "2026-11-30T14:54:43.1688614Z",
+    "errorCounter": {
+      "baselineErrorEvents": 0,
+      "observations": [
+        {
+          "errorEvents": 0,
+          "elapsedSeconds": 0.0339454,
+          "frontend": {
+            "status": "active",
+            "consoleErrorCount": 0,
+            "windowErrorCount": 0,
+            "unhandledRejectionCount": 0
+          },
+          "checkpoint": "baseline"
+        }
+      ],
+      "status": "active",
+      "frontendBaseline": {
+        "status": "active",
+        "consoleErrorCount": 0,
+        "windowErrorCount": 0,
+        "unhandledRejectionCount": 0
+      }
+    },
+    "failureLocation": {
+      "exceptionType": "RuntimeException",
+      "line": 61,
+      "script": "F3T10LT302.Monitor.ps1"
+    },
+    "androidLogMonitor": {
+      "monitorHealthy": true,
+      "lossModel": "bounded observed Logcat stream; no lossless guarantee",
+      "markerSeen": true,
+      "cleanupAck": true,
+      "finished": true,
+      "sequence": 18,
+      "errorCount": 1,
+      "wrapperAck": true
+    },
+    "androidCleanup": {
+      "testPairingCleanupSucceeded": false,
+      "instrumentationExited": true,
+      "forcedStop": false,
+      "testAndAppProcessesStopped": true
+    },
+    "androidInstrumentation": {
+      "controls": [
+        "ROTATE_TOUCH",
+        "ROTATE_UI",
+        "MIRROR_UI"
+      ],
+      "handshakeError": "UNKNOWN",
+      "success": false,
+      "failed": false,
+      "failure": "UNKNOWN",
+      "handshakeStep": "UNKNOWN"
+    }
+  },
+  "csv": "root-soak.csv",
+  "temperatureCsv": "phone-temperature.csv"
+}

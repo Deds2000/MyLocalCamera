@@ -1,0 +1,31 @@
+{
+  "test": "F3-T10-AT-3.06",
+  "result": "INCOMPLETE",
+  "failureCode": "AT_STAGE_FAILED",
+  "cleanupFailureCode": null,
+  "startedUtc": "2026-11-18T02:27:48.3263473Z",
+  "finishedUtc": "2026-11-18T02:27:53.1622035Z",
+  "metrics": {
+    "runtimeStartup": {
+      "pid": 11924,
+      "diagnosticCode": "RUNTIME_EXITED_BEFORE_READY",
+      "endUtc": "2026-11-18T02:27:53.1095084Z",
+      "exitCode": 0,
+      "diagnosticReportStatus": "missing",
+      "startUtc": "2026-11-18T02:27:50.6971165Z",
+      "diagnosticReport": null,
+      "stderrDrainState": "complete",
+      "stdoutDrainState": "complete",
+      "rawStreamsCaptured": false,
+      "executablePath": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+      "diagnosticReportValid": false
+    },
+    "streamTasks": {
+      "11924": {
+        "stdout": "complete",
+        "stderr": "complete"
+      }
+    }
+  },
+  "screenshot": null
+}

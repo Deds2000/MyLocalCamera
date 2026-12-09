@@ -1,0 +1,375 @@
+{
+  "test": "F3-T10-LT-3.02",
+  "result": "PASS",
+  "failureCode": "NONE",
+  "cleanupFailureCode": null,
+  "startedUtc": "2026-11-30T10:19:25.4425430Z",
+  "finishedUtc": "2026-11-30T10:21:05.8518132Z",
+  "metrics": {
+    "scenario": "Resume",
+    "expectedCycles": 5,
+    "slotSeconds": 12.0,
+    "measurementSeconds": 60,
+    "cycles": [
+      {
+        "quiescence": {
+          "uiaState": "Minimized",
+          "stableDurationMs": 581,
+          "stable": true,
+          "visibility": "visible"
+        },
+        "postBoundaryDistinctIds": 2,
+        "firstFreshFrameId": 56,
+        "boundary": 55,
+        "cycle": 1,
+        "minimizeState": "Minimized",
+        "latencyMs": 64.60000000149012,
+        "resumeTiming": {
+          "cycle": 1,
+          "boundaryCdpRoundTripMs": 2.6717,
+          "restoreRequestMs": 0.0397,
+          "restoreAndUiaWaitMs": 0.2441,
+          "firstReceiveAfterBoundaryMs": 63.100000001490116,
+          "firstDrawAfterBoundaryMs": 64.60000000149012
+        },
+        "restoreState": "Normal"
+      },
+      {
+        "quiescence": {
+          "uiaState": "Minimized",
+          "stableDurationMs": 555,
+          "stable": true,
+          "visibility": "visible"
+        },
+        "postBoundaryDistinctIds": 2,
+        "firstFreshFrameId": 388,
+        "boundary": 387,
+        "cycle": 2,
+        "minimizeState": "Minimized",
+        "latencyMs": 60.0,
+        "resumeTiming": {
+          "cycle": 2,
+          "boundaryCdpRoundTripMs": 3.551,
+          "restoreRequestMs": 0.0322,
+          "restoreAndUiaWaitMs": 0.2192,
+          "firstReceiveAfterBoundaryMs": 58.399999998509884,
+          "firstDrawAfterBoundaryMs": 60.0
+        },
+        "restoreState": "Normal"
+      },
+      {
+        "quiescence": {
+          "uiaState": "Minimized",
+          "stableDurationMs": 542,
+          "stable": true,
+          "visibility": "visible"
+        },
+        "postBoundaryDistinctIds": 3,
+        "firstFreshFrameId": 720,
+        "boundary": 719,
+        "cycle": 3,
+        "minimizeState": "Minimized",
+        "latencyMs": 47.400000005960464,
+        "resumeTiming": {
+          "cycle": 3,
+          "boundaryCdpRoundTripMs": 2.3115,
+          "restoreRequestMs": 0.0324,
+          "restoreAndUiaWaitMs": 0.1991,
+          "firstReceiveAfterBoundaryMs": 45.80000000447035,
+          "firstDrawAfterBoundaryMs": 47.400000005960464
+        },
+        "restoreState": "Normal"
+      },
+      {
+        "quiescence": {
+          "uiaState": "Minimized",
+          "stableDurationMs": 549,
+          "stable": true,
+          "visibility": "visible"
+        },
+        "postBoundaryDistinctIds": 3,
+        "firstFreshFrameId": 1053,
+        "boundary": 1052,
+        "cycle": 4,
+        "minimizeState": "Minimized",
+        "latencyMs": 41.0,
+        "resumeTiming": {
+          "cycle": 4,
+          "boundaryCdpRoundTripMs": 2.4856,
+          "restoreRequestMs": 0.0311,
+          "restoreAndUiaWaitMs": 0.1959,
+          "firstReceiveAfterBoundaryMs": 39.400000005960464,
+          "firstDrawAfterBoundaryMs": 41.0
+        },
+        "restoreState": "Normal"
+      },
+      {
+        "quiescence": {
+          "uiaState": "Minimized",
+          "stableDurationMs": 549,
+          "stable": true,
+          "visibility": "visible"
+        },
+        "postBoundaryDistinctIds": 2,
+        "firstFreshFrameId": 1384,
+        "boundary": 1383,
+        "cycle": 5,
+        "minimizeState": "Minimized",
+        "latencyMs": 51.399999998509884,
+        "resumeTiming": {
+          "cycle": 5,
+          "boundaryCdpRoundTripMs": 2.239,
+          "restoreRequestMs": 0.0312,
+          "restoreAndUiaWaitMs": 0.1808,
+          "firstReceiveAfterBoundaryMs": 49.79999999701977,
+          "firstDrawAfterBoundaryMs": 51.399999998509884
+        },
+        "restoreState": "Normal"
+      }
+    ],
+    "checkpoints": [],
+    "streamTasks": [
+      {
+        "stdout": "RanToCompletion",
+        "stderr": "RanToCompletion"
+      },
+      {
+        "stdout": "RanToCompletion",
+        "stderr": "RanToCompletion"
+      }
+    ],
+    "temperatureSamples": [
+      {
+        "elapsedSeconds": 0.1808932,
+        "utc": "2026-11-30T10:19:48.3635505Z",
+        "batteryTemperatureC": 33.9,
+        "healthCode": 2,
+        "desktopReceivedFrameId": 54,
+        "desktopUniqueDrawCount": 54,
+        "receivedFrameIdDelta": 54,
+        "uniqueDrawCountDelta": 54,
+        "elapsedGapSeconds": 0.0,
+        "streamTestAlive": true
+      },
+      {
+        "elapsedSeconds": 60.2785907,
+        "utc": "2026-11-30T10:20:48.4610955Z",
+        "batteryTemperatureC": 35.0,
+        "healthCode": 2,
+        "desktopReceivedFrameId": 1721,
+        "desktopUniqueDrawCount": 1719,
+        "receivedFrameIdDelta": 1667,
+        "uniqueDrawCountDelta": 1665,
+        "elapsedGapSeconds": 60.0976975,
+        "streamTestAlive": true
+      }
+    ],
+    "hardTimeoutSeconds": 180,
+    "rootIdentityValidation": "PID/path/StartTime at every cycle, checkpoints, and final; sampler pinned to root PID/path/StartTime",
+    "androidPreflight": {
+      "networkAddressCount": 1,
+      "localArtifactsInstalled": true,
+      "packagesInstalled": true,
+      "deviceConnected": true,
+      "preexistingProcesses": false
+    },
+    "phonePairing": {
+      "routeVerified": true,
+      "approvalDialogObserved": true,
+      "mediaTransport": "Wifi",
+      "holdStreamingMilliseconds": 75000,
+      "brokerRequestServed": true,
+      "desktopTcpObserved": true,
+      "adbTransport": "Usb",
+      "approvalInvoked": true,
+      "testMethod": "DeepLinkDispatchTest.actionView_deliversAndRedactsPairingData"
+    },
+    "rootBaseline": {
+      "workingSetBytes": 125673472.0,
+      "handles": 562,
+      "privateBytes": 104648704
+    },
+    "baselineElapsedSeconds": 0,
+    "samplerStartUtc": "2026-11-30T10:19:48.1829569Z",
+    "errorCounter": {
+      "baselineErrorEvents": 0,
+      "observations": [
+        {
+          "elapsedSeconds": 0.0334887,
+          "errorEvents": 0,
+          "checkpoint": "baseline",
+          "frontend": {
+            "status": "active",
+            "consoleErrorCount": 0,
+            "windowErrorCount": 0,
+            "unhandledRejectionCount": 0
+          }
+        },
+        {
+          "elapsedSeconds": 77.3177536,
+          "errorEvents": 0,
+          "checkpoint": "final",
+          "frontend": {
+            "status": "active",
+            "consoleErrorCount": 0,
+            "windowErrorCount": 0,
+            "unhandledRejectionCount": 0
+          }
+        }
+      ],
+      "status": "active",
+      "frontendBaseline": {
+        "status": "active",
+        "consoleErrorCount": 0,
+        "windowErrorCount": 0,
+        "unhandledRejectionCount": 0
+      }
+    },
+    "uiTransition_minimize": {
+      "substage": "minimize-state-wait",
+      "patternObtained": false,
+      "stateBefore": "Other",
+      "setReturned": true,
+      "stateAfter": "Other",
+      "stateAtWaitEnd": "Minimized",
+      "waitDurationMs": 210,
+      "waitChecks": 2,
+      "exceptionType": null,
+      "exceptionHResult": null,
+      "exceptionHResultHex": null,
+      "requestDurationMs": 0.0359
+    },
+    "quiescent": {
+      "visibility": "visible",
+      "uniqueDrawCount": 1381,
+      "lastReceivedId": 1383,
+      "hiddenEvents": 0,
+      "visibleInterleaved": 0,
+      "stableDurationMs": 549,
+      "stable": true,
+      "timedOut": false,
+      "uiaState": "Minimized",
+      "durationMs": 553
+    },
+    "lastResume": {
+      "cycle": 5,
+      "boundaryCdpRoundTripMs": 2.239,
+      "restoreRequestMs": 0.0312,
+      "restoreAndUiaWaitMs": 0.1808,
+      "firstReceiveAfterBoundaryMs": 49.79999999701977,
+      "firstDrawAfterBoundaryMs": 51.399999998509884
+    },
+    "uiTransition_restore": {
+      "substage": "restore-state-wait",
+      "patternObtained": false,
+      "stateBefore": "Other",
+      "setReturned": true,
+      "stateAfter": "Other",
+      "stateAtWaitEnd": "Normal",
+      "waitDurationMs": 0,
+      "waitChecks": 1,
+      "exceptionType": null,
+      "exceptionHResult": null,
+      "exceptionHResultHex": null,
+      "requestDurationMs": 0.0312
+    },
+    "completedCycleCount": 5,
+    "fpsSegments": [
+      {
+        "activeSeconds": 11.14070000000298,
+        "uniqueFrames": 330.0,
+        "fps": 29.62111896020104,
+        "fromCycle": 1,
+        "toCycle": 2
+      },
+      {
+        "activeSeconds": 11.09460000000149,
+        "uniqueFrames": 329.0,
+        "fps": 29.654065941985813,
+        "fromCycle": 2,
+        "toCycle": 3
+      },
+      {
+        "activeSeconds": 11.12589999999851,
+        "uniqueFrames": 329.0,
+        "fps": 29.570641476199146,
+        "fromCycle": 3,
+        "toCycle": 4
+      },
+      {
+        "activeSeconds": 11.06039999999851,
+        "uniqueFrames": 328.0,
+        "fps": 29.655347003729,
+        "fromCycle": 4,
+        "toCycle": 5
+      },
+      {
+        "activeSeconds": 11.345,
+        "uniqueFrames": 335.0,
+        "fps": 29.528426619656233,
+        "fromCycle": 5,
+        "toCycle": "final"
+      }
+    ],
+    "fpsActiveAverage": 29.60553449555748,
+    "fpsTotalUniqueFrames": 1651.0,
+    "fpsTotalActiveSeconds": 55.76660000000149,
+    "final": {
+      "elapsedSeconds": 60.300382,
+      "handles": 559,
+      "workingSetBytes": 129400832,
+      "privateBytes": 107859968
+    },
+    "rootWorkingSetGrowthMbPerHour": 212.21623152389827,
+    "rootMaxHandleVariancePercent": 0.5338078291814947,
+    "runtimeStartup": {
+      "diagnosticCode": null,
+      "endUtc": "2026-11-30T10:20:50.5148084Z",
+      "rawStreamsCaptured": false,
+      "exitCode": null,
+      "diagnosticReportValid": true,
+      "diagnosticReportStatus": "valid",
+      "diagnosticReport": {
+        "exceptionType": null,
+        "phase": "pnpm-resolved",
+        "pnpmResolved": true,
+        "commandExitCode": null
+      },
+      "stdoutDrainState": "pending",
+      "stderrDrainState": "pending"
+    },
+    "androidLogMonitor": {
+      "markerSeen": true,
+      "monitorHealthy": true,
+      "errorCount": 0,
+      "cleanupAck": true,
+      "lossModel": "bounded observed Logcat stream; no lossless guarantee",
+      "wrapperAck": true,
+      "finished": true,
+      "sequence": 53
+    },
+    "coverage": {
+      "uncoveredCriteria": [
+        "100_cycles",
+        "20_minute_measurement"
+      ],
+      "status": "RESUME_DIAGNOSTIC"
+    },
+    "androidCleanup": {
+      "testPairingCleanupSucceeded": true,
+      "forcedStop": false,
+      "instrumentationExited": true,
+      "testAndAppProcessesStopped": true
+    },
+    "androidInstrumentation": {
+      "success": true,
+      "handshakeError": "UNKNOWN",
+      "failed": false,
+      "failure": "UNKNOWN",
+      "handshakeStep": "UNKNOWN",
+      "controls": []
+    }
+  },
+  "csv": "root-soak.csv",
+  "temperatureCsv": "phone-temperature.csv"
+}

@@ -1,0 +1,90 @@
+{
+  "test": "F3-T10-AT-3.06",
+  "result": "INCOMPLETE",
+  "failureCode": "AT_STAGE_FAILED",
+  "cleanupFailureCode": null,
+  "startedUtc": "2026-11-18T03:21:26.8047466Z",
+  "finishedUtc": "2026-11-18T03:22:12.1109153Z",
+  "metrics": {
+    "releaseProcess": {
+      "path": "D:\\Repositorios\\MyLocalCamera\\target\\release\\desktop.exe",
+      "startUtc": "2026-11-18T03:21:35.3330789Z",
+      "pid": 37312
+    },
+    "mockJobActiveCountAfterSpawn": 22,
+    "mockChildInOwnedJob": true,
+    "mockApprovalMode": "once",
+    "before": [
+      "STAGE cpu-before-start",
+      "STAGE cpu-before-complete samples=3",
+      {
+        "samples": [
+          7.4,
+          6.9,
+          6.8
+        ],
+        "csv": "before.csv"
+      }
+    ],
+    "uiTransition_minimize": {
+      "substage": "minimize-state-wait",
+      "patternObtained": true,
+      "stateBefore": "Normal",
+      "setReturned": true,
+      "stateAfter": "Normal",
+      "stateAtWaitEnd": "Minimized",
+      "waitDurationMs": 205,
+      "waitChecks": 2,
+      "exceptionType": null,
+      "exceptionHResult": null,
+      "exceptionHResultHex": null
+    },
+    "hiddenTransition": {
+      "substage": "hidden-wait",
+      "started": true,
+      "result": false,
+      "durationMs": 12092,
+      "checks": 57,
+      "visibilityState": "visible",
+      "hiddenCount": 0,
+      "hiddenCondition": false,
+      "exceptionType": "RuntimeException",
+      "exceptionHResult": -2146233087,
+      "exceptionHResultHex": "0x80131501"
+    },
+    "runtimeStartup": {
+      "pid": 30296,
+      "stderrDrainState": "pending",
+      "startUtc": "2026-11-18T03:21:28.9873545Z",
+      "diagnosticReport": {
+        "pnpmResolved": true,
+        "commandExitCode": null,
+        "phase": "pnpm-resolved",
+        "exceptionType": null
+      },
+      "executablePath": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+      "diagnosticReportValid": true,
+      "diagnosticReportStatus": "valid",
+      "diagnosticCode": null,
+      "stdoutDrainState": "pending",
+      "rawStreamsCaptured": false,
+      "exitCode": null,
+      "endUtc": "2026-11-18T03:22:11.9953524Z"
+    },
+    "streamTasks": {
+      "30296": {
+        "stdout": "complete",
+        "stderr": "complete"
+      },
+      "14540": {
+        "stdout": "complete",
+        "stderr": "complete"
+      },
+      "18828": {
+        "stdout": "complete",
+        "stderr": "complete"
+      }
+    }
+  },
+  "screenshot": null
+}

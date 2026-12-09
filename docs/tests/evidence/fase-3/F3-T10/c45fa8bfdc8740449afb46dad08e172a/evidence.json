@@ -1,0 +1,166 @@
+{
+  "test": "F3-T10-LT-3.02",
+  "result": "INCOMPLETE",
+  "failureCode": "FRESH_DRAW_LATENCY_INVALID",
+  "cleanupFailureCode": null,
+  "startedUtc": "2026-11-30T10:16:24.4529951Z",
+  "finishedUtc": "2026-11-30T10:16:53.2375605Z",
+  "metrics": {
+    "scenario": "Resume",
+    "expectedCycles": 5,
+    "slotSeconds": 12.0,
+    "measurementSeconds": 60,
+    "cycles": [],
+    "checkpoints": [],
+    "streamTasks": [
+      {
+        "stdout": "RanToCompletion",
+        "stderr": "RanToCompletion"
+      },
+      {
+        "stdout": "RanToCompletion",
+        "stderr": "RanToCompletion"
+      }
+    ],
+    "temperatureSamples": [
+      {
+        "elapsedSeconds": 0.1559251,
+        "utc": "2026-11-30T10:16:46.9012130Z",
+        "batteryTemperatureC": 34.2,
+        "healthCode": 2,
+        "desktopReceivedFrameId": 57,
+        "desktopUniqueDrawCount": 57,
+        "receivedFrameIdDelta": 57,
+        "uniqueDrawCountDelta": 57,
+        "elapsedGapSeconds": 0.0,
+        "streamTestAlive": true
+      }
+    ],
+    "hardTimeoutSeconds": 180,
+    "rootIdentityValidation": "PID/path/StartTime at every cycle, checkpoints, and final; sampler pinned to root PID/path/StartTime",
+    "androidPreflight": {
+      "preexistingProcesses": false,
+      "packagesInstalled": true,
+      "deviceConnected": true,
+      "localArtifactsInstalled": true,
+      "networkAddressCount": 1
+    },
+    "phonePairing": {
+      "desktopTcpObserved": true,
+      "testMethod": "DeepLinkDispatchTest.actionView_deliversAndRedactsPairingData",
+      "approvalInvoked": true,
+      "brokerRequestServed": true,
+      "routeVerified": true,
+      "approvalDialogObserved": true,
+      "adbTransport": "Usb",
+      "holdStreamingMilliseconds": 75000,
+      "mediaTransport": "Wifi"
+    },
+    "rootBaseline": {
+      "handles": 559,
+      "privateBytes": 104554496,
+      "workingSetBytes": 125689856.0
+    },
+    "baselineElapsedSeconds": 0,
+    "samplerStartUtc": "2026-11-30T10:16:46.7456057Z",
+    "errorCounter": {
+      "frontendBaseline": {
+        "status": "active",
+        "consoleErrorCount": 0,
+        "windowErrorCount": 0,
+        "unhandledRejectionCount": 0
+      },
+      "observations": [
+        {
+          "elapsedSeconds": 0.0349153,
+          "checkpoint": "baseline",
+          "frontend": {
+            "status": "active",
+            "consoleErrorCount": 0,
+            "windowErrorCount": 0,
+            "unhandledRejectionCount": 0
+          },
+          "errorEvents": 0
+        }
+      ],
+      "status": "active",
+      "baselineErrorEvents": 0
+    },
+    "uiTransition_minimize": {
+      "substage": "minimize-state-wait",
+      "patternObtained": true,
+      "stateBefore": "Normal",
+      "setReturned": true,
+      "stateAfter": "Normal",
+      "stateAtWaitEnd": "Minimized",
+      "waitDurationMs": 2,
+      "waitChecks": 1,
+      "exceptionType": null,
+      "exceptionHResult": null,
+      "exceptionHResultHex": null
+    },
+    "quiescent": {
+      "visibility": "visible",
+      "uniqueDrawCount": 117,
+      "lastReceivedId": 117,
+      "hiddenEvents": 0,
+      "visibleInterleaved": 0,
+      "stableDurationMs": 578,
+      "stable": true,
+      "timedOut": false,
+      "uiaState": "Minimized",
+      "durationMs": 590
+    },
+    "lastResume": {
+      "cycle": 1,
+      "boundaryCdpRoundTripMs": 3.5381,
+      "uiaRestoreTotalMs": 2024.0305,
+      "firstReceiveAfterBoundaryMs": 2062.9000000059605,
+      "firstDrawAfterBoundaryMs": 2064.8000000044703
+    },
+    "uiTransition_restore": {
+      "substage": "restore-state-wait",
+      "patternObtained": true,
+      "stateBefore": "Minimized",
+      "setReturned": true,
+      "stateAfter": "Normal",
+      "stateAtWaitEnd": "Normal",
+      "waitDurationMs": 0,
+      "waitChecks": 1,
+      "exceptionType": null,
+      "exceptionHResult": null,
+      "exceptionHResultHex": null
+    },
+    "failureLocation": {
+      "script": "LT-3.02.ps1",
+      "line": 192,
+      "exceptionType": "RuntimeException"
+    },
+    "androidLogMonitor": {
+      "cleanupAck": true,
+      "errorCount": 0,
+      "finished": true,
+      "markerSeen": true,
+      "wrapperAck": true,
+      "monitorHealthy": true,
+      "sequence": 18,
+      "lossModel": "bounded observed Logcat stream; no lossless guarantee"
+    },
+    "androidCleanup": {
+      "testAndAppProcessesStopped": true,
+      "testPairingCleanupSucceeded": false,
+      "forcedStop": false,
+      "instrumentationExited": true
+    },
+    "androidInstrumentation": {
+      "failed": false,
+      "success": false,
+      "controls": [],
+      "failure": "UNKNOWN",
+      "handshakeError": "UNKNOWN",
+      "handshakeStep": "UNKNOWN"
+    }
+  },
+  "csv": "root-soak.csv",
+  "temperatureCsv": "phone-temperature.csv"
+}

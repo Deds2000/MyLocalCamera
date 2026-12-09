@@ -1,0 +1,17 @@
+{
+  "schema": "F3-T14a2-AT311-v1",
+  "criterion": "AT-3.11",
+  "startedUtc": "2026-12-01T16:26:44.2027970Z",
+  "finishedUtc": "2026-12-01T16:27:39.8853963Z",
+  "status": "INCOMPLETE",
+  "failureCode": "AT311_VERIFICATION_FAILED",
+  "cleanupConfirmed": true,
+  "screenshotCleanupConfirmed": true,
+  "windowOwnershipConfirmed": true,
+  "panelWidthsPass": false,
+  "iconBreakpointPass": false,
+  "noClippingPass": false,
+  "failureStage": "select-camera-tab",
+  "viewports": [],
+  "screenshots": []
+}

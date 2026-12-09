@@ -1,0 +1,184 @@
+{
+  "test": "F3-T10-LT-3.02",
+  "result": "INCOMPLETE",
+  "failureCode": "ANDROID_STREAM_TEST_EXITED_EARLY",
+  "cleanupFailureCode": "ANDROID_LOG_MONITOR_CLEANUP_FAILED",
+  "startedUtc": "2026-12-01T02:54:24.0164344Z",
+  "finishedUtc": "2026-12-01T02:55:24.5880620Z",
+  "metrics": {
+    "scenario": "Controls",
+    "expectedCycles": 0,
+    "slotSeconds": 0,
+    "measurementSeconds": 45,
+    "cycles": [],
+    "checkpoints": [],
+    "streamTasks": [
+      {
+        "stdout": "RanToCompletion",
+        "stderr": "RanToCompletion"
+      },
+      {
+        "stdout": "RanToCompletion",
+        "stderr": "RanToCompletion"
+      }
+    ],
+    "temperatureSamples": [
+      {
+        "elapsedSeconds": 0.2180761,
+        "utc": "2026-12-01T02:54:51.3122166Z",
+        "batteryTemperatureC": 35.3,
+        "healthCode": 2,
+        "desktopReceivedFrameId": 41,
+        "desktopUniqueDrawCount": 41,
+        "receivedFrameIdDelta": 41,
+        "uniqueDrawCountDelta": 41,
+        "elapsedGapSeconds": 0.0,
+        "streamTestAlive": true,
+        "trackedPreviewCallbacks": 7,
+        "serverStatsCount": 8,
+        "serverFpsSum": 235.45562,
+        "serverDroppedFrames": 0
+      }
+    ],
+    "hardTimeoutSeconds": 180,
+    "rootIdentityValidation": "PID/path/StartTime at every cycle, checkpoints, and final; sampler pinned to root PID/path/StartTime",
+    "previewResumeLimitMs": 2000,
+    "androidPreflight": {
+      "deviceConnected": true,
+      "preexistingProcesses": false,
+      "networkAddressCount": 1,
+      "packagesInstalled": true,
+      "localArtifactsInstalled": true
+    },
+    "phonePairing": {
+      "mediaTransport": "Wifi",
+      "brokerRequestServed": true,
+      "adbTransport": "Usb",
+      "approvalInvoked": true,
+      "holdStreamingMilliseconds": 60000,
+      "testMethod": "DeepLinkDispatchTest.traceNonSdkDuringPairing",
+      "desktopTcpObserved": true,
+      "routeVerified": true,
+      "approvalDialogObserved": true
+    },
+    "touchErrorObserved": {
+      "elapsedSeconds": 0.0,
+      "errorCount": 1
+    },
+    "rootBaseline": {
+      "handles": 555,
+      "workingSetBytes": 128045056.0,
+      "privateBytes": 105881600
+    },
+    "baselineElapsedSeconds": 0,
+    "samplerStartUtc": "2026-12-01T02:54:51.0944684Z",
+    "errorCounter": {
+      "frontendBaseline": {
+        "status": "active",
+        "consoleErrorCount": 0,
+        "windowErrorCount": 0,
+        "unhandledRejectionCount": 0
+      },
+      "baselineErrorEvents": 0,
+      "observations": [
+        {
+          "errorEvents": 0,
+          "frontend": {
+            "status": "active",
+            "consoleErrorCount": 0,
+            "windowErrorCount": 0,
+            "unhandledRejectionCount": 0
+          },
+          "elapsedSeconds": 0.0360128,
+          "checkpoint": "baseline"
+        },
+        {
+          "errorEvents": 0,
+          "frontend": {
+            "status": "active",
+            "consoleErrorCount": 0,
+            "windowErrorCount": 0,
+            "unhandledRejectionCount": 0
+          },
+          "elapsedSeconds": 15.1121774,
+          "checkpoint": "preview-15"
+        },
+        {
+          "errorEvents": 0,
+          "frontend": {
+            "status": "active",
+            "consoleErrorCount": 0,
+            "windowErrorCount": 0,
+            "unhandledRejectionCount": 0
+          },
+          "elapsedSeconds": 30.176313,
+          "checkpoint": "preview-30"
+        }
+      ],
+      "status": "active"
+    },
+    "presentation": {
+      "initial": {
+        "portrait": true
+      },
+      "clockwise": {
+        "portrait": false,
+        "scores": {
+          "unchanged": 64.81423611111111,
+          "clockwise": 70.12789351851852,
+          "counterclockwise": 49.38831018518518,
+          "mirror": 60.617476851851855
+        },
+        "verified": false
+      },
+      "mirror": {
+        "portrait": false,
+        "scores": {
+          "unchanged": 106.34780092592592,
+          "clockwise": 98.59432870370371,
+          "counterclockwise": 78.37789351851852,
+          "mirror": 73.58622685185185
+        },
+        "verified": false
+      }
+    },
+    "failureLocation": {
+      "exceptionType": "RuntimeException",
+      "script": "F3T10LT302.Monitor.ps1",
+      "line": 200
+    },
+    "androidLogMonitor": {
+      "finished": true,
+      "lossModel": "bounded observed Logcat stream; no lossless guarantee",
+      "monitorHealthy": true,
+      "errorCount": 4,
+      "cleanupAck": true,
+      "sequence": 37,
+      "markerSeen": true,
+      "wrapperAck": true
+    },
+    "androidCleanup": {
+      "testAndAppProcessesStopped": true,
+      "instrumentationExited": true,
+      "forcedStop": false,
+      "testPairingCleanupSucceeded": true
+    },
+    "androidInstrumentation": {
+      "controls": [
+        "ROTATE_TOUCH",
+        "ROTATE_UI",
+        "MIRROR_TOUCH",
+        "MIRROR_UI",
+        "FRONT_OPEN"
+      ],
+      "failed": true,
+      "handshakeStep": "UNKNOWN",
+      "handshakeError": "UNKNOWN",
+      "failure": "CONTROLS_UNCHANGED",
+      "success": false
+    },
+    "nonSdkCaller": "android.os.StrictMode$$ExternalSyntheticLambda2#accept,java.lang.Class#getDeclaredMethodInternal,java.lang.Class#getMethod,java.lang.Class#getDeclaredMethod,java.lang.reflect.Method#invoke,WV.si1#b,org.chromium.ui.base.EventForwarder#e,WV.te#onTouchEvent,com.android.webview.chromium.WebViewChromium#onTouchEvent,android.webkit.WebView#onTouchEvent,android.view.View#dispatchTouchEvent,android.view.ViewGroup#dispatchTransformedTouchEvent"
+  },
+  "csv": "root-soak.csv",
+  "temperatureCsv": "phone-temperature.csv"
+}

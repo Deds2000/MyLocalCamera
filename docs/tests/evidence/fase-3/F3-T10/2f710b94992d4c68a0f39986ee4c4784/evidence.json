@@ -1,0 +1,64 @@
+{
+  "test": "F3-T10-AT-3.06",
+  "result": "INCOMPLETE",
+  "failureCode": "AT_STAGE_FAILED",
+  "cleanupFailureCode": null,
+  "startedUtc": "2026-11-18T03:07:35.4974809Z",
+  "finishedUtc": "2026-11-18T03:08:20.4095084Z",
+  "metrics": {
+    "releaseProcess": {
+      "path": "D:\\Repositorios\\MyLocalCamera\\target\\release\\desktop.exe",
+      "startUtc": "2026-11-18T03:07:44.1014473Z",
+      "pid": 37576
+    },
+    "mockJobActiveCountAfterSpawn": 22,
+    "mockChildInOwnedJob": true,
+    "mockApprovalMode": "once",
+    "before": [
+      "STAGE cpu-before-start",
+      "STAGE cpu-before-complete samples=3",
+      {
+        "csv": "before.csv",
+        "samples": [
+          7.3,
+          7.5,
+          7.3
+        ]
+      }
+    ],
+    "runtimeStartup": {
+      "startUtc": "2026-11-18T03:07:37.7288657Z",
+      "diagnosticReportStatus": "valid",
+      "executablePath": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+      "exitCode": null,
+      "diagnosticReportValid": true,
+      "pid": 20424,
+      "diagnosticReport": {
+        "phase": "pnpm-resolved",
+        "pnpmResolved": true,
+        "commandExitCode": null,
+        "exceptionType": null
+      },
+      "rawStreamsCaptured": false,
+      "endUtc": "2026-11-18T03:08:20.2747914Z",
+      "stderrDrainState": "pending",
+      "stdoutDrainState": "pending",
+      "diagnosticCode": null
+    },
+    "streamTasks": {
+      "19304": {
+        "stdout": "complete",
+        "stderr": "complete"
+      },
+      "20424": {
+        "stdout": "complete",
+        "stderr": "complete"
+      },
+      "37156": {
+        "stdout": "complete",
+        "stderr": "complete"
+      }
+    }
+  },
+  "screenshot": null
+}

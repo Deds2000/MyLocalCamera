@@ -1,0 +1,2 @@
+elapsedSeconds,utc,batteryTemperatureC,batteryHealthCode,desktopReceivedFrameId,desktopUniqueDrawCount,receivedFrameIdDelta,uniqueDrawCountDelta,elapsedGapSeconds
+0.190,2026-12-01T02:59:56.6242738Z,35.2,2,55,55,55,55,0.000

@@ -1,0 +1,48 @@
+{
+  "test": "F3-T10-LT-3.02",
+  "result": "INCOMPLETE",
+  "failureCode": "UNCLASSIFIED_FAILURE",
+  "cleanupFailureCode": null,
+  "startedUtc": "2026-11-30T04:32:40.5571927Z",
+  "finishedUtc": "2026-11-30T04:35:38.4511125Z",
+  "metrics": {
+    "expectedCycles": 100,
+    "slotSeconds": 36,
+    "cycles": [],
+    "checkpoints": [],
+    "streamTasks": [
+      {
+        "stdout": "RanToCompletion",
+        "stderr": "RanToCompletion"
+      },
+      {
+        "stdout": "RanToCompletion",
+        "stderr": "RanToCompletion"
+      }
+    ],
+    "temperatureSamples": [],
+    "hardTimeoutSeconds": 3900,
+    "rootIdentityValidation": "PID/path/StartTime at every cycle, checkpoints, and final; sampler pinned to root PID/path/StartTime",
+    "androidPreflight": {
+      "preexistingProcesses": false,
+      "localArtifactsInstalled": true,
+      "deviceConnected": true,
+      "networkAddressCount": 1,
+      "packagesInstalled": true
+    },
+    "phonePairing": {
+      "testMethod": "DeepLinkDispatchTest.actionView_deliversAndRedactsPairingData",
+      "holdStreamingMilliseconds": 3720000,
+      "routeVerified": true,
+      "brokerRequestServed": true
+    },
+    "androidCleanup": {
+      "instrumentationExited": true,
+      "forcedStop": false,
+      "testPairingCleanupSucceeded": true,
+      "testAndAppProcessesStopped": true
+    }
+  },
+  "csv": "root-soak.csv",
+  "temperatureCsv": "phone-temperature.csv"
+}

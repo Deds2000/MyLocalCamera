@@ -1,7 +1,8 @@
 [CmdletBinding()]
 param(
     [string]$Repo,
-    [string]$EvidencePath
+    [string]$EvidencePath,
+    [ValidateSet('FT304','AT304','PT306')][string]$Mode = 'FT304'
 )
 $ErrorActionPreference = 'Stop'
 if ([string]::IsNullOrWhiteSpace($Repo)) {
@@ -35,6 +36,24 @@ $report = [ordered]@{
         loopbackCdpOwned = $false
     }
     androidCleanupConfirmed = $false; disconnect = $null
+}
+if ($Mode -eq 'AT304') {
+    $report.schema = 'F3T17-AT304-v1'
+    $report.failure = 'NOT_STARTED'
+    $report.collectionInterruptedByDesign = $false
+    $report.junitPassRequired = $true
+    $report.at304 = $null
+    $report.at304JUnit = 'NOT_STARTED'
+    . (Join-Path $PSScriptRoot '..\F3-T17\F3T17Acceptance.ps1')
+}
+if ($Mode -eq 'PT306') {
+    $report.schema = 'F3T17-PT306-v1'
+    $report.failure = 'NOT_STARTED'
+    $report.collectionInterruptedByDesign = $false
+    $report.junitPassRequired = $true
+    $report.pt306 = [ordered]@{ status='INCOMPLETE'; failure='NOT_STARTED'; decodeMode='SOFTWARE_FORCED'; gpu=$null; latency=$null; framesDrawn=$null }
+    $report.at304JUnit = 'NOT_STARTED'
+    . (Join-Path $PSScriptRoot '..\F3-T17\F3T17Performance.ps1')
 }
 $clock = [Diagnostics.Stopwatch]::StartNew()
 $phone = $null; $broker = $null; $androidTest = $null
@@ -79,6 +98,12 @@ try {
     }
     if (-not ('F3T10InstrumentationCapture' -as [type])) {
         Add-Type -Path (Join-Path $t10 'F3T10InstrumentationCapture.cs')
+    }
+    try {
+        Add-Type -AssemblyName UIAutomationClient
+        Add-Type -AssemblyName UIAutomationTypes
+    } catch {
+        throw 'FT304_UIAUTOMATION_UNAVAILABLE'
     }
     $runtimeFile = Join-Path $PSScriptRoot 'F3T11SyntheticRuntime.ps1'
     . $runtimeFile
@@ -182,6 +207,29 @@ try {
         $script:ownedAppPid = $candidateAppPid
         $report.appProcessStarted = $true
 
+        if ($Mode -in @('AT304','PT306')) {
+            if ($Mode -eq 'AT304') {
+                Add-Stage 'at304-observation'
+                $report.at304 = Invoke-F3T17AT304Observation
+            } else {
+                Add-Stage 'pt306-gpu-sample'
+                Invoke-F3T17PerformanceObservation -Desktop $desktop -Result $report.pt306
+            }
+            Add-Stage 'junit-natural-completion'
+            $report.at304JUnit = 'UNAVAILABLE'
+            if (!$androidTest) { throw 'AT304_JUNIT_RESULT_UNAVAILABLE' }
+            if (!$androidTest.HasExited -and !$androidTest.WaitForExit(65000)) {
+                $report.at304JUnit = 'NOT_FINISHED_NATURALLY'
+                throw 'AT304_JUNIT_NOT_FINISHED_NATURALLY'
+            }
+            if ($androidTest.ExitCode -ne 0 -or !$capture.Success -or $capture.Failed) {
+                $report.at304JUnit = 'INVALID'
+                throw 'AT304_JUNIT_RESULT_INVALID'
+            }
+            $report.at304JUnit = 'PASS'
+            if ($Mode -eq 'AT304' -and $report.at304.status -ne 'PASS') { throw $report.at304.failure }
+            return
+        }
         Add-Stage 'abrupt-app-cut'
         if ($androidTest.HasExited -or $capture.Failed -or
             (Get-PackageProcessId 'com.localcamera.app') -ne $ownedAppPid) {
@@ -212,12 +260,26 @@ try {
 
     Add-Stage 'owned-desktop-runtime'
     Invoke-F3T11Runtime -Repo $Repo -Verify $verify
-    $report.status = 'PASS'; $report.failure = 'NONE'
+    if ($Mode -eq 'PT306' -and $report.pt306.failure) {
+        $report.status = 'INCOMPLETE'
+        $report.failure = [string]$report.pt306.failure
+    } else {
+        $report.status = 'PASS'; $report.failure = 'NONE'
+    }
 } catch {
     $message = [string]$_.Exception.Message
-    $report.failure = if ($message -match '^FT304_[A-Z0-9_]+$') { $message } else { 'FT304_RUNNER_FAILED' }
+    $report.failure = if ($message -match '^(FT304|AT304|LT302)_[A-Z0-9_]+$') { $message } else { 'FT304_RUNNER_FAILED' }
 } finally {
     try { if ($broker) { $broker.Dispose(); $broker = $null } } catch { $report.failure = 'FT304_BROKER_CLEANUP_FAILED' }
+    if ($Mode -in @('AT304','PT306') -and $androidTest -and $report.at304JUnit -eq 'NOT_STARTED') {
+        try {
+            if (!$androidTest.HasExited -and !$androidTest.WaitForExit(65000)) {
+                $report.at304JUnit = 'NOT_FINISHED_NATURALLY'
+            } elseif ($androidTest.ExitCode -ne 0 -or !$capture.Success -or $capture.Failed) {
+                $report.at304JUnit = 'INVALID'
+            } else { $report.at304JUnit = 'PASS' }
+        } catch { $report.at304JUnit = 'UNAVAILABLE' }
+    }
     if ($phone -and $adbPath) {
         $appGone = $false
         $appCleanupFailure = $null
@@ -260,8 +322,9 @@ try {
     }
     if ($androidTest) {
         try {
-            if (!$androidTest.HasExited) { [void]$androidTest.WaitForExit(5000) }
-            if (!$androidTest.HasExited) { $androidTest.Kill($true); [void]$androidTest.WaitForExit(3000) }
+            if (!$androidTest.HasExited -and $Mode -eq 'FT304') { [void]$androidTest.WaitForExit(5000) }
+            if (!$androidTest.HasExited -and $Mode -eq 'FT304') { $androidTest.Kill($true); [void]$androidTest.WaitForExit(3000) }
+            if (!$androidTest.HasExited) { throw 'FT304_ADB_CHILD_CLEANUP_FAILED' }
         } catch { $report.status = 'INCOMPLETE'; $report.failure = 'FT304_ADB_CHILD_CLEANUP_FAILED' }
         $androidTest.Dispose()
     }

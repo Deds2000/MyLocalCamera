@@ -1,0 +1,2582 @@
+{
+  "test": "F3-T10-LT-3.02",
+  "result": "PASS",
+  "failureCode": "NONE",
+  "cleanupFailureCode": null,
+  "startedUtc": "2026-11-30T10:32:30.5175775Z",
+  "finishedUtc": "2026-11-30T10:40:12.1433731Z",
+  "metrics": {
+    "scenario": "Resume",
+    "expectedCycles": 35,
+    "slotSeconds": 12.0,
+    "measurementSeconds": 420,
+    "cycles": [
+      {
+        "latencyMs": 44.099999994039536,
+        "resumeTiming": {
+          "cycle": 1,
+          "boundaryCdpRoundTripMs": 2.9166,
+          "restoreRequestMs": 0.0473,
+          "restoreAndUiaWaitMs": 0.3357,
+          "firstReceiveAfterBoundaryMs": 42.5,
+          "firstDrawAfterBoundaryMs": 44.099999994039536,
+          "ipc": {
+            "windowQuery": [
+              {
+                "startMs": 6.5,
+                "responseMs": 19.69999999552965,
+                "ok": true
+              }
+            ],
+            "resume": [
+              {
+                "startMs": 19.899999998509884,
+                "responseMs": 21.599999994039536,
+                "ok": true
+              }
+            ],
+            "channelFetch": [
+              {
+                "startMs": 40.79999999701977,
+                "responseMs": 42.29999999701977,
+                "ok": true
+              },
+              {
+                "startMs": 74.5,
+                "responseMs": 76,
+                "ok": true
+              },
+              {
+                "startMs": 108.59999999403954,
+                "responseMs": 110.19999999552965,
+                "ok": true
+              }
+            ],
+            "resizeMs": null
+          }
+        },
+        "restoreState": "Normal",
+        "firstFreshFrameId": 50,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 549,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "postBoundaryDistinctIds": 3,
+        "minimizeState": "Minimized",
+        "cycle": 1,
+        "boundary": 49
+      },
+      {
+        "latencyMs": 50.100000001490116,
+        "resumeTiming": {
+          "cycle": 2,
+          "boundaryCdpRoundTripMs": 2.4693,
+          "restoreRequestMs": 0.033,
+          "restoreAndUiaWaitMs": 0.2185,
+          "firstReceiveAfterBoundaryMs": 48.5,
+          "firstDrawAfterBoundaryMs": 50.100000001490116,
+          "ipc": {
+            "windowQuery": [
+              {
+                "startMs": 4,
+                "responseMs": 15.600000001490116,
+                "ok": true
+              }
+            ],
+            "resume": [
+              {
+                "startMs": 15.899999998509884,
+                "responseMs": 18,
+                "ok": true
+              }
+            ],
+            "channelFetch": [
+              {
+                "startMs": 46.70000000298023,
+                "responseMs": 48.20000000298023,
+                "ok": true
+              },
+              {
+                "startMs": 80.29999999701977,
+                "responseMs": 81.79999999701977,
+                "ok": true
+              }
+            ],
+            "resizeMs": null
+          }
+        },
+        "restoreState": "Normal",
+        "firstFreshFrameId": 386,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 500,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "postBoundaryDistinctIds": 2,
+        "minimizeState": "Minimized",
+        "cycle": 2,
+        "boundary": 385
+      },
+      {
+        "latencyMs": 41.69999999552965,
+        "resumeTiming": {
+          "cycle": 3,
+          "boundaryCdpRoundTripMs": 2.8874,
+          "restoreRequestMs": 0.0322,
+          "restoreAndUiaWaitMs": 0.2293,
+          "firstReceiveAfterBoundaryMs": 40.0,
+          "firstDrawAfterBoundaryMs": 41.69999999552965,
+          "ipc": {
+            "windowQuery": [
+              {
+                "startMs": 5.100000001490116,
+                "responseMs": 16.100000001490116,
+                "ok": true
+              }
+            ],
+            "resume": [
+              {
+                "startMs": 16.799999997019768,
+                "responseMs": 18.899999998509884,
+                "ok": true
+              }
+            ],
+            "channelFetch": [
+              {
+                "startMs": 38.399999998509884,
+                "responseMs": 39.79999999701977,
+                "ok": true
+              },
+              {
+                "startMs": 72.39999999850988,
+                "responseMs": 73.69999999552965,
+                "ok": true
+              },
+              {
+                "startMs": 106.10000000149012,
+                "responseMs": 107.60000000149012,
+                "ok": true
+              }
+            ],
+            "resizeMs": null
+          }
+        },
+        "restoreState": "Normal",
+        "firstFreshFrameId": 672,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 550,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "postBoundaryDistinctIds": 3,
+        "minimizeState": "Minimized",
+        "cycle": 3,
+        "boundary": 671
+      },
+      {
+        "latencyMs": 63.0,
+        "resumeTiming": {
+          "cycle": 4,
+          "boundaryCdpRoundTripMs": 2.3928,
+          "restoreRequestMs": 0.0321,
+          "restoreAndUiaWaitMs": 0.177,
+          "firstReceiveAfterBoundaryMs": 61.29999999701977,
+          "firstDrawAfterBoundaryMs": 63.0,
+          "ipc": {
+            "windowQuery": [
+              {
+                "startMs": 3.7999999970197678,
+                "responseMs": 16,
+                "ok": true
+              }
+            ],
+            "resume": [
+              {
+                "startMs": 16.200000002980232,
+                "responseMs": 18.100000001490116,
+                "ok": true
+              }
+            ],
+            "channelFetch": [
+              {
+                "startMs": 59.70000000298023,
+                "responseMs": 61.20000000298023,
+                "ok": true
+              },
+              {
+                "startMs": 96.29999999701977,
+                "responseMs": 97.70000000298023,
+                "ok": true
+              }
+            ],
+            "resizeMs": null
+          }
+        },
+        "restoreState": "Normal",
+        "firstFreshFrameId": 1005,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 501,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "postBoundaryDistinctIds": 2,
+        "minimizeState": "Minimized",
+        "cycle": 4,
+        "boundary": 1004
+      },
+      {
+        "latencyMs": 64.19999999552965,
+        "resumeTiming": {
+          "cycle": 5,
+          "boundaryCdpRoundTripMs": 2.1855,
+          "restoreRequestMs": 0.0327,
+          "restoreAndUiaWaitMs": 0.191,
+          "firstReceiveAfterBoundaryMs": 62.5,
+          "firstDrawAfterBoundaryMs": 64.19999999552965,
+          "ipc": {
+            "windowQuery": [
+              {
+                "startMs": 3.899999998509884,
+                "responseMs": 15.199999995529652,
+                "ok": true
+              }
+            ],
+            "resume": [
+              {
+                "startMs": 15.5,
+                "responseMs": 17.19999999552965,
+                "ok": true
+              }
+            ],
+            "channelFetch": [
+              {
+                "startMs": 60.69999999552965,
+                "responseMs": 62.399999998509884,
+                "ok": true
+              },
+              {
+                "startMs": 95.09999999403954,
+                "responseMs": 96.59999999403954,
+                "ok": true
+              }
+            ],
+            "resizeMs": null
+          }
+        },
+        "restoreState": "Normal",
+        "firstFreshFrameId": 1338,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 596,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "postBoundaryDistinctIds": 2,
+        "minimizeState": "Minimized",
+        "cycle": 5,
+        "boundary": 1337
+      },
+      {
+        "latencyMs": 56.20000000298023,
+        "resumeTiming": {
+          "cycle": 6,
+          "boundaryCdpRoundTripMs": 4.1634,
+          "restoreRequestMs": 0.0355,
+          "restoreAndUiaWaitMs": 0.3013,
+          "firstReceiveAfterBoundaryMs": 54.600000001490116,
+          "firstDrawAfterBoundaryMs": 56.20000000298023,
+          "ipc": {
+            "windowQuery": [
+              {
+                "startMs": 6.700000002980232,
+                "responseMs": 18.799999997019768,
+                "ok": true
+              }
+            ],
+            "resume": [
+              {
+                "startMs": 19,
+                "responseMs": 20.700000002980232,
+                "ok": true
+              }
+            ],
+            "channelFetch": [
+              {
+                "startMs": 53,
+                "responseMs": 54.399999998509884,
+                "ok": true
+              },
+              {
+                "startMs": 87.20000000298023,
+                "responseMs": 88.60000000149012,
+                "ok": true
+              },
+              {
+                "startMs": 120.89999999850988,
+                "responseMs": 125.89999999850988,
+                "ok": true
+              }
+            ],
+            "resizeMs": null
+          }
+        },
+        "restoreState": "Normal",
+        "firstFreshFrameId": 1669,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 553,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "postBoundaryDistinctIds": 2,
+        "minimizeState": "Minimized",
+        "cycle": 6,
+        "boundary": 1668
+      },
+      {
+        "latencyMs": 47.79999999701977,
+        "resumeTiming": {
+          "cycle": 7,
+          "boundaryCdpRoundTripMs": 2.2039,
+          "restoreRequestMs": 0.0337,
+          "restoreAndUiaWaitMs": 0.1862,
+          "firstReceiveAfterBoundaryMs": 46.20000000298023,
+          "firstDrawAfterBoundaryMs": 47.79999999701977,
+          "ipc": {
+            "windowQuery": [
+              {
+                "startMs": 4.100000001490116,
+                "responseMs": 15.100000001490116,
+                "ok": true
+              }
+            ],
+            "resume": [
+              {
+                "startMs": 15.399999998509884,
+                "responseMs": 17.299999997019768,
+                "ok": true
+              }
+            ],
+            "channelFetch": [
+              {
+                "startMs": 44.600000001490116,
+                "responseMs": 46,
+                "ok": true
+              },
+              {
+                "startMs": 78.70000000298023,
+                "responseMs": 80.10000000149012,
+                "ok": true
+              }
+            ],
+            "resizeMs": null
+          }
+        },
+        "restoreState": "Normal",
+        "firstFreshFrameId": 1999,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 554,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "postBoundaryDistinctIds": 2,
+        "minimizeState": "Minimized",
+        "cycle": 7,
+        "boundary": 1998
+      },
+      {
+        "latencyMs": 46.599999994039536,
+        "resumeTiming": {
+          "cycle": 8,
+          "boundaryCdpRoundTripMs": 2.291,
+          "restoreRequestMs": 0.0361,
+          "restoreAndUiaWaitMs": 0.2034,
+          "firstReceiveAfterBoundaryMs": 45.099999994039536,
+          "firstDrawAfterBoundaryMs": 46.599999994039536,
+          "ipc": {
+            "windowQuery": [
+              {
+                "startMs": 4.0999999940395355,
+                "responseMs": 15.299999997019768,
+                "ok": true
+              }
+            ],
+            "resume": [
+              {
+                "startMs": 15.5,
+                "responseMs": 17.099999994039536,
+                "ok": true
+              }
+            ],
+            "channelFetch": [
+              {
+                "startMs": 43.19999999552965,
+                "responseMs": 44.79999999701977,
+                "ok": true
+              },
+              {
+                "startMs": 78.5,
+                "responseMs": 79.69999999552965,
+                "ok": true
+              },
+              {
+                "startMs": 114.29999999701977,
+                "responseMs": 115.5,
+                "ok": true
+              }
+            ],
+            "resizeMs": null
+          }
+        },
+        "restoreState": "Normal",
+        "firstFreshFrameId": 2329,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 550,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "postBoundaryDistinctIds": 3,
+        "minimizeState": "Minimized",
+        "cycle": 8,
+        "boundary": 2328
+      },
+      {
+        "latencyMs": 61.599999994039536,
+        "resumeTiming": {
+          "cycle": 9,
+          "boundaryCdpRoundTripMs": 2.0921,
+          "restoreRequestMs": 0.0292,
+          "restoreAndUiaWaitMs": 0.1673,
+          "firstReceiveAfterBoundaryMs": 60.0,
+          "firstDrawAfterBoundaryMs": 61.599999994039536,
+          "ipc": {
+            "windowQuery": [
+              {
+                "startMs": 4.399999998509884,
+                "responseMs": 17.599999994039536,
+                "ok": true
+              }
+            ],
+            "resume": [
+              {
+                "startMs": 17.799999997019768,
+                "responseMs": 19.299999997019768,
+                "ok": true
+              }
+            ],
+            "channelFetch": [
+              {
+                "startMs": 58.5,
+                "responseMs": 59.899999998509884,
+                "ok": true
+              },
+              {
+                "startMs": 92.39999999850988,
+                "responseMs": 93.69999999552965,
+                "ok": true
+              }
+            ],
+            "resizeMs": null
+          }
+        },
+        "restoreState": "Normal",
+        "firstFreshFrameId": 2663,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 554,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "postBoundaryDistinctIds": 2,
+        "minimizeState": "Minimized",
+        "cycle": 9,
+        "boundary": 2662
+      },
+      {
+        "latencyMs": 54.79999999701977,
+        "resumeTiming": {
+          "cycle": 10,
+          "boundaryCdpRoundTripMs": 2.6106,
+          "restoreRequestMs": 0.0347,
+          "restoreAndUiaWaitMs": 0.2077,
+          "firstReceiveAfterBoundaryMs": 53.19999999552965,
+          "firstDrawAfterBoundaryMs": 54.79999999701977,
+          "ipc": {
+            "windowQuery": [
+              {
+                "startMs": 5,
+                "responseMs": 15.199999995529652,
+                "ok": true
+              }
+            ],
+            "resume": [
+              {
+                "startMs": 15.299999997019768,
+                "responseMs": 17.19999999552965,
+                "ok": true
+              }
+            ],
+            "channelFetch": [
+              {
+                "startMs": 51.69999999552965,
+                "responseMs": 53.100000001490116,
+                "ok": true
+              },
+              {
+                "startMs": 85.39999999850988,
+                "responseMs": 86.89999999850988,
+                "ok": true
+              }
+            ],
+            "resizeMs": null
+          }
+        },
+        "restoreState": "Normal",
+        "firstFreshFrameId": 2996,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 549,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "postBoundaryDistinctIds": 2,
+        "minimizeState": "Minimized",
+        "cycle": 10,
+        "boundary": 2995
+      },
+      {
+        "latencyMs": 41.80000000447035,
+        "resumeTiming": {
+          "cycle": 11,
+          "boundaryCdpRoundTripMs": 2.0751,
+          "restoreRequestMs": 0.0334,
+          "restoreAndUiaWaitMs": 0.1911,
+          "firstReceiveAfterBoundaryMs": 40.30000000447035,
+          "firstDrawAfterBoundaryMs": 41.80000000447035,
+          "ipc": {
+            "windowQuery": [
+              {
+                "startMs": 3.7000000029802322,
+                "responseMs": 14.800000004470348,
+                "ok": true
+              }
+            ],
+            "resume": [
+              {
+                "startMs": 15,
+                "responseMs": 17,
+                "ok": true
+              }
+            ],
+            "channelFetch": [
+              {
+                "startMs": 38.70000000298023,
+                "responseMs": 40.100000001490116,
+                "ok": true
+              },
+              {
+                "startMs": 77.70000000298023,
+                "responseMs": 79.20000000298023,
+                "ok": true
+              },
+              {
+                "startMs": 111.5,
+                "responseMs": 112.90000000596046,
+                "ok": true
+              }
+            ],
+            "resizeMs": null
+          }
+        },
+        "restoreState": "Normal",
+        "firstFreshFrameId": 3326,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 552,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "postBoundaryDistinctIds": 3,
+        "minimizeState": "Minimized",
+        "cycle": 11,
+        "boundary": 3325
+      },
+      {
+        "latencyMs": 51.399999998509884,
+        "resumeTiming": {
+          "cycle": 12,
+          "boundaryCdpRoundTripMs": 1.995,
+          "restoreRequestMs": 0.0338,
+          "restoreAndUiaWaitMs": 0.1827,
+          "firstReceiveAfterBoundaryMs": 49.79999999701977,
+          "firstDrawAfterBoundaryMs": 51.399999998509884,
+          "ipc": {
+            "windowQuery": [
+              {
+                "startMs": 4,
+                "responseMs": 15.100000001490116,
+                "ok": true
+              }
+            ],
+            "resume": [
+              {
+                "startMs": 15.799999997019768,
+                "responseMs": 18,
+                "ok": true
+              }
+            ],
+            "channelFetch": [
+              {
+                "startMs": 47.899999998509884,
+                "responseMs": 49.70000000298023,
+                "ok": true
+              },
+              {
+                "startMs": 81.39999999850988,
+                "responseMs": 82.79999999701977,
+                "ok": true
+              },
+              {
+                "startMs": 115.10000000149012,
+                "responseMs": 116.39999999850988,
+                "ok": true
+              }
+            ],
+            "resizeMs": null
+          }
+        },
+        "restoreState": "Normal",
+        "firstFreshFrameId": 3656,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 589,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "postBoundaryDistinctIds": 3,
+        "minimizeState": "Minimized",
+        "cycle": 12,
+        "boundary": 3655
+      },
+      {
+        "latencyMs": 63.100000001490116,
+        "resumeTiming": {
+          "cycle": 13,
+          "boundaryCdpRoundTripMs": 2.5188,
+          "restoreRequestMs": 0.0318,
+          "restoreAndUiaWaitMs": 0.1682,
+          "firstReceiveAfterBoundaryMs": 61.5,
+          "firstDrawAfterBoundaryMs": 63.100000001490116,
+          "ipc": {
+            "windowQuery": [
+              {
+                "startMs": 4.4000000059604645,
+                "responseMs": 16.5,
+                "ok": true
+              }
+            ],
+            "resume": [
+              {
+                "startMs": 16.700000002980232,
+                "responseMs": 18.200000002980232,
+                "ok": true
+              }
+            ],
+            "channelFetch": [
+              {
+                "startMs": 59.5,
+                "responseMs": 61.30000000447035,
+                "ok": true
+              },
+              {
+                "startMs": 93,
+                "responseMs": 94.40000000596046,
+                "ok": true
+              }
+            ],
+            "resizeMs": null
+          }
+        },
+        "restoreState": "Normal",
+        "firstFreshFrameId": 3960,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 573,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "postBoundaryDistinctIds": 2,
+        "minimizeState": "Minimized",
+        "cycle": 13,
+        "boundary": 3959
+      },
+      {
+        "latencyMs": 69.0,
+        "resumeTiming": {
+          "cycle": 14,
+          "boundaryCdpRoundTripMs": 2.2096,
+          "restoreRequestMs": 0.0308,
+          "restoreAndUiaWaitMs": 0.1832,
+          "firstReceiveAfterBoundaryMs": 67.39999999850988,
+          "firstDrawAfterBoundaryMs": 69.0,
+          "ipc": {
+            "windowQuery": [
+              {
+                "startMs": 3.899999998509884,
+                "responseMs": 15.699999995529652,
+                "ok": true
+              }
+            ],
+            "resume": [
+              {
+                "startMs": 15.799999997019768,
+                "responseMs": 17.5,
+                "ok": true
+              }
+            ],
+            "channelFetch": [
+              {
+                "startMs": 65.89999999850988,
+                "responseMs": 67.29999999701977,
+                "ok": true
+              },
+              {
+                "startMs": 100.29999999701977,
+                "responseMs": 101.79999999701977,
+                "ok": true
+              }
+            ],
+            "resizeMs": null
+          }
+        },
+        "restoreState": "Normal",
+        "firstFreshFrameId": 4292,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 551,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "postBoundaryDistinctIds": 2,
+        "minimizeState": "Minimized",
+        "cycle": 14,
+        "boundary": 4291
+      },
+      {
+        "latencyMs": 55.19999999552965,
+        "resumeTiming": {
+          "cycle": 15,
+          "boundaryCdpRoundTripMs": 2.6092,
+          "restoreRequestMs": 0.0359,
+          "restoreAndUiaWaitMs": 212.8519,
+          "firstReceiveAfterBoundaryMs": 53.69999999552965,
+          "firstDrawAfterBoundaryMs": 55.19999999552965,
+          "ipc": {
+            "windowQuery": [
+              {
+                "startMs": 4.899999998509884,
+                "responseMs": 16.69999999552965,
+                "ok": true
+              }
+            ],
+            "resume": [
+              {
+                "startMs": 16.899999998509884,
+                "responseMs": 18.799999997019768,
+                "ok": true
+              }
+            ],
+            "channelFetch": [
+              {
+                "startMs": 52.19999999552965,
+                "responseMs": 53.5,
+                "ok": true
+              },
+              {
+                "startMs": 85.60000000149012,
+                "responseMs": 86.89999999850988,
+                "ok": true
+              },
+              {
+                "startMs": 122.60000000149012,
+                "responseMs": 124,
+                "ok": true
+              },
+              {
+                "startMs": 157.10000000149012,
+                "responseMs": 158.5,
+                "ok": true
+              }
+            ],
+            "resizeMs": null
+          }
+        },
+        "restoreState": "Normal",
+        "firstFreshFrameId": 4622,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 584,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "postBoundaryDistinctIds": 5,
+        "minimizeState": "Minimized",
+        "cycle": 15,
+        "boundary": 4621
+      },
+      {
+        "latencyMs": 69.39999999850988,
+        "resumeTiming": {
+          "cycle": 16,
+          "boundaryCdpRoundTripMs": 2.268,
+          "restoreRequestMs": 0.0313,
+          "restoreAndUiaWaitMs": 0.1642,
+          "firstReceiveAfterBoundaryMs": 67.80000000447035,
+          "firstDrawAfterBoundaryMs": 69.39999999850988,
+          "ipc": {
+            "windowQuery": [
+              {
+                "startMs": 3.7000000029802322,
+                "responseMs": 15.399999998509884,
+                "ok": true
+              }
+            ],
+            "resume": [
+              {
+                "startMs": 15.700000002980232,
+                "responseMs": 17.399999998509884,
+                "ok": true
+              }
+            ],
+            "channelFetch": [
+              {
+                "startMs": 66.20000000298023,
+                "responseMs": 67.70000000298023,
+                "ok": true
+              },
+              {
+                "startMs": 99.70000000298023,
+                "responseMs": 101.10000000149012,
+                "ok": true
+              }
+            ],
+            "resizeMs": null
+          }
+        },
+        "restoreState": "Normal",
+        "firstFreshFrameId": 4954,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 582,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "postBoundaryDistinctIds": 2,
+        "minimizeState": "Minimized",
+        "cycle": 16,
+        "boundary": 4953
+      },
+      {
+        "latencyMs": 63.600000001490116,
+        "resumeTiming": {
+          "cycle": 17,
+          "boundaryCdpRoundTripMs": 2.347,
+          "restoreRequestMs": 0.0566,
+          "restoreAndUiaWaitMs": 0.2233,
+          "firstReceiveAfterBoundaryMs": 62.0,
+          "firstDrawAfterBoundaryMs": 63.600000001490116,
+          "ipc": {
+            "windowQuery": [
+              {
+                "startMs": 4.399999998509884,
+                "responseMs": 16,
+                "ok": true
+              }
+            ],
+            "resume": [
+              {
+                "startMs": 16.200000002980232,
+                "responseMs": 17.80000000447035,
+                "ok": true
+              }
+            ],
+            "channelFetch": [
+              {
+                "startMs": 60.5,
+                "responseMs": 61.80000000447035,
+                "ok": true
+              },
+              {
+                "startMs": 94.30000000447035,
+                "responseMs": 95.80000000447035,
+                "ok": true
+              }
+            ],
+            "resizeMs": null
+          }
+        },
+        "restoreState": "Normal",
+        "firstFreshFrameId": 5284,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 549,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "postBoundaryDistinctIds": 2,
+        "minimizeState": "Minimized",
+        "cycle": 17,
+        "boundary": 5283
+      },
+      {
+        "latencyMs": 49.19999999552965,
+        "resumeTiming": {
+          "cycle": 18,
+          "boundaryCdpRoundTripMs": 2.7503,
+          "restoreRequestMs": 0.0236,
+          "restoreAndUiaWaitMs": 0.1503,
+          "firstReceiveAfterBoundaryMs": 47.600000001490116,
+          "firstDrawAfterBoundaryMs": 49.19999999552965,
+          "ipc": {
+            "windowQuery": [
+              {
+                "startMs": 4,
+                "responseMs": 14.5,
+                "ok": true
+              }
+            ],
+            "resume": [
+              {
+                "startMs": 14.699999995529652,
+                "responseMs": 16.299999997019768,
+                "ok": true
+              }
+            ],
+            "channelFetch": [
+              {
+                "startMs": 46.100000001490116,
+                "responseMs": 47.399999998509884,
+                "ok": true
+              },
+              {
+                "startMs": 82.89999999850988,
+                "responseMs": 84.5,
+                "ok": true
+              },
+              {
+                "startMs": 116.39999999850988,
+                "responseMs": 118.5,
+                "ok": true
+              }
+            ],
+            "resizeMs": null
+          }
+        },
+        "restoreState": "Normal",
+        "firstFreshFrameId": 5616,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 554,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "postBoundaryDistinctIds": 3,
+        "minimizeState": "Minimized",
+        "cycle": 18,
+        "boundary": 5615
+      },
+      {
+        "latencyMs": 49.30000000447035,
+        "resumeTiming": {
+          "cycle": 19,
+          "boundaryCdpRoundTripMs": 2.2691,
+          "restoreRequestMs": 0.0234,
+          "restoreAndUiaWaitMs": 0.1316,
+          "firstReceiveAfterBoundaryMs": 47.70000000298023,
+          "firstDrawAfterBoundaryMs": 49.30000000447035,
+          "ipc": {
+            "windowQuery": [
+              {
+                "startMs": 3.8000000044703484,
+                "responseMs": 15.100000001490116,
+                "ok": true
+              }
+            ],
+            "resume": [
+              {
+                "startMs": 15.400000005960464,
+                "responseMs": 17.30000000447035,
+                "ok": true
+              }
+            ],
+            "channelFetch": [
+              {
+                "startMs": 46.20000000298023,
+                "responseMs": 47.600000001490116,
+                "ok": true
+              },
+              {
+                "startMs": 82.20000000298023,
+                "responseMs": 83.60000000149012,
+                "ok": true
+              },
+              {
+                "startMs": 117.30000000447035,
+                "responseMs": 119.10000000149012,
+                "ok": true
+              }
+            ],
+            "resizeMs": null
+          }
+        },
+        "restoreState": "Normal",
+        "firstFreshFrameId": 5947,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 554,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "postBoundaryDistinctIds": 3,
+        "minimizeState": "Minimized",
+        "cycle": 19,
+        "boundary": 5946
+      },
+      {
+        "latencyMs": 64.69999999552965,
+        "resumeTiming": {
+          "cycle": 20,
+          "boundaryCdpRoundTripMs": 2.1493,
+          "restoreRequestMs": 0.0223,
+          "restoreAndUiaWaitMs": 214.6939,
+          "firstReceiveAfterBoundaryMs": 63.100000001490116,
+          "firstDrawAfterBoundaryMs": 64.69999999552965,
+          "ipc": {
+            "windowQuery": [
+              {
+                "startMs": 3.5,
+                "responseMs": 14.699999995529652,
+                "ok": true
+              }
+            ],
+            "resume": [
+              {
+                "startMs": 14.899999998509884,
+                "responseMs": 16.600000001490116,
+                "ok": true
+              }
+            ],
+            "channelFetch": [
+              {
+                "startMs": 61.600000001490116,
+                "responseMs": 62.899999998509884,
+                "ok": true
+              },
+              {
+                "startMs": 97.69999999552965,
+                "responseMs": 99.19999999552965,
+                "ok": true
+              },
+              {
+                "startMs": 136.5,
+                "responseMs": 138.39999999850988,
+                "ok": true
+              },
+              {
+                "startMs": 170.10000000149012,
+                "responseMs": 171.39999999850988,
+                "ok": true
+              }
+            ],
+            "resizeMs": null
+          }
+        },
+        "restoreState": "Normal",
+        "firstFreshFrameId": 6277,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 566,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "postBoundaryDistinctIds": 5,
+        "minimizeState": "Minimized",
+        "cycle": 20,
+        "boundary": 6276
+      },
+      {
+        "latencyMs": 52.29999999701977,
+        "resumeTiming": {
+          "cycle": 21,
+          "boundaryCdpRoundTripMs": 2.8731,
+          "restoreRequestMs": 0.0312,
+          "restoreAndUiaWaitMs": 0.1928,
+          "firstReceiveAfterBoundaryMs": 50.69999999552965,
+          "firstDrawAfterBoundaryMs": 52.29999999701977,
+          "ipc": {
+            "windowQuery": [
+              {
+                "startMs": 3.7999999970197678,
+                "responseMs": 15.600000001490116,
+                "ok": true
+              }
+            ],
+            "resume": [
+              {
+                "startMs": 15.699999995529652,
+                "responseMs": 17.19999999552965,
+                "ok": true
+              }
+            ],
+            "channelFetch": [
+              {
+                "startMs": 48.899999998509884,
+                "responseMs": 50.600000001490116,
+                "ok": true
+              },
+              {
+                "startMs": 82.5,
+                "responseMs": 83.79999999701977,
+                "ok": true
+              },
+              {
+                "startMs": 116.29999999701977,
+                "responseMs": 117.69999999552965,
+                "ok": true
+              }
+            ],
+            "resizeMs": null
+          }
+        },
+        "restoreState": "Normal",
+        "firstFreshFrameId": 6608,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 552,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "postBoundaryDistinctIds": 3,
+        "minimizeState": "Minimized",
+        "cycle": 21,
+        "boundary": 6607
+      },
+      {
+        "latencyMs": 41.70000000298023,
+        "resumeTiming": {
+          "cycle": 22,
+          "boundaryCdpRoundTripMs": 2.1679,
+          "restoreRequestMs": 0.0276,
+          "restoreAndUiaWaitMs": 0.1553,
+          "firstReceiveAfterBoundaryMs": 40.20000000298023,
+          "firstDrawAfterBoundaryMs": 41.70000000298023,
+          "ipc": {
+            "windowQuery": [
+              {
+                "startMs": 4.300000004470348,
+                "responseMs": 15.800000004470348,
+                "ok": true
+              }
+            ],
+            "resume": [
+              {
+                "startMs": 15.900000005960464,
+                "responseMs": 17.80000000447035,
+                "ok": true
+              }
+            ],
+            "channelFetch": [
+              {
+                "startMs": 38.600000001490116,
+                "responseMs": 40,
+                "ok": true
+              },
+              {
+                "startMs": 76.80000000447035,
+                "responseMs": 78.10000000149012,
+                "ok": true
+              },
+              {
+                "startMs": 110.30000000447035,
+                "responseMs": null,
+                "ok": null
+              }
+            ],
+            "resizeMs": null
+          }
+        },
+        "restoreState": "Normal",
+        "firstFreshFrameId": 6941,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 543,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "postBoundaryDistinctIds": 2,
+        "minimizeState": "Minimized",
+        "cycle": 22,
+        "boundary": 6940
+      },
+      {
+        "latencyMs": 43.79999999701977,
+        "resumeTiming": {
+          "cycle": 23,
+          "boundaryCdpRoundTripMs": 2.2927,
+          "restoreRequestMs": 0.023,
+          "restoreAndUiaWaitMs": 0.1412,
+          "firstReceiveAfterBoundaryMs": 42.20000000298023,
+          "firstDrawAfterBoundaryMs": 43.79999999701977,
+          "ipc": {
+            "windowQuery": [
+              {
+                "startMs": 3.7999999970197678,
+                "responseMs": 15.100000001490116,
+                "ok": true
+              }
+            ],
+            "resume": [
+              {
+                "startMs": 16.700000002980232,
+                "responseMs": 18.600000001490116,
+                "ok": true
+              }
+            ],
+            "channelFetch": [
+              {
+                "startMs": 40.5,
+                "responseMs": 42,
+                "ok": true
+              },
+              {
+                "startMs": 85.20000000298023,
+                "responseMs": 86.60000000149012,
+                "ok": true
+              },
+              {
+                "startMs": 119,
+                "responseMs": 120.5,
+                "ok": true
+              }
+            ],
+            "resizeMs": null
+          }
+        },
+        "restoreState": "Normal",
+        "firstFreshFrameId": 7273,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 502,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "postBoundaryDistinctIds": 2,
+        "minimizeState": "Minimized",
+        "cycle": 23,
+        "boundary": 7272
+      },
+      {
+        "latencyMs": 47.69999999552965,
+        "resumeTiming": {
+          "cycle": 24,
+          "boundaryCdpRoundTripMs": 2.0702,
+          "restoreRequestMs": 0.0218,
+          "restoreAndUiaWaitMs": 0.1259,
+          "firstReceiveAfterBoundaryMs": 46.099999994039536,
+          "firstDrawAfterBoundaryMs": 47.69999999552965,
+          "ipc": {
+            "windowQuery": [
+              {
+                "startMs": 4,
+                "responseMs": 15,
+                "ok": true
+              }
+            ],
+            "resume": [
+              {
+                "startMs": 15.199999995529652,
+                "responseMs": 17.099999994039536,
+                "ok": true
+              }
+            ],
+            "channelFetch": [
+              {
+                "startMs": 44.19999999552965,
+                "responseMs": 45.79999999701977,
+                "ok": true
+              },
+              {
+                "startMs": 77.59999999403954,
+                "responseMs": 79.09999999403954,
+                "ok": true
+              }
+            ],
+            "resizeMs": null
+          }
+        },
+        "restoreState": "Normal",
+        "firstFreshFrameId": 7580,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 551,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "postBoundaryDistinctIds": 2,
+        "minimizeState": "Minimized",
+        "cycle": 24,
+        "boundary": 7579
+      },
+      {
+        "latencyMs": 49.70000000298023,
+        "resumeTiming": {
+          "cycle": 25,
+          "boundaryCdpRoundTripMs": 2.6321,
+          "restoreRequestMs": 0.0242,
+          "restoreAndUiaWaitMs": 0.1478,
+          "firstReceiveAfterBoundaryMs": 48.100000001490116,
+          "firstDrawAfterBoundaryMs": 49.70000000298023,
+          "ipc": {
+            "windowQuery": [
+              {
+                "startMs": 3.7000000029802322,
+                "responseMs": 14.899999998509884,
+                "ok": true
+              }
+            ],
+            "resume": [
+              {
+                "startMs": 15.100000001490116,
+                "responseMs": 17,
+                "ok": true
+              }
+            ],
+            "channelFetch": [
+              {
+                "startMs": 46.5,
+                "responseMs": 47.899999998509884,
+                "ok": true
+              },
+              {
+                "startMs": 80.70000000298023,
+                "responseMs": 82.10000000149012,
+                "ok": true
+              },
+              {
+                "startMs": 114.80000000447035,
+                "responseMs": 116.20000000298023,
+                "ok": true
+              }
+            ],
+            "resizeMs": null
+          }
+        },
+        "restoreState": "Normal",
+        "firstFreshFrameId": 7911,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 585,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "postBoundaryDistinctIds": 3,
+        "minimizeState": "Minimized",
+        "cycle": 25,
+        "boundary": 7910
+      },
+      {
+        "latencyMs": 64.90000000596046,
+        "resumeTiming": {
+          "cycle": 26,
+          "boundaryCdpRoundTripMs": 2.287,
+          "restoreRequestMs": 0.0505,
+          "restoreAndUiaWaitMs": 213.6378,
+          "firstReceiveAfterBoundaryMs": 63.30000000447035,
+          "firstDrawAfterBoundaryMs": 64.90000000596046,
+          "ipc": {
+            "windowQuery": [
+              {
+                "startMs": 4.4000000059604645,
+                "responseMs": 16.200000002980232,
+                "ok": true
+              }
+            ],
+            "resume": [
+              {
+                "startMs": 16.5,
+                "responseMs": 18.100000001490116,
+                "ok": true
+              }
+            ],
+            "channelFetch": [
+              {
+                "startMs": 61.80000000447035,
+                "responseMs": 63.20000000298023,
+                "ok": true
+              },
+              {
+                "startMs": 95.5,
+                "responseMs": 96.80000000447035,
+                "ok": true
+              },
+              {
+                "startMs": 129,
+                "responseMs": 130.40000000596046,
+                "ok": true
+              },
+              {
+                "startMs": 163.5,
+                "responseMs": 164.80000000447035,
+                "ok": true
+              }
+            ],
+            "resizeMs": null
+          }
+        },
+        "restoreState": "Normal",
+        "firstFreshFrameId": 8240,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 552,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "postBoundaryDistinctIds": 5,
+        "minimizeState": "Minimized",
+        "cycle": 26,
+        "boundary": 8239
+      },
+      {
+        "latencyMs": 40.69999999552965,
+        "resumeTiming": {
+          "cycle": 27,
+          "boundaryCdpRoundTripMs": 2.1852,
+          "restoreRequestMs": 0.0377,
+          "restoreAndUiaWaitMs": 211.1005,
+          "firstReceiveAfterBoundaryMs": 39.0,
+          "firstDrawAfterBoundaryMs": 40.69999999552965,
+          "ipc": {
+            "windowQuery": [
+              {
+                "startMs": 4,
+                "responseMs": 14.799999997019768,
+                "ok": true
+              }
+            ],
+            "resume": [
+              {
+                "startMs": 14.899999998509884,
+                "responseMs": 16.5,
+                "ok": true
+              }
+            ],
+            "channelFetch": [
+              {
+                "startMs": 37.19999999552965,
+                "responseMs": 38.79999999701977,
+                "ok": true
+              },
+              {
+                "startMs": 71.39999999850988,
+                "responseMs": 73.29999999701977,
+                "ok": true
+              },
+              {
+                "startMs": 105.69999999552965,
+                "responseMs": 107.09999999403954,
+                "ok": true
+              },
+              {
+                "startMs": 139.09999999403954,
+                "responseMs": 140.39999999850988,
+                "ok": true
+              }
+            ],
+            "resizeMs": null
+          }
+        },
+        "restoreState": "Normal",
+        "firstFreshFrameId": 8573,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 552,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "postBoundaryDistinctIds": 6,
+        "minimizeState": "Minimized",
+        "cycle": 27,
+        "boundary": 8572
+      },
+      {
+        "latencyMs": 38.69999999552965,
+        "resumeTiming": {
+          "cycle": 28,
+          "boundaryCdpRoundTripMs": 2.0181,
+          "restoreRequestMs": 0.0219,
+          "restoreAndUiaWaitMs": 0.1416,
+          "firstReceiveAfterBoundaryMs": 37.100000001490116,
+          "firstDrawAfterBoundaryMs": 38.69999999552965,
+          "ipc": {
+            "windowQuery": [
+              {
+                "startMs": 4.100000001490116,
+                "responseMs": 15.399999998509884,
+                "ok": true
+              }
+            ],
+            "resume": [
+              {
+                "startMs": 15.699999995529652,
+                "responseMs": 17.69999999552965,
+                "ok": true
+              }
+            ],
+            "channelFetch": [
+              {
+                "startMs": 35.19999999552965,
+                "responseMs": 36.899999998509884,
+                "ok": true
+              },
+              {
+                "startMs": 74.19999999552965,
+                "responseMs": 75.60000000149012,
+                "ok": true
+              },
+              {
+                "startMs": 107.79999999701977,
+                "responseMs": 109.19999999552965,
+                "ok": true
+              }
+            ],
+            "resizeMs": null
+          }
+        },
+        "restoreState": "Normal",
+        "firstFreshFrameId": 8904,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 561,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "postBoundaryDistinctIds": 3,
+        "minimizeState": "Minimized",
+        "cycle": 28,
+        "boundary": 8903
+      },
+      {
+        "latencyMs": 66.39999999850988,
+        "resumeTiming": {
+          "cycle": 29,
+          "boundaryCdpRoundTripMs": 2.0596,
+          "restoreRequestMs": 0.0215,
+          "restoreAndUiaWaitMs": 0.1301,
+          "firstReceiveAfterBoundaryMs": 64.89999999850988,
+          "firstDrawAfterBoundaryMs": 66.39999999850988,
+          "ipc": {
+            "windowQuery": [
+              {
+                "startMs": 3.7000000029802322,
+                "responseMs": 14.100000001490116,
+                "ok": true
+              }
+            ],
+            "resume": [
+              {
+                "startMs": 14.399999998509884,
+                "responseMs": 16.600000001490116,
+                "ok": true
+              }
+            ],
+            "channelFetch": [
+              {
+                "startMs": 63,
+                "responseMs": 64.70000000298023,
+                "ok": true
+              },
+              {
+                "startMs": 98.5,
+                "responseMs": 100,
+                "ok": true
+              }
+            ],
+            "resizeMs": null
+          }
+        },
+        "restoreState": "Normal",
+        "firstFreshFrameId": 9236,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 591,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "postBoundaryDistinctIds": 2,
+        "minimizeState": "Minimized",
+        "cycle": 29,
+        "boundary": 9235
+      },
+      {
+        "latencyMs": 63.30000000447035,
+        "resumeTiming": {
+          "cycle": 30,
+          "boundaryCdpRoundTripMs": 2.0672,
+          "restoreRequestMs": 0.0274,
+          "restoreAndUiaWaitMs": 0.1374,
+          "firstReceiveAfterBoundaryMs": 61.80000000447035,
+          "firstDrawAfterBoundaryMs": 63.30000000447035,
+          "ipc": {
+            "windowQuery": [
+              {
+                "startMs": 4.100000001490116,
+                "responseMs": 16.100000001490116,
+                "ok": true
+              }
+            ],
+            "resume": [
+              {
+                "startMs": 16.30000000447035,
+                "responseMs": 18,
+                "ok": true
+              }
+            ],
+            "channelFetch": [
+              {
+                "startMs": 60.20000000298023,
+                "responseMs": 61.70000000298023,
+                "ok": true
+              },
+              {
+                "startMs": 94.70000000298023,
+                "responseMs": 96,
+                "ok": true
+              }
+            ],
+            "resizeMs": null
+          }
+        },
+        "restoreState": "Normal",
+        "firstFreshFrameId": 9515,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 548,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "postBoundaryDistinctIds": 2,
+        "minimizeState": "Minimized",
+        "cycle": 30,
+        "boundary": 9514
+      },
+      {
+        "latencyMs": 70.90000000596046,
+        "resumeTiming": {
+          "cycle": 31,
+          "boundaryCdpRoundTripMs": 2.1332,
+          "restoreRequestMs": 0.0216,
+          "restoreAndUiaWaitMs": 201.712,
+          "firstReceiveAfterBoundaryMs": 69.40000000596046,
+          "firstDrawAfterBoundaryMs": 70.90000000596046,
+          "ipc": {
+            "windowQuery": [
+              {
+                "startMs": 3.2999999970197678,
+                "responseMs": 14.5,
+                "ok": true
+              }
+            ],
+            "resume": [
+              {
+                "startMs": 14.700000002980232,
+                "responseMs": 17.200000002980232,
+                "ok": true
+              }
+            ],
+            "channelFetch": [
+              {
+                "startMs": 67.90000000596046,
+                "responseMs": 69.20000000298023,
+                "ok": true
+              },
+              {
+                "startMs": 101.5,
+                "responseMs": 103.20000000298023,
+                "ok": true
+              },
+              {
+                "startMs": 137.5,
+                "responseMs": 138.79999999701977,
+                "ok": true
+              },
+              {
+                "startMs": 170.79999999701977,
+                "responseMs": 172.29999999701977,
+                "ok": true
+              }
+            ],
+            "resizeMs": null
+          }
+        },
+        "restoreState": "Normal",
+        "firstFreshFrameId": 9844,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 570,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "postBoundaryDistinctIds": 4,
+        "minimizeState": "Minimized",
+        "cycle": 31,
+        "boundary": 9843
+      },
+      {
+        "latencyMs": 46.79999999701977,
+        "resumeTiming": {
+          "cycle": 32,
+          "boundaryCdpRoundTripMs": 2.0718,
+          "restoreRequestMs": 0.0213,
+          "restoreAndUiaWaitMs": 0.1283,
+          "firstReceiveAfterBoundaryMs": 45.29999999701977,
+          "firstDrawAfterBoundaryMs": 46.79999999701977,
+          "ipc": {
+            "windowQuery": [
+              {
+                "startMs": 4.9000000059604645,
+                "responseMs": 15.400000005960464,
+                "ok": true
+              }
+            ],
+            "resume": [
+              {
+                "startMs": 15.599999994039536,
+                "responseMs": 17.5,
+                "ok": true
+              }
+            ],
+            "channelFetch": [
+              {
+                "startMs": 43.099999994039536,
+                "responseMs": 45.099999994039536,
+                "ok": true
+              },
+              {
+                "startMs": 79.90000000596046,
+                "responseMs": 81.20000000298023,
+                "ok": true
+              },
+              {
+                "startMs": 113.40000000596046,
+                "responseMs": 114.90000000596046,
+                "ok": true
+              }
+            ],
+            "resizeMs": null
+          }
+        },
+        "restoreState": "Normal",
+        "firstFreshFrameId": 10176,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 577,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "postBoundaryDistinctIds": 3,
+        "minimizeState": "Minimized",
+        "cycle": 32,
+        "boundary": 10175
+      },
+      {
+        "latencyMs": 51.29999999701977,
+        "resumeTiming": {
+          "cycle": 33,
+          "boundaryCdpRoundTripMs": 2.7746,
+          "restoreRequestMs": 0.023,
+          "restoreAndUiaWaitMs": 0.1507,
+          "firstReceiveAfterBoundaryMs": 49.70000000298023,
+          "firstDrawAfterBoundaryMs": 51.29999999701977,
+          "ipc": {
+            "windowQuery": [
+              {
+                "startMs": 4,
+                "responseMs": 15.100000008940697,
+                "ok": true
+              }
+            ],
+            "resume": [
+              {
+                "startMs": 15.299999997019768,
+                "responseMs": 16.900000005960464,
+                "ok": true
+              }
+            ],
+            "channelFetch": [
+              {
+                "startMs": 48.29999999701977,
+                "responseMs": 49.5,
+                "ok": true
+              },
+              {
+                "startMs": 93.5,
+                "responseMs": 95.1000000089407,
+                "ok": true
+              }
+            ],
+            "resizeMs": null
+          }
+        },
+        "restoreState": "Normal",
+        "firstFreshFrameId": 10507,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 550,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "postBoundaryDistinctIds": 2,
+        "minimizeState": "Minimized",
+        "cycle": 33,
+        "boundary": 10506
+      },
+      {
+        "latencyMs": 61.5,
+        "resumeTiming": {
+          "cycle": 34,
+          "boundaryCdpRoundTripMs": 2.0783,
+          "restoreRequestMs": 0.0226,
+          "restoreAndUiaWaitMs": 0.1346,
+          "firstReceiveAfterBoundaryMs": 59.80000001192093,
+          "firstDrawAfterBoundaryMs": 61.5,
+          "ipc": {
+            "windowQuery": [
+              {
+                "startMs": 4.100000008940697,
+                "responseMs": 15.200000002980232,
+                "ok": true
+              }
+            ],
+            "resume": [
+              {
+                "startMs": 15.400000005960464,
+                "responseMs": 17.100000008940697,
+                "ok": true
+              }
+            ],
+            "channelFetch": [
+              {
+                "startMs": 58.30000001192093,
+                "responseMs": 59.6000000089407,
+                "ok": true
+              },
+              {
+                "startMs": 92.30000001192093,
+                "responseMs": 93.80000001192093,
+                "ok": true
+              }
+            ],
+            "resizeMs": null
+          }
+        },
+        "restoreState": "Normal",
+        "firstFreshFrameId": 10837,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 569,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "postBoundaryDistinctIds": 2,
+        "minimizeState": "Minimized",
+        "cycle": 34,
+        "boundary": 10836
+      },
+      {
+        "latencyMs": 49.599999994039536,
+        "resumeTiming": {
+          "cycle": 35,
+          "boundaryCdpRoundTripMs": 2.1759,
+          "restoreRequestMs": 0.023,
+          "restoreAndUiaWaitMs": 0.1391,
+          "firstReceiveAfterBoundaryMs": 48.0,
+          "firstDrawAfterBoundaryMs": 49.599999994039536,
+          "ipc": {
+            "windowQuery": [
+              {
+                "startMs": 3.7000000029802322,
+                "responseMs": 14.200000002980232,
+                "ok": true
+              }
+            ],
+            "resume": [
+              {
+                "startMs": 14.399999991059303,
+                "responseMs": 16,
+                "ok": true
+              }
+            ],
+            "channelFetch": [
+              {
+                "startMs": 46.5,
+                "responseMs": 47.79999999701977,
+                "ok": true
+              },
+              {
+                "startMs": 80.09999999403954,
+                "responseMs": 81.3999999910593,
+                "ok": true
+              },
+              {
+                "startMs": 122.20000000298023,
+                "responseMs": 123.70000000298023,
+                "ok": true
+              }
+            ],
+            "resizeMs": null
+          }
+        },
+        "restoreState": "Normal",
+        "firstFreshFrameId": 11170,
+        "quiescence": {
+          "visibility": "visible",
+          "stableDurationMs": 593,
+          "uiaState": "Minimized",
+          "stable": true
+        },
+        "postBoundaryDistinctIds": 2,
+        "minimizeState": "Minimized",
+        "cycle": 35,
+        "boundary": 11169
+      }
+    ],
+    "checkpoints": [
+      {
+        "workingSetBytes": 126636032,
+        "csvWorkingSetMb": 120.76953125,
+        "csvHandles": 556,
+        "handles": 556,
+        "privateBytes": 105947136,
+        "cycle": 10,
+        "elapsedSeconds": 109.1198918
+      },
+      {
+        "workingSetBytes": 126906368,
+        "csvWorkingSetMb": 121.02734375,
+        "csvHandles": 555,
+        "handles": 555,
+        "privateBytes": 106156032,
+        "cycle": 20,
+        "elapsedSeconds": 229.148922
+      },
+      {
+        "workingSetBytes": 123965440,
+        "csvWorkingSetMb": 118.22265625,
+        "csvHandles": 560,
+        "handles": 560,
+        "privateBytes": 103645184,
+        "cycle": 30,
+        "elapsedSeconds": 349.1057275
+      }
+    ],
+    "streamTasks": [
+      {
+        "stdout": "RanToCompletion",
+        "stderr": "RanToCompletion"
+      },
+      {
+        "stdout": "RanToCompletion",
+        "stderr": "RanToCompletion"
+      }
+    ],
+    "temperatureSamples": [
+      {
+        "elapsedSeconds": 0.1471665,
+        "utc": "2026-11-30T10:32:54.2365759Z",
+        "batteryTemperatureC": 35.5,
+        "healthCode": 2,
+        "desktopReceivedFrameId": 48,
+        "desktopUniqueDrawCount": 48,
+        "receivedFrameIdDelta": 48,
+        "uniqueDrawCountDelta": 48,
+        "elapsedGapSeconds": 0.0,
+        "streamTestAlive": true
+      },
+      {
+        "elapsedSeconds": 61.1115583,
+        "utc": "2026-11-30T10:33:55.2008216Z",
+        "batteryTemperatureC": 36.5,
+        "healthCode": 2,
+        "desktopReceivedFrameId": 1674,
+        "desktopUniqueDrawCount": 1671,
+        "receivedFrameIdDelta": 1626,
+        "uniqueDrawCountDelta": 1623,
+        "elapsedGapSeconds": 60.9643918,
+        "streamTestAlive": true
+      },
+      {
+        "elapsedSeconds": 121.295394,
+        "utc": "2026-11-30T10:34:55.3839719Z",
+        "batteryTemperatureC": 37.0,
+        "healthCode": 2,
+        "desktopReceivedFrameId": 3338,
+        "desktopUniqueDrawCount": 3332,
+        "receivedFrameIdDelta": 1664,
+        "uniqueDrawCountDelta": 1661,
+        "elapsedGapSeconds": 60.1838357,
+        "streamTestAlive": true
+      },
+      {
+        "elapsedSeconds": 181.4891868,
+        "utc": "2026-11-30T10:35:55.5773462Z",
+        "batteryTemperatureC": 37.4,
+        "healthCode": 2,
+        "desktopReceivedFrameId": 4969,
+        "desktopUniqueDrawCount": 4961,
+        "receivedFrameIdDelta": 1631,
+        "uniqueDrawCountDelta": 1629,
+        "elapsedGapSeconds": 60.1937928,
+        "streamTestAlive": true
+      },
+      {
+        "elapsedSeconds": 241.5968508,
+        "utc": "2026-11-30T10:36:55.6845943Z",
+        "batteryTemperatureC": 37.7,
+        "healthCode": 2,
+        "desktopReceivedFrameId": 6629,
+        "desktopUniqueDrawCount": 6619,
+        "receivedFrameIdDelta": 1660,
+        "uniqueDrawCountDelta": 1658,
+        "elapsedGapSeconds": 60.107664,
+        "streamTestAlive": true
+      },
+      {
+        "elapsedSeconds": 301.7769874,
+        "utc": "2026-11-30T10:37:55.8643164Z",
+        "batteryTemperatureC": 38.1,
+        "healthCode": 2,
+        "desktopReceivedFrameId": 8267,
+        "desktopUniqueDrawCount": 8256,
+        "receivedFrameIdDelta": 1638,
+        "uniqueDrawCountDelta": 1637,
+        "elapsedGapSeconds": 60.1801366,
+        "streamTestAlive": true
+      },
+      {
+        "elapsedSeconds": 361.9478112,
+        "utc": "2026-11-30T10:38:56.0347234Z",
+        "batteryTemperatureC": 38.3,
+        "healthCode": 2,
+        "desktopReceivedFrameId": 9874,
+        "desktopUniqueDrawCount": 9862,
+        "receivedFrameIdDelta": 1607,
+        "uniqueDrawCountDelta": 1606,
+        "elapsedGapSeconds": 60.170823799999994,
+        "streamTestAlive": true
+      },
+      {
+        "elapsedSeconds": 422.2265277,
+        "utc": "2026-11-30T10:39:56.3130476Z",
+        "batteryTemperatureC": 38.6,
+        "healthCode": 2,
+        "desktopReceivedFrameId": 11518,
+        "desktopUniqueDrawCount": 11503,
+        "receivedFrameIdDelta": 1644,
+        "uniqueDrawCountDelta": 1641,
+        "elapsedGapSeconds": 60.27871650000003,
+        "streamTestAlive": true
+      }
+    ],
+    "hardTimeoutSeconds": 540,
+    "rootIdentityValidation": "PID/path/StartTime at every cycle, checkpoints, and final; sampler pinned to root PID/path/StartTime",
+    "androidPreflight": {
+      "networkAddressCount": 1,
+      "deviceConnected": true,
+      "preexistingProcesses": false,
+      "packagesInstalled": true,
+      "localArtifactsInstalled": true
+    },
+    "phonePairing": {
+      "mediaTransport": "Wifi",
+      "adbTransport": "Usb",
+      "holdStreamingMilliseconds": 435000,
+      "brokerRequestServed": true,
+      "routeVerified": true,
+      "approvalInvoked": true,
+      "desktopTcpObserved": true,
+      "approvalDialogObserved": true,
+      "testMethod": "DeepLinkDispatchTest.actionView_deliversAndRedactsPairingData"
+    },
+    "rootBaseline": {
+      "workingSetBytes": 125558784.0,
+      "privateBytes": 104517632,
+      "handles": 558
+    },
+    "baselineElapsedSeconds": 0,
+    "samplerStartUtc": "2026-11-30T10:32:54.0897145Z",
+    "errorCounter": {
+      "observations": [
+        {
+          "errorEvents": 0,
+          "elapsedSeconds": 0.0325965,
+          "frontend": {
+            "status": "active",
+            "consoleErrorCount": 0,
+            "windowErrorCount": 0,
+            "unhandledRejectionCount": 0
+          },
+          "checkpoint": "baseline"
+        },
+        {
+          "errorEvents": 0,
+          "elapsedSeconds": 109.1287904,
+          "frontend": {
+            "status": "active",
+            "consoleErrorCount": 0,
+            "windowErrorCount": 0,
+            "unhandledRejectionCount": 0
+          },
+          "checkpoint": "cycle-10"
+        },
+        {
+          "errorEvents": 0,
+          "elapsedSeconds": 229.1562898,
+          "frontend": {
+            "status": "active",
+            "consoleErrorCount": 0,
+            "windowErrorCount": 0,
+            "unhandledRejectionCount": 0
+          },
+          "checkpoint": "cycle-20"
+        },
+        {
+          "errorEvents": 0,
+          "elapsedSeconds": 349.113996,
+          "frontend": {
+            "status": "active",
+            "consoleErrorCount": 0,
+            "windowErrorCount": 0,
+            "unhandledRejectionCount": 0
+          },
+          "checkpoint": "cycle-30"
+        },
+        {
+          "errorEvents": 0,
+          "elapsedSeconds": 437.6826887,
+          "frontend": {
+            "status": "active",
+            "consoleErrorCount": 0,
+            "windowErrorCount": 0,
+            "unhandledRejectionCount": 0
+          },
+          "checkpoint": "final"
+        }
+      ],
+      "frontendBaseline": {
+        "status": "active",
+        "consoleErrorCount": 0,
+        "windowErrorCount": 0,
+        "unhandledRejectionCount": 0
+      },
+      "baselineErrorEvents": 0,
+      "status": "active"
+    },
+    "fpsSegments": [
+      {
+        "toCycle": 2,
+        "activeSeconds": 11.21760000000149,
+        "fromCycle": 1,
+        "fps": 29.596348595060967,
+        "uniqueFrames": 332.0
+      },
+      {
+        "toCycle": 3,
+        "activeSeconds": 11.095300000004471,
+        "fromCycle": 2,
+        "fps": 25.596423710930353,
+        "uniqueFrames": 284.0
+      },
+      {
+        "toCycle": 4,
+        "activeSeconds": 11.12829999999702,
+        "fromCycle": 3,
+        "fps": 29.5642640834708,
+        "uniqueFrames": 329.0
+      },
+      {
+        "toCycle": 5,
+        "activeSeconds": 11.1675,
+        "fromCycle": 4,
+        "fps": 29.63957913588538,
+        "uniqueFrames": 331.0
+      },
+      {
+        "toCycle": 6,
+        "activeSeconds": 11.08229999999702,
+        "fromCycle": 5,
+        "fps": 29.596744358128568,
+        "uniqueFrames": 328.0
+      },
+      {
+        "toCycle": 7,
+        "activeSeconds": 11.06269999999553,
+        "fromCycle": 6,
+        "fps": 29.558787637749568,
+        "uniqueFrames": 327.0
+      },
+      {
+        "toCycle": 8,
+        "activeSeconds": 11.05839999999851,
+        "fromCycle": 7,
+        "fps": 29.5702814150369,
+        "uniqueFrames": 327.0
+      },
+      {
+        "toCycle": 9,
+        "activeSeconds": 11.15859999999404,
+        "fromCycle": 8,
+        "fps": 29.573602423258855,
+        "uniqueFrames": 330.0
+      },
+      {
+        "toCycle": 10,
+        "activeSeconds": 11.16139999999851,
+        "fromCycle": 9,
+        "fps": 29.566183453692553,
+        "uniqueFrames": 330.0
+      },
+      {
+        "toCycle": 11,
+        "activeSeconds": 11.06559999999404,
+        "fromCycle": 10,
+        "fps": 29.641411220374554,
+        "uniqueFrames": 328.0
+      },
+      {
+        "toCycle": 12,
+        "activeSeconds": 11.06369999999553,
+        "fromCycle": 11,
+        "fps": 29.5561159467567,
+        "uniqueFrames": 327.0
+      },
+      {
+        "toCycle": 13,
+        "activeSeconds": 11.07729999999702,
+        "fromCycle": 12,
+        "fps": 27.082411779050915,
+        "uniqueFrames": 300.0
+      },
+      {
+        "toCycle": 14,
+        "activeSeconds": 11.1315,
+        "fromCycle": 13,
+        "fps": 29.645600323406548,
+        "uniqueFrames": 330.0
+      },
+      {
+        "toCycle": 15,
+        "activeSeconds": 11.06660000000149,
+        "fromCycle": 14,
+        "fps": 29.548370773313934,
+        "uniqueFrames": 327.0
+      },
+      {
+        "toCycle": 16,
+        "activeSeconds": 11.04089999999851,
+        "fromCycle": 15,
+        "fps": 29.617150775755974,
+        "uniqueFrames": 327.0
+      },
+      {
+        "toCycle": 17,
+        "activeSeconds": 11.07820000000298,
+        "fromCycle": 16,
+        "fps": 29.60769800147242,
+        "uniqueFrames": 328.0
+      },
+      {
+        "toCycle": 18,
+        "activeSeconds": 11.11589999999851,
+        "fromCycle": 17,
+        "fps": 29.597243588017534,
+        "uniqueFrames": 329.0
+      },
+      {
+        "toCycle": 19,
+        "activeSeconds": 11.08430000000447,
+        "fromCycle": 18,
+        "fps": 29.59140405798,
+        "uniqueFrames": 328.0
+      },
+      {
+        "toCycle": 20,
+        "activeSeconds": 11.03920000000298,
+        "fromCycle": 19,
+        "fps": 29.531125443864774,
+        "uniqueFrames": 326.0
+      },
+      {
+        "toCycle": 21,
+        "activeSeconds": 10.99370000000298,
+        "fromCycle": 20,
+        "fps": 29.562385730000994,
+        "uniqueFrames": 325.0
+      },
+      {
+        "toCycle": 22,
+        "activeSeconds": 11.16030000000447,
+        "fromCycle": 21,
+        "fps": 29.56909760489125,
+        "uniqueFrames": 330.0
+      },
+      {
+        "toCycle": 23,
+        "activeSeconds": 11.13339999999851,
+        "fromCycle": 22,
+        "fps": 29.64054107460831,
+        "uniqueFrames": 330.0
+      },
+      {
+        "toCycle": 24,
+        "activeSeconds": 11.14279999999702,
+        "fromCycle": 23,
+        "fps": 27.19244714076184,
+        "uniqueFrames": 303.0
+      },
+      {
+        "toCycle": 25,
+        "activeSeconds": 11.09329999999702,
+        "fromCycle": 24,
+        "fps": 29.657541038292337,
+        "uniqueFrames": 329.0
+      },
+      {
+        "toCycle": 26,
+        "activeSeconds": 11.02090000000596,
+        "fromCycle": 25,
+        "fps": 29.580161329820946,
+        "uniqueFrames": 326.0
+      },
+      {
+        "toCycle": 27,
+        "activeSeconds": 11.07559999999404,
+        "fromCycle": 26,
+        "fps": 29.614648416354555,
+        "uniqueFrames": 328.0
+      },
+      {
+        "toCycle": 28,
+        "activeSeconds": 10.96339999999851,
+        "fromCycle": 27,
+        "fps": 29.552875932652647,
+        "uniqueFrames": 324.0
+      },
+      {
+        "toCycle": 29,
+        "activeSeconds": 11.11,
+        "fromCycle": 28,
+        "fps": 29.612961296129615,
+        "uniqueFrames": 329.0
+      },
+      {
+        "toCycle": 30,
+        "activeSeconds": 11.11179999999702,
+        "fromCycle": 29,
+        "fps": 24.928454435831664,
+        "uniqueFrames": 277.0
+      },
+      {
+        "toCycle": 31,
+        "activeSeconds": 11.05179999999702,
+        "fromCycle": 30,
+        "fps": 29.587940426001936,
+        "uniqueFrames": 327.0
+      },
+      {
+        "toCycle": 32,
+        "activeSeconds": 11.06279999999702,
+        "fromCycle": 31,
+        "fps": 29.558520446911096,
+        "uniqueFrames": 327.0
+      },
+      {
+        "toCycle": 33,
+        "activeSeconds": 11.06659999999404,
+        "fromCycle": 32,
+        "fps": 29.548370773333826,
+        "uniqueFrames": 327.0
+      },
+      {
+        "toCycle": 34,
+        "activeSeconds": 11.04270000000298,
+        "fromCycle": 33,
+        "fps": 29.612323073153462,
+        "uniqueFrames": 327.0
+      },
+      {
+        "toCycle": 35,
+        "activeSeconds": 11.16309999999404,
+        "fromCycle": 34,
+        "fps": 29.561680895107646,
+        "uniqueFrames": 330.0
+      },
+      {
+        "toCycle": "final",
+        "activeSeconds": 11.02670000000298,
+        "fromCycle": 35,
+        "fps": 25.574287864902807,
+        "uniqueFrames": 282.0
+      }
+    ],
+    "uiTransition_minimize": {
+      "substage": "minimize-state-wait",
+      "patternObtained": false,
+      "stateBefore": "Other",
+      "setReturned": true,
+      "stateAfter": "Other",
+      "stateAtWaitEnd": "Minimized",
+      "waitDurationMs": 211,
+      "waitChecks": 2,
+      "exceptionType": null,
+      "exceptionHResult": null,
+      "exceptionHResultHex": null,
+      "requestDurationMs": 0.0224
+    },
+    "quiescent": {
+      "visibility": "visible",
+      "uniqueDrawCount": 11154,
+      "lastReceivedId": 11169,
+      "hiddenEvents": 0,
+      "visibleInterleaved": 0,
+      "stableDurationMs": 593,
+      "stable": true,
+      "timedOut": false,
+      "uiaState": "Minimized",
+      "durationMs": 596
+    },
+    "lastResume": {
+      "cycle": 35,
+      "boundaryCdpRoundTripMs": 2.1759,
+      "restoreRequestMs": 0.023,
+      "restoreAndUiaWaitMs": 0.1391,
+      "firstReceiveAfterBoundaryMs": 48.0,
+      "firstDrawAfterBoundaryMs": 49.599999994039536,
+      "ipc": {
+        "windowQuery": [
+          {
+            "startMs": 3.7000000029802322,
+            "responseMs": 14.200000002980232,
+            "ok": true
+          }
+        ],
+        "resume": [
+          {
+            "startMs": 14.399999991059303,
+            "responseMs": 16,
+            "ok": true
+          }
+        ],
+        "channelFetch": [
+          {
+            "startMs": 46.5,
+            "responseMs": 47.79999999701977,
+            "ok": true
+          },
+          {
+            "startMs": 80.09999999403954,
+            "responseMs": 81.3999999910593,
+            "ok": true
+          },
+          {
+            "startMs": 122.20000000298023,
+            "responseMs": 123.70000000298023,
+            "ok": true
+          }
+        ],
+        "resizeMs": null
+      }
+    },
+    "uiTransition_restore": {
+      "substage": "restore-state-wait",
+      "patternObtained": false,
+      "stateBefore": "Other",
+      "setReturned": true,
+      "stateAfter": "Other",
+      "stateAtWaitEnd": "Normal",
+      "waitDurationMs": 0,
+      "waitChecks": 1,
+      "exceptionType": null,
+      "exceptionHResult": null,
+      "exceptionHResultHex": null,
+      "requestDurationMs": 0.023
+    },
+    "completedCycleCount": 35,
+    "fpsActiveAverage": 29.08679970998484,
+    "fpsTotalUniqueFrames": 11289.0,
+    "fpsTotalActiveSeconds": 388.11419999996565,
+    "final": {
+      "workingSetBytes": 127184896,
+      "elapsedSeconds": 420.0878407,
+      "handles": 560,
+      "privateBytes": 106881024
+    },
+    "rootWorkingSetGrowthMbPerHour": 13.289605575982655,
+    "rootMaxHandleVariancePercent": 0.5376344086021506,
+    "runtimeStartup": {
+      "stdoutDrainState": "pending",
+      "diagnosticReportStatus": "valid",
+      "diagnosticCode": null,
+      "rawStreamsCaptured": false,
+      "stderrDrainState": "pending",
+      "diagnosticReportValid": true,
+      "diagnosticReport": {
+        "commandExitCode": null,
+        "phase": "pnpm-resolved",
+        "pnpmResolved": true,
+        "exceptionType": null
+      },
+      "exitCode": null,
+      "endUtc": "2026-11-30T10:39:56.2039614Z"
+    },
+    "androidLogMonitor": {
+      "cleanupAck": true,
+      "errorCount": 0,
+      "sequence": 232,
+      "lossModel": "bounded observed Logcat stream; no lossless guarantee",
+      "wrapperAck": true,
+      "markerSeen": true,
+      "monitorHealthy": true,
+      "finished": true
+    },
+    "coverage": {
+      "uncoveredCriteria": [
+        "100_cycles",
+        "20_minute_measurement"
+      ],
+      "status": "RESUME_DIAGNOSTIC"
+    },
+    "androidCleanup": {
+      "forcedStop": false,
+      "instrumentationExited": true,
+      "testPairingCleanupSucceeded": true,
+      "testAndAppProcessesStopped": true
+    },
+    "androidInstrumentation": {
+      "failure": "UNKNOWN",
+      "handshakeError": "UNKNOWN",
+      "failed": false,
+      "handshakeStep": "UNKNOWN",
+      "controls": [],
+      "success": true
+    }
+  },
+  "csv": "root-soak.csv",
+  "temperatureCsv": "phone-temperature.csv"
+}

@@ -1,0 +1,17 @@
+{
+  "schema": "F3-T14a2-AT311-v1",
+  "criterion": "AT-3.11",
+  "startedUtc": "2026-12-01T16:42:09.5620049Z",
+  "finishedUtc": "2026-12-01T16:44:27.0621011Z",
+  "status": "INCOMPLETE",
+  "failureCode": "AT311_PREVIEW_WAIT_TIMEOUT",
+  "cleanupConfirmed": true,
+  "screenshotCleanupConfirmed": true,
+  "windowOwnershipConfirmed": true,
+  "panelWidthsPass": false,
+  "iconBreakpointPass": false,
+  "noClippingPass": false,
+  "failureStage": "wait-camera-selected",
+  "viewports": [],
+  "screenshots": []
+}

@@ -1,0 +1,142 @@
+{
+  "test": "F3-T10-LT-3.02",
+  "result": "INCOMPLETE",
+  "failureCode": "ANDROID_APP_EF_LOGS_OBSERVED",
+  "cleanupFailureCode": "ANDROID_LOG_MONITOR_CLEANUP_FAILED",
+  "startedUtc": "2026-11-30T04:47:35.9850610Z",
+  "finishedUtc": "2026-11-30T04:48:52.0968087Z",
+  "metrics": {
+    "scenario": "Preview",
+    "expectedCycles": 0,
+    "slotSeconds": 0,
+    "measurementSeconds": 180,
+    "cycles": [],
+    "checkpoints": [],
+    "streamTasks": [
+      {
+        "stdout": "RanToCompletion",
+        "stderr": "RanToCompletion"
+      },
+      {
+        "stdout": "RanToCompletion",
+        "stderr": "RanToCompletion"
+      }
+    ],
+    "temperatureSamples": [
+      {
+        "elapsedSeconds": 0.1592183,
+        "utc": "2026-11-30T04:48:00.4521284Z",
+        "batteryTemperatureC": 31.5,
+        "healthCode": 2,
+        "desktopReceivedFrameId": 59,
+        "desktopUniqueDrawCount": 59,
+        "receivedFrameIdDelta": 59,
+        "uniqueDrawCountDelta": 59,
+        "elapsedGapSeconds": 0.0,
+        "streamTestAlive": true
+      }
+    ],
+    "hardTimeoutSeconds": 315,
+    "rootIdentityValidation": "PID/path/StartTime at every cycle, checkpoints, and final; sampler pinned to root PID/path/StartTime",
+    "androidPreflight": {
+      "localArtifactsInstalled": true,
+      "preexistingProcesses": false,
+      "networkAddressCount": 1,
+      "packagesInstalled": true,
+      "deviceConnected": true
+    },
+    "phonePairing": {
+      "brokerRequestServed": true,
+      "testMethod": "DeepLinkDispatchTest.actionView_deliversAndRedactsPairingData",
+      "holdStreamingMilliseconds": 195000,
+      "adbTransport": "Usb",
+      "routeVerified": true,
+      "mediaTransport": "Wifi"
+    },
+    "rootBaseline": {
+      "handles": 558,
+      "workingSetBytes": 129150976.0
+    },
+    "baselineElapsedSeconds": 0,
+    "samplerStartUtc": "2026-11-30T04:48:00.2932153Z",
+    "errorCounter": {
+      "baselineErrorEvents": 0,
+      "frontendBaseline": {
+        "status": "active",
+        "consoleErrorCount": 0,
+        "windowErrorCount": 0,
+        "unhandledRejectionCount": 0
+      },
+      "observations": [
+        {
+          "frontend": {
+            "status": "active",
+            "consoleErrorCount": 0,
+            "windowErrorCount": 0,
+            "unhandledRejectionCount": 0
+          },
+          "errorEvents": 0,
+          "checkpoint": "baseline",
+          "elapsedSeconds": 0.0393979
+        },
+        {
+          "frontend": {
+            "status": "active",
+            "consoleErrorCount": 0,
+            "windowErrorCount": 0,
+            "unhandledRejectionCount": 0
+          },
+          "errorEvents": 0,
+          "checkpoint": "preview-15",
+          "elapsedSeconds": 15.2429641
+        },
+        {
+          "frontend": {
+            "status": "active",
+            "consoleErrorCount": 0,
+            "windowErrorCount": 0,
+            "unhandledRejectionCount": 0
+          },
+          "errorEvents": 0,
+          "checkpoint": "preview-30",
+          "elapsedSeconds": 30.0715501
+        },
+        {
+          "frontend": {
+            "status": "active",
+            "consoleErrorCount": 0,
+            "windowErrorCount": 0,
+            "unhandledRejectionCount": 0
+          },
+          "errorEvents": 0,
+          "checkpoint": "preview-45",
+          "elapsedSeconds": 45.1386577
+        }
+      ],
+      "status": "active"
+    },
+    "failureLocation": {
+      "script": "F3T10LT302.Monitor.ps1",
+      "line": 61,
+      "exceptionType": "RuntimeException"
+    },
+    "androidLogMonitor": {
+      "finished": true,
+      "monitorHealthy": true,
+      "lossModel": "bounded observed Logcat stream; no lossless guarantee",
+      "wrapperAck": true,
+      "errorCount": 1,
+      "cleanupAck": true,
+      "sequence": 42,
+      "markerSeen": true
+    },
+    "androidCleanup": {
+      "instrumentationExited": true,
+      "testPairingCleanupSucceeded": false,
+      "forcedStop": false,
+      "testAndAppProcessesStopped": true
+    }
+  },
+  "csv": "root-soak.csv",
+  "temperatureCsv": "phone-temperature.csv"
+}

@@ -1,0 +1,20 @@
+{
+  "elapsedSeconds": 720.6964282,
+  "sampleCount": 72,
+  "maxMonotonicGapSeconds": 10.0389415,
+  "firstSampleElapsedSeconds": 0.0792803,
+  "lastSampleElapsedSeconds": 710.6876096,
+  "sampleSpanSeconds": 710.6083292999999,
+  "firstSampleUtc": "2026-12-01T03:32:24.4110537Z",
+  "lastSampleUtc": "2026-12-01T03:44:15.0179439Z",
+  "firstUtc": "2026-12-01T03:32:24.3326245Z",
+  "lastUtc": "2026-12-01T03:44:25.0267996Z",
+  "exitCode": 1,
+  "metrics": {
+    "wsGrowthMb": 18.0546875,
+    "maxHandles": 562,
+    "maxCpuPercent": 6.42110360444621,
+    "maxWorkingSetMb": 141.64453125,
+    "handleGrowthPercent": -0.3590664272890485
+  }
+}

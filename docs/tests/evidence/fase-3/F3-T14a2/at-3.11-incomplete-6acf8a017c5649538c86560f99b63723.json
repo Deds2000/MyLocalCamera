@@ -1,0 +1,31 @@
+{
+  "schema": "F3-T14a2-AT311-v1",
+  "criterion": "AT-3.11",
+  "startedUtc": "2026-12-01T18:38:42.8273990Z",
+  "finishedUtc": "2026-12-01T18:39:54.7314278Z",
+  "status": "INCOMPLETE",
+  "failureCode": "AT311_PREVIEW_WAIT_TIMEOUT",
+  "cleanupConfirmed": true,
+  "screenshotCleanupConfirmed": true,
+  "windowOwnershipConfirmed": true,
+  "panelWidthsPass": false,
+  "iconBreakpointPass": false,
+  "noClippingPass": false,
+  "failureStage": "resize-1100",
+  "viewports": [
+    {
+      "requestedWidth": 1280,
+      "viewportWidth": 1280,
+      "viewportHeight": 800,
+      "panelWidth": 380,
+      "panelWidthHook": 380,
+      "compactTabs": false,
+      "fourAccessibleTabs": true,
+      "labelVisibilityMatchesBreakpoint": true,
+      "noHorizontalOverflow": true,
+      "noVerticalClipping": true,
+      "screenshot": "at-3.11-1280.png"
+    }
+  ],
+  "screenshots": []
+}

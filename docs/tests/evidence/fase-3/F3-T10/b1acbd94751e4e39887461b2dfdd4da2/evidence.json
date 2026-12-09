@@ -1,0 +1,60 @@
+{
+  "test": "F3-T10-LT-3.02",
+  "result": "INCOMPLETE",
+  "failureCode": "ANDROID_INSTRUMENTATION_EXITED_BEFORE_APPROVAL",
+  "cleanupFailureCode": null,
+  "startedUtc": "2026-11-30T05:09:18.5581957Z",
+  "finishedUtc": "2026-11-30T05:09:50.4859899Z",
+  "metrics": {
+    "scenario": "Controls",
+    "expectedCycles": 0,
+    "slotSeconds": 0,
+    "measurementSeconds": 45,
+    "cycles": [],
+    "checkpoints": [],
+    "streamTasks": [
+      {
+        "stdout": "RanToCompletion",
+        "stderr": "RanToCompletion"
+      },
+      {
+        "stdout": "RanToCompletion",
+        "stderr": "RanToCompletion"
+      }
+    ],
+    "temperatureSamples": [],
+    "hardTimeoutSeconds": 180,
+    "rootIdentityValidation": "PID/path/StartTime at every cycle, checkpoints, and final; sampler pinned to root PID/path/StartTime",
+    "androidPreflight": {
+      "localArtifactsInstalled": true,
+      "packagesInstalled": true,
+      "deviceConnected": true,
+      "networkAddressCount": 1,
+      "preexistingProcesses": false
+    },
+    "phonePairing": {
+      "testMethod": "DeepLinkDispatchTest.actionView_deliversAndRedactsPairingData",
+      "brokerRequestServed": true,
+      "routeVerified": true,
+      "holdStreamingMilliseconds": 60000
+    },
+    "failureLocation": {
+      "line": 94,
+      "script": "LT-3.02.ps1",
+      "exceptionType": "RuntimeException"
+    },
+    "androidCleanup": {
+      "testPairingCleanupSucceeded": true,
+      "instrumentationExited": true,
+      "forcedStop": false,
+      "testAndAppProcessesStopped": true
+    },
+    "androidInstrumentation": {
+      "success": false,
+      "failure": "STREAM_NOT_STARTED",
+      "failed": true
+    }
+  },
+  "csv": "root-soak.csv",
+  "temperatureCsv": "phone-temperature.csv"
+}

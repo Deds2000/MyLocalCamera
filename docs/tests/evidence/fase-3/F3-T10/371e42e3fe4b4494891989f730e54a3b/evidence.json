@@ -1,0 +1,78 @@
+{
+  "test": "F3-T10-LT-3.02",
+  "result": "INCOMPLETE",
+  "failureCode": "ANDROID_APP_EF_LOGS_OBSERVED",
+  "cleanupFailureCode": "ANDROID_LOG_MONITOR_CLEANUP_FAILED",
+  "startedUtc": "2026-11-30T16:23:10.2226891Z",
+  "finishedUtc": "2026-11-30T16:23:54.3087201Z",
+  "metrics": {
+    "scenario": "Cycles",
+    "expectedCycles": 100,
+    "slotSeconds": 12.0,
+    "measurementSeconds": 1200,
+    "cycles": [],
+    "checkpoints": [],
+    "streamTasks": [
+      {
+        "stdout": "RanToCompletion",
+        "stderr": "RanToCompletion"
+      },
+      {
+        "stdout": "RanToCompletion",
+        "stderr": "RanToCompletion"
+      }
+    ],
+    "temperatureSamples": [],
+    "hardTimeoutSeconds": 1440,
+    "rootIdentityValidation": "PID/path/StartTime at every cycle, checkpoints, and final; sampler pinned to root PID/path/StartTime",
+    "androidPreflight": {
+      "packagesInstalled": true,
+      "localArtifactsInstalled": true,
+      "deviceConnected": true,
+      "networkAddressCount": 1,
+      "preexistingProcesses": false
+    },
+    "phonePairing": {
+      "routeVerified": true,
+      "adbTransport": "Usb",
+      "testMethod": "DeepLinkDispatchTest.actionView_deliversAndRedactsPairingData",
+      "brokerRequestServed": true,
+      "approvalInvoked": true,
+      "desktopTcpObserved": true,
+      "holdStreamingMilliseconds": 1260000,
+      "mediaTransport": "Wifi",
+      "approvalDialogObserved": true
+    },
+    "failureLocation": {
+      "script": "F3T10LT302.Monitor.ps1",
+      "exceptionType": "RuntimeException",
+      "line": 62
+    },
+    "androidLogMonitor": {
+      "wrapperAck": true,
+      "finished": true,
+      "cleanupAck": true,
+      "lossModel": "bounded observed Logcat stream; no lossless guarantee",
+      "sequence": 27,
+      "markerSeen": true,
+      "errorCount": 1,
+      "monitorHealthy": true
+    },
+    "androidCleanup": {
+      "testPairingCleanupSucceeded": false,
+      "testAndAppProcessesStopped": true,
+      "forcedStop": false,
+      "instrumentationExited": true
+    },
+    "androidInstrumentation": {
+      "success": false,
+      "failed": false,
+      "handshakeError": "UNKNOWN",
+      "failure": "UNKNOWN",
+      "controls": [],
+      "handshakeStep": "UNKNOWN"
+    }
+  },
+  "csv": "root-soak.csv",
+  "temperatureCsv": "phone-temperature.csv"
+}
