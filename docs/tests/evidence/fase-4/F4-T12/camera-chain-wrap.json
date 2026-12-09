@@ -1,6 +1,6 @@
 {
   "script": "fase-4-vcam-integration.ps1",
-  "startUtc": "2026-12-09T16:25:08.8134147Z",
+  "startUtc": "2026-12-09T16:57:03.9699006Z",
   "steps": [
     {
       "step": "idle-before",
@@ -50,27 +50,27 @@
     {
       "step": "remove-files",
       "code": "DEST_IN_USE",
-      "t": 39
+      "t": 40
     },
     {
       "step": "frameserver-idle-wait",
       "code": "FrameServer=Stopped;FrameServerMonitor=Stopped;t=27",
-      "t": 66
+      "t": 67
     },
     {
       "step": "remove-files",
       "code": "OK",
-      "t": 69
+      "t": 70
     },
     {
       "step": "idle-after",
       "code": "FrameServer=Stopped;FrameServerMonitor=Stopped;t=0",
-      "t": 69
+      "t": 70
     }
   ],
   "childExit": 0,
   "baselineEqual": true,
   "baselineDifferences": null,
   "exitCode": 0,
-  "endUtc": "2026-12-09T16:26:22.5252727Z"
+  "endUtc": "2026-12-09T16:58:18.0656001Z"
 }

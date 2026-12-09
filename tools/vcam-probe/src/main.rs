@@ -140,15 +140,19 @@ fn main() {
     finish(&args, report, code)
 }
 
-/// Com --expect-pattern: todo quadro vivo decodificado, quadrantes certos, contador sem retrocesso.
+/// Placeholder aceito na abertura, antes do 1º quadro do padrão (0,5 s a 30 fps).
+const MAX_LEADING_UNDECODED: usize = 15;
+
+/// Com --expect-pattern: após o 1º quadro do padrão, todo quadro decodificado, quadrantes certos e
+/// contador sem retrocesso; antes dele, no máximo `MAX_LEADING_UNDECODED` quadros (placeholder).
 fn pattern_errors(p: &pattern::Summary, frames: usize) -> Vec<String> {
     let mut out = Vec::new();
-    if p.frames_decoded < frames {
-        out.push(format!(
-            "pattern_undecoded:{}/{}",
-            frames - p.frames_decoded,
-            frames
-        ));
+    let after_start = frames.saturating_sub(p.frames_decoded + p.leading_undecoded);
+    if after_start > 0 {
+        out.push(format!("pattern_undecoded:{after_start}/{frames}"));
+    }
+    if p.leading_undecoded > MAX_LEADING_UNDECODED || p.frames_decoded == 0 {
+        out.push(format!("pattern_start:{}", p.leading_undecoded));
     }
     if p.quadrant_mismatches > 0 {
         out.push(format!("quadrants:{}", p.quadrant_mismatches));

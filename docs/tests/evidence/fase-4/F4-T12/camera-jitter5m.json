@@ -1,0 +1,92 @@
+{
+  "schema": "F4T12-chain-v2",
+  "target": "Camera",
+  "scenario": "Jitter5m",
+  "status": "PASS",
+  "failure": "NONE",
+  "probeReport2": null,
+  "scenarioChecks": {
+    "deltaStdMs": 0.22787668279203013,
+    "deltaMaxMs": 34.436,
+    "stdWithin3ms": true,
+    "noIntervalOver66ms": true
+  },
+  "scenarioPass": true,
+  "startedUtc": "2026-12-09T16:46:33.5883585Z",
+  "endedUtc": "2026-12-09T16:51:40.1070819Z",
+  "elapsedMs": 306533,
+  "buildPerformed": false,
+  "buildExit": null,
+  "desktopExeUtc": "2026-12-09T16:21:34.5677424Z",
+  "fixture": "pattern1080.h264",
+  "frames": 9000,
+  "desktopStarted": true,
+  "mockStarted": true,
+  "approved": true,
+  "desktopAliveAtProbeEnd": true,
+  "mockExit": null,
+  "probeExit": 0,
+  "probeReport": {
+    "device": "LocalCamera (Câmera Virtual do Windows)",
+    "width": 1920,
+    "height": 1080,
+    "subtype": "NV12",
+    "frames": 9000,
+    "fps": 29.999922558261915,
+    "jitter_ms": {
+      "p50": 0.15800000000000125,
+      "p95": 0.4230000000000018,
+      "max": 1.1000000000000014
+    },
+    "delta_ms": {
+      "p50": 33.336,
+      "p95": 33.7,
+      "max": 34.436
+    },
+    "repeats": 0,
+    "out_of_order": 0,
+    "gaps": 0,
+    "dropped_estimate": 0,
+    "delta_std_ms": 0.22787668279203013,
+    "segments": [
+      {
+        "kind": "live",
+        "frames": 9000
+      }
+    ],
+    "stream_ticks": 1,
+    "seq_gaps": 0,
+    "pts_violations": 0,
+    "errors": [],
+    "pass": true
+  },
+  "probeElapsedMs": 300051,
+  "cleanupConfirmed": true,
+  "leftoverProcesses": 0,
+  "harnessExit": 0,
+  "errorDetail": null,
+  "probeOutputTail": [
+    "\"p95\": 33.7,",
+    "\"max\": 34.436",
+    "},",
+    "\"repeats\": 0,",
+    "\"out_of_order\": 0,",
+    "\"gaps\": 0,",
+    "\"dropped_estimate\": 0,",
+    "\"delta_std_ms\": 0.22787668279203013,",
+    "\"segments\": [",
+    "{",
+    "\"kind\": \"live\",",
+    "\"frames\": 9000",
+    "}",
+    "],",
+    "\"stream_ticks\": 1,",
+    "\"seq_gaps\": 0,",
+    "\"pts_violations\": 0,",
+    "\"errors\": [],",
+    "\"pass\": true",
+    "}"
+  ],
+  "mockOutputTail": [],
+  "uiSnapshot": null
+}

@@ -94,6 +94,8 @@ fn sequence_summary() {
             seq_repeats: 1,
             seq_out_of_order: 1,
             loop_wraps: 1,
+            leading_undecoded: 0,
+            undecoded_indices: vec![2],
         }
     );
 }

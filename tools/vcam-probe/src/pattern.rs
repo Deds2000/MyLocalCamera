@@ -34,6 +34,10 @@ pub struct Summary {
     pub seq_out_of_order: usize,
     /// Recomeços do laço da fixture (contador volta a ~0).
     pub loop_wraps: usize,
+    /// Quadros não decodificados antes do primeiro quadro do padrão (placeholder da abertura).
+    pub leading_undecoded: usize,
+    /// Índices (base 0) dos primeiros quadros não decodificados (até 8), para diagnóstico.
+    pub undecoded_indices: Vec<usize>,
 }
 
 fn avg(data: &[u8], stride: usize, x0: usize, y0: usize, n: usize, step: usize) -> f64 {
@@ -98,7 +102,16 @@ pub fn decode(data: &[u8], w: usize, h: usize, stride: usize) -> Option<Decoded>
 pub fn summarize(frames: &[Option<Decoded>], expected: [usize; 4]) -> Summary {
     let mut s = Summary::default();
     let mut prev: Option<u16> = None;
-    for d in frames.iter().flatten() {
+    for (i, f) in frames.iter().enumerate() {
+        let Some(d) = f else {
+            if s.frames_decoded == 0 {
+                s.leading_undecoded += 1;
+            }
+            if s.undecoded_indices.len() < 8 {
+                s.undecoded_indices.push(i);
+            }
+            continue;
+        };
         s.frames_decoded += 1;
         if d.quadrants != expected {
             s.quadrant_mismatches += 1;
