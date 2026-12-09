@@ -228,26 +228,32 @@ function Invoke-LcEtwStop {
         $fsPid = if ($fs) { [int]$fs.ProcessId } else { 0 }
         $leaf = Split-Path -Leaf (Split-Path -Parent (Split-Path -Parent (Split-Path -Parent (Split-Path -Parent (Get-LcUserElevatedDir (Get-LcAllowedUserSid))))))
         $profileMark = "\Users\$leaf\"
-        $total = 0; $profileHits = 0; $otherUsersHits = 0
+        # Atribuição por processo: o executor da E1 também carrega a DLL (MFCreateVirtualCamera no
+        # create-camera) e lê o pedido no perfil; o critério do ST-4.05 vale para o FrameServer.
+        $total = 0; $profileHits = 0; $otherUsersHits = 0; $fsOpens = 0; $fsProfileHits = 0
         $samples = New-Object Collections.ArrayList
         foreach ($e in @(Read-LcEtl $fileEtl @(12, 30))) {
             if (-not $pids.Contains([int]$e.pid)) { continue }
+            $isFs = ($fsPid -ne 0 -and [int]$e.pid -eq $fsPid)
             $total++
+            if ($isFs) { $fsOpens++ }
             $name = @($e.props | Where-Object { $_ -is [string] -and $_.StartsWith('\') }) | Select-Object -First 1
             if ($null -eq $name) { continue }
             $i = $name.IndexOf($profileMark, [StringComparison]::OrdinalIgnoreCase)
             if ($i -ge 0) {
                 $profileHits++
+                if ($isFs) { $fsProfileHits++ }
                 if ($samples.Count -lt 5) {
                     $rest = @($name.Substring($i + $profileMark.Length).Split('\') | Select-Object -First 3) -join '\'
-                    [void]$samples.Add("<perfil>\$rest")
+                    [void]$samples.Add($(if ($isFs) { 'frameserver:' } else { 'outro:' }) + "<perfil>\$rest")
                 }
             } elseif ($name.IndexOf('\Users\', [StringComparison]::OrdinalIgnoreCase) -ge 0 -and
                 $name.IndexOf('\Users\Public\', [StringComparison]::OrdinalIgnoreCase) -lt 0) { $otherUsersHits++ }
         }
         return New-LcResult $true 'OK' @{ imageLoadEvents = $imageEvents.Count; dllLoadProcesses = $pids.Count
             loadedInFrameServer = ($fsPid -ne 0 -and $pids.Contains($fsPid)); dllProcessFileOpens = $total
-            profileHits = $profileHits; otherUsersHits = $otherUsersHits; profileSamples = @($samples) }
+            profileHits = $profileHits; otherUsersHits = $otherUsersHits; profileSamples = @($samples)
+            frameServerFileOpens = $fsOpens; frameServerProfileHits = $fsProfileHits }
     } finally {
         foreach ($f in $fileEtl, $imageEtl) { if ([IO.File]::Exists($f)) { [IO.File]::Delete($f) } }
     }

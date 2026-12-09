@@ -88,13 +88,15 @@ try {
     if ($b.exit -ne 0) { throw "BASELINE_FAILED exit=$($b.exit)" }
     Add-LcStep 'baseline' 'OK' $null
     $report.dllSha256 = (Get-FileHash (Join-Path $Repo 'build\virtualcam-vs2022\Release\LocalCameraMediaSource.dll') SHA256).Hash.ToLowerInvariant()
-    $ok = (Invoke-LcE1 'install-files') -and (Invoke-LcE1 'register-clsid') -and (Invoke-LcE1 'create-camera')
+    $ok = (Invoke-LcE1 'install-files') -and (Invoke-LcE1 'register-clsid')
+    # O Frame Server carrega a DLL já no create-camera (Start): o ETW tem de começar antes.
+    if ($ok -and $Etw) { $report.st405 = [ordered]@{ static = (Get-LcStaticProfileScan); etwStarted = (Invoke-LcE1 'etw-start'); etw = $null } }
+    $ok = $ok -and (Invoke-LcE1 'create-camera')
     if ($ok) {
         $l = Invoke-LcBounded $probe @('--list') 60
         $names = @(($l.out -split "`r?`n") | Where-Object { $_.Trim() })
         $report.listing = [ordered]@{ exit = $l.exit; deviceLines = $names.Count; localCameraListed = [bool]($names | Where-Object { $_ -match 'LocalCamera' }) }
         Add-LcStep 'probe-list' $l.exit $report.listing
-        if ($Etw) { $report.st405 = [ordered]@{ static = (Get-LcStaticProfileScan); etwStarted = (Invoke-LcE1 'etw-start'); etw = $null } }
         $json = Join-Path $work 'probe.json'
         $r = Invoke-LcBounded $probe @('--name', 'LocalCamera', '--frames', "$Frames", '--timeout-s', '45', '--expect-placeholder', '--json', "`"$json`"") 75
         $report.probe = if (Test-Path $json) { Get-Content -Raw $json | ConvertFrom-Json } else { $null }
@@ -107,7 +109,8 @@ try {
             $report.st405.etw = if ($ej) { $ej.data } else { $null }
             $d = $report.st405.etw
             $report.st405['pass'] = ($null -ne $d -and $report.st405.static.profileApiHits.Count -eq 0 -and
-                $d.dllLoadProcesses -ge 1 -and $d.loadedInFrameServer -and $d.profileHits -eq 0)
+                $d.dllLoadProcesses -ge 1 -and $d.loadedInFrameServer -and
+                $null -ne $d.PSObject.Properties['frameServerProfileHits'] -and $d.frameServerProfileHits -eq 0)
             if (-not $report.st405.pass) { $exitCode = 1 }
         }
     }
