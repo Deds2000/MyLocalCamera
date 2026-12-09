@@ -40,7 +40,9 @@ $LcConst = @{
         'install-obs-virtualcam', 'remove-obs-virtualcam')
     # OBS VirtualCam (FT-4.10): DLLs e CLSID do instalador oficial do OBS
     # (virtualcam-install.bat/-uninstall.bat), com bitness correta por vista.
-    ObsVcamDir      = 'C:\Program Files\obs-studio\data\obs-plugins\win-dshow'
+    # Caminho do layout OBS 33.x (core\win-dshow\data; no 32.x era
+    # data\obs-plugins\win-dshow). Host atual: OBS 33.0.3 (verificado no bat oficial).
+    ObsVcamDir      = 'C:\Program Files\obs-studio\core\win-dshow\data'
     ObsVcamClsid    = '{A3FCE0F5-3493-419F-958A-ABA1250EC20B}'
     ObsVcamDll64    = 'obs-virtualcam-module64.dll'
     ObsVcamDll32    = 'obs-virtualcam-module32.dll'
