@@ -1,10 +1,10 @@
 {
   "id": "PT-4.02",
   "threshold": "custo vcam <= 5% de um nucleo (1080p30)",
-  "status": "FAIL",
+  "status": "PASS",
   "schema": "F4T11-v2",
-  "started_utc": "2026-12-09T10:09:22.3113239Z",
-  "ended_utc": "2026-12-09T10:14:33.1282571Z",
+  "started_utc": "2026-12-09T10:17:04.1943644Z",
+  "ended_utc": "2026-12-09T10:22:15.4206915Z",
   "elapsed_s": 311,
   "warmup_s": 10,
   "steady_s": 60,
@@ -23,7 +23,7 @@
     "environment": "H (host principal, release desktop, mock-sender 1080p30 fixture pattern1080, vcam-probe --pipe)",
     "logical_cores": 16,
     "os": "Microsoft Windows NT 10.0.26300.0",
-    "desktop_exe_utc": "2026-12-09T10:01:37.8090284Z",
+    "desktop_exe_utc": "2026-12-09T10:16:50.6620346Z",
     "consumer": "vcam-probe --pipe (camera virtual nao usada)",
     "level": "pipe"
   },
@@ -33,53 +33,53 @@
         "seconds": 60.01,
         "samples": 240,
         "interval_ms": 250,
-        "mean_pct_one_core": 50.85,
-        "p95_pct_one_core": 119.57,
-        "max_pct_one_core": 264.3,
+        "mean_pct_one_core": 50.4,
+        "p95_pct_one_core": 130.4,
+        "max_pct_one_core": 250.92,
         "vcam_consumers": 0
       },
       {
-        "seconds": 60.0,
+        "seconds": 60.01,
         "samples": 240,
         "interval_ms": 250,
-        "mean_pct_one_core": 46.41,
-        "p95_pct_one_core": 119.3,
-        "max_pct_one_core": 189.12,
+        "mean_pct_one_core": 52.36,
+        "p95_pct_one_core": 119.48,
+        "max_pct_one_core": 256.69,
         "vcam_consumers": 0
       }
     ],
     "with_consumer_runs": [
       {
-        "seconds": 60.01,
+        "seconds": 60.0,
         "samples": 240,
         "interval_ms": 250,
-        "mean_pct_one_core": 55.28,
-        "p95_pct_one_core": 150.4,
-        "max_pct_one_core": 202.06,
+        "mean_pct_one_core": 51.27,
+        "p95_pct_one_core": 112.21,
+        "max_pct_one_core": 207.41,
         "probe_alive_at_end": true
       },
       {
         "seconds": 60.02,
         "samples": 240,
         "interval_ms": 250,
-        "mean_pct_one_core": 56.94,
-        "p95_pct_one_core": 145.44,
-        "max_pct_one_core": 269.29,
+        "mean_pct_one_core": 52.9,
+        "p95_pct_one_core": 112.77,
+        "max_pct_one_core": 219.33,
         "probe_alive_at_end": true
       }
     ],
-    "baseline_mean_pct": 48.63,
-    "with_consumer_mean_pct": 56.11,
-    "vcam_path_cost_delta_mean_pct_one_core": 7.48,
+    "baseline_mean_pct": 51.38,
+    "with_consumer_mean_pct": 52.08,
+    "vcam_path_cost_delta_mean_pct_one_core": 0.71,
     "paired_deltas_pct": [
-      4.43,
-      10.53
+      0.87,
+      0.54
     ],
-    "noise_baseline_AA_diff_pct": 4.44,
-    "noise_consumer_BB_diff_pct": 1.66,
+    "noise_baseline_AA_diff_pct": 1.96,
+    "noise_consumer_BB_diff_pct": 1.63,
     "delta_spread_min_max_pct": [
-      4.43,
-      10.53
+      0.54,
+      0.87
     ]
   },
   "caveat": "CPU = TotalProcessorTime do processo desktop (sem filhos WebView2). Inclui decode software+compose+preview, nao so o caminho vcam; o custo vcam e o delta com/sem consumidor (media das duas rodadas). Ambiente H (host nao dedicado): ruido estimado por A-A e B-B."

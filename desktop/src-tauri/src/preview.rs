@@ -201,10 +201,11 @@ fn preview_loop(
     expected_generation: u64,
 ) {
     let mut processor = PreviewProcessor::new();
-    // Horário agendado da entrega anterior (prazo absoluto). Usar o instante
-    // real do envio somava o atraso de cada despertar (~0,3 ms) ao período e
-    // derrubava a cadência para ~29,7 fps, transbordando a fila (F4-T12).
-    let mut last_slot: Option<Instant> = None;
+    // Limitador de taxa GCRA (horário teórico da próxima entrega). Só segura
+    // fontes acima de 30 fps; não impõe fase. O sono relativo ao envio derrubava
+    // a cadência a ~29,7 fps, e um prazo absoluto travava numa fase arbitrária,
+    // somando até um período de espera na fila a cada quadro (F4-T11/T12).
+    let mut theoretical: Option<Instant> = None;
     while let Some(queued) = queue.wait_pop(&control.generation, expected_generation) {
         if !is_current(&control, expected_generation, queued.pause_epoch) {
             if control.generation.load(Ordering::Acquire) != expected_generation {
@@ -228,9 +229,7 @@ fn preview_loop(
         };
         // Pace the completed encode against the previous delivery. Sleeping
         // before encoding added the full encode cost to every 33 ms interval.
-        if let Some(last) = last_slot
-            && let Some(remaining) = remaining_frame_delay(last, Instant::now())
-        {
+        if let Some(remaining) = rate_limit_delay(theoretical, Instant::now()) {
             std::thread::sleep(remaining);
         }
         if !is_current(&control, expected_generation, queued.pause_epoch) {
@@ -250,7 +249,7 @@ fn preview_loop(
         if channel.send(InvokeResponseBody::Raw(bytes)).is_err() {
             break;
         }
-        last_slot = Some(advance_slot(last_slot, sent_at));
+        theoretical = Some(rate_limit_advance(theoretical, sent_at));
         if let Some((received, decoded)) = queued.timing {
             lock_latency(&control).record(
                 expected_generation,
@@ -289,27 +288,20 @@ fn is_current(control: &PreviewControl, generation: u64, pause_epoch: u64) -> bo
         && control.pause_epoch.load(Ordering::Acquire) == pause_epoch
 }
 
-/// Próximo horário agendado: anterior + período, sem herdar o atraso do
-/// despertar. Se a entrega real ficou mais de um período atrás do agendado
-/// (fonte parou ou encode lento), reancora no envio para não disparar rajada.
-fn advance_slot(previous: Option<Instant>, sent_at: Instant) -> Instant {
-    match previous {
-        Some(slot) => {
-            let next = slot + MIN_FRAME_INTERVAL;
-            if sent_at.saturating_duration_since(next) > MIN_FRAME_INTERVAL {
-                sent_at
-            } else {
-                next
-            }
-        }
-        None => sent_at,
-    }
+/// Tolerância do GCRA: aceita um quadro adiantado em até um período (jitter da
+/// fonte) sem dormir; a taxa média continua limitada a 1/`MIN_FRAME_INTERVAL`.
+const RATE_LIMIT_TOLERANCE: Duration = MIN_FRAME_INTERVAL;
+
+/// Espera necessária antes de entregar, ou `None` se o quadro pode sair já.
+fn rate_limit_delay(theoretical: Option<Instant>, now: Instant) -> Option<Duration> {
+    let earliest = theoretical?.checked_sub(RATE_LIMIT_TOLERANCE)?;
+    let wait = earliest.saturating_duration_since(now);
+    (!wait.is_zero()).then_some(wait)
 }
 
-fn remaining_frame_delay(last_sent: Instant, now: Instant) -> Option<Duration> {
-    MIN_FRAME_INTERVAL
-        .checked_sub(now.saturating_duration_since(last_sent))
-        .filter(|remaining| !remaining.is_zero())
+/// Novo horário teórico depois de uma entrega em `sent_at`.
+fn rate_limit_advance(theoretical: Option<Instant>, sent_at: Instant) -> Instant {
+    theoretical.map_or(sent_at, |t| t.max(sent_at)) + MIN_FRAME_INTERVAL
 }
 
 #[tauri::command(rename_all = "camelCase")]

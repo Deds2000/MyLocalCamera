@@ -21,38 +21,52 @@ fn test_frame(pts_us: u64) -> PreviewFrame {
     }
 }
 
-#[test]
-fn cadence_wait_is_only_the_residual_after_encoding() {
-    let sent = Instant::now();
-    assert_eq!(
-        remaining_frame_delay(sent, sent + Duration::from_millis(10)),
-        Some(Duration::from_micros(23_333))
-    );
-    assert_eq!(remaining_frame_delay(sent, sent + MIN_FRAME_INTERVAL), None);
-    assert_eq!(
-        remaining_frame_delay(sent, sent + Duration::from_millis(40)),
-        None
-    );
+/// Simula a entrega: cada quadro sai em max(chegada, liberação do limitador).
+fn simulate(arrivals: &[Instant]) -> Vec<Instant> {
+    let mut theoretical = None;
+    arrivals
+        .iter()
+        .map(|&arrival| {
+            let sent = arrival + rate_limit_delay(theoretical, arrival).unwrap_or_default();
+            theoretical = Some(rate_limit_advance(theoretical, sent));
+            sent
+        })
+        .collect()
 }
 
 #[test]
-fn cadence_slot_does_not_accumulate_wake_overshoot() {
-    let start = Instant::now();
-    let overshoot = Duration::from_micros(300);
-    let mut slot = advance_slot(None, start);
-    // 90 entregas, cada uma acordando 0,3 ms depois do horário agendado.
-    for _ in 0..90 {
-        let sent_at = slot + MIN_FRAME_INTERVAL + overshoot;
-        slot = advance_slot(Some(slot), sent_at);
-    }
-    assert_eq!(slot, start + MIN_FRAME_INTERVAL * 90);
+fn rate_limit_never_delays_a_30fps_source_with_jitter() {
+    let start = Instant::now() + Duration::from_secs(1);
+    let arrivals: Vec<Instant> = (0..300u32)
+        .map(|i| {
+            let jitter = Duration::from_micros(u64::from(i % 5) * 700);
+            start + MIN_FRAME_INTERVAL * i + jitter
+        })
+        .collect();
+    assert_eq!(simulate(&arrivals), arrivals);
 }
 
 #[test]
-fn cadence_slot_reanchors_after_a_stall() {
-    let start = Instant::now();
-    let late = start + Duration::from_secs(1);
-    assert_eq!(advance_slot(Some(start), late), late);
+fn rate_limit_caps_a_60fps_source_at_30fps() {
+    let start = Instant::now() + Duration::from_secs(1);
+    let arrivals: Vec<Instant> = (0..600u32)
+        .map(|i| start + Duration::from_micros(16_667) * i)
+        .collect();
+    let sent = simulate(&arrivals);
+    let span = sent[sent.len() - 1].duration_since(sent[0]).as_secs_f64();
+    let fps = (sent.len() - 1) as f64 / span;
+    assert!(fps <= 30.2, "fps {fps}");
+}
+
+#[test]
+fn rate_limit_allows_at_most_one_early_frame_after_a_stall() {
+    let start = Instant::now() + Duration::from_secs(1);
+    let resume = start + Duration::from_secs(1);
+    let arrivals = [start, resume, resume, resume];
+    let sent = simulate(&arrivals);
+    assert_eq!(sent[1], resume);
+    assert_eq!(sent[2], resume);
+    assert!(sent[3] >= resume + MIN_FRAME_INTERVAL);
 }
 
 #[test]
