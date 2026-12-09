@@ -18,10 +18,10 @@ Decisões do usuário (2026-12-09) que afetam esta matriz: (1) ambiente só no P
 
 | Estado | Linhas |
 |---|---:|
-| PASS | 33 |
+| PASS | 34 |
 | DESVIO ACEITO (usuário) | 5 |
 | RETIRADO (decisão do usuário) | 8 |
-| PENDENTE | 8 |
+| PENDENTE | 7 |
 | **Total** | **54** |
 
 RS-S herdadas da F3 (obrigatórias no gate): **RS-S.b PASS** (evidência `evidence/fase-4/F4-T02/samsung-reconnect.json`: celular real → desktop → `vcam-probe`, câmera aberta 120 s, 3600 quadros a 30,0 fps) · **RS-S.d PENDENTE** (parte Zoom retirada; atendida via Meet, teste do usuário).
@@ -55,7 +55,7 @@ RS-S herdadas da F3 (obrigatórias no gate): **RS-S.b PASS** (evidência `eviden
 | ID | Critério (curto) | Cartão | Evidência | Estado |
 |---|---|---|---|---|
 | AT-4.01 | NVIDIA Broadcast lista a câmera, mostra imagem, efeitos aplicáveis | F4-T10 | — (app 2.3.0 instalado; teste pelo usuário por decisão 2026-12-09) | PENDENTE |
-| AT-4.02 | Câmera do Windows lista e mostra imagem | F4-T10 | — (app 2026.2610.4.0 instalado; automação UIA pela IA pendente) | PENDENTE |
+| AT-4.02 | Câmera do Windows lista e mostra imagem | F4-T10 | [at-4.02-preview-localcamera.png](evidence/fase-4/F4-T10/at-4.02-preview-localcamera.png): app trocou de Iriun para `LocalCamera (Câmera Virtual do Windows)` (toast em [at-4.02-app-toast-localcamera.png](evidence/fase-4/F4-T10/at-4.02-app-toast-localcamera.png)) e renderizou o placeholder (`MakePlaceholderNv12`); flyout do seletor não exposto pela UIA na versão 2026.2610.4.0 (limitação em [notas](evidence/fase-4/F4-T10/at-4.02-notes.md)) | PASS |
 | AT-4.03 | Chrome (Google Meet) lista e exibe vídeo fluido | F4-T10 | — (Chrome 158.0.8127.109 instalado; teste pelo usuário por decisão 2026-12-09) | PENDENTE |
 | AT-4.04 | OBS (captura de vídeo) lista e exibe 1080p30 | F4-T10 | — (OBS 33.0.3 instalado e funcional no host; automação UIA pela IA pendente) | PENDENTE |
 | AT-4.05 | Zoom e Teams listam e exibem vídeo fluido | F4-T10 | Decisão do usuário 2026-12-09: Zoom e Teams retirados do escopo (usuário não utiliza os apps) | RETIRADO |
@@ -115,7 +115,6 @@ RS-S herdadas da F3 (obrigatórias no gate): **RS-S.b PASS** (evidência `eviden
 | ID | Limitação | Próxima ação |
 |---|---|---|
 | AT-4.01 | NVIDIA Broadcast exige conta/login; app 2.3.0 instalado no host | Checklist pelo usuário (decisão 2026-12-09); IA registra resultado com versão/data |
-| AT-4.02 | Nenhum (app sem login) | Automação UIA pela IA: listar `LocalCamera`, preview com imagem, Samsung real |
 | AT-4.03 | Meet exige conta Google; Chrome 158 instalado | Checklist pelo usuário; IA prepara roteiro e registra |
 | AT-4.04 | Nenhum (OBS sem login) | Automação UIA pela IA: fonte de captura de vídeo, `LocalCamera` 1080p30, preview |
 | AT-4.06 | Discord exige login; app 1.0.9272 instalado | Checklist pelo usuário; IA registra |

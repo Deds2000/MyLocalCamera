@@ -1,0 +1,2 @@
+Iriun Webcam	\\?\root#camera#0000#{e5323777-f976-4f5b-9b55-b94699c46e44}\{2a1f7d28-c666-4848-a04c-3b1a9f2546a2}
+LocalCamera (C├ómera Virtual do┬áWindows)	\\?\swd#vcamdevapi#68afc606c3778a3a9ce71faa180863c5327736feb8a0d3d3573e5337c261f409#{e5323777-f976-4f5b-9b55-b94699c46e44}\{fcebba03-9d13-4c13-9940-cc84fcd132d1}

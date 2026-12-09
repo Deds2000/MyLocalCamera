@@ -1,0 +1,29 @@
+Window name=[Câmera] class=[ApplicationFrameWindow] rect=-1900,10,1216,941
+  Window name=[PopupHost] class=[Xaml_WindowedPopupClass] rect=-778,416,79,41
+    Window name=[Popup] class=[Popup] rect=Empty
+      ToolTip name=[Tirar foto] class=[ToolTip] rect=-774,417,71,32
+        Text name=[Tirar foto] class=[TextBlock] rect=-764,424,51,16
+  Window name=[Câmera] class=[ApplicationFrameTitleBarWindow] rect=-880,11,188,32
+    MenuBar name=[Sistema] class=[] rect=Empty
+      MenuItem name=[Sistema] class=[] rect=Empty
+    Button name=[Minimizar Câmera] class=[] rect=-830,11,46,32
+    Button name=[Maximizar Câmera] class=[] rect=-784,11,46,32
+    Button name=[Fechar Câmera] class=[] rect=-738,11,46,32
+  Window name=[Câmera] class=[Windows.UI.Core.CoreWindow] rect=-1892,11,1200,932
+    Image name=[] class=[Image] rect=-1880,15,24,24
+    Text name=[Câmera] class=[TextBlock] rect=-1844,19,42,16
+    Text name=[] class=[TextBlock] rect=-1892,43,1200,900
+    Button name=[Abrir menu de configurações] class=[Button] rect=-1887,43,38,38
+    Button name=[Temporizador desativado] class=[Button] rect=-1887,450,38,38
+    Button name=[Aplicar zoom] class=[ToggleButton] rect=-1887,498,38,38
+    Button name=[Alterar câmera] class=[Button] rect=-758,47,40,40
+    Window name=[Efeitos. Agora você pode acessar novos efeitos de câmera e áudio para uma experiência mais aprimorada.] class=[Microsoft.UI.Xaml.Controls.TeachingTip] rect=Empty
+    Button name=[Mudar para o modo vídeo] class=[Button] rect=-757,321,38,38
+    ListItem name=[] class=[CarouselItem] rect=-762,412,48,57
+    ListItem name=[] class=[CarouselItem] rect=-762,469,48,48
+    ListItem name=[] class=[CarouselItem] rect=-762,517,48,57
+    Button name=[Mudar para o modo código de barras] class=[Button] rect=-757,627,38,38
+    Button name=[Tirar foto] class=[ToggleButton] rect=-770,461,64,64
+    Button name=[Imagens da câmera] class=[Button] rect=-762,873,48,48
+      Image name=[] class=[Image] rect=Empty
+  Pane name=[] class=[ApplicationFrameInputSinkWindow] rect=-1892,43,1200,900
