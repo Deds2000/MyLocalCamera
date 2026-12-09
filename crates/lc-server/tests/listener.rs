@@ -16,7 +16,12 @@ use tokio::sync::mpsc;
 
 fn test_config() -> ServerConfig {
     // `auto_approve: false` — os testes do listener não chegam ao handshake.
-    ServerConfig::for_tests(std::env::temp_dir().join("lc-server-test"), false)
+    // Diretório único por teste: com um caminho compartilhado, testes em
+    // paralelo disputavam o arquivo de confiança (NotFound numa máquina limpa).
+    static NEXT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+    let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let dir = std::env::temp_dir().join(format!("lc-server-test-{}-{n}", std::process::id()));
+    ServerConfig::for_tests(dir, false)
 }
 
 async fn next_event(rx: &mut mpsc::Receiver<ServerEvent>) -> ServerEvent {
