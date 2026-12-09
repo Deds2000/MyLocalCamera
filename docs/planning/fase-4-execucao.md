@@ -57,6 +57,24 @@ Recomendação do plano (a decisão é do usuário): **A** como ambiente princip
 7. **Prova de cleanup:** após cada teste, nova enumeração de câmeras sem o produto, CLSID/DLL/regra de firewall ausentes e processos próprios encerrados; falha de cleanup bloqueia novos testes no mesmo recurso até rollback.
 8. Prova de viabilidade (primeira ação em G, antes de T01): `Start` da câmera retorna sucesso e o Frame Server carrega a DLL; classificar o resultado com Luna. Se `E_ACCESSDENIED` persistir em G, replanejar (R-02), sem repetir cegamente.
 
+**Decisão tomada (2026-12-09): opção A, VM Hyper-V neste PC.** Pré-checagem somente leitura no mesmo dia:
+
+- **Pronto:**
+  - host Windows 11 Pro build 26300;
+  - serviço `vmms` em execução;
+  - hypervisor presente e módulo PowerShell Hyper-V disponível;
+  - 64 GB de RAM;
+  - 98 GB livres em C:.
+- **Falta para destravar (ações do usuário, que a IA não executa por serem configurações de segurança/conta):**
+  1. Incluir a conta do runner no grupo local *Administradores do Hyper-V* (SID `S-1-5-32-578`, nome localizado), por exemplo num PowerShell elevado: `Add-LocalGroupMember -SID S-1-5-32-578 -Member "$env:USERDOMAIN\$env:USERNAME"`; depois sair e entrar de novo na sessão. Isso explica o `Get-VM` negado: a conta não estava no grupo e a sessão não era elevada.
+  2. Fornecer uma imagem ISO do Windows 11 x64 para o guest, com licença ou edição de avaliação **a confirmar**, e guardá-la em C:. D: tem só ~5 GB livres e não comporta o VHDX.
+- **Primeira ação depois disso (M1.a):**
+  1. verificar `Get-VM` sem elevação;
+  2. criar a VM Geração 2 com TPM virtual e Secure Boot, exigidos pelo Windows 11, em C:, sem passthrough;
+  3. tirar o snapshot base;
+  4. validar PowerShell Direct (**a confirmar**);
+  5. executar a prova de viabilidade do item 8 acima.
+
 **Decisão única do usuário para destravar:** *qual ambiente isolado usar e conceder o acesso necessário a ele* (opção A: acesso Hyper-V + imagem Windows 11; ou opção B: PC secundário com acesso remoto). Detalhes complementares na seção 9.
 
 ## 4. Caminho crítico e DAG
