@@ -80,7 +80,8 @@ $isAdmin = (New-Object Security.Principal.WindowsPrincipal([Security.Principal.W
 $report.elevatedHarness = $isAdmin
 if ($isAdmin) { [void]$report.notes.Add('HARNESS_ELEVATED: ST-4.03 exige execução sem elevação'); Save-LcReport 3 'pendente' }
 if (-not (Test-Path -LiteralPath $dllSource)) { [void]$report.notes.Add('DLL_SOURCE_MISSING (compile Release x64)'); Save-LcReport 3 'pendente' }
-$baselinePath = Join-Path $OutDir 'baseline.json'
+# Fora do repositório: a base tem nomes de dispositivos do host.
+$baselinePath = Join-Path ([IO.Path]::GetTempPath()) 'LocalCamera-F4T06-baseline.json'
 $bExit = Invoke-LcRunWithTimeout @('-NoProfile', '-File', $baselineScript, '-OutFile', $baselinePath) 90
 if ($bExit -ne 0) { [void]$report.notes.Add("BASELINE_FAILED $bExit"); Save-LcReport 3 'pendente' }
 $inv0 = Get-LcInventory 'inventoryBefore'

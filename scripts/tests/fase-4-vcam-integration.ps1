@@ -169,7 +169,8 @@ try {
 
     Stage 'probe'
     $jsonTmp = Join-Path $profileRoot 'probe.json'
-    [string[]]$probeArgs = if ($Target -eq 'Pipe') { @('--pipe') } else { @('--name', 'LocalCamera') }
+    # Câmera: exige vídeo vivo; placeholder (DLL sem conexão ao pipe) não pode passar (F4-T12).
+    [string[]]$probeArgs = if ($Target -eq 'Pipe') { @('--pipe') } else { @('--name', 'LocalCamera', '--expect-live') }
     $probeTimeout = [int][Math]::Min(90, (Left) - 15)
     $probeArgs += @('--frames', [string][int]$Frames, '--timeout-s', [string]$probeTimeout, '--json', $jsonTmp)
     $pw = [Diagnostics.Stopwatch]::StartNew()

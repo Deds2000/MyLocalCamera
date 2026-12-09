@@ -24,6 +24,7 @@ if (!$EvidencePath) {
 $ps51 = Join-Path ([Environment]::SystemDirectory) 'WindowsPowerShell\v1.0\powershell.exe'
 $client = Join-Path $Repo 'scripts\elevated\Request-LcElevated.ps1'
 $baselineScript = Join-Path $Repo 'scripts\tests\fase-4\Get-LcHostBaseline.ps1'
+. (Join-Path $PSScriptRoot 'LcFrameServerIdle.ps1')
 $probe = Join-Path $Repo 'target\release\vcam-probe.exe'
 $work = Join-Path ([IO.Path]::GetTempPath()) ('F4T01-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $work | Out-Null
@@ -84,6 +85,7 @@ $baseDir = Join-Path ([IO.Path]::GetTempPath()) 'LocalCamera-F4T01'
 New-Item -ItemType Directory -Path $baseDir -Force | Out-Null
 $baseFile = Join-Path $baseDir 'viability-baseline.json'
 try {
+    Add-LcStep 'idle-before' (Wait-LcFrameServerIdle 45) $null
     $b = Invoke-LcBounded 'pwsh' @('-NoProfile', '-File', "`"$baselineScript`"", '-OutFile', "`"$baseFile`"") 60
     if ($b.exit -ne 0) { throw "BASELINE_FAILED exit=$($b.exit)" }
     Add-LcStep 'baseline' 'OK' $null
@@ -120,12 +122,11 @@ try {
     foreach ($a in 'remove-camera', 'unregister-clsid', 'remove-files') { [void](Invoke-LcE1 $a) }
     if ($script:lastE1Code -eq 'DEST_IN_USE') {
         # O Frame Server mantém a DLL até parar por ociosidade; sem reinício forçado do serviço.
-        $idle = [Diagnostics.Stopwatch]::StartNew()
-        while ($idle.Elapsed.TotalSeconds -lt 150 -and (Get-Service FrameServer).Status -ne 'Stopped') { Start-Sleep -Seconds 3 }
-        Add-LcStep 'frameserver-idle-wait' (Get-Service FrameServer).Status.ToString() ([int]$idle.Elapsed.TotalSeconds)
+        Add-LcStep 'frameserver-idle-wait' (Wait-LcFrameServerIdle 150) $null
         [void](Invoke-LcE1 'remove-files')
     }
     if (Test-Path $baseFile) {
+        Add-LcStep 'idle-after' (Wait-LcFrameServerIdle 90) $null
         $c = Invoke-LcBounded 'pwsh' @('-NoProfile', '-File', "`"$baselineScript`"", '-Compare', "`"$baseFile`"") 60
         $cmp = try { $c.out | ConvertFrom-Json } catch { $null }
         $report.baselineEqual = ($c.exit -eq 0)

@@ -6,8 +6,8 @@ use windows::Win32::Foundation::{CloseHandle, HANDLE};
 use windows::Win32::Security::{
     ACL, ACL_REVISION, AddAccessAllowedAce, CreateWellKnownSid, GetTokenInformation, InitializeAcl,
     InitializeSecurityDescriptor, PSECURITY_DESCRIPTOR, PSID, SECURITY_ATTRIBUTES,
-    SECURITY_DESCRIPTOR, SID, SetSecurityDescriptorDacl, TOKEN_QUERY, TOKEN_USER, TokenUser,
-    WinLocalServiceSid,
+    SECURITY_DESCRIPTOR, SID, SetSecurityDescriptorDacl, SetSecurityDescriptorOwner, TOKEN_QUERY,
+    TOKEN_USER, TokenUser, WinLocalServiceSid,
 };
 use windows::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken};
 
@@ -108,6 +108,11 @@ pub fn build_sd(user_mask: u32, service_mask: u32) -> Result<Box<SecBuf>, String
         .map_err(|e| format!("AddAccessAllowedAce servico: {e}"))?;
         SetSecurityDescriptorDacl(sd, true, Some(dacl as *const ACL), false)
             .map_err(|e| format!("SetSecurityDescriptorDacl: {e}"))?;
+        // Dono explicito = usuario (a DLL confere o dono do pipe; elevado, o
+        // padrao seria Administradores). O ponteiro aponta para o buffer de
+        // `user_sid`, que vive em SecBuf junto com o descritor.
+        SetSecurityDescriptorOwner(sd, Some(PSID(user_sid.as_ptr() as *mut _)), false)
+            .map_err(|e| format!("SetSecurityDescriptorOwner: {e}"))?;
     }
     let sa = SECURITY_ATTRIBUTES {
         nLength: core::mem::size_of::<SECURITY_ATTRIBUTES>() as u32,

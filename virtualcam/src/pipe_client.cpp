@@ -1,6 +1,7 @@
 #include "localcamera/pipe_client.h"
 
 #include <windows.h>
+#include <aclapi.h>
 #include <sddl.h>
 
 #include <algorithm>
@@ -92,8 +93,30 @@ void PipeClient::Run() {
 
 namespace {
 
+// SID (texto) do dono do objeto pipe. O processo do desktop tem a DACL
+// padrao (usuario, SYSTEM, sessao de logon): o LocalService do Frame Server
+// nao consegue abri-lo (M1.a/T12), mas le o dono do pipe com o READ_CONTROL
+// que o GENERIC_READ ja inclui. Outra conta nao cria pipe cujo dono seja o
+// usuario permitido (exigiria SeRestorePrivilege).
+std::wstring PipeOwnerSid(HANDLE pipe) {
+  PSID owner = nullptr;
+  PSECURITY_DESCRIPTOR sd = nullptr;
+  if (GetSecurityInfo(pipe, SE_KERNEL_OBJECT, OWNER_SECURITY_INFORMATION,
+                      &owner, nullptr, nullptr, nullptr, &sd) != ERROR_SUCCESS) {
+    return {};
+  }
+  std::wstring result;
+  LPWSTR text = nullptr;
+  if (owner != nullptr && ConvertSidToStringSidW(owner, &text)) {
+    result = text;
+    LocalFree(text);
+  }
+  LocalFree(sd);
+  return result;
+}
+
 // SID (texto) do dono do processo servidor do pipe; vazio se indisponivel.
-std::wstring ServerSid(HANDLE pipe) {
+std::wstring ProcessOwnerSid(HANDLE pipe) {
   ULONG pid = 0;
   if (!GetNamedPipeServerProcessId(pipe, &pid)) return {};
   HANDLE proc = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
@@ -117,6 +140,12 @@ std::wstring ServerSid(HANDLE pipe) {
   }
   CloseHandle(proc);
   return result;
+}
+
+// Dono do pipe primeiro; o token do processo so quando o dono nao e legivel.
+std::wstring ServerSid(HANDLE pipe) {
+  std::wstring owner = PipeOwnerSid(pipe);
+  return owner.empty() ? ProcessOwnerSid(pipe) : owner;
 }
 
 // Valor gravado pelo instalador (F4-T06); vazio se ausente.
