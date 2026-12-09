@@ -173,6 +173,8 @@ async fn mock_sender_pending_event_payload_is_secret_free() {
         audio: false,
         tone: 440.0,
         seconds: Some(0.1),
+        rotation_hint: 0,
+        size: (1920, 1080),
         faults: Faults::default(),
     }));
 

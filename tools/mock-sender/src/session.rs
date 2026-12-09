@@ -170,10 +170,10 @@ async fn run_once(cfg: MockConfig) -> Result<Summary, MockError> {
             &writer,
             &Message::StreamConfig(StreamConfig {
                 stream: 1,
-                width: 1920,
-                height: 1080,
+                width: cfg.size.0,
+                height: cfg.size.1,
                 fps: cfg.fps,
-                rotation_hint: 0,
+                rotation_hint: cfg.rotation_hint,
                 facing: "back".to_owned(),
                 profile: None,
             }),

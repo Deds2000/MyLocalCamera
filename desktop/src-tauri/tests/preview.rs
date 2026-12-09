@@ -1,5 +1,7 @@
 #[path = "preview/it301.rs"]
 mod it301;
+#[path = "preview/it302.rs"]
+mod it302;
 #[path = "preview/pattern.rs"]
 mod pattern;
 
