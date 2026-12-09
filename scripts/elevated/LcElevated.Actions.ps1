@@ -50,7 +50,7 @@ function Invoke-LcStatus {
         clsid = $clsid; dll = $dll; installDirPresent = [IO.Directory]::Exists($c.InstallDir)
         stagingFilePresent = $staged; firewallRulePresent = ($fw.Count -gt 0); dllPinned = [IO.File]::Exists($c.PinFile)
         frameServer = (Get-LcServiceState 'FrameServer'); frameServerMonitor = (Get-LcServiceState 'FrameServerMonitor')
-        etw = 'NOT_IMPLEMENTED'; cameraCount = @(Get-LcCameraEntries).Count
+        etw = 'NOT_IMPLEMENTED'; cameraCount = @(Get-LcCameraEntries).Count; virtualCameraInterfaces = @(Get-LcVirtualCameraDiag)
     }
 }
 

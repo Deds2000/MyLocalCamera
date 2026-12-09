@@ -113,7 +113,27 @@ $tmpPath = Join-Path $dir "request-$id.tmp"
 [IO.File]::Move($tmpPath, $requestPath)
 
 $schtasks = Join-Path ([Environment]::SystemDirectory) 'schtasks.exe'
-$runOutput = & $schtasks /run /tn $taskName 2>&1
+# MultipleInstances=IgnoreNew: um disparo enquanto a instância anterior ainda sai (ela já gravou o
+# resultado) é descartado em silêncio. Espera ela terminar (até 30 s) e, se o disparo não iniciar
+# a tarefa (LastRunTime inalterado e sem instância rodando), dispara de novo uma vez.
+$idle = [Diagnostics.Stopwatch]::StartNew()
+while ((Get-ScheduledTask -TaskName $taskName -ErrorAction Stop).State -eq 'Running' -and $idle.Elapsed.TotalSeconds -lt 30) {
+    Start-Sleep -Milliseconds 200
+}
+$lastRunBefore = (Get-ScheduledTaskInfo -TaskName $taskName -ErrorAction Stop).LastRunTime
+for ($attempt = 1; $attempt -le 2; $attempt++) {
+    $runOutput = & $schtasks /run /tn $taskName 2>&1
+    if ($LASTEXITCODE -ne 0) { break }
+    $started = $false
+    $check = [Diagnostics.Stopwatch]::StartNew()
+    while (-not $started -and $check.Elapsed.TotalSeconds -lt 5) {
+        $started = ((Get-ScheduledTaskInfo -TaskName $taskName).LastRunTime -ne $lastRunBefore) -or
+            ((Get-ScheduledTask -TaskName $taskName).State -eq 'Running') -or
+            -not (Test-Path -LiteralPath $requestPath)
+        if (-not $started) { Start-Sleep -Milliseconds 200 }
+    }
+    if ($started) { break }
+}
 if ($LASTEXITCODE -ne 0) {
     Remove-Item -LiteralPath $requestPath -Force -ErrorAction SilentlyContinue
     [Console]::Error.WriteLine("schtasks /run falhou (código $LASTEXITCODE): $($runOutput -join ' ')")

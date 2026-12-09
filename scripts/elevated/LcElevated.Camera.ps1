@@ -94,13 +94,34 @@ public static class LcVCam {
 function Format-LcHresult([int]$Hr) { '0x{0:X8}' -f $Hr }
 
 # Câmeras cujo sourceId é o CLSID do produto (metadados gravados pelo próprio Windows em HKLM).
+# O Windows pode acrescentar um sufixo localizado ao nome da interface, como
+# "LocalCamera (Câmera Virtual do Windows)" no MF. Aceita o nome fixo exato ou com sufixo entre parênteses.
+function Test-LcCameraName([string]$Name) {
+    if ([string]::IsNullOrEmpty($Name)) { return $false }
+    if ([string]::Equals($Name, $LcCameraName, 'Ordinal')) { return $true }
+    return ($Name.StartsWith("$LcCameraName (", [StringComparison]::Ordinal) -and $Name.EndsWith(')', [StringComparison]::Ordinal))
+}
+
+# Diagnóstico sanitizado das interfaces de câmera virtual vistas pelo executor (status): nomes de
+# outras câmeras não são registrados.
+function Get-LcVirtualCameraDiag {
+    Initialize-LcVCam
+    $out = New-Object Collections.ArrayList
+    foreach ($iface in [LcVCam]::Interfaces($LcVideoCameraCategory)) {
+        if ($iface -notmatch '#SWD#VCAMDEVAPI#') { continue }
+        $name = [LcVCam]::FriendlyName($iface)
+        $shown = if ($null -eq $name) { '<sem nome>' } elseif ($name.StartsWith($LcCameraName, [StringComparison]::Ordinal)) { $name } else { '<outra>' }
+        [void]$out.Add(@{ name = $shown; matches = (Test-LcCameraName $name) })
+    }
+    return $out.ToArray()
+}
+
 function Get-LcCameraEntries {
     Initialize-LcVCam
     $list = New-Object Collections.ArrayList
     foreach ($iface in [LcVCam]::Interfaces($LcVideoCameraCategory)) {
         if ($iface -notmatch '#SWD#VCAMDEVAPI#') { continue }  # só câmeras virtuais (MFCreateVirtualCamera)
-        $name = [LcVCam]::FriendlyName($iface)
-        if ([string]::Equals($name, $LcCameraName, 'Ordinal')) {
+        if (Test-LcCameraName ([LcVCam]::FriendlyName($iface))) {
             # O nome lido só é comparado ao fixo; nunca é passado ao MFCreateVirtualCamera.
             [void]$list.Add(@{ nameMatches = $true; lifetime = $null; access = $null })
         }
