@@ -105,7 +105,7 @@ A IA **não aprova UAC** e não cria a tarefa. O usuário a cria **uma única ve
    - **Watchdog:** sem resultado em 10 min, o teste é classificado como interrompido.
 6. **Risco residual explícito.** Sem assinatura Authenticode, o executor confia no binário presente na saída de build no momento da cópia. Um processo malicioso já rodando como o usuário poderia plantar ali uma DLL e fazê-la carregar no Frame Server, que roda como LocalService. Isso é um **vetor de escalada usuário→LocalService** enquanto a tarefa existir.
    - **Mitigações:** pasta protegida, staging com hash registrado, lista fechada de ações, tarefa restrita ao SID e remoção ao fim da fase.
-   - **Alternativa mais forte, que exige aprovação por build:** fixar o SHA-256 num manifesto protegido; cada build nova precisaria de uma atualização elevada. A escolha entre aceitar o risco residual e adotar essa alternativa fica para a decisão 9.2.
+   - **Alternativa mais forte, que exige aprovação por build:** fixar o SHA-256 num manifesto protegido; cada build nova precisaria de uma atualização elevada. **Decisão do usuário (2026-12-09): risco residual aceito.** Não há hash fixo por build. A aceitação vale enquanto a tarefa existir e é reavaliada no F4-GATE, quando a tarefa deve ser removida.
 7. **Remoção ao fim da Fase 4 (ou a qualquer momento).** A IA dispara `cleanup-all`. O usuário remove a tarefa (`Unregister-ScheduledTask -TaskName LocalCamera-DevElevated`) e a pasta `C:\ProgramData\LocalCamera\elevated\` numa sessão elevada.
 
 ### 3.4 Condicionados e fora do escopo
@@ -341,7 +341,7 @@ Ordem: M1.a → M1.b → M1.c → M1.d → (M1.e → M1.f → M1.g) em paralelo 
 O ambiente já está decidido (host + Samsung, sem VM, testes inviáveis retirados). Restam:
 
 1. **Confirmar este plano**, como exige `PROGRESS.md` antes de implementar a Fase 4.
-2. **Caminho elevado: decidido, E1 (2026-12-09).** Quando a implementação começar, o usuário revisa e executa uma vez o instalador da tarefa (§3.3). Pendente só um ponto: **aceitar o risco residual usuário→LocalService** (§3.3, item 6) ou exigir hash fixo por build, com aprovação elevada a cada build.
+2. **Caminho elevado: decidido, E1, com risco residual aceito (2026-12-09).** Quando a implementação começar, o usuário revisa e executa uma vez o instalador da tarefa (§3.3). Nada mais é necessário dele para os testes que exigem elevação.
 3. **Contas e apps de T10:** contas dedicadas de teste para Zoom, Teams, Meet (Chrome) e Discord; permissão para instalar OBS (com OBS VirtualCam, elevado) e NVIDIA Broadcast no PC principal (RTX 3090; viabilidade a confirmar). Sem dados pessoais.
 4. **Método de latência vidro a vidro** (PT-4.04; sem método automatizado na F3). A IA propõe com Luna; o usuário aceita o método ou o desvio.
 5. **Assinatura de teste da DLL:** só se o Frame Server rejeitar a DLL sem assinatura (spec §9); decidir então, com ADR. O alcance da vedação de `testsigning` do `AGENTS.md` para DLL em modo usuário é **a confirmar** antes de qualquer uso.
