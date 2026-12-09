@@ -25,15 +25,15 @@ Pontos de entrada elevados (instalador, desinstalador, `Set-LcPinnedDll`, execut
 
 Instalação (administrador), **sem nenhum comando interativo de PowerShell**:
 
-1. Abra um **cmd.exe elevado** (Win+R → `cmd` com Ctrl+Shift+Enter). Não use uma janela de PowerShell, que carrega o perfil e faz autoload de módulos de `Documents\WindowsPowerShell\Modules`.
-2. **Confira o ambiente antes de qualquer `powershell.exe`.** O cmd elevado herda `HKCU\Environment`, que qualquer processo seu pode alterar. `COR_ENABLE_PROFILING`/`COR_PROFILER*`/`COMPlus_*` carregariam uma DLL no PowerShell elevado. O comando `set` abaixo **não pode imprimir nada**. Se imprimir, pare e remova as variáveis de `HKCU\Environment`.
+1. Abra um **cmd.exe elevado** digitando no Win+R exatamente `C:\Windows\System32\cmd.exe /d` e pressionando Ctrl+Shift+Enter. O caminho completo ignora `App Paths` do HKCU; `/d` ignora o `AutoRun` de `HKCU\Software\Microsoft\Command Processor`, ambos graváveis pelo usuário. No UAC, confira "Processador de Comandos do Windows" com editor verificado Microsoft Windows. Não use uma janela de PowerShell, que carrega o perfil e faz autoload de módulos de `Documents\WindowsPowerShell\Modules`.
+2. **Confira o ambiente antes de qualquer `powershell.exe`.** O cmd elevado herda `HKCU\Environment`, que qualquer processo seu pode alterar. `COR_ENABLE_PROFILING`/`COR_PROFILER*`/`COMPlus_*`/`APPDOMAIN_MANAGER_*` carregariam uma DLL no PowerShell elevado. O comando `set` abaixo **não pode imprimir nada**. Se imprimir, pare e remova as variáveis de `HKCU\Environment`.
 3. Copie com o `robocopy` do sistema, por caminho literal, para `C:\Program Files\LocalCameraDevSrc\`. A pasta herda escrita só de administradores. Não fica em `C:\Program Files\LocalCameraDev\`, porque o instalador recusa raiz pré-existente.
 4. **Antes de executar qualquer script da cópia**, confira com `certutil` (caminho literal) os SHA-256 de `Get-LcElevatedManifest.ps1` e de `Install-LcElevatedTask.ps1` com os valores que **o manager informa no chat**. Eles vêm do repositório, e só depois dessa conferência podem rodar elevados.
 5. Rode `Get-LcElevatedManifest.ps1` da cópia e compare o SHA-256 do manifesto com o valor informado no chat. `PROGRESS.md`, commits e o próprio repositório são graváveis pelo usuário e **não** servem de referência.
 6. Se tudo conferir, rode o instalador (e o `dev-setup.ps1`) da mesma cópia e do mesmo modo. O instalador confere de novo o manifesto completo, instala só o subconjunto do executor e imprime o próprio SHA-256.
 
 ```bat
-set | C:\Windows\System32\findstr.exe /i /b "COR_ COMPLUS_ DOTNET_"
+set | C:\Windows\System32\findstr.exe /i /b "COR_ COMPLUS_ DOTNET_ APPDOMAIN_MANAGER_"
 C:\Windows\System32\Robocopy.exe "D:\Repositorios\MyLocalCamera\scripts\elevated" "C:\Program Files\LocalCameraDevSrc\elevated" /MIR /XJ /R:0 /W:0
 C:\Windows\System32\Robocopy.exe "D:\Repositorios\MyLocalCamera\scripts" "C:\Program Files\LocalCameraDevSrc" dev-setup.ps1 /XJ /R:0 /W:0
 C:\Windows\System32\certutil.exe -hashfile "C:\Program Files\LocalCameraDevSrc\elevated\Get-LcElevatedManifest.ps1" SHA256
