@@ -4,6 +4,8 @@
 
 Ambientes (**tudo roda no PC principal + Samsung**): **H0** = host sem registrar câmera nem tocar no Frame Server (CTest, `cargo test`, typecheck, lint); **H** = host com câmera de **sessão** e travas de linha de base (3.1); **H+E** = host com ação elevada (HKLM, `Program Files`, firewall, reinício do Frame Server, ETW), dependente da decisão 9.2; **H+S** = host + Samsung por ADB. Todo teste: teto de 10 min, prazo total finito, limite de inatividade e watchdog sobre a árvore de processos própria (AGENTS.md).
 
+> **Nota (2026-12-09): workers Luna descontinuados.** O usuário cancelou a API OpenAI do `worker-luna`; o `AGENTS.md` agora determina execução direta pelo agente principal. As menções a "Luna"/"revisão Luna"/"análise Luna" neste plano passam a ser executadas pelo próprio agente, registradas honestamente como revisão do próprio autor (não é revisão independente). Critérios, metas e travas de segurança não mudam.
+
 ## 1. Estado e decisões
 
 - **Fase 3: APROVADA COM DESVIOS** (`docs/tests/fase-3.md`). `PROGRESS.md` exige registrar o aviso e **confirmar este plano** antes de implementar a Fase 4 (decisão 9.1).
