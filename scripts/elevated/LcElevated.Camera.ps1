@@ -226,11 +226,16 @@ function Invoke-LcEtwStop {
         }
         $fs = Get-CimInstance -ClassName Win32_Service -Filter "Name='FrameServer'"
         $fsPid = if ($fs) { [int]$fs.ProcessId } else { 0 }
+        $dllProcesses = $pids.Count; $loadedInFs = ($fsPid -ne 0 -and $pids.Contains($fsPid))
+        # O FrameServer é analisado sempre: no controle (sem a DLL) mede o que o serviço faz sozinho.
+        if ($fsPid -ne 0) { [void]$pids.Add($fsPid) }
+        # Nomes fora desta lista viram <x> (pastas de outros apps do usuário não vão para a evidência).
+        $keep = @('AppData', 'Local', 'LocalLow', 'Roaming', 'LocalCamera', 'elevated', 'Microsoft', 'Packages', 'Temp', 'Windows')
         $leaf = Split-Path -Leaf (Split-Path -Parent (Split-Path -Parent (Split-Path -Parent (Split-Path -Parent (Get-LcUserElevatedDir (Get-LcAllowedUserSid))))))
         $profileMark = "\Users\$leaf\"
         # Atribuição por processo: o executor da E1 também carrega a DLL (MFCreateVirtualCamera no
         # create-camera) e lê o pedido no perfil; o critério do ST-4.05 vale para o FrameServer.
-        $total = 0; $profileHits = 0; $otherUsersHits = 0; $fsOpens = 0; $fsProfileHits = 0
+        $total = 0; $profileHits = 0; $otherUsersHits = 0; $fsOpens = 0; $fsProfileHits = 0; $fsLcHits = 0
         $samples = New-Object Collections.ArrayList
         foreach ($e in @(Read-LcEtl $fileEtl @(12, 30))) {
             if (-not $pids.Contains([int]$e.pid)) { continue }
@@ -243,16 +248,18 @@ function Invoke-LcEtwStop {
             if ($i -ge 0) {
                 $profileHits++
                 if ($isFs) { $fsProfileHits++ }
+                if ($isFs -and $name.IndexOf('\LocalCamera', [StringComparison]::OrdinalIgnoreCase) -ge 0) { $fsLcHits++ }
                 # Amostras distintas por processo (até 6 de cada), 4 níveis abaixo do perfil.
-                $rest = @($name.Substring($i + $profileMark.Length).Split('\') | Select-Object -First 4) -join '\'
+                $rest = @($name.Substring($i + $profileMark.Length).Split('\') | Select-Object -First 4 |
+                        ForEach-Object { if ($keep -contains $_) { $_ } else { '<x>' } }) -join '\'
                 $tag = $(if ($isFs) { 'frameserver:' } else { 'outro:' }) + "<perfil>\$rest"
                 $sameKind = @($samples | Where-Object { $_.StartsWith($tag.Split(':')[0] + ':') }).Count
                 if ($sameKind -lt 6 -and -not $samples.Contains($tag)) { [void]$samples.Add($tag) }
             } elseif ($name.IndexOf('\Users\', [StringComparison]::OrdinalIgnoreCase) -ge 0 -and
                 $name.IndexOf('\Users\Public\', [StringComparison]::OrdinalIgnoreCase) -lt 0) { $otherUsersHits++ }
         }
-        return New-LcResult $true 'OK' @{ imageLoadEvents = $imageEvents.Count; dllLoadProcesses = $pids.Count
-            loadedInFrameServer = ($fsPid -ne 0 -and $pids.Contains($fsPid)); dllProcessFileOpens = $total
+        return New-LcResult $true 'OK' @{ imageLoadEvents = $imageEvents.Count; dllLoadProcesses = $dllProcesses
+            loadedInFrameServer = $loadedInFs; dllProcessFileOpens = $total; frameServerLocalCameraHits = $fsLcHits
             profileHits = $profileHits; otherUsersHits = $otherUsersHits; profileSamples = @($samples)
             frameServerFileOpens = $fsOpens; frameServerProfileHits = $fsProfileHits }
     } finally {
