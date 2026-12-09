@@ -1,0 +1,33 @@
+{
+  "device": "LocalCamera",
+  "width": 0,
+  "height": 0,
+  "subtype": "",
+  "frames": 0,
+  "fps": 0.0,
+  "jitter_ms": {
+    "p50": 0.0,
+    "p95": 0.0,
+    "max": 0.0
+  },
+  "delta_ms": {
+    "p50": 0.0,
+    "p95": 0.0,
+    "max": 0.0
+  },
+  "repeats": 0,
+  "out_of_order": 0,
+  "gaps": 0,
+  "dropped_estimate": 0,
+  "delta_std_ms": 0.0,
+  "segments": [],
+  "stream_ticks": 0,
+  "seq_gaps": 0,
+  "pts_violations": 0,
+  "pattern": null,
+  "geometry": null,
+  "errors": [
+    "error:ReadSample: Falha do Hardware MFT ao iniciar streaming devido à falta de recursos de hardware. (0xC00D3704)"
+  ],
+  "pass": false
+}

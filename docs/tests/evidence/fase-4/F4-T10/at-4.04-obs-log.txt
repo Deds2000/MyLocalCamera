@@ -1,0 +1,34 @@
+17:09:17.604: 	base resolution:   1920x1080
+17:09:17.604: 	output resolution: 1920x1080
+17:09:17.604: 	fps:               30/1
+17:09:17.604: 	format:            NV12
+17:09:19.273:     win-dshow.dll
+17:09:19.349:     - source: 'Dispositivo de captura de vídeo' (dshow_input)
+17:09:19.467: [DShow Device: 'Dispositivo de captura de vídeo'] settings updated: 
+17:09:19.467: 	resolution: 1920x1080
+17:09:19.467: 	fps: 30.00 (interval: 333333)
+17:09:19.467: 	format: NV12
+17:42:45.277: Dispositivo de captura de vídeo: data.GetDevice failed
+17:42:45.277: Dispositivo de captura de vídeo: Video configuration failed
+17:43:19.665: [DShow Device: 'Dispositivo de captura de vídeo'] settings updated: 
+17:43:19.665: 	resolution: 1920x1080
+17:43:19.665: 	fps: 30.00 (interval: 333333)
+17:43:19.665: 	format: NV12
+17:43:19.665: DShow: AVerMedia tonemapper enable=1
+17:43:21.678: Dispositivo de captura de vídeo: ResolutionValid failed
+17:43:21.678: Dispositivo de captura de vídeo: Video configuration failed
+17:43:24.301: [DShow Device: 'Dispositivo de captura de vídeo'] settings updated: 
+17:43:24.301: 	resolution: 1920x1080
+17:43:24.301: 	fps: 30.00 (interval: 333333)
+17:43:24.301: 	format: NV12
+17:43:24.302: DShow: AVerMedia tonemapper enable=1
+17:43:26.920: [DShow Device: 'Dispositivo de captura de vídeo'] settings updated: 
+17:43:26.920: 	resolution: 1920x1080
+17:43:26.920: 	fps: 30.00 (interval: 333333)
+17:43:26.920: 	format: NV12
+17:43:26.920: DShow: AVerMedia tonemapper enable=1
+17:46:29.870: [DShow Device: 'Dispositivo de captura de vídeo'] settings updated: 
+17:46:29.870: 	resolution: 1920x1080
+17:46:29.870: 	fps: 30.00 (interval: 333333)
+17:46:29.870: 	format: NV12
+17:46:29.870: DShow: AVerMedia tonemapper enable=1

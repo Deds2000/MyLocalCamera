@@ -18,10 +18,10 @@ Decisões do usuário (2026-12-09) que afetam esta matriz: (1) ambiente só no P
 
 | Estado | Linhas |
 |---|---:|
-| PASS | 34 |
+| PASS | 36 |
 | DESVIO ACEITO (usuário) | 5 |
 | RETIRADO (decisão do usuário) | 8 |
-| PENDENTE | 7 |
+| PENDENTE | 5 |
 | **Total** | **54** |
 
 RS-S herdadas da F3 (obrigatórias no gate): **RS-S.b PASS** (evidência `evidence/fase-4/F4-T02/samsung-reconnect.json`: celular real → desktop → `vcam-probe`, câmera aberta 120 s, 3600 quadros a 30,0 fps) · **RS-S.d PENDENTE** (parte Zoom retirada; atendida via Meet, teste do usuário).
@@ -57,13 +57,13 @@ RS-S herdadas da F3 (obrigatórias no gate): **RS-S.b PASS** (evidência `eviden
 | AT-4.01 | NVIDIA Broadcast lista a câmera, mostra imagem, efeitos aplicáveis | F4-T10 | — (app 2.3.0 instalado; teste pelo usuário por decisão 2026-12-09) | PENDENTE |
 | AT-4.02 | Câmera do Windows lista e mostra imagem | F4-T10 | [at-4.02-preview-localcamera.png](evidence/fase-4/F4-T10/at-4.02-preview-localcamera.png): app trocou de Iriun para `LocalCamera (Câmera Virtual do Windows)` (toast em [at-4.02-app-toast-localcamera.png](evidence/fase-4/F4-T10/at-4.02-app-toast-localcamera.png)) e renderizou o placeholder (`MakePlaceholderNv12`); flyout do seletor não exposto pela UIA na versão 2026.2610.4.0 (limitação em [notas](evidence/fase-4/F4-T10/at-4.02-notes.md)) | PASS |
 | AT-4.03 | Chrome (Google Meet) lista e exibe vídeo fluido | F4-T10 | — (Chrome 158.0.8127.109 instalado; teste pelo usuário por decisão 2026-12-09) | PENDENTE |
-| AT-4.04 | OBS (captura de vídeo) lista e exibe 1080p30 | F4-T10 | — (OBS 33.0.3 instalado e funcional no host; automação UIA pela IA pendente) | PENDENTE |
+| AT-4.04 | OBS (captura de vídeo) lista e exibe 1080p30 | F4-T10 | [at-4.04-preview-localcamera.png](evidence/fase-4/F4-T10/at-4.04-preview-localcamera.png): combo de dispositivo do OBS enumera `LocalCamera (Câmera Virtual do Windows)`; preview exibe o placeholder e a barra de status marca 30,00/30,00 FPS; log [at-4.04-obs-log.txt](evidence/fase-4/F4-T10/at-4.04-obs-log.txt): `resolution: 1920x1080`, `fps: 30.00 (interval: 333333)`, NV12; limitações em [notas](evidence/fase-4/F4-T10/at-4.04-notes.md) | PASS |
 | AT-4.05 | Zoom e Teams listam e exibem vídeo fluido | F4-T10 | Decisão do usuário 2026-12-09: Zoom e Teams retirados do escopo (usuário não utiliza os apps) | RETIRADO |
 | AT-4.06 | Discord lista e exibe vídeo fluido | F4-T10 | — (Discord 1.0.9272 instalado; teste pelo usuário por decisão 2026-12-09) | PENDENTE |
 | AT-4.07 | App de vídeo aberto antes do celular: placeholder → imagem entra sem reabrir | F4-T09 | [samsung-reconnect.json](evidence/fase-4/F4-T02/samsung-reconnect.json): câmera aberta antes da conexão; placeholder 1543 > vídeo 301 > placeholder 1453 > vídeo 303 | PASS |
 | AT-4.08 | Desconectar o celular com câmera aberta: volta ao placeholder, app não trava | F4-T09 | [samsung-phonedrop3.json](evidence/fase-4/F4-T09/samsung-phonedrop3.json): 3 quedas, placeholder após cada queda, handles estáveis | PASS |
 | AT-4.09 | Fechar o desktop com câmera aberta: saída limpa, apps não travam | F4-T09 | [samsung-windowclose.json](evidence/fase-4/F4-T09/samsung-windowclose.json): janela fechada por UIA, saída limpa em 86 ms | PASS |
-| AT-4.10 | Dois apps usando a câmera ao mesmo tempo: comportamento documentado | F4-T10 | — (parcialmente documentado por IT-4.05 no nível de probe; cenário com dois apps reais pendente: Câmera do Windows + OBS, sem login) | PENDENTE |
+| AT-4.10 | Dois apps usando a câmera ao mesmo tempo: comportamento documentado | F4-T10 | Comportamento documentado (2026-12-09, apps sem login): só um consumidor por vez — com a Câmera do Windows segurando a câmera, o OBS fica transparente ([at-4.10-obs-transparent-while-camera-app-holds.png](evidence/fase-4/F4-T10/at-4.10-obs-transparent-while-camera-app-holds.png)); com o OBS segurando, o probe é recusado `0xC00D3704` ([at-4.10-probe-refused-while-obs-holds.json](evidence/fase-4/F4-T10/at-4.10-probe-refused-while-obs-holds.json)); coerente com IT-4.05 (2º consumidor recusado `0xC00D3704`, 1º intacto) | PASS |
 | AT-4.11 | Abrir/fechar a câmera 50 vezes sem vazamento nem queda de fps | F4-T09 | Decisão do usuário 2026-12-09: aceito sem as 50 ciclos, com base no AT-4.08 (handles estáveis) | DESVIO ACEITO |
 | AT-4.12 | App sem privilégios administrativos após o registro funciona | F4-T07 | [at-4.12-unprivileged.json](evidence/fase-4/F4-T07/at-4.12-unprivileged.json): `token.elevated=false`, probe 119 quadros, assistente ausente; limitação: conta no grupo Administrators (decisão do usuário) | PASS |
 | AT-4.13 | Rodapé indica "Em uso" enquanto algum app usa a câmera | F4-T05 | [samsung-indicator.json](evidence/fase-4/F4-T05/samsung-indicator.json): `registered` → `in_use (1)` → `registered`, DOM+API coerentes | PASS |
@@ -116,9 +116,7 @@ RS-S herdadas da F3 (obrigatórias no gate): **RS-S.b PASS** (evidência `eviden
 |---|---|---|
 | AT-4.01 | NVIDIA Broadcast exige conta/login; app 2.3.0 instalado no host | Checklist pelo usuário (decisão 2026-12-09); IA registra resultado com versão/data |
 | AT-4.03 | Meet exige conta Google; Chrome 158 instalado | Checklist pelo usuário; IA prepara roteiro e registra |
-| AT-4.04 | Nenhum (OBS sem login) | Automação UIA pela IA: fonte de captura de vídeo, `LocalCamera` 1080p30, preview |
 | AT-4.06 | Discord exige login; app 1.0.9272 instalado | Checklist pelo usuário; IA registra |
-| AT-4.10 | Dois apps reais sem login (Câmera do Windows + OBS) | Automação pela IA; comportamento documentado (expectativa: 2º consumidor recusado, cf. IT-4.05) |
 | AT-4.14 | Meet exige login; resto (QR/aprovação/celular) automatizável | IA prepara desktop+ADB; usuário opera o Meet; imagem do celular no Meet |
 | PT-4.04 | Meet exige login; método tela-a-tela aceito | IA cronometra via ADB + captura desktop; usuário mantém o Meet aberto com a câmera selecionada; aprovar só com ≤250 ms e incerteza documentada |
 | RS-S.d | Parte Zoom retirada; Meet exige login | Atendida via Meet (mesma execução do AT-4.03/AT-4.14) |
