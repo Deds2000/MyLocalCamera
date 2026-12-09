@@ -69,6 +69,8 @@ async fn it301_pattern_stream_runs_through_preview_pump_and_channel() {
         audio: false,
         tone: 440.0,
         seconds: None,
+        rotation_hint: 0,
+        size: (1920, 1080),
         faults: Faults::default(),
     }));
 

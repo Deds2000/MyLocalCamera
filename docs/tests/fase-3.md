@@ -54,7 +54,7 @@ Decisões formais do usuário (2026-12-09), citadas como "Decisão do usuário 2
 | ID | Critério (curto) | Cartão | Evidência | Estado |
 |---|---|---|---|---|
 | IT-3.01 | mock → servidor → decoder → compose → preview, ordem e contador | F3-T09 | [fase-3-preview.md](fase-3-preview.md): 30 PTS consecutivos, zero descartes (fonte a 4 fps, correção, não desempenho) | PASS |
-| IT-3.02 | Mock `--rotation-hint 90` e `--size` 4:3 → saída de composition.md | F3-T08, F3-T09 | Sem execução ponta a ponta do mock com esses parâmetros; geometria coberta só por UT-3.01/02 e AT-3.07 | PENDENTE |
+| IT-3.02 | Mock `--rotation-hint 90` e `--size` 4:3 → saída de composition.md | F3-GATE | `desktop/src-tauri/tests/preview/it302.rs`: mock 1440×1080 com hint 90, passando por lc-server, decode software, compose Contain e JPEG; região {555,0,810,1080}, barras pretas e pixels rotacionados conferidos (2026-12-09, 5/5 em 7,5 s) | PASS |
 | IT-3.03 | Pareamento: mock → `trust://pending` → aprova → vídeo | F3-T05, F3-T09 | AT-3.02 (F3-T05) + AT-3.04 Release com `ApproveOnce` por UIA ([runtime-approved.json](evidence/fase-3/F3-T09/runtime-approved.json)) | PASS |
 | IT-3.04 | Decoder GPU vs software, luma ≤2/255 | F3-T07 | PROGRESS (F3-T07): GPU falha `DXGI_ERROR_DRIVER_INTERNAL_ERROR`, não validada. Decisão do usuário 2026-12-09 | DESVIO ACEITO |
 | IT-3.05 | (Opcional) `tauri-driver`: aprovar e regenerar QR | F3-T05 | PROGRESS (F3-T05): "não executado (driver indisponível)" | OPCIONAL (não executado) |
@@ -157,7 +157,6 @@ USB em RS-S só vale a partir da Fase 5 e não tem linha.
 
 Sem decisão de desvio, o gate não pode ser aprovado enquanto estes itens existirem:
 
-- IT-3.02: falta rodar o mock com `--rotation-hint 90` e `--size` 4:3 pelo pipeline e comparar com composition.md.
 - IT-3.05: opcional pela especificação (§7.3); não executado e não bloqueia o gate.
 - AT-3.12: faltam leitor de tela real e os itens do checklist `ui-spec` §8 que exigem o app Tauri.
 - AT-3.16: o caso de DPIs diferentes não foi exercitado, e o PC só tem monitores a 96 DPI. Precisa de decisão de desvio.

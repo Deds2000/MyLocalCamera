@@ -65,6 +65,8 @@ fn config(port: u16, token: Option<String>) -> MockConfig {
         audio: false,
         tone: 440.0,
         seconds: None,
+        rotation_hint: 0,
+        size: (1920, 1080),
         faults: Faults::default(),
     }
 }

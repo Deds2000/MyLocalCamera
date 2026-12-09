@@ -25,6 +25,10 @@ pub struct MockConfig {
     pub audio: bool,
     pub tone: f32,
     pub seconds: Option<f64>,
+    /// `rotationHint` anunciado no `STREAM_CONFIG` (0/90/180/270).
+    pub rotation_hint: u16,
+    /// Largura x altura anunciadas no `STREAM_CONFIG` (do arquivo `.h264`).
+    pub size: (u32, u32),
     /// Modos de falha determinísticos (F1-T11b).
     pub faults: Faults,
 }

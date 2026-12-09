@@ -42,6 +42,19 @@ fn parse_version(raw: &str) -> Result<(u16, u16), String> {
     ))
 }
 
+/// `LxA` → `(largura, altura)` do `--size`; ambas pares e positivas.
+fn parse_size(raw: &str) -> Result<(u32, u32), String> {
+    let (w, h) = raw
+        .split_once(['x', 'X'])
+        .ok_or_else(|| "use o formato LxA (ex.: 1440x1080)".to_owned())?;
+    let w: u32 = w.parse().map_err(|_| format!("largura inválida: {w}"))?;
+    let h: u32 = h.parse().map_err(|_| format!("altura inválida: {h}"))?;
+    if w == 0 || h == 0 || !w.is_multiple_of(2) || !h.is_multiple_of(2) {
+        return Err("largura e altura devem ser pares e > 0".to_owned());
+    }
+    Ok((w, h))
+}
+
 /// Finge ser o celular LocalCamera: pareia, reconecta e envia vídeo/áudio.
 #[derive(Debug, Parser)]
 #[command(
@@ -94,6 +107,12 @@ pub struct Cli {
     /// Duração em segundos (sem valor: até o arquivo acabar ou Ctrl+C).
     #[arg(long)]
     pub seconds: Option<f64>,
+    /// `rotationHint` do `STREAM_CONFIG` (0, 90, 180 ou 270).
+    #[arg(long, default_value_t = 0, value_name = "GRAUS")]
+    pub rotation_hint: u16,
+    /// Dimensões `LxA` anunciadas no `STREAM_CONFIG` (devem casar com o `.h264`).
+    #[arg(long, default_value = "1920x1080", value_name = "LxA", value_parser = parse_size)]
+    pub size: (u32, u32),
 
     // ── Falhas determinísticas (F1-T11b) ──────────────────────────────
     /// Todos os `write` saem em pedaços de N bytes (flush entre eles).
@@ -208,6 +227,9 @@ impl Cli {
                 return Err("--kill-after deve ser > 0".to_owned());
             }
         }
+        if ![0, 90, 180, 270].contains(&self.rotation_hint) {
+            return Err("--rotation-hint deve ser 0, 90, 180 ou 270".to_owned());
+        }
         if self.reconnect == Some(0) {
             return Err("--reconnect deve ser >= 1".to_owned());
         }
@@ -226,6 +248,8 @@ impl Cli {
             audio: self.audio,
             tone: self.tone,
             seconds: self.seconds,
+            rotation_hint: self.rotation_hint,
+            size: self.size,
             faults: Faults {
                 fragment: self.fragment,
                 bad_magic: self.bad_magic,
@@ -282,5 +306,32 @@ mod tests {
         ])
         .expect("numeric percentage parses before semantic validation");
         assert!(cli.into_config().is_err());
+    }
+
+    #[test]
+    fn rotation_hint_and_size_are_mapped_and_validated() {
+        let base = [
+            "mock-sender",
+            "--host",
+            "127.0.0.1",
+            "--token",
+            "00000000000000000000000000000000",
+        ];
+        let defaults = Cli::try_parse_from(base).unwrap().into_config().unwrap();
+        assert_eq!((defaults.rotation_hint, defaults.size), (0, (1920, 1080)));
+
+        let mut args = base.to_vec();
+        args.extend(["--rotation-hint", "90", "--size", "1440x1080"]);
+        let config = Cli::try_parse_from(args).unwrap().into_config().unwrap();
+        assert_eq!((config.rotation_hint, config.size), (90, (1440, 1080)));
+
+        let mut args = base.to_vec();
+        args.extend(["--rotation-hint", "45"]);
+        assert!(Cli::try_parse_from(args).unwrap().into_config().is_err());
+        for bad in ["1440", "0x1080", "1441x1080", "axb"] {
+            let mut args = base.to_vec();
+            args.extend(["--size", bad]);
+            assert!(Cli::try_parse_from(args).is_err(), "{bad}");
+        }
     }
 }

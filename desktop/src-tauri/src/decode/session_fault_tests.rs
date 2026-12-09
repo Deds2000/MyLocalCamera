@@ -99,6 +99,8 @@ async fn run_fault_recovery(
         audio: false,
         tone: 440.0,
         seconds: None,
+        rotation_hint: 0,
+        size: (1920, 1080),
         faults,
     }));
 

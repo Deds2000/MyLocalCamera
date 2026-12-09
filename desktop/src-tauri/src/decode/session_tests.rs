@@ -156,6 +156,8 @@ async fn mock_sender_stream_config_and_video_decode_end_to_end() {
         audio: false,
         tone: 440.0,
         seconds: None,
+        rotation_hint: 0,
+        size: (1920, 1080),
         faults: Faults::default(),
     }));
 
