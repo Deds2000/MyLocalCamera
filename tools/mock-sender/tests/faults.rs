@@ -459,13 +459,14 @@ async fn drop_ping_once_is_tolerated() {
     let summary = run(cfg).await.expect("mock conclui");
     assert!(summary.closed_by.is_none());
 
-    // O servidor só encerra depois do prazo do mock, por EOF (PeerClosed):
-    // se o 1º PING perdido tivesse derrubado a sessão, viria ConnectionLost.
+    // O mock cumpriu seu prazo sem ser derrubado (`closed_by` vazio) e só
+    // então fechou o socket. Desde a F3-T11, EOF sem BYE numa sessão ativa é
+    // `ConnectionLost` (ver `eof_without_bye_is_connection_lost`).
     let reason = wait_session_ended(&mut handle, Duration::from_secs(2)).await;
     assert_eq!(
         reason,
-        CloseReason::PeerClosed,
-        "o PING descartado não pode derrubar a sessão"
+        CloseReason::ConnectionLost,
+        "a sessão deve terminar só pelo EOF do mock, após o prazo"
     );
     handle.shutdown().await;
 }
