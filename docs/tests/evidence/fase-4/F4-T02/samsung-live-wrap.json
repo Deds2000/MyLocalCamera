@@ -1,0 +1,76 @@
+{
+  "script": "Test-LcSamsungCamera.ps1",
+  "startUtc": "2026-12-09T17:40:29.1184551Z",
+  "steps": [
+    {
+      "step": "idle-before",
+      "code": "FrameServer=Stopped;FrameServerMonitor=Stopped;t=30",
+      "t": 30
+    },
+    {
+      "step": "baseline",
+      "code": "OK",
+      "t": 35
+    },
+    {
+      "step": "install-files",
+      "code": "OK",
+      "t": 38
+    },
+    {
+      "step": "register-clsid",
+      "code": "OK",
+      "t": 41
+    },
+    {
+      "step": "create-camera",
+      "code": "OK",
+      "t": 44
+    },
+    {
+      "step": "child-budget",
+      "code": 330,
+      "t": 44
+    },
+    {
+      "step": "child",
+      "code": 0,
+      "t": 112
+    },
+    {
+      "step": "remove-camera",
+      "code": "OK",
+      "t": 115
+    },
+    {
+      "step": "unregister-clsid",
+      "code": "OK",
+      "t": 118
+    },
+    {
+      "step": "remove-files",
+      "code": "DEST_IN_USE",
+      "t": 121
+    },
+    {
+      "step": "frameserver-idle-wait",
+      "code": "FrameServer=Stopped;FrameServerMonitor=Stopped;t=27",
+      "t": 148
+    },
+    {
+      "step": "remove-files",
+      "code": "OK",
+      "t": 151
+    },
+    {
+      "step": "idle-after",
+      "code": "FrameServer=Stopped;FrameServerMonitor=Stopped;t=0",
+      "t": 151
+    }
+  ],
+  "childExit": 0,
+  "baselineEqual": true,
+  "baselineDifferences": null,
+  "exitCode": 0,
+  "endUtc": "2026-12-09T17:43:04.7265109Z"
+}
