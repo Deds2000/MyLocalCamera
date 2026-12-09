@@ -10,7 +10,7 @@
 
 **Decisão do usuário (2026-12-09): workers Luna descontinuados.** A API OpenAI do `worker-luna` não é mais paga e o worker não está mais disponível. O `AGENTS.md` foi atualizado: o agente principal executa diretamente implementação, investigação, testes, revisão e integração, uma tarefa por vez; as revisões novas são do próprio agente e devem ser registradas como tal (nunca como revisão independente nem com o rótulo "Luna"). Menções a Luna no histórico deste arquivo e nos cartões concluídos são registro da época e permanecem inalteradas. O plano `docs/planning/fase-4-execucao.md` ganhou nota equivalente.
 
-**Próxima tarefa:** **Fase 4 encerrada: F4-GATE APROVADA COM DESVIOS (2026-12-09); RS-F aceito pelo usuário com `fase-4-metrics.ps1` incompleto; tag local `v0.1.0` (M1) criada, sem push.** Pendente à parte: remover a tarefa E1 (UAC do usuário), mantida por ora para testes de câmera. Próximo: **planejar a Fase 5** (`docs/phases/fase-5-usb-e-descoberta.md`): ainda não há cartões `docs/tasks/fase-5/`; criar cartões e gate antes de implementar.
+**Próxima tarefa:** **Fase 4 encerrada: F4-GATE APROVADA COM DESVIOS (2026-12-09); RS-F aceito pelo usuário com `fase-4-metrics.ps1` incompleto; tag local `v0.1.0` (M1) criada, sem push.** Pendente à parte: remover a tarefa E1 (UAC do usuário), mantida por ora para testes de câmera. Fase 5 **planejada** (cartões em `docs/tasks/fase-5/`, DAG em `F5-CARDS.md`); implementação só após o usuário autorizar o início. Primeira tarefa elegível: **F5-T12** (`tools/fake-adb`).
 
 **F4-T09/FT-4.02 concluído (2026-12-09):** a falha anterior era compatível com o gatilho RPC de `FrameServer` reiniciando o serviço durante o `Restart-Service`; a ação E1 agora registra erro sanitizado e estado de `FrameServer`/`FrameServerMonitor`, e só retorna `OK` com PID novo, estado final `Running` e processo mais recente. Autoteste E1 **119/119** e parser PASS. Após reinstalação elevada, a primeira execução ficou `INCOMPLETE` em `usb-selection` por servidor ADB local ausente (`samsung-fsrestart-fix.json`); com `adb start-server`, uma única execução passou (`samsung-fsrestart-fix2.json`): `restartCode=OK`, `restartPidChanged=true`, `restartAfterRunning=true`, `restartMonitorPresent=true`, consumidor B com 150 quadros NV12 1080p a 29,99 fps, desktop/preview/celular vivos, Android ocioso e base restaurada (`baselineEqual=true`). O log E1 confirmou que o `Restart-Service` ainda lançou `ServiceCommandException`, mas o serviço trocou de processo e o `FrameServerMonitor` permaneceu o mesmo. Tentativas/incompletos preservados; não repetir o cenário.
 
@@ -388,6 +388,21 @@ Plano completo de execução, dependências, ambiente isolado, evidências e gat
 | [x] | F4-T11 | IT-4.07 PASS (p95 13,8 ms), PT-4.02 PASS (delta CPU 0,71), PT-4.05 PASS (0 descartes), ambiente H no nível do pipe (`docs/tests/evidence/fase-4/F4-T11/`); integrado com revisão do próprio agente e verificações do cartão na árvore final | T04 | `docs/tasks/fase-4/F4-T11.md` |
 | [x] | F4-T12 | Na câmera real, via `Invoke-LcWithCamera.ps1`, todos com base restaurada exatamente:<br>• **PT-4.03 no Samsung real: desvio aceito pelo usuário** (p95 48,2 ms; ver decisão)<br>• **IT-4.01 PASS:** 300 quadros, 30,0 fps, lc-pattern decodificado em 299 (1 placeholder na abertura, limite 15), quadrantes certos, 0 lacunas/repetições/retrocessos (`camera-chain.json`);<br>• **IT-4.06 PASS:** 30,0 fps sob 5% de perda, 25 repetições do último quadro (`camera-loss5.json`);<br>• **IT-4.04 PASS:** placeholder 53 > vídeo 300 > placeholder 247 sem fechar a câmera (`camera-transitions.json`);<br>• **IT-4.05 documentado:** o 2º consumidor é recusado com `0xC00D3704` e o 1º segue intacto (`camera-twoprobes.json`);<br>• **PT-4.01 PASS:** 9000 quadros em 5 min, desvio-padrão 0,23 ms (≤ 3), maior intervalo 34,4 ms (≤ 66) (`camera-jitter5m.json`).<br>• **IT-4.02 PASS:** em 4:3 contain, região `x=240` 1440×1080, barras pretas e quadrantes certos em 300/300 quadros, 1 repetição (`camera-letterbox43.json`). Com rotation-hint 90, região `x=656` 607×1080 e quadrantes girados no sentido horário em 300/300, 4 repetições (`camera-rotate90.json`).<br>Falta PT-4.03 (latência recepção→câmera, precisa de instrumentação) | T03, T04, T11 | `docs/tasks/fase-4/F4-T12.md` |
 | [x] | F4-GATE | Aprovação da Fase 4 / marco M1 | T10, T11, T12 | `docs/tasks/fase-4/F4-GATE.md` |
+| [x] | F5-CARDS | 54 IDs + 2 retirados mapeados, DAG validado, cartões gerados em `docs/tasks/fase-5/` (planejamento 2026-12-09) | — | `docs/tasks/fase-5/F5-CARDS.md` |
+| [ ] | F5-T12 | tools/fake-adb | — | `docs/tasks/fase-5/F5-T12.md` |
+| [ ] | F5-T01 | Localizar adb / baixar platform-tools | F5-T12 | `docs/tasks/fase-5/F5-T01.md` |
+| [ ] | F5-T02 | Rastrear aparelhos | F5-T12 | `docs/tasks/fase-5/F5-T02.md` |
+| [ ] | F5-T03 | Fluxo Conectar (reverse + deep link) | F5-T01, F5-T02 | `docs/tasks/fase-5/F5-T03.md` |
+| [ ] | F5-T04 | UI de aparelhos USB | F5-T03 | `docs/tasks/fase-5/F5-T04.md` |
+| [ ] | F5-T05 | Ciclo de vida do reverse | F5-T03 | `docs/tasks/fase-5/F5-T05.md` |
+| [ ] | F5-T11 | Conectar ao plugar (opcional) | F5-T05 | `docs/tasks/fase-5/F5-T11.md` |
+| [ ] | F5-T06 | Anúncio mDNS | — | `docs/tasks/fase-5/F5-T06.md` |
+| [ ] | F5-T07 | Firewall UDP 5353 + docs | F5-T06 | `docs/tasks/fase-5/F5-T07.md` |
+| [ ] | F5-T08 | Discovery.kt (NSD) | — | `docs/tasks/fase-5/F5-T08.md` |
+| [ ] | F5-T09 | Cadeia de reconexão | F5-T06, F5-T08 | `docs/tasks/fase-5/F5-T09.md` |
+| [ ] | F5-T10 | Tela PCs conhecidos | F5-T09 | `docs/tasks/fase-5/F5-T10.md` |
+| [ ] | F5-T13 | Testes e relatório da Fase 5 | F5-T04, F5-T09, F5-T10 | `docs/tasks/fase-5/F5-T13.md` |
+| [ ] | F5-GATE | Aprovação da Fase 5 / marco M2 | F5-T11, F5-T13 | `docs/tasks/fase-5/F5-GATE.md` |
 | [x] | F3-T01 | Janela, titlebar e layout | — | `docs/tasks/fase-3/F3-T01.md` |
 | [x] | F3-T02 | Componentes base e animações | T01 | `docs/tasks/fase-3/F3-T02.md` |
 | [x] | F3-T03 | i18n `common.*` | — | `docs/tasks/fase-3/F3-T03.md` |
