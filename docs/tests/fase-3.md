@@ -2,7 +2,7 @@
 
 Data: 2026-12-09. Fonte dos IDs: `docs/phases/fase-3-desktop-ui-e-preview.md` §7 e §8. Cada ID tem uma linha.
 Cartões em `../tasks/fase-3/<ID>.md`; histórico anterior a 2026-11-13 em `../progress-archive/PROGRESS-2026-11-13.md` (arquivo). Evidências em `evidence/fase-3/`.
-Estados: PASS · PASS (desvio aceito) · DESVIO ACEITO · RETIRADO · PENDENTE (Fase 4) · PENDENTE. Nada foi reclassificado como conformidade sem evidência rastreável.
+Estados: PASS · PASS (desvio aceito) · DESVIO ACEITO · RETIRADO · PENDENTE (Fase 4) · OPCIONAL (não executado) · PENDENTE. Nada foi reclassificado como conformidade sem evidência rastreável.
 
 Decisões formais do usuário (2026-12-09), citadas como "Decisão do usuário 2026-12-09": (1) GPU não validada, decode por software é o caminho aprovado (IT-3.04, PT-3.01); (2) PT-3.02, AT-3.04 no binário atual, PT-3.04 e AT-3.05 são desvios com metas inalteradas; (3) itens RS-S com `vcam-probe` ou Zoom/Meet adiados para o F4-GATE (F4-T12). Decisões anteriores: AT-3.10, LT-3.01 e PT-3.07 retirados em 2026-12-02; LT-3.02/F3-T10 concluído com desvios em 2026-12-01.
 
@@ -10,12 +10,13 @@ Decisões formais do usuário (2026-12-09), citadas como "Decisão do usuário 2
 
 | Estado | Linhas |
 |---|---:|
-| PASS | 56 |
+| PASS | 59 |
 | PASS (desvio aceito) | 1 |
-| DESVIO ACEITO | 8 |
+| DESVIO ACEITO | 10 |
 | RETIRADO | 3 |
 | PENDENTE (Fase 4) | 2 |
-| PENDENTE | 6 |
+| OPCIONAL (não executado) | 1 |
+| PENDENTE | 0 |
 | **Total** | **76** |
 
 ## Matriz
@@ -77,7 +78,7 @@ Decisões formais do usuário (2026-12-09), citadas como "Decisão do usuário 2
 | AT-3.13 | Diálogo: Esc, fora, Enter não aprovam | F3-T05 | [Esc](evidence/fase-3/F3-T05-Esc-20261117T011033Z.json), [Enter](evidence/fase-3/F3-T05-Enter-20261117T012931Z.json), [fora](evidence/fase-3/F3-T05-Outside-20261117T013005Z.json) | PASS |
 | AT-3.14 | Atalhos só com teclado | F3-T11 | [at-3.14.json](evidence/fase-3/F3-T11/at-3.14.json) | PASS |
 | AT-3.15 | DPI 100/150/200% | F3-T09 | [fase-3-preview.md](fase-3-preview.md): 100% nítido; 150/200% não medidos (desvio aceito registrado no cartão) | PASS (desvio aceito) |
-| AT-3.16 | Mover a janela entre monitores de DPIs diferentes | F3-T01 | Os dois monitores têm 96 DPI; o caso "DPIs diferentes" não foi exercitado (arquivo, nota F3-T01 f). Sem decisão de desvio | DESVIO ACEITO (decisão do usuário 2026-12-09) |
+| AT-3.16 | Mover a janela entre monitores de DPIs diferentes | F3-T01 | Os dois monitores têm 96 DPI; o caso "DPIs diferentes" não foi exercitado (arquivo, nota F3-T01 f). Desvio aceito pelo usuário em 2026-12-09 | DESVIO ACEITO (decisão do usuário 2026-12-09) |
 | AT-3.17 | Janela minimizada + pedido: vem à frente + notificação | F3-T05 | PROGRESS (F3-T05): janela restaurada, toast no event log; UIA não localizou o toast | PASS |
 
 ### 7.5 Falha e caos
@@ -127,7 +128,7 @@ Decisões formais do usuário (2026-12-09), citadas como "Decisão do usuário 2
 |---|---|---|---|---|
 | AT-1.xx | Smoke da Fase 1 (AT-1.01 a AT-1.15) | F3-GATE | [fase-1.md](fase-1.md): 15 OK; `cargo test -p lc-server` 107 passam (R-05) | PASS |
 | AT-2.xx | Smoke da Fase 2 | F3-GATE | [fase-2-gate-r.md](fase-2-gate-r.md): 41 OK, 7 parciais e 9 pendentes aceitos como desvios em 2026-11-16 | DESVIO ACEITO |
-| RS-S.a | `pnpm ci` / CI hospedado | R-03 | Verde só no head `ab61fe2` (Actions #44008311541); sem execução na árvore final da Fase 3 | PENDENTE |
+| RS-S.a | `pnpm ci` / CI hospedado | R-03 | GitHub Actions run 48236472455, verde em todas as etapas (lint, typecheck, testes JS, vetores, rustfmt, clippy, testes Rust e E2E) sobre a main `d8c1727` mais o workflow, no PR Deds2000/MyLocalCamera#2 (2026-12-09) | PASS |
 | RS-S.b | Celular real → desktop → `vcam-probe` (1 min) | F4-T12 | Adiado e obrigatório no F4-GATE. Decisão do usuário 2026-12-09 | PENDENTE (Fase 4) |
 | RS-S.c | Fluxo real: QR → aprovação → vídeo | F3-T17 | [at-3.04-samsung-state.json](evidence/fase-3/F3-T17/at-3.04-samsung-state.json): Samsung, pareamento único, mídia validada; AT-3.01/3.02 | PASS |
 | RS-S.d | Zoom/Meet vendo a câmera | F4-T12 | Adiado e obrigatório no F4-GATE. Decisão do usuário 2026-12-09 | PENDENTE (Fase 4) |
@@ -136,10 +137,10 @@ USB em RS-S só vale a partir da Fase 5 e não tem linha.
 
 ## Checklist §8
 
-- ✔/desvio: "Testes obrigatórios aprovados; metas de PT registradas (ou desvio por ADR)". Os PT estão registrados em [perf/fase-3.md](../perf/fase-3.md). Os desvios (PT-3.01, 3.02, 3.04) foram aceitos por decisão do usuário e não por ADR. Há pendências (abaixo), então o item está **pendente**.
+- ✔/desvio: "Testes obrigatórios aprovados; metas de PT registradas (ou desvio por ADR)". Os PT estão registrados em [perf/fase-3.md](../perf/fase-3.md). Os desvios (PT-3.01, 3.02, 3.04) foram aceitos por decisão do usuário e não por ADR. Não há pendências bloqueantes.
 - ✔: "`docs/composition.md` completo; capturas do catálogo atualizadas" ([composition.md](../composition.md); [capturas](../ui/screens/desktop/)).
-- pendente: "`docs/perf/fase-3.md` com latência, CPU/GPU e decisão final do preview". O relatório tem latência e GPU, mas ainda mostra PT-3.01, PT-3.04 e AT-3.05 como "Pendente" e a decisão final do preview como pendente. Falta refletir os desvios aceitos e confirmar a decisão B.
-- ✔: "`docs/tests/fase-3.md` preenchido" (este arquivo; o gate continua condicionado às pendências).
+- ✔/desvio: "`docs/perf/fase-3.md` com latência, CPU/GPU e decisão final do preview". O relatório registra os desvios aceitos em 2026-12-09 (PT-3.01, PT-3.02, PT-3.04, AT-3.04, AT-3.05) e reconfirma a estratégia B do preview.
+- ✔: "`docs/tests/fase-3.md` preenchido" (este arquivo).
 
 ## Desvios aceitos
 
@@ -155,8 +156,19 @@ USB em RS-S só vale a partir da Fase 5 e não tem linha.
 
 ## Pendências
 
-Situação em 2026-12-09, após as decisões do usuário:
+Nenhuma pendência bloqueante. IT-3.05 é opcional (§7.3) e não foi executado. Ressalva informativa sobre o ST-3.01: a evidência é por processo, e as conexões externas observadas pertencem ao runtime WebView2.
 
-- RS-S.a: o CI hospedado está rodando sobre a árvore final no PR Deds2000/MyLocalCamera#2 (branch `ci/fase-3-final` = main + workflow). Antes do push, os checks locais passaram: lint, typecheck, rustfmt, clippy `-D warnings`, `pnpm test` e `cargo test --workspace`.
-- IT-3.05: opcional (§7.3); não executado e não bloqueia o gate.
-- ST-3.01 (ressalva informativa): a evidência é por processo (`desktop.exe`); as conexões externas observadas pertencem ao runtime WebView2.
+## Resultado do gate (2026-12-09)
+
+**Fase 3: APROVADA COM DESVIOS.** Todos os IDs obrigatórios têm evidência aplicável ou desvio aceito formalmente pelo usuário (decisões de 2026-12-01, 2026-12-02 e 2026-12-09). Nenhuma aprovação de GPU foi inferida do caminho software. O CI hospedado está verde na árvore final. O `vcam-probe` e o fluxo real em Zoom/Meet (RS-S.b/RS-S.d) passaram a ser obrigatórios no F4-GATE.
+
+Limitações explícitas:
+
+- O decode por GPU não está validado. O caminho aprovado é o software.
+- PT-3.02 tem p95 de 50,9 ms contra a meta de 15 ms.
+- O AT-3.04 deu 28,66 FPS no binário atual.
+- Não houve medição de vidro a vidro.
+- Os itens que dependem de leitor de tela real e de monitores com DPIs diferentes não foram testados.
+- AT-3.15: só 100% de DPI foi medido; 150% e 200% ficaram fora (desvio registrado no cartão F3-T09).
+- LT-3.02/F3-T10: memória de 62,879 MiB/h e FPS 28,169 fora dos limites originais (desvio aceito em 2026-12-01).
+- RS-S.b/RS-S.d (`vcam-probe`, Zoom/Meet): adiados e obrigatórios no F4-GATE.
