@@ -22,6 +22,10 @@ pub struct Report {
     pub gaps: usize,
     pub dropped_estimate: usize,
     pub stream_ticks: usize,
+    /// Quadros ausentes na sequência do pipe (modo `--pipe`).
+    pub seq_gaps: usize,
+    /// Violações de pts monotônico (modo `--pipe`).
+    pub pts_violations: usize,
     pub errors: Vec<String>,
     pub pass: bool,
 }
@@ -42,6 +46,8 @@ impl Report {
             gaps: s.gaps,
             dropped_estimate: s.dropped_estimate,
             stream_ticks: ticks,
+            seq_gaps: 0,
+            pts_violations: 0,
             pass: errors.is_empty(),
             errors,
         }

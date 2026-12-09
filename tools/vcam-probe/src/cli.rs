@@ -12,6 +12,9 @@ pub struct Cli {
     /// Substring (sem distinção de caixa) do nome do dispositivo.
     #[arg(long, default_value = "LocalCamera")]
     pub name: String,
+    /// Lê quadros direto do named pipe do desktop (sem Media Foundation).
+    #[arg(long, num_args = 0..=1, default_missing_value = r"\\.\pipe\LocalCamera", conflicts_with_all = ["list", "name"])]
+    pub pipe: Option<String>,
     /// Quantidade de quadros a ler.
     #[arg(long, default_value_t = 90)]
     pub frames: usize,
@@ -51,6 +54,15 @@ mod tests {
         assert_eq!((c.name.as_str(), c.frames, c.timeout_s), ("LocalCamera", 90, 20));
         assert_eq!((c.expect_width, c.expect_height, c.expect_fps), (1920, 1080, 30.0));
         assert_eq!(c.max_jitter_ms, 10.0);
+    }
+
+    #[test]
+    fn pipe_flag_with_and_without_value() {
+        let c = Cli::try_parse_from(["vcam-probe", "--pipe"]).unwrap();
+        assert_eq!(c.pipe.as_deref(), Some(r"\\.\pipe\LocalCamera"));
+        let c = Cli::try_parse_from(["vcam-probe", "--pipe", "x"]).unwrap();
+        assert_eq!(c.pipe.as_deref(), Some("x"));
+        assert!(Cli::try_parse_from(["vcam-probe", "--pipe", "--list"]).is_err());
     }
 
     #[test]

@@ -1,6 +1,7 @@
 //! vcam-probe: consumidor Media Foundation independente (valida o contrato da câmera virtual).
 mod cli;
 mod mf;
+mod pipe;
 mod report;
 mod stats;
 mod validate;
@@ -51,6 +52,10 @@ fn main() {
         }
     }
 
+    if let Some(pipe_name) = args.pipe.clone() {
+        run_pipe(&args, &pipe_name);
+    }
+
     // Captura em thread própria: ReadSample síncrono pode bloquear; o prazo é imposto aqui.
     let (tx, rx) = mpsc::channel();
     let (name, frames) = (args.name.clone(), args.frames);
@@ -91,4 +96,52 @@ fn main() {
     let report = Report::new(&cap.device, cap.width, cap.height, &cap.subtype, &summary, cap.ticks, errors);
     let code = report.exit_code();
     finish(&args, report, code)
+}
+
+/// Modo `--pipe`: mesma validação/relatório/códigos de saída do modo câmera.
+fn run_pipe(args: &cli::Cli, pipe_name: &str) -> ! {
+    let (tx, rx) = mpsc::channel();
+    let (n, frames, w, h) = (pipe_name.to_string(), args.frames, args.expect_width, args.expect_height);
+    std::thread::spawn(move || {
+        let _ = tx.send(pipe::capture(&n, frames, w, h));
+    });
+    let cap = match rx.recv_timeout(Duration::from_secs(args.timeout_s.max(1))) {
+        Ok(Ok(c)) => c,
+        Ok(Err(e)) if e.starts_with("pipe_unavailable") => finish(args, Report::failure(pipe_name, e), EXIT_NOT_FOUND_OR_TIMEOUT),
+        Ok(Err(e)) => finish(args, Report::failure(pipe_name, format!("error:{e}")), EXIT_OTHER),
+        Err(_) => finish(args, Report::failure(pipe_name, format!("timeout:{}s", args.timeout_s)), EXIT_NOT_FOUND_OR_TIMEOUT),
+    };
+    let nominal = 1000.0 / args.expect_fps.max(1.0);
+    let summary = stats::summarize(&cap.obs, 66.0, nominal);
+    let expect = Expect {
+        width: args.expect_width,
+        height: args.expect_height,
+        fps: args.expect_fps,
+        fps_tol: 0.3,
+        format: args.expect_format.clone(),
+        max_jitter_ms: args.max_jitter_ms,
+        frames: args.frames,
+        mode: match (args.expect_placeholder, args.expect_live) {
+            (true, _) => Mode::Placeholder,
+            (_, true) => Mode::Live,
+            _ => Mode::Any,
+        },
+    };
+    let measured = Measured { width: cap.width, height: cap.height, subtype: "NV12".into() };
+    let mut errors = validate::validate(&measured, &summary, &expect);
+    errors.extend(cap.errors.iter().cloned());
+    if cap.tracker.seq_gaps > 0 {
+        errors.push(format!("seq_gaps:{}", cap.tracker.seq_gaps));
+    }
+    if cap.tracker.out_of_order > 0 {
+        errors.push(format!("seq_order:{}", cap.tracker.out_of_order));
+    }
+    if cap.tracker.pts_violations > 0 {
+        errors.push(format!("pts_not_monotonic:{}", cap.tracker.pts_violations));
+    }
+    let mut report = Report::new(&cap.device, cap.width, cap.height, "NV12", &summary, 0, errors);
+    report.seq_gaps = cap.tracker.seq_gaps;
+    report.pts_violations = cap.tracker.pts_violations;
+    let code = report.exit_code();
+    finish(args, report, code)
 }
