@@ -47,7 +47,7 @@ impl PreviewProcessor {
         height: u32,
         rotation_hint: u16,
     ) -> Result<&[u8], String> {
-        self.encode_presented(data, width, height, rotation_hint, false)
+        self.encode_presented(data, width, height, rotation_hint, false, None)
             .map(|(jpeg, _)| jpeg)
     }
 
@@ -58,6 +58,7 @@ impl PreviewProcessor {
         height: u32,
         rotation: u16,
         mirror: bool,
+        received: Option<Instant>,
     ) -> Result<(&[u8], Instant), String> {
         compose::compose(
             data,
@@ -73,7 +74,7 @@ impl PreviewProcessor {
         // Tap não bloqueante: só copia se houver consumidor conectado.
         #[cfg(windows)]
         if let Some(vcam) = &self.vcam {
-            vcam.push_composed(&self.composed, OUTPUT_WIDTH as u32, OUTPUT_HEIGHT as u32);
+            vcam.push_composed(&self.composed, OUTPUT_WIDTH as u32, OUTPUT_HEIGHT as u32, received, composed_at);
         }
 
         for y in 0..PREVIEW_HEIGHT {
@@ -104,12 +105,13 @@ impl PreviewProcessor {
     }
 
     pub fn encode_frame(&mut self, frame: &super::PreviewFrame) -> Result<&[u8], String> {
-        self.encode_frame_timed(frame).map(|(jpeg, _)| jpeg)
+        self.encode_frame_timed(frame, None).map(|(jpeg, _)| jpeg)
     }
 
     pub(super) fn encode_frame_timed(
         &mut self,
         frame: &super::PreviewFrame,
+        received: Option<Instant>,
     ) -> Result<(&[u8], Instant), String> {
         let rotation = compose::total_rotation(frame.rotation_hint, frame.user_rotation)
             .map_err(|error| error.to_string())?;
@@ -119,6 +121,7 @@ impl PreviewProcessor {
             frame.frame.height,
             rotation,
             frame.mirror,
+            received,
         )
     }
 }

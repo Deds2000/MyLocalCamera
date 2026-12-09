@@ -149,7 +149,7 @@ fn micros(duration: Duration) -> u64 {
     duration.as_micros().min(u64::MAX as u128) as u64
 }
 
-fn percentiles(values: &mut [u64]) -> Option<DurationMicros> {
+pub(crate) fn percentiles(values: &mut [u64]) -> Option<DurationMicros> {
     if values.is_empty() {
         return None;
     }

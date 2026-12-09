@@ -6,6 +6,7 @@
 //! rotação/espelho/letterbox). A ligação ao produtor de preview fica para F4-T05/T06.
 #![cfg(windows)]
 
+pub mod metrics;
 pub mod pattern;
 pub mod protocol;
 pub mod sec;
@@ -49,6 +50,7 @@ pub(crate) struct VcamShared {
     pub slot: FrameSlot,
     pub consumers: AtomicU32,
     pub frames_sent: AtomicU64,
+    pub metrics: metrics::VcamMetrics,
     pub seq: AtomicU64,
     pub stop: AtomicBool,
 }
@@ -78,6 +80,7 @@ impl Vcam {
             slot: FrameSlot::default(),
             consumers: AtomicU32::new(0),
             frames_sent: AtomicU64::new(0),
+            metrics: metrics::VcamMetrics::new(),
             seq: AtomicU64::new(0),
             stop: AtomicBool::new(false),
         });
@@ -111,6 +114,16 @@ impl Vcam {
         }
     }
 
+    /// Métricas agregadas do canal sobre a janela `window` (alocação só aqui, fora do hot path).
+    pub fn metrics_snapshot(&self, window: Duration) -> metrics::VcamMetricsSnapshot {
+        self.shared.metrics.snapshot(Instant::now(), self.shared.slot.drops(), window)
+    }
+
+    /// Zera as métricas (início de uma coleta; o contador de descartes do slot não é zerado).
+    pub fn reset_metrics(&self) {
+        self.shared.metrics.reset(self.shared.slot.drops());
+    }
+
     fn pts_us(&self) -> u64 {
         self.started.elapsed().as_micros() as u64
     }
@@ -118,6 +131,11 @@ impl Vcam {
     /// Entrega um canvas NV12 compacto. Nunca bloqueia no pipe. Sem consumidor o
     /// quadro é ignorado (não conta como descarte). `false` se as dimensões não casam.
     pub fn push_frame(&self, nv12: &[u8], w: u32, h: u32, pts_us: u64) -> bool {
+        self.push_frame_origin(nv12, w, h, pts_us, None, false)
+    }
+
+    fn push_frame_origin(&self, nv12: &[u8], w: u32, h: u32, pts_us: u64, origin: Option<Instant>, from_reception: bool) -> bool {
+        let fallback = Instant::now();
         if protocol::nv12_len(w, h) != Some(nv12.len()) {
             return false;
         }
@@ -125,13 +143,15 @@ impl Vcam {
             return true;
         }
         let seq = self.shared.seq.fetch_add(1, Ordering::Relaxed);
-        self.shared.slot.push_message(w, h, seq, pts_us, nv12);
+        self.shared.slot.push_with_origin(w, h, seq, pts_us, origin.unwrap_or(fallback), from_reception, |buf| buf.extend_from_slice(nv12));
         true
     }
 
     /// Entrega o canvas composto 1920x1080 com o relógio interno como pts.
-    pub fn push_composed(&self, nv12: &[u8], w: u32, h: u32) -> bool {
-        self.push_frame(nv12, w, h, self.pts_us())
+    /// `received` = instante de recepção do quadro no desktop (se conhecido);
+    /// `composed_at` = fim do compose (origem de reserva da latência).
+    pub fn push_composed(&self, nv12: &[u8], w: u32, h: u32, received: Option<Instant>, composed_at: Instant) -> bool {
+        self.push_frame_origin(nv12, w, h, self.pts_us(), Some(received.unwrap_or(composed_at)), received.is_some())
     }
 
     /// Como `push_frame`, para NV12 com stride (linhas alinhadas); compacta ao enviar.

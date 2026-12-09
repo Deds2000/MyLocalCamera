@@ -210,7 +210,7 @@ fn preview_loop(
             continue;
         }
         let frame = &queued.frame;
-        let (mut bytes, composed) = match processor.encode_frame_timed(frame) {
+        let (mut bytes, composed) = match processor.encode_frame_timed(frame, queued.timing.map(|t| t.0)) {
             Ok((bytes, composed)) => (bytes.to_vec(), composed),
             Err(error) => {
                 tracing::debug!(

@@ -102,18 +102,21 @@ fn run(h: HANDLE, shared: Arc<VcamShared>, cell: HandleCell) {
             continue;
         }
         shared.consumers.fetch_add(1, Ordering::AcqRel);
+        shared.metrics.clear_window(); // conexões não se misturam nas amostras
         shared.slot.clear(); // sÃ³ quadros posteriores Ã  conexÃ£o
         while !shared.stop.load(Ordering::Acquire) {
-            if !shared.slot.take(&mut out, Duration::from_millis(100)) {
+            let Some((stamp, from_rx)) = shared.slot.take_stamped(&mut out, Duration::from_millis(100)) else {
                 // Sem quadros: detecta o cliente que fechou (ERROR_BROKEN_PIPE).
                 if !peer_alive(h) {
                     break;
                 }
                 continue;
-            }
+            };
             if !write_all(h, &out) {
+                shared.metrics.record_write_failure();
                 break; // cliente saiu (ou stop cancelou a escrita)
             }
+            shared.metrics.record_delivery(stamp, std::time::Instant::now(), from_rx);
             shared.frames_sent.fetch_add(1, Ordering::Relaxed);
         }
         shared.consumers.fetch_sub(1, Ordering::AcqRel);
