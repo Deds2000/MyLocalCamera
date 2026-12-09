@@ -1,0 +1,15 @@
+{
+  "rules": [
+    {
+      "args": [
+        "devices",
+        "-l"
+      ],
+      "responses": [
+        {
+          "hang": true
+        }
+      ]
+    }
+  ]
+}

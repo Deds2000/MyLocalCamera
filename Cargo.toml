@@ -8,6 +8,7 @@ members = [
     "crates/lc-testkit",
     "crates/lc-server",
     "tools/vcam-probe",
+    "tools/fake-adb",
 ]
 
 [workspace.package]

@@ -1,0 +1,15 @@
+{
+  "rules": [
+    {
+      "args": [
+        "devices",
+        "-l"
+      ],
+      "responses": [
+        {
+          "stdout": "List of devices attached\r\nSERIAL1\tdevice model:SM_A transport_id:1\r\nSERIAL2\tdevice model:SM_B transport_id:2\r\n\r\n"
+        }
+      ]
+    }
+  ]
+}

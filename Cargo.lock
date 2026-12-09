@@ -1175,6 +1175,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "fake-adb"
+version = "0.0.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
 name = "fastrand"
 version = "2.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"

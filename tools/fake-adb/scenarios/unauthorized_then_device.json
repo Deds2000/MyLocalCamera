@@ -1,0 +1,18 @@
+{
+  "rules": [
+    {
+      "args": [
+        "devices",
+        "-l"
+      ],
+      "responses": [
+        {
+          "stdout": "List of devices attached\r\nSERIAL1\tunauthorized transport_id:1\r\n\r\n"
+        },
+        {
+          "stdout": "List of devices attached\r\nSERIAL1\tdevice model:SM_FAKE transport_id:1\r\n\r\n"
+        }
+      ]
+    }
+  ]
+}

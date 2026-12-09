@@ -1,0 +1,28 @@
+{
+  "rules": [
+    {
+      "args": [
+        "devices",
+        "-l"
+      ],
+      "responses": [
+        {
+          "stdout": "List of devices attached\r\nSERIAL1\tdevice model:SM_FAKE transport_id:1\r\n\r\n"
+        }
+      ]
+    },
+    {
+      "args": [
+        "-s",
+        "SERIAL1",
+        "reverse"
+      ],
+      "responses": [
+        {
+          "stderr": "adb: error: cannot bind listener: Address already in use\n",
+          "exit": 1
+        }
+      ]
+    }
+  ]
+}

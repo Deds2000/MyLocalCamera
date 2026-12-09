@@ -1,0 +1,54 @@
+{
+  "rules": [
+    {
+      "args": [
+        "devices",
+        "-l"
+      ],
+      "responses": [
+        {
+          "stdout": "List of devices attached\r\nSERIAL1\tdevice product:p model:SM_FAKE device:d transport_id:1\r\n\r\n"
+        }
+      ]
+    },
+    {
+      "args": [
+        "-s",
+        "SERIAL1",
+        "reverse"
+      ],
+      "responses": [
+        {}
+      ]
+    },
+    {
+      "args": [
+        "-s",
+        "SERIAL1",
+        "shell",
+        "pm",
+        "list",
+        "packages"
+      ],
+      "responses": [
+        {
+          "stdout": "package:com.localcamera.app\r\n"
+        }
+      ]
+    },
+    {
+      "args": [
+        "-s",
+        "SERIAL1",
+        "shell",
+        "am",
+        "start"
+      ],
+      "responses": [
+        {
+          "echo_args": true
+        }
+      ]
+    }
+  ]
+}

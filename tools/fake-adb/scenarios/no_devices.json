@@ -1,0 +1,26 @@
+{
+  "rules": [
+    {
+      "args": [
+        "devices",
+        "-l"
+      ],
+      "responses": [
+        {
+          "stdout": "List of devices attached\r\n\r\n"
+        }
+      ]
+    },
+    {
+      "args": [
+        "reverse"
+      ],
+      "responses": [
+        {
+          "stderr": "adb: error: no devices/emulators found\n",
+          "exit": 1
+        }
+      ]
+    }
+  ]
+}

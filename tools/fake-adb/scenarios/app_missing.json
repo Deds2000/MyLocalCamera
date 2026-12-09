@@ -1,0 +1,19 @@
+{
+  "rules": [
+    {
+      "args": [
+        "-s",
+        "SERIAL1",
+        "shell",
+        "pm",
+        "list",
+        "packages"
+      ],
+      "responses": [
+        {
+          "stdout": "package:com.other.app\r\n"
+        }
+      ]
+    }
+  ]
+}

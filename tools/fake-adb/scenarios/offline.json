@@ -1,0 +1,15 @@
+{
+  "rules": [
+    {
+      "args": [
+        "devices",
+        "-l"
+      ],
+      "responses": [
+        {
+          "stdout": "List of devices attached\r\nSERIAL1\toffline transport_id:1\r\n\r\n"
+        }
+      ]
+    }
+  ]
+}
