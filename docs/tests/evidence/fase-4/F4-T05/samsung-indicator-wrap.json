@@ -1,0 +1,76 @@
+{
+  "script": "Test-LcVcamIndicator.ps1",
+  "startUtc": "2026-12-09T19:34:45.3594428Z",
+  "steps": [
+    {
+      "step": "idle-before",
+      "code": "FrameServer=Stopped;FrameServerMonitor=Stopped;t=0",
+      "t": 0
+    },
+    {
+      "step": "baseline",
+      "code": "OK",
+      "t": 4
+    },
+    {
+      "step": "install-files",
+      "code": "OK",
+      "t": 7
+    },
+    {
+      "step": "register-clsid",
+      "code": "OK",
+      "t": 10
+    },
+    {
+      "step": "create-camera",
+      "code": "OK",
+      "t": 13
+    },
+    {
+      "step": "child-budget",
+      "code": 300,
+      "t": 13
+    },
+    {
+      "step": "child",
+      "code": 0,
+      "t": 76
+    },
+    {
+      "step": "remove-camera",
+      "code": "OK",
+      "t": 78
+    },
+    {
+      "step": "unregister-clsid",
+      "code": "ALREADY_ABSENT",
+      "t": 81
+    },
+    {
+      "step": "remove-files",
+      "code": "DEST_IN_USE",
+      "t": 84
+    },
+    {
+      "step": "frameserver-idle-wait",
+      "code": "FrameServer=Stopped;FrameServerMonitor=Stopped;t=27",
+      "t": 111
+    },
+    {
+      "step": "remove-files",
+      "code": "OK",
+      "t": 114
+    },
+    {
+      "step": "idle-after",
+      "code": "FrameServer=Stopped;FrameServerMonitor=Stopped;t=0",
+      "t": 114
+    }
+  ],
+  "childExit": 0,
+  "baselineEqual": true,
+  "baselineDifferences": null,
+  "exitCode": 0,
+  "endUtc": "2026-12-09T19:36:42.8039454Z"
+}

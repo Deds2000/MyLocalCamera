@@ -1,0 +1,135 @@
+{
+  "schema": "F4-vcam-indicator-v1",
+  "status": "PASS",
+  "failure": "NONE",
+  "source": "Samsung real via USB/ADB + desktop real (sem mock)",
+  "parameters": {
+    "deadlineS": 240
+  },
+  "stages": [
+    "usb-selection@0s",
+    "pairing-broker@41s",
+    "approve-one-time@45s",
+    "streaming@50s",
+    "indicator-idle@50s",
+    "consumer-open@50s",
+    "consumer-close@51s",
+    "unregister-during-use@55s"
+  ],
+  "sessions": [
+    {
+      "paired": true,
+      "approved": true,
+      "previewDrawing": true,
+      "streamSeconds": 120,
+      "androidIdleAfter": true
+    }
+  ],
+  "checks": {
+    "idle": {
+      "api": {
+        "state": "registered",
+        "errorCode": null,
+        "consumers": 0
+      },
+      "dom": {
+        "name": "Câmera virtual: Câmera pronta",
+        "detail": "Câmera pronta",
+        "dotClass": "h-2 w-2 shrink-0 rounded-full bg-ok",
+        "live": "polite",
+        "tabIndex": 0,
+        "alert": null,
+        "width": 269.1875,
+        "height": 24
+      }
+    },
+    "inUse": {
+      "api": {
+        "state": "in_use",
+        "errorCode": null,
+        "consumers": 1
+      },
+      "dom": {
+        "name": "Câmera virtual: Câmera em uso (1)",
+        "detail": "Câmera em uso (1)",
+        "dotClass": "h-2 w-2 shrink-0 rounded-full bg-brand",
+        "live": "polite",
+        "tabIndex": 0,
+        "alert": null,
+        "width": 269.1875,
+        "height": 24
+      }
+    },
+    "consumerA": {
+      "exit": 0,
+      "frames": 119,
+      "errors": []
+    },
+    "leftInUse": {
+      "api": {
+        "state": "registered",
+        "errorCode": null,
+        "consumers": 0
+      },
+      "dom": {
+        "name": "Câmera virtual: Câmera pronta",
+        "detail": "Câmera pronta",
+        "dotClass": "h-2 w-2 shrink-0 rounded-full bg-ok",
+        "live": "polite",
+        "tabIndex": 0,
+        "alert": null,
+        "width": 269.1875,
+        "height": 24
+      }
+    },
+    "at413": true,
+    "beforeUnregister": {
+      "api": {
+        "state": "in_use",
+        "errorCode": null,
+        "consumers": 1
+      },
+      "dom": {
+        "name": "Câmera virtual: Câmera pronta",
+        "detail": "Câmera pronta",
+        "dotClass": "h-2 w-2 shrink-0 rounded-full bg-ok",
+        "live": "polite",
+        "tabIndex": 0,
+        "alert": null,
+        "width": 269.1875,
+        "height": 24
+      }
+    },
+    "unregisterCode": "OK",
+    "unregisterOk": true,
+    "unregisterMs": 2885,
+    "errorState": {
+      "api": {
+        "state": "error",
+        "errorCode": "registration_lost",
+        "consumers": 1
+      },
+      "dom": {
+        "name": "Câmera virtual: Erro na câmera: Registro removido em uso",
+        "detail": "Erro na câmera: Registro removido em uso",
+        "dotClass": "h-2 w-2 shrink-0 rounded-full bg-danger",
+        "live": "polite",
+        "tabIndex": 0,
+        "alert": "Erro na câmera: Registro removido em uso",
+        "width": 269.1875,
+        "height": 24
+      }
+    },
+    "desktopAlive": true,
+    "previewKeptDrawing": true,
+    "phoneStillStreaming": true,
+    "consumerB": {
+      "exit": 0,
+      "frames": 134,
+      "errors": []
+    },
+    "ft403": true
+  },
+  "androidCleanupConfirmed": true,
+  "elapsedMs": 60992
+}
