@@ -30,6 +30,8 @@ pub struct Report {
     pub pts_violations: usize,
     /// lc-pattern (modo câmera); `None` no modo pipe ou em falhas.
     pub pattern: Option<crate::pattern::Summary>,
+    /// Geometria (IT-4.02); `None` sem --expect-region.
+    pub geometry: Option<crate::geometry::Summary>,
     pub errors: Vec<String>,
     pub pass: bool,
 }
@@ -63,6 +65,7 @@ impl Report {
             seq_gaps: 0,
             pts_violations: 0,
             pattern: None,
+            geometry: None,
             pass: errors.is_empty(),
             errors,
         }

@@ -20,6 +20,8 @@ pub struct Capture {
     pub obs: Vec<FrameObs>,
     /// lc-pattern decodificado por quadro (`None`: placeholder/ilegível).
     pub pattern: Vec<Option<crate::pattern::Decoded>>,
+    /// Geometria por quadro (só com --expect-region).
+    pub geometry: Vec<Option<crate::geometry::FrameGeometry>>,
     /// Quantidade de STREAMTICK recebidos.
     pub ticks: usize,
 }
@@ -30,7 +32,11 @@ pub fn list() -> Result<Vec<DeviceInfo>, ProbeError> {
 }
 
 #[cfg(not(windows))]
-pub fn capture(_name: &str, _frames: usize) -> Result<Capture, ProbeError> {
+pub fn capture(
+    _name: &str,
+    _frames: usize,
+    _region: Option<crate::geometry::Region>,
+) -> Result<Capture, ProbeError> {
     Err(ProbeError::Other("windows_only".into()))
 }
 
@@ -143,7 +149,11 @@ mod imp {
         (w, h, sub)
     }
 
-    pub fn capture(name: &str, frames: usize) -> Result<Capture, ProbeError> {
+    pub fn capture(
+        name: &str,
+        frames: usize,
+        region: Option<crate::geometry::Region>,
+    ) -> Result<Capture, ProbeError> {
         let _g = MfGuard::new()?;
         unsafe {
             let needle = name.to_lowercase();
@@ -167,6 +177,7 @@ mod imp {
                 subtype: String::new(),
                 obs: Vec::new(),
                 pattern: Vec::new(),
+                geometry: Vec::new(),
                 ticks: 0,
             };
 
@@ -235,6 +246,10 @@ mod imp {
                 };
                 cap.pattern
                     .push(crate::pattern::decode(bytes, fw, fh, stride));
+                if let Some(r) = region {
+                    cap.geometry
+                        .push(crate::geometry::check(bytes, fw, fh, stride, r));
+                }
                 let _ = buf.Unlock();
                 cap.obs.push(FrameObs {
                     ts,

@@ -1,0 +1,76 @@
+{
+  "script": "fase-4-vcam-integration.ps1",
+  "startUtc": "2026-12-09T17:01:27.8275873Z",
+  "steps": [
+    {
+      "step": "idle-before",
+      "code": "FrameServer=Stopped;FrameServerMonitor=Stopped;t=0",
+      "t": 0
+    },
+    {
+      "step": "baseline",
+      "code": "OK",
+      "t": 4
+    },
+    {
+      "step": "install-files",
+      "code": "OK",
+      "t": 7
+    },
+    {
+      "step": "register-clsid",
+      "code": "OK",
+      "t": 11
+    },
+    {
+      "step": "create-camera",
+      "code": "OK",
+      "t": 14
+    },
+    {
+      "step": "child-budget",
+      "code": 330,
+      "t": 14
+    },
+    {
+      "step": "child",
+      "code": 0,
+      "t": 32
+    },
+    {
+      "step": "remove-camera",
+      "code": "OK",
+      "t": 35
+    },
+    {
+      "step": "unregister-clsid",
+      "code": "OK",
+      "t": 38
+    },
+    {
+      "step": "remove-files",
+      "code": "DEST_IN_USE",
+      "t": 41
+    },
+    {
+      "step": "frameserver-idle-wait",
+      "code": "FrameServer=Stopped;FrameServerMonitor=Stopped;t=27",
+      "t": 68
+    },
+    {
+      "step": "remove-files",
+      "code": "OK",
+      "t": 71
+    },
+    {
+      "step": "idle-after",
+      "code": "FrameServer=Stopped;FrameServerMonitor=Stopped;t=0",
+      "t": 71
+    }
+  ],
+  "childExit": 0,
+  "baselineEqual": true,
+  "baselineDifferences": null,
+  "exitCode": 0,
+  "endUtc": "2026-12-09T17:02:42.8239124Z"
+}

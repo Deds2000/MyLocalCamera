@@ -1,0 +1,110 @@
+{
+  "schema": "F4T12-chain-v2",
+  "target": "Camera",
+  "scenario": "Letterbox43",
+  "status": "PASS",
+  "failure": "NONE",
+  "probeReport2": null,
+  "scenarioChecks": {},
+  "scenarioPass": true,
+  "startedUtc": "2026-12-09T17:01:43.2817746Z",
+  "endedUtc": "2026-12-09T17:01:59.8928584Z",
+  "elapsedMs": 16612,
+  "buildPerformed": false,
+  "buildExit": null,
+  "desktopExeUtc": "2026-12-09T16:21:34.5677424Z",
+  "fixture": "pattern43.h264",
+  "frames": 300,
+  "desktopStarted": true,
+  "mockStarted": true,
+  "approved": true,
+  "desktopAliveAtProbeEnd": true,
+  "mockExit": null,
+  "probeExit": 0,
+  "probeReport": {
+    "device": "LocalCamera (Câmera Virtual do Windows)",
+    "width": 1920,
+    "height": 1080,
+    "subtype": "NV12",
+    "frames": 300,
+    "fps": 29.996977227679366,
+    "jitter_ms": {
+      "p50": 0.16499999999999915,
+      "p95": 0.41100000000000136,
+      "max": 0.9350000000000023
+    },
+    "delta_ms": {
+      "p50": 33.344,
+      "p95": 33.675,
+      "max": 34.279
+    },
+    "repeats": 1,
+    "out_of_order": 0,
+    "gaps": 0,
+    "dropped_estimate": 0,
+    "delta_std_ms": 0.22629270189468118,
+    "segments": [
+      {
+        "kind": "live",
+        "frames": 300
+      }
+    ],
+    "stream_ticks": 1,
+    "seq_gaps": 0,
+    "pts_violations": 0,
+    "pattern": {
+      "frames_decoded": 300,
+      "quadrant_mismatches": 0,
+      "seq_gaps": 3255,
+      "seq_repeats": 2,
+      "seq_out_of_order": 77,
+      "loop_wraps": 3,
+      "leading_undecoded": 0,
+      "undecoded_indices": []
+    },
+    "geometry": {
+      "region": [
+        240,
+        0,
+        1440,
+        1080
+      ],
+      "frames_checked": 300,
+      "quadrant_mismatches": 0,
+      "bar_violations": 0,
+      "leading_undecoded": 0,
+      "undecoded_after_start": 0
+    },
+    "errors": [],
+    "pass": true
+  },
+  "probeElapsedMs": 10108,
+  "cleanupConfirmed": true,
+  "leftoverProcesses": 0,
+  "harnessExit": 0,
+  "errorDetail": null,
+  "probeOutputTail": [
+    "\"loop_wraps\": 3,",
+    "\"leading_undecoded\": 0,",
+    "\"undecoded_indices\": []",
+    "},",
+    "\"geometry\": {",
+    "\"region\": [",
+    "240,",
+    "0,",
+    "1440,",
+    "1080",
+    "],",
+    "\"frames_checked\": 300,",
+    "\"quadrant_mismatches\": 0,",
+    "\"bar_violations\": 0,",
+    "\"leading_undecoded\": 0,",
+    "\"undecoded_after_start\": 0",
+    "},",
+    "\"errors\": [],",
+    "\"pass\": true",
+    "}"
+  ],
+  "mockOutputTail": [],
+  "uiSnapshot": null
+}

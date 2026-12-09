@@ -1,5 +1,6 @@
 //! vcam-probe: consumidor Media Foundation independente (valida o contrato da câmera virtual).
 mod cli;
+mod geometry;
 mod mf;
 mod pattern;
 mod pipe;
@@ -60,8 +61,17 @@ fn main() {
     // Captura em thread própria: ReadSample síncrono pode bloquear; o prazo é imposto aqui.
     let (tx, rx) = mpsc::channel();
     let (name, frames) = (args.name.clone(), args.frames);
+    let region = match args.expect_region.as_deref().map(geometry::parse_region) {
+        None => None,
+        Some(Some(r)) => Some(r),
+        Some(None) => finish(
+            &args,
+            Report::failure(&args.name, "expect_region_invalid".into()),
+            EXIT_OTHER,
+        ),
+    };
     std::thread::spawn(move || {
-        let _ = tx.send(mf::capture(&name, frames));
+        let _ = tx.send(mf::capture(&name, frames, region));
     });
     let result = match rx.recv_timeout(Duration::from_secs(args.timeout_s.max(1))) {
         Ok(r) => r,
@@ -136,8 +146,32 @@ fn main() {
         errors,
     );
     report.pattern = Some(pat);
+    if let (Some(r), Some(exp)) = (region, expected) {
+        let g = geometry::summarize(&cap.geometry, r, exp);
+        report.errors.extend(geometry_errors(&g));
+        report.pass = report.errors.is_empty();
+        report.geometry = Some(g);
+    }
     let code = report.exit_code();
     finish(&args, report, code)
+}
+
+/// IT-4.02: quadrantes na ordem esperada dentro da região e barras pretas em todo quadro analisado.
+fn geometry_errors(g: &geometry::Summary) -> Vec<String> {
+    let mut out = Vec::new();
+    if g.frames_checked == 0 || g.leading_undecoded > MAX_LEADING_UNDECODED {
+        out.push(format!("geometry_start:{}", g.leading_undecoded));
+    }
+    if g.undecoded_after_start > 0 {
+        out.push(format!("geometry_undecoded:{}", g.undecoded_after_start));
+    }
+    if g.quadrant_mismatches > 0 {
+        out.push(format!("geometry_quadrants:{}", g.quadrant_mismatches));
+    }
+    if g.bar_violations > 0 {
+        out.push(format!("letterbox_not_black:{}", g.bar_violations));
+    }
+    out
 }
 
 /// Placeholder aceito na abertura, antes do 1º quadro do padrão (0,5 s a 30 fps).

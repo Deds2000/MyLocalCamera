@@ -40,7 +40,7 @@ pub struct Summary {
     pub undecoded_indices: Vec<usize>,
 }
 
-fn avg(data: &[u8], stride: usize, x0: usize, y0: usize, n: usize, step: usize) -> f64 {
+pub(crate) fn avg(data: &[u8], stride: usize, x0: usize, y0: usize, n: usize, step: usize) -> f64 {
     let mut sum = 0.0;
     for dy in 0..n {
         for dx in 0..n {
@@ -50,7 +50,7 @@ fn avg(data: &[u8], stride: usize, x0: usize, y0: usize, n: usize, step: usize) 
     sum / (n * n) as f64
 }
 
-fn classify(y: f64, u: f64, v: f64) -> Option<usize> {
+pub(crate) fn classify(y: f64, u: f64, v: f64) -> Option<usize> {
     let c = 1.164 * (y - 16.0);
     let rgb = [
         c + 1.596 * (v - 128.0),

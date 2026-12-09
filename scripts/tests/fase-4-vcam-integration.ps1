@@ -15,8 +15,9 @@ param(
     [int]$BudgetSeconds = 540,
     [int]$BuildTimeoutSeconds = 540,
     # Basic = IT-4.01; Loss5 = IT-4.06 (mock com 5% de perda); TwoProbes = IT-4.05; Transitions = IT-4.04
-    # (probe aberto antes do mock, que encerra cedo: placeholder -> vídeo -> placeholder); Jitter5m = PT-4.01.
-    [ValidateSet('Basic', 'Loss5', 'TwoProbes', 'Transitions', 'Jitter5m')][string]$Scenario = 'Basic'
+    # (probe aberto antes do mock, que encerra cedo: placeholder -> vídeo -> placeholder); Jitter5m = PT-4.01;
+    # Letterbox43 / Rotate90 = IT-4.02 (região, barras e quadrantes segundo docs/composition.md).
+    [ValidateSet('Basic', 'Loss5', 'TwoProbes', 'Transitions', 'Jitter5m', 'Letterbox43', 'Rotate90')][string]$Scenario = 'Basic'
 )
 $ErrorActionPreference = 'Stop'
 if (!$EvidencePath) { $EvidencePath = Join-Path $Repo 'docs\tests\evidence\fase-4\F4-T12\pipe-chain.json' }
@@ -89,7 +90,11 @@ function Start-Probe([string]$Tag) {
     [string[]]$a = if ($Target -eq 'Pipe') { @('--pipe') } else { @('--name', 'LocalCamera') }
     # Câmera: exige vídeo vivo; placeholder (DLL sem conexão ao pipe) não pode passar (F4-T12).
     # lc-pattern: quadrantes na ordem e contador sem retrocesso (placeholder do Transitions não decodifica).
-    if ($Target -eq 'Camera' -and $Scenario -ne 'Transitions') { $a += @('--expect-live', '--expect-pattern') }
+    if ($Target -eq 'Camera' -and $Scenario -in 'Letterbox43', 'Rotate90') {
+        # composition.md: 4:3 contain -> x=240 1440x1080; retrato (90°, horário) contain -> x=656 607x1080.
+        $a += if ($Scenario -eq 'Letterbox43') { @('--expect-live', '--expect-region', '240,0,1440,1080') }
+        else { @('--expect-live', '--expect-region', '656,0,607,1080', '--expect-colors', 'blue,red,yellow,green') }
+    } elseif ($Target -eq 'Camera' -and $Scenario -ne 'Transitions') { $a += @('--expect-live', '--expect-pattern') }
     $t = [int][Math]::Min($probeTimeoutCap, (Left) - 15)
     $a += @('--frames', [string]$probeFrames, '--timeout-s', [string]$t, '--json', $json)
     $p = Start-Owned $probeExe $a
@@ -113,7 +118,9 @@ try {
     $desktopExe = Find-Exe 'desktop' @('target\release\desktop.exe', 'desktop\src-tauri\target\release\desktop.exe')
     $mockExe = Find-Exe 'mock' @('target\debug\mock-sender.exe', 'target\release\mock-sender.exe')
     $probeExe = Find-Exe 'probe' @('target\release\vcam-probe.exe', 'target\debug\vcam-probe.exe')
-    $fixture = Join-Path $Repo 'fixtures\pattern1080.h264'
+    $fixtureName = if ($Scenario -eq 'Letterbox43') { 'pattern43.h264' } else { 'pattern1080.h264' }
+    $report.fixture = $fixtureName
+    $fixture = Join-Path $Repo "fixtures\$fixtureName"
     if ($mockExe -and !((& $mockExe --help 2>&1 | Out-String) -match '--token-stdin')) { throw 'MOCK_LACKS_TOKEN_STDIN' }
     if (!$mockExe -or !$probeExe -or !(Test-Path -LiteralPath $fixture)) { throw 'PREREQ_MISSING' }
     if (Get-Process desktop -ErrorAction SilentlyContinue) { throw 'DESKTOP_ALREADY_RUNNING' }
@@ -172,7 +179,8 @@ try {
     $mockSeconds = switch ($Scenario) {
         'Transitions' { 10 } 'Jitter5m' { [int][Math]::Min(380, (Left) - 20) } default { [int][Math]::Min(120, (Left) - 20) }
     }
-    [string[]]$mockExtra = if ($Scenario -eq 'Loss5') { @('--loss', '5') } else { @() }
+    [string[]]$mockExtra = switch ($Scenario) { 'Loss5' { @('--loss', '5') } 'Rotate90' { @('--rotation-hint', '90') }
+        'Letterbox43' { @('--size', '1440x1080') } default { @() } }
     $mock = Start-Owned $mockExe (@('--host', '127.0.0.1', '--port', [string]$port, '--token-stdin',
         '--device-id', $deviceId, '--name', $deviceId, '--file', $fixture, '--loop', '--fps', '30',
         '--seconds', [string]$mockSeconds) + $mockExtra) -NeedsInput

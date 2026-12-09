@@ -48,6 +48,9 @@ pub struct Cli {
     /// Cores esperadas (sup-esq, sup-dir, inf-esq, inf-dir), separadas por vírgula.
     #[arg(long = "expect-colors", default_value = "red,green,blue,yellow")]
     pub expect_colors: String,
+    /// IT-4.02: região escrita "x,y,w,h"; exige quadrantes do padrão nela e barras pretas fora.
+    #[arg(long = "expect-region")]
+    pub expect_region: Option<String>,
 }
 
 #[cfg(test)]
