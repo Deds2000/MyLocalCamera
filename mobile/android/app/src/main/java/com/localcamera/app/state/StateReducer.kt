@@ -80,8 +80,7 @@ class StateReducer(
 
     /**
      * Mudança aplicada de `presentation.rotation` → nova rotação (0/90/180/270)
-     * da câmera **ativa** (a que o render exibe) — alimenta `onRotationHint`
-     * do F2-T07; o F2-T12 faz a ligação.
+     * da câmera ativa. Independente da orientação física que vai no STREAM_CONFIG.
      */
     var onRotation: ((Int) -> Unit)? = null
 
@@ -216,7 +215,6 @@ class StateReducer(
         return cur.copy(presentation = cur.presentation.copy(rotation = nr)) to Outcome.Applied
     }
 
-    private fun Sides<Int>.of(active: String): Int = if (active == "front") front else back
 
     private companion object {
         private const val TAG = "StateReducer"

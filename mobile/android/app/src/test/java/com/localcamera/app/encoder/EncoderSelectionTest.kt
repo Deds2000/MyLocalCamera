@@ -17,6 +17,8 @@ class EncoderSelectionTest {
     fun `opcoes opcionais do codec respeitam a API minima`() {
         assertFalse(supportsPrependHeaderToSyncFrames(28))
         assertTrue(supportsPrependHeaderToSyncFrames(29))
+        assertFalse(supportsMaxBFrames(28))
+        assertTrue(supportsMaxBFrames(29))
         assertFalse(supportsLowLatency(29))
         assertTrue(supportsLowLatency(30))
     }

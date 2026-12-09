@@ -143,13 +143,17 @@ class CameraXBackend(
         }
         // Fecha a câmera atual (o CLOSED antigo é ignorado via generation);
         // Started volta a emitir quando a nova câmera abrir.
-        synchronized(lock) {
+        val nextConfig = current.copy(facing = facing)
+        val nextGeneration = synchronized(lock) {
             startedEmitted = false
+            generation++
+            config = nextConfig
+            generation
         }
         safeUnbind(pv)
         preview = null
         camera = null
-        openCamera(p, current.copy(facing = facing), surface, synchronized(lock) { generation++ })
+        openCamera(p, nextConfig, surface, nextGeneration)
     }
 
     /** Libera os recursos da câmera vinculados ao lifecycle (onDestroy do serviço — F2-T12). */
@@ -190,10 +194,9 @@ class CameraXBackend(
         // CLOSED inicial antes de abrir; a regra pura em CameraStateReducer
         // ignora esse estado e só reporta CLOSED após OPENING/OPEN.
         sawOpenState = false
-        cam.cameraInfo.cameraState.observe(lifecycleOwner) { st -> onCameraState(gen, st) }
+        cam.cameraInfo.cameraState.observe(lifecycleOwner) { st -> onCameraState(gen, cfg.facing, st) }
         rotationObserver.register()
         emitHint(cfg.facing)
-        Log.i(TAG, "aberta facing=${cfg.facing.code} sensor=${sensorOrientationDeg}° gen=$gen")
     }
 
     /**
@@ -243,7 +246,7 @@ class CameraXBackend(
         }
     }
 
-    private fun onCameraState(gen: Int, state: CameraState) {
+    private fun onCameraState(gen: Int, facing: Facing, state: CameraState) {
         if (gen != generation) return // estado de câmera anterior (troca/stop)
         val err = state.error
         val transition = CameraStateReducer.reduce(
@@ -256,7 +259,9 @@ class CameraXBackend(
         sawOpenState = transition.sawOpenState
         startedEmitted = transition.startedEmitted
 
-        if (err != null) {
+        if (transition.event == CameraEvent.Started) {
+            Log.i(TAG, "aberta facing=${facing.code}")
+        } else if (err != null) {
             Log.w(TAG, "erro da câmera code=${err.code} tipo=${err.type}")
         } else if (transition.shouldReset) {
             // Fechada pelo sistema sem nosso stop() (chamada, outro app).

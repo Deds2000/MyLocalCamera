@@ -7,6 +7,7 @@ import com.localcamera.app.protocol.ReaderResult
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayOutputStream
@@ -186,6 +187,32 @@ class SendQueueTest {
         q.enqueue(Lane.CTRL, pingFrame()) // no-op: writer já parou
         assertEquals("onWriteError uma vez", 1, errors)
         assertEquals("quebrou na 1ª escrita", 1, out.writes)
+    }
+
+    @Test
+    fun ut_captureLatencyObservationSurvivesQueueAndSocketWrite() {
+        val q = SendQueue { 0L }
+        val observations = Collections.synchronizedList(mutableListOf<FrameLatencyObservation>())
+        q.onFrameWritten = observations::add
+        val codecPtsUs = System.nanoTime() / 1_000L
+        val out = RecordingOut()
+        val t = startWriter(q, out)
+        q.enqueue(
+            Lane.VIDEO,
+            videoFrame(codecPtsUs),
+            surfacePtsUs = codecPtsUs - 10_000,
+        )
+        try {
+            runBlocking { awaitTrue("latency observation emitted") { observations.isNotEmpty() } }
+        } finally {
+            q.stop()
+            t.join(5000)
+        }
+
+        val observation = observations.single()
+        assertTrue(observation.enqueuedAtNs > 0)
+        assertTrue(observation.socketWriteCompletedAtNs >= observation.socketWriteStartedAtNs)
+        assertNotNull("stage timestamps correlate", CaptureLatency.sample(observation))
     }
 
     /** `TCP_NODELAY` + `SO_SNDBUF = SNDBUF_BYTES` (256 KiB, documentado). */

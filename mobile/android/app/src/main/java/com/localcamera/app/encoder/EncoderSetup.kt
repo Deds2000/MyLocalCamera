@@ -27,6 +27,9 @@ internal const val LOG_TAG = "VideoEncoder"
 internal const val KEY_BITRATE_MODE = "bitrate-mode"
 internal const val PRIORITY_REAL_TIME = 0 // = CodecCapabilities.PRIORITY_REAL_TIME
 
+/** MediaFormat.KEY_MAX_B_FRAMES foi adicionado na API 29; 0 proíbe B-frames. */
+internal fun supportsMaxBFrames(apiLevel: Int): Boolean = apiLevel >= 29
+
 /** MediaFormat.KEY_LOW_LATENCY foi adicionado na API 30. */
 internal fun supportsLowLatency(apiLevel: Int): Boolean = apiLevel >= Build.VERSION_CODES.R
 
@@ -78,21 +81,34 @@ internal fun profileAttempts(supported: List<Int>): List<Int?> =
         H264Profile.acceptedFor(wanted).any { supported.contains(it) }
     } + null
 
-/** Tenta (perfil × lowLatency × CBR); devolve (perfil, lowLatency) vencedor. */
+internal data class CodecConfiguration(
+    val profile: Int?,
+    val lowLatency: Boolean,
+    val bFramesDisabled: Boolean,
+)
+
+/** Tenta perfil, B-frames=0, lowLatency e CBR; devolve a combinação aceita. */
 internal fun configureCodec(
     c: MediaCodec,
     cfg: EncoderConfig,
     profiles: List<Int?>,
-): Pair<Int?, Boolean> {
+): CodecConfiguration {
     val lowLatencyOptions = if (supportsLowLatency(Build.VERSION.SDK_INT)) listOf(true, false) else listOf(false)
+    val bFrameOptions = if (supportsMaxBFrames(Build.VERSION.SDK_INT)) listOf(0, null) else listOf(null)
     for (p in profiles) {
-        for (lowLatency in lowLatencyOptions) {
-            if (tryConfigure(c, cfg, p, lowLatency)) return p to lowLatency
+        for (maxBFrames in bFrameOptions) {
+            for (lowLatency in lowLatencyOptions) {
+                if (tryConfigure(c, cfg, p, lowLatency, maxBFrames = maxBFrames)) {
+                    return CodecConfiguration(p, lowLatency, maxBFrames == 0)
+                }
+            }
         }
     }
     // Último recurso: sem a chave "bitrate-mode" (encoder que a rejeite).
     val last = profiles.lastOrNull()
-    if (tryConfigure(c, cfg, last, lowLatency = false, cbr = false)) return last to false
+    if (tryConfigure(c, cfg, last, lowLatency = false, cbr = false)) {
+        return CodecConfiguration(last, lowLatency = false, bFramesDisabled = false)
+    }
     throw IllegalStateException("encoder ${c.name} rejeitou todas as configurações")
 }
 
@@ -102,6 +118,7 @@ internal fun tryConfigure(
     profile: Int?,
     lowLatency: Boolean,
     cbr: Boolean = true,
+    maxBFrames: Int? = null,
 ): Boolean {
     try {
         // `inputSurface=null` no configure: a superfície de entrada é criada com
@@ -109,7 +126,7 @@ internal fun tryConfigure(
         // e start; receita validada no spike S3). O formato já traz
         // KEY_COLOR_FORMAT=COLOR_FormatSurface, que habilita a superfície.
         c.configure(
-            buildFormat(cfg, profile, lowLatency, cbr),
+            buildFormat(cfg, profile, lowLatency, cbr, maxBFrames),
             null,
             null,
             MediaCodec.CONFIGURE_FLAG_ENCODE,
@@ -120,14 +137,14 @@ internal fun tryConfigure(
         Log.w(
             LOG_TAG,
             "configure rejeitado (profile=${profile?.let(H264Profile::name) ?: "any"}, " +
-                "lowLatency=$lowLatency, cbr=$cbr): ${t.message}",
+                "maxBFrames=$maxBFrames, lowLatency=$lowLatency, cbr=$cbr): ${t.message}",
         )
         return false
     } catch (e: MediaCodec.CodecException) {
         Log.w(
             LOG_TAG,
             "configure falhou no codec (profile=${profile?.let(H264Profile::name) ?: "any"}, " +
-                "lowLatency=$lowLatency, cbr=$cbr): ${e.message}",
+                "maxBFrames=$maxBFrames, lowLatency=$lowLatency, cbr=$cbr): ${e.message}",
         )
         return false
     }
@@ -139,6 +156,7 @@ internal fun buildFormat(
     profile: Int?,
     lowLatency: Boolean,
     cbr: Boolean,
+    maxBFrames: Int? = null,
 ): MediaFormat {
     val fmt = MediaFormat.createVideoFormat(MIME_AVC, cfg.width, cfg.height)
     fmt.setInteger(MediaFormat.KEY_BIT_RATE, cfg.bitrateKbps * 1000)
@@ -150,6 +168,9 @@ internal fun buildFormat(
     fmt.setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, cfg.keyframeIntervalS)
     fmt.setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
     fmt.setInteger(MediaFormat.KEY_PRIORITY, PRIORITY_REAL_TIME) // tempo real (cartão)
+    if (maxBFrames != null && supportsMaxBFrames(Build.VERSION.SDK_INT)) {
+        fmt.setInteger(MediaFormat.KEY_MAX_B_FRAMES, maxBFrames)
+    }
     // `MediaFormat` só tem setInteger: os flags booleanos usam 1 (convenção AOSP).
     if (supportsPrependHeaderToSyncFrames(Build.VERSION.SDK_INT)) {
         fmt.setInteger(MediaFormat.KEY_PREPEND_HEADER_TO_SYNC_FRAMES, 1)

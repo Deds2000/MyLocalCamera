@@ -25,7 +25,7 @@ import {
   type ReactNode,
 } from "react";
 import type { PluginListenerHandle } from "@capacitor/core";
-import { parsePairingUri } from "@localcamera/shared/protocol";
+import { parsePairingUri, stateSchema } from "@localcamera/shared/protocol";
 import { clearPendingDeepLink, getPendingDeepLink, subscribeDeepLink } from "@/deep-link";
 import {
   getLocalCamera,
@@ -231,6 +231,16 @@ export function AppProvider({
 
   const dispatchAppAction = useCallback<Dispatch<AppAction>>(
     (action) => {
+      if (action.type === "CAMERA" && camera) {
+        if (action.camera !== "dual" && camera.setCamera) {
+          void camera.setCamera({ facing: action.camera }).catch(() => {});
+        }
+        return;
+      }
+      if ((action.type === "MIRROR" || action.type === "ROTATE") && camera?.setPresentation) {
+        void camera.setPresentation({ control: action.type === "MIRROR" ? "mirror" : "rotate" }).catch(() => {});
+        return;
+      }
       if (action.type !== "KPC_FORGET" || !camera) {
         dispatch(action);
         return;
@@ -363,6 +373,19 @@ export function AppProvider({
       // A UI usa o reducer local; guarda o último `STATE` (com `rev`) —
       // recuperação após recarregar o webview é via `getState()`.
       lastStateJson.current = e.state;
+      try {
+        const parsed = stateSchema.safeParse(JSON.parse(e.state));
+        if (!parsed.success) return;
+        const { camera, presentation } = parsed.data;
+        const face = camera.active;
+        if (face !== "front" && face !== "back") return;
+        const rotation = presentation.rotation[face];
+        if ([0, 90, 180, 270].includes(rotation)) {
+          dispatch({ type: "PRESENTATION", camera: face, mirror: presentation.mirror[face], rotation });
+        }
+      } catch {
+        // Ignore estado nativo inválido sem alterar a câmera selecionada.
+      }
     };
 
     const handles: PluginListenerHandle[] = [];

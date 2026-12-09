@@ -113,7 +113,7 @@ class StreamSession(
             initialVideo = VideoState(mode.width, mode.height, mode.fps, bitrateKbps = 8000),
             videoModeLocked = true, // sem reconfiguração a quente: STATE = modo aplicado
         )
-        red.onRotation = { setRotationHint(it) } // SET presentation.rotation
+        // STREAM_CONFIG describes the sensor; the PC applies user rotation from STATE.
         red.canChangeCamera = { code -> canSwitchTo(Facing.fromCode(code)) }
         reducer = red
         activeFacing = Facing.fromCode(red.state.camera.active) ?: Facing.BACK
@@ -198,10 +198,14 @@ class StreamSession(
      * cancel do job ([stop]) ou no fim do canal ([VideoEncoder.stop]). */
     private suspend fun videoTask(enc: VideoEncoder) {
         enc.output.collect { f ->
+            val currentQueue = queue ?: return@collect
+            // HELLO must be the first frame; pre-approval video is discarded.
+            if (!established) return@collect
             bytesSent.addAndGet(f.annexb.size.toLong())
-            queue?.enqueue( // null = stop() em curso (a task é cancelada em seguida)
+            currentQueue.enqueue(
                 Lane.VIDEO,
                 Frame(MessageType.VIDEO.code, f.flags, STREAM_A, f.ptsUs, f.annexb),
+                surfacePtsUs = f.sourcePtsUs,
             )
         }
     }
@@ -231,18 +235,20 @@ class StreamSession(
         when (ev) {
             is ConnectionEvent.Pending -> onEvent(StreamEvent.Pending(ev.timeoutS))
             is ConnectionEvent.Welcome -> {
-                established = true
                 KnownPcPersistence.remember(store, target, ev.pc.id, ev.pc.name, log)
                 log("WELCOME: pc=${ev.pc.name}")
                 onEvent(StreamEvent.Streaming(ev.pc.name))
                 sendState()
                 sendStreamConfig()
+                established = true
+                encoder?.requestKeyframe()
             }
             is ConnectionEvent.Denied -> {
                 onEvent(StreamEvent.Error(StreamErrorCodes.denied(ev.reason)))
                 if (ev.reason in PrimaryConnection.TERMINAL_REASONS) stop() // §12
             }
             ConnectionEvent.Lost -> {
+                established = false
                 swapQueue()
                 onEvent(StreamEvent.Reconnecting)
             }
@@ -267,10 +273,10 @@ class StreamSession(
         }
     }
 
+    @Synchronized
     private fun onSet(json: String) {
         val red = reducer ?: return
         val st = red.applySet(json)
-        onEvent(StreamEvent.StateChanged(red.stateJson()))
         if (st.video.bitrateKbps != lastBitrate) {
             lastBitrate = st.video.bitrateKbps
             encoder?.setBitrate(lastBitrate)
@@ -281,6 +287,34 @@ class StreamSession(
             camera?.switchTo(facing)
             sendStreamConfig()
         }
+        if (established && running.get()) sendState()
+    }
+
+    /** UI local usa o mesmo reducer e as mesmas validações do SET remoto. */
+    fun setLocalCamera(facing: String) {
+        if (facing != "back" && facing != "front") return
+        onSet("""{"key":"camera.active","value":"$facing"}""")
+    }
+
+    /** Atualiza somente a face ativa no reducer; encoder e câmera permanecem inalterados. */
+    @Synchronized
+    fun toggleLocalPresentation(control: String) {
+        val current = reducer?.state ?: return
+        val face = current.camera.active
+        val key: String
+        val value: String
+        when (control) {
+            "mirror" -> {
+                key = "presentation.mirror.$face"
+                value = (!current.presentation.mirror.of(face)).toString()
+            }
+            "rotate" -> {
+                key = "presentation.rotation.$face"
+                value = ((current.presentation.rotation.of(face) + 90) % 360).toString()
+            }
+            else -> return
+        }
+        onSet("""{"key":"$key","value":$value}""")
     }
 
     /** Rotação do aparelho / SET → novo `rotationHint` no STREAM_CONFIG (AT-2.14). */

@@ -145,6 +145,52 @@ class LocalCameraPlugin : Plugin() {
 
     // ------------------------------ métodos (JS → Kotlin) ------------------------------
 
+    @PluginMethod
+    fun setCamera(call: PluginCall) {
+        val facing = call.getString("facing")
+        if (facing != "back" && facing != "front") {
+            call.reject("invalid_args")
+            return
+        }
+        if (StreamBus.lastState != com.localcamera.app.service.ConnectionState.STREAMING) {
+            call.reject("no_active_session")
+            return
+        }
+        try {
+            getContext().startService(
+                Intent(getContext(), StreamingService::class.java)
+                    .setAction(StreamingService.ACTION_SET_CAMERA)
+                    .putExtra(StreamingService.EXTRA_CAMERA, facing),
+            )
+            call.resolve()
+        } catch (_: Exception) {
+            call.reject("camera_control_unavailable")
+        }
+    }
+
+    @PluginMethod
+    fun setPresentation(call: PluginCall) {
+        val control = call.getString("control")
+        if (control != "mirror" && control != "rotate") {
+            call.reject("invalid_args")
+            return
+        }
+        if (StreamBus.lastState != com.localcamera.app.service.ConnectionState.STREAMING) {
+            call.reject("no_active_session")
+            return
+        }
+        try {
+            getContext().startService(
+                Intent(getContext(), StreamingService::class.java)
+                    .setAction(StreamingService.ACTION_SET_PRESENTATION)
+                    .putExtra(StreamingService.EXTRA_PRESENTATION_CONTROL, control),
+            )
+            call.resolve()
+        } catch (_: Exception) {
+            call.reject("presentation_control_unavailable")
+        }
+    }
+
     /** Estado real das permissões runtime solicitadas pela UI de primeira execução. */
     @PluginMethod
     fun getPermissions(call: PluginCall) {

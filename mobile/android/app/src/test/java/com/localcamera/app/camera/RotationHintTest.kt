@@ -20,11 +20,11 @@ class RotationHintTest {
     }
 
     @Test
-    fun `frontal sensor 270 (típico) fórmula espelhada`() {
-        assertEquals(90, RotationHint.forCamera(Facing.FRONT, 270, 0))
-        assertEquals(180, RotationHint.forCamera(Facing.FRONT, 270, 90))
-        assertEquals(270, RotationHint.forCamera(Facing.FRONT, 270, 180))
-        assertEquals(0, RotationHint.forCamera(Facing.FRONT, 270, 270))
+    fun `frontal sensor 270 usa compensação CameraX Camera2`() {
+        assertEquals(270, RotationHint.forCamera(Facing.FRONT, 270, 0))
+        assertEquals(0, RotationHint.forCamera(Facing.FRONT, 270, 90))
+        assertEquals(90, RotationHint.forCamera(Facing.FRONT, 270, 180))
+        assertEquals(180, RotationHint.forCamera(Facing.FRONT, 270, 270))
     }
 
     @Test

@@ -42,8 +42,8 @@ data class CameraConfig(
  * Fórmula medida no S3 (sensor traseiro 90° → retrato 90°, paisagem 0°;
  * fonte: `spikes/s3/SpikeTest.kt`):
  * - traseira: (sensor − rotaçãoDoAparelho) mod 360
- * - frontal:  (rotaçãoDoAparelho − sensor) mod 360 (espelhada; validada no
- *   aparelho com frente no AT-2.14/F2-T14)
+ * - frontal:  (sensor + rotaçãoDoAparelho) mod 360; CameraX/Camera2 usa
+ *   sentido oposto da rotação do dispositivo para a câmera frontal.
  *
  * Puro (testável em JVM): o sensor vem de `CameraInfo.sensorRotationDegrees`
  * e a rotação do aparelho de `DisplayManager` (injetável em [CameraXBackend]).
@@ -53,7 +53,7 @@ object RotationHint {
     fun forCamera(facing: Facing, sensorOrientationDeg: Int, deviceRotationDeg: Int): Int =
         when (facing) {
             Facing.BACK -> mod360(sensorOrientationDeg - deviceRotationDeg)
-            Facing.FRONT -> mod360(deviceRotationDeg - sensorOrientationDeg)
+            Facing.FRONT -> mod360(sensorOrientationDeg + deviceRotationDeg)
         }
 
     private fun mod360(deg: Int): Int = ((deg % 360) + 360) % 360

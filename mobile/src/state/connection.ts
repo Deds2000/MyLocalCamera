@@ -127,6 +127,7 @@ export type AppAction =
   | { type: "MIC" }
   | { type: "MIRROR" }
   | { type: "ROTATE" }
+  | { type: "PRESENTATION"; camera: "front" | "back"; mirror: boolean; rotation: number }
   | { type: "CAPS"; concurrent: boolean }
   | { type: "SETTINGS"; patch: Partial<Settings> }
   | { type: "KPC_ADD"; pc: KnownPc }
@@ -228,6 +229,8 @@ export function reducer(state: AppState, action: AppAction): AppState {
         ...state,
         stream: { ...state.stream, rotation: (state.stream.rotation + 90) % 360 },
       };
+    case "PRESENTATION":
+      return { ...state, stream: { ...state.stream, camera: action.camera, mirror: action.mirror, rotation: action.rotation } };
     case "CAPS":
       return {
         ...state,

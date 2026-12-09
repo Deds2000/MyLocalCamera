@@ -54,6 +54,11 @@ class VideoEncoder(private val clock: () -> Long = System::nanoTime) {
     var profile: String = "unspecified"
         private set
 
+    /** Se o codec aceitou a chave opcional `max-bframes=0` (API 29+). */
+    @Volatile
+    var bFramesDisabled: Boolean = false
+        private set
+
     /** Quadros descartados pela saída cheia (chegou tarde; para STATS). */
     @Volatile
     var dropped: Int = 0
@@ -117,19 +122,22 @@ class VideoEncoder(private val clock: () -> Long = System::nanoTime) {
                     // 2) a surface **depois** — `createInputSurface()` antes do
                     // configure lança IllegalStateException no estado Unconfigured
                     // (err=-38, confirmado no SM-G781B e no Moto G).
-                    val (profile, lowLatency) = configureCodec(c, cfg, profileAttempts(pick.supportedProfiles))
+                    val configuration = configureCodec(c, cfg, profileAttempts(pick.supportedProfiles))
                     val s = c.createInputSurface()
-                    this.profile = profile?.let { H264Profile.name(it) } ?: "unspecified"
+                    this.profile = configuration.profile?.let { H264Profile.name(it) } ?: "unspecified"
+                    bFramesDisabled = configuration.bFramesDisabled
                     encoderName = pick.name
                     surface = s
                     codec = c
                     Log.i(
                         LOG_TAG,
                         "encoder=${pick.name} profile=${this.profile} " +
-                            "levels=${levelsFor(capsMap[pick.name], profile)} " +
+                            "levels=${levelsFor(capsMap[pick.name], configuration.profile)} " +
                             "CBR=${cfg.bitrateKbps * 1000}bps " +
                             "${cfg.width}x${cfg.height}@${cfg.fps} kf=${cfg.keyframeIntervalS}s " +
-                            "lowLatency=$lowLatency (tentativa ${i + 1}/${ranked.size})",
+                            "lowLatency=${configuration.lowLatency} " +
+                            "bFramesDisabled=${configuration.bFramesDisabled} " +
+                            "(tentativa ${i + 1}/${ranked.size})",
                     )
                     val cbrSupported = capsMap[pick.name]?.encoderCapabilities
                         ?.isBitrateModeSupported(MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CBR)

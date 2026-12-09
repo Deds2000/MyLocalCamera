@@ -19,7 +19,12 @@ enum class Lane {
 }
 
 /** Item da fila: quadro + instante (relógio injetado) em que entrou. */
-private data class QueuedFrame(val frame: Frame, val enqueuedAtMs: Long)
+private data class QueuedFrame(
+    val frame: Frame,
+    val enqueuedAtMs: Long,
+    val enqueuedAtNs: Long,
+    val surfacePtsUs: Long?,
+)
 
 /**
  * Fila de envio do celular (F2-T10, protocolo §11).
@@ -53,6 +58,10 @@ class SendQueue(private val clock: () -> Long = System::currentTimeMillis) {
     @Volatile
     var onWriteError: ((IOException) -> Unit)? = null
 
+    /** Optional measurement hook; invoked after a traced VIDEO frame is written. */
+    @Volatile
+    var onFrameWritten: ((FrameLatencyObservation) -> Unit)? = null
+
     /** Quadros de vídeo não-chave descartados desde a criação (para STATS). */
     @Volatile
     var dropped: Int = 0
@@ -71,16 +80,17 @@ class SendQueue(private val clock: () -> Long = System::currentTimeMillis) {
      * Insere [frame] na [lane] com o timestamp do [clock]; thread-safe.
      * Após [stop] é no-op (o encoder não deve falhar durante o teardown).
      */
-    fun enqueue(lane: Lane, frame: Frame) {
+    fun enqueue(lane: Lane, frame: Frame, surfacePtsUs: Long? = null) {
         val now = clock()
         var burstDropped = 0
         lock.lock()
         try {
             if (stopped) return
+            val enqueuedAtNs = if (surfacePtsUs != null) System.nanoTime() else 0L
             when (lane) {
-                Lane.CTRL -> ctrlQueue.addLast(QueuedFrame(frame, now))
+                Lane.CTRL -> ctrlQueue.addLast(QueuedFrame(frame, now, 0L, null))
                 Lane.VIDEO -> {
-                    videoQueue.addLast(QueuedFrame(frame, now))
+                    videoQueue.addLast(QueuedFrame(frame, now, enqueuedAtNs, surfacePtsUs))
                     burstDropped = pruneStaleVideo(now)
                 }
             }
@@ -105,8 +115,21 @@ class SendQueue(private val clock: () -> Long = System::currentTimeMillis) {
             while (!stopped) {
                 val item = next() ?: break
                 val bytes = FrameWriter.write(item.frame)
+                val writeStartedAtNs = System.nanoTime()
                 out.write(bytes)
                 out.flush()
+                val surfacePtsUs = item.surfacePtsUs
+                if (surfacePtsUs != null) {
+                    onFrameWritten?.invoke(
+                        FrameLatencyObservation(
+                            surfacePtsUs = surfacePtsUs,
+                            codecOutputPtsUs = item.frame.ptsUs,
+                            enqueuedAtNs = item.enqueuedAtNs,
+                            socketWriteStartedAtNs = writeStartedAtNs,
+                            socketWriteCompletedAtNs = System.nanoTime(),
+                        ),
+                    )
+                }
             }
         } catch (e: IOException) {
             stopped = true // falha de escrita: fim do escritor

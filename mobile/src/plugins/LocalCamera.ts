@@ -93,6 +93,10 @@ export interface LocalCameraApi {
   connect(opts: ConnectOptions): Promise<void>;
   /** Para a sessão (BYE + teardown no serviço). Idempotente. */
   disconnect(): Promise<void>;
+  /** Solicita ao serviço ativo a câmera física desejada. */
+  setCamera?(options: { facing: "back" | "front" }): Promise<void>;
+  /** Alterna a apresentação da câmera ativa no estado nativo e publica STATE. */
+  setPresentation?(options: { control: "mirror" | "rotate" }): Promise<void>;
   /** `{state}` — último JSON `STATE` com `rev`. */
   getState(): Promise<{ state: string }>;
   /** PCs com `deviceKey` persistida no Android Keystore. */

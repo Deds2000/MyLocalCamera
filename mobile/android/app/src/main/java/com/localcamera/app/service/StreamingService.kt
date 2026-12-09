@@ -84,6 +84,8 @@ class StreamingService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_STOP -> stopStream()
+            ACTION_SET_CAMERA -> session?.setLocalCamera(intent.getStringExtra(EXTRA_CAMERA).orEmpty())
+            ACTION_SET_PRESENTATION -> session?.toggleLocalPresentation(intent.getStringExtra(EXTRA_PRESENTATION_CONTROL).orEmpty())
             else -> startFromIntent(intent)
         }
         return START_NOT_STICKY
@@ -242,7 +244,11 @@ class StreamingService : Service() {
 
         const val ACTION_START = "com.localcamera.app.action.STREAM_START"
         const val ACTION_STOP = "com.localcamera.app.action.STREAM_STOP"
+        const val ACTION_SET_CAMERA = "com.localcamera.app.action.STREAM_SET_CAMERA"
+        const val ACTION_SET_PRESENTATION = "com.localcamera.app.action.STREAM_SET_PRESENTATION"
+        const val EXTRA_PRESENTATION_CONTROL = "presentation_control"
         const val EXTRA_URI = "com.localcamera.app.extra.URI"
+        const val EXTRA_CAMERA = "com.localcamera.app.extra.CAMERA"
 
         const val CHANNEL_ID = "streaming"
         const val NOTIF_ID = 4865

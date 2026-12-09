@@ -59,7 +59,9 @@ sealed class SetPayload {
     data class Many(val items: List<SetItem>) : SetPayload()
 }
 
-data class Sides<T>(val back: T, val front: T)
+data class Sides<T>(val back: T, val front: T) {
+    fun of(active: String): T = if (active == "front") front else back
+}
 data class CameraState(val mode: String, val active: String)
 data class VideoState(val width: Int, val height: Int, val fps: Int, val bitrateKbps: Int)
 data class Presentation(val mirror: Sides<Boolean>, val rotation: Sides<Int>)
