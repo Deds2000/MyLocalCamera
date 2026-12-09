@@ -1,0 +1,4 @@
+LIBRARY LocalCameraMediaSource
+EXPORTS
+  DllCanUnloadNow PRIVATE
+  DllGetClassObject PRIVATE

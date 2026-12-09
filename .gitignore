@@ -18,3 +18,6 @@ mobile/android/local.properties
 docs/spikes/tmp/
 spikes/**/build/
 spikes/s1/_vendor/
+
+# Saídas de build locais (CMake da câmera virtual)
+/build/
