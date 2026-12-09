@@ -253,7 +253,16 @@
         "notRegistered": "Câmera não registrada",
         "ready": "Câmera pronta",
         "inUse": "Câmera em uso ({{count}})",
-        "error": "Erro na câmera: {{code}}"
+        "error": "Erro na câmera: {{code}}",
+        "cause": {
+          "dll_missing": "DLL ausente",
+          "registration_inconsistent": "Registro inconsistente",
+          "registry_read_failed": "Falha ao ler o registro",
+          "registration_lost": "Registro removido em uso",
+          "server_unavailable": "Servidor da câmera indisponível",
+          "state_unavailable": "Estado indisponível",
+          "unknown": "Desconhecida"
+        }
       },
       "mic": {
         "notInstalled": "Microfone não instalado",

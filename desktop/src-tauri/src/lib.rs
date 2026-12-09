@@ -41,6 +41,7 @@ pub fn run() {
             commands::list_trusted,
             commands::revoke_trusted,
             commands::get_health,
+            commands::vcam_state,
             commands::get_error_instrumentation,
             commands::get_latency_report,
             commands::get_preview_clock,

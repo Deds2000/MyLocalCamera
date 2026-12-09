@@ -10,6 +10,9 @@ use crate::server::{AppState, lock_server};
 
 #[path = "commands/network.rs"]
 mod network;
+#[path = "commands/vcam_state.rs"]
+mod vcam_state;
+use vcam_state::VcamStateInfo;
 use network::{InterfaceInfo, list_interfaces, mask_pair_token, pairing_hosts, pairing_uri};
 
 const MAX_DEVICE_ID_BYTES: usize = 256;
@@ -164,6 +167,12 @@ pub(crate) fn revoke_trusted(
 pub(crate) fn get_health(state: State<'_, AppState>) -> Result<HealthInfo, CommandError> {
     ensure_available(&state)?;
     Ok(HealthInfo::from_state(&state))
+}
+
+/// Estado da camera virtual para o rodape (F4-T05): somente codigos.
+#[tauri::command]
+pub(crate) fn vcam_state() -> VcamStateInfo {
+    vcam_state::current()
 }
 
 #[tauri::command]

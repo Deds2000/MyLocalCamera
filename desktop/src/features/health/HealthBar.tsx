@@ -3,13 +3,15 @@ import { useTranslation } from "react-i18next";
 import { useStore } from "zustand";
 import type { StoreApi } from "zustand/vanilla";
 import { HealthIndicator } from "@/components/HealthIndicator";
+import { tauri, type TauriClient } from "@/lib/tauri";
+import { VcamIndicator } from "@/features/vcam/VcamIndicator";
 import { appStore, selectHealth, type AppStore } from "@/store";
 import { HealthPopover } from "./HealthPopover";
 
-const futureKinds = ["discovery", "vcam", "mic", "adb"] as const;
+const futureKinds = ["discovery", "mic", "adb"] as const;
 type ServerState = "listening" | "altPort" | "failed";
 
-export function HealthBar({ store = appStore }: { store?: StoreApi<AppStore> }) {
+export function HealthBar({ store = appStore, client = tauri }: { store?: StoreApi<AppStore>; client?: TauriClient }) {
   const { t } = useTranslation();
   const health = useStore(store, selectHealth);
   const [open, setOpen] = useState(false);
@@ -51,6 +53,7 @@ export function HealthBar({ store = appStore }: { store?: StoreApi<AppStore> }) 
         />
         {open && <HealthPopover state={state} port={port} health={health} onRetry={retry} onClose={close} triggerRef={triggerRef} />}
       </div>
+      <VcamIndicator client={client} />
       {futureKinds.map((kind) => (
         <HealthIndicator key={kind} kind={kind} state="muted"
           detail={t("desktop.health.soonItem", { item: t(`desktop.health.label.${kind}`), soon: t("desktop.health.soon") })}

@@ -36,15 +36,34 @@ describe("HealthBar", () => {
     expect(screen.getByText(text)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: accessibleName })).toBeInTheDocument();
   });
-  it("exibe quatro itens em breve sem torná-los interativos", async () => {
+  it("exibe três itens em breve sem torná-los interativos", async () => {
     await renderHealth().render;
-    expect(screen.getAllByText(/Em breve/)).toHaveLength(4);
-    for (const kind of ["discovery", "vcam", "mic", "adb"]) {
+    expect(screen.getAllByText(/Em breve/)).toHaveLength(3);
+    for (const kind of ["discovery", "mic", "adb"]) {
       expect(document.querySelector(`[data-kind="${kind}"]`)).not.toHaveProperty(
         "tagName",
         "BUTTON",
       );
     }
+  });
+  it("renderiza o indicador da câmera virtual com cliente injetado", async () => {
+    const adapter = createMockTauriAdapter();
+    const client = createTauriClient({
+      ...adapter,
+      invoke: async <T,>(command: string) =>
+        (command === "vcam_state"
+          ? { state: "in_use", errorCode: null, consumers: 1 }
+          : adapter.invoke(command)) as T,
+    });
+    const store = createAppStore(client);
+    act(() =>
+      store.setState({
+        health: { data: info("listening"), loading: false, errorCode: null, restarting: false },
+      }),
+    );
+    await renderWithProviders(<HealthBar store={store} client={client} />);
+    expect(await screen.findByText("Câmera em uso (1)")).toBeInTheDocument();
+    expect(screen.getByTestId("vcam-indicator")).toHaveAccessibleName("Câmera virtual: Câmera em uso (1)");
   });
   it("abre detalhe de escuta e fecha com Escape devolvendo foco", async () => {
     const user = userEvent.setup();

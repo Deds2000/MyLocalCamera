@@ -218,6 +218,13 @@ Regras: nenhuma frase vem da rede (só **códigos**); textos em pt-BR podem ser 
 | `desktop.health.vcam.ready` | Câmera pronta | Camera ready |
 | `desktop.health.vcam.inUse` | Câmera em uso ({{count}}) | Camera in use ({{count}}) |
 | `desktop.health.vcam.error` | Erro na câmera: {{code}} | Camera error: {{code}} |
+| `desktop.health.vcam.cause.dll_missing` | DLL ausente | DLL missing |
+| `desktop.health.vcam.cause.registration_inconsistent` | Registro inconsistente | Inconsistent registration |
+| `desktop.health.vcam.cause.registry_read_failed` | Falha ao ler o registro | Registry read failed |
+| `desktop.health.vcam.cause.registration_lost` | Registro removido em uso | Registration removed while in use |
+| `desktop.health.vcam.cause.server_unavailable` | Servidor da câmera indisponível | Camera server unavailable |
+| `desktop.health.vcam.cause.state_unavailable` | Estado indisponível | State unavailable |
+| `desktop.health.vcam.cause.unknown` | Desconhecida | Unknown |
 | `desktop.health.mic.notInstalled` | Microfone não instalado | Microphone not installed |
 | `desktop.health.mic.testMode` | Ative o modo de teste | Turn on test mode |
 | `desktop.health.mic.blocked` | Bloqueado pelo Windows | Blocked by Windows |

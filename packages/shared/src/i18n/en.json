@@ -253,7 +253,16 @@
         "notRegistered": "Camera not registered",
         "ready": "Camera ready",
         "inUse": "Camera in use ({{count}})",
-        "error": "Camera error: {{code}}"
+        "error": "Camera error: {{code}}",
+        "cause": {
+          "dll_missing": "DLL missing",
+          "registration_inconsistent": "Inconsistent registration",
+          "registry_read_failed": "Registry read failed",
+          "registration_lost": "Registration removed while in use",
+          "server_unavailable": "Camera server unavailable",
+          "state_unavailable": "State unavailable",
+          "unknown": "Unknown"
+        }
       },
       "mic": {
         "notInstalled": "Microphone not installed",

@@ -207,6 +207,13 @@ const DESKTOP_SOURCE: Record<string, { pt: string; en: string }> = {
   "desktop.health.vcam.ready": { pt: "Câmera pronta", en: "Camera ready" },
   "desktop.health.vcam.inUse": { pt: "Câmera em uso ({{count}})", en: "Camera in use ({{count}})" },
   "desktop.health.vcam.error": { pt: "Erro na câmera: {{code}}", en: "Camera error: {{code}}" },
+  "desktop.health.vcam.cause.dll_missing": { pt: "DLL ausente", en: "DLL missing" },
+  "desktop.health.vcam.cause.registration_inconsistent": { pt: "Registro inconsistente", en: "Inconsistent registration" },
+  "desktop.health.vcam.cause.registry_read_failed": { pt: "Falha ao ler o registro", en: "Registry read failed" },
+  "desktop.health.vcam.cause.registration_lost": { pt: "Registro removido em uso", en: "Registration removed while in use" },
+  "desktop.health.vcam.cause.server_unavailable": { pt: "Servidor da câmera indisponível", en: "Camera server unavailable" },
+  "desktop.health.vcam.cause.state_unavailable": { pt: "Estado indisponível", en: "State unavailable" },
+  "desktop.health.vcam.cause.unknown": { pt: "Desconhecida", en: "Unknown" },
   "desktop.health.mic.notInstalled": {
     pt: "Microfone não instalado",
     en: "Microphone not installed",
@@ -269,8 +276,8 @@ function variables(text: string): string[] {
 }
 
 describe("F3-T14b cobertura desktop.* (fonte: docs/ui/copy.md)", () => {
-  it("a lista estática espelha as seções desktop do copy.md (138 chaves)", () => {
-    expect(Object.keys(DESKTOP_SOURCE).length).toBe(140);
+  it("a lista estática espelha as seções desktop do copy.md (145 chaves)", () => {
+    expect(Object.keys(DESKTOP_SOURCE).length).toBe(147);
   });
 
   it("toda chave desktop existe como string em pt-BR e em en", () => {
