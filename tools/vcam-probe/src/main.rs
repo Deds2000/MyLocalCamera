@@ -95,6 +95,20 @@ fn main() {
         ),
     };
 
+    if let Some(path) = args.latency_trace.as_deref() {
+        let mut prev = None;
+        let rows: Vec<[u64; 3]> = cap
+            .obs
+            .iter()
+            .zip(&cap.recv_qpc_us)
+            .map(|(o, r)| {
+                let new = prev != Some(o.hash);
+                prev = Some(o.hash);
+                [o.ts.max(0) as u64, *r, new as u64]
+            })
+            .collect();
+        let _ = std::fs::write(path, serde_json::json!({ "samples": rows }).to_string());
+    }
     let nominal = 1000.0 / args.expect_fps.max(1.0);
     let summary = stats::summarize(&cap.obs, 66.0, nominal);
     let mode = match (args.expect_placeholder, args.expect_live) {

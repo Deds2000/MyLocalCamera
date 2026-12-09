@@ -14,6 +14,7 @@ mod server;
 pub mod slot;
 #[cfg(test)]
 mod tests;
+pub mod trace;
 
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
@@ -119,6 +120,11 @@ impl Vcam {
         self.shared
             .metrics
             .snapshot(Instant::now(), self.shared.slot.drops(), window)
+    }
+
+    /// Rastro por quadro (recepção/escrita em µs de QPC) da janela `window` (PT-4.03).
+    pub fn latency_trace(&self, window: Duration) -> Option<trace::VcamLatencyTrace> {
+        trace::build(&self.shared.metrics, window)
     }
 
     /// Zera as métricas (início de uma coleta; o contador de descartes do slot não é zerado).

@@ -198,6 +198,16 @@ pub(crate) fn vcam_metrics_reset() -> bool {
     }
 }
 
+/// Rastro por quadro do canal de video (PT-4.03): pares recepcao/escrita em us de QPC, sem payload.
+#[tauri::command]
+pub(crate) fn vcam_latency_trace(
+    window_ms: Option<u64>,
+) -> Option<crate::vcam::trace::VcamLatencyTrace> {
+    let window =
+        std::time::Duration::from_millis(window_ms.unwrap_or(VCAM_METRICS_DEFAULT_WINDOW_MS));
+    crate::vcam::global().and_then(|v| v.latency_trace(window))
+}
+
 const VCAM_METRICS_DEFAULT_WINDOW_MS: u64 = 120_000;
 
 fn vcam_metrics_for(

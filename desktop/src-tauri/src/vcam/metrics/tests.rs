@@ -40,6 +40,20 @@ fn agrega_p50_p95_fps_e_populacao() {
 }
 
 #[test]
+fn rastro_so_recepcao_na_janela_em_ordem() {
+    let m = VcamMetrics::new();
+    let base = Instant::now();
+    for i in 1..=4u64 {
+        let end = at(base, i * 100);
+        m.record_delivery(end - Duration::from_millis(i), end, i != 2);
+    }
+    let t = m.trace(at(base, 400), Duration::from_millis(250));
+    let lat: Vec<u64> = t.iter().map(|p| p[1]).collect();
+    assert_eq!(lat, vec![3_000, 4_000]); // i=1 fora da janela, i=2 sem recepção
+    assert!(t[0][0] < t[1][0]);
+}
+
+#[test]
 fn janela_exclui_amostras_antigas_e_fps_precisa_de_dois_quadros() {
     let m = VcamMetrics::new();
     let base = Instant::now();

@@ -45,6 +45,7 @@ pub fn run() {
             commands::vcam_fix,
             commands::vcam_metrics,
             commands::vcam_metrics_reset,
+            commands::vcam_latency_trace,
             commands::get_error_instrumentation,
             commands::get_latency_report,
             commands::get_preview_clock,

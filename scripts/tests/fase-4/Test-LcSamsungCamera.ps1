@@ -8,10 +8,13 @@ DeepLinkDispatchTest, aprovação "Só desta vez" via UIA, desktop release com p
   -Scenario Reconnect : F4-T02/AT-4.07/08: probe aberto antes do desktop; duas sessões de desktop
                         (cada uma encerrada pelo runtime); exige placeholder > vídeo > placeholder > vídeo
                         com a câmera aberta o tempo todo.
+  -Scenario Latency   : PT-4.03: 60 s de vídeo vivo; casa cada quadro novo entregue pela câmera com o
+                        último quadro escrito pelo desktop antes da entrega (slot "último vence" da DLL),
+                        no relógio QPC comum; latência = chegada no consumidor - recepção no desktop.
 Prazo total 280 s (os helpers do F3 abortam aos 285 s). Serial/IP ficam só em memória.
 #>
 [CmdletBinding()]
-param([ValidateSet('Live', 'Reconnect')][string]$Scenario = 'Live', [string]$EvidencePath)
+param([ValidateSet('Live', 'Reconnect', 'Latency')][string]$Scenario = 'Live', [string]$EvidencePath)
 $ErrorActionPreference = 'Stop'
 $Repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
 $t10 = Join-Path $Repo 'docs\tests\evidence\fase-3\F3-T10'
@@ -51,6 +54,29 @@ function Wait-CameraProbe($h) {
     $h.p.WaitForExit()
     $r = if (Test-Path $h.json) { Get-Content -Raw $h.json | ConvertFrom-Json } else { $null }
     [pscustomobject]@{ exit = $h.p.ExitCode; report = $r }
+}
+function Get-Pct([double[]]$v, [double]$p) {
+    if ($v.Count -eq 0) { return $null }
+    $o = [double[]]($v | Sort-Object); $o[[Math]::Max(0, [int][Math]::Ceiling($p / 100 * $o.Count) - 1)]
+}
+# PT-4.03: casa as amostras novas do probe com o rastro do desktop (µs de QPC nos dois lados).
+function Measure-Latency($probeRows, $desktopFrames) {
+    $w = @($desktopFrames | ForEach-Object { , @([double]$_[0], [double]$_[1]) } | Sort-Object { $_[1] })
+    $tot = [Collections.Generic.List[double]]::new(); $dll = [Collections.Generic.List[double]]::new()
+    $fs = [Collections.Generic.List[double]]::new(); $ambiguous = 0; $unmatched = 0; $k = -1
+    foreach ($row in $probeRows) {
+        if ([int]$row[2] -ne 1) { continue }
+        $d = [double]$row[0] / 10; $r = [double]$row[1]
+        while ($k + 1 -lt $w.Count -and $w[$k + 1][1] -le $d) { $k++ }
+        if ($k -lt 0 -or ($d - $w[$k][1]) -gt 200000) { $unmatched++; continue }
+        if ($d - $w[$k][1] -lt 1000) { $ambiguous++ }
+        $tot.Add($r - $w[$k][0]); $dll.Add($d - $w[$k][1]); $fs.Add($r - $d)
+    }
+    $pct = { param($l) if ($l.Count) { [ordered]@{ p50 = Get-Pct $l 50; p95 = Get-Pct $l 95; max = ($l | Measure-Object -Maximum).Maximum } } }
+    $desk = [double[]]@($w | ForEach-Object { $_[1] - $_[0] })
+    [ordered]@{ unit = 'us'; matched = $tot.Count; unmatched = $unmatched; ambiguousUnder1ms = $ambiguous
+        desktopFrames = $w.Count; receptionToConsumer = (& $pct $tot); receptionToWrite = (& $pct $desk)
+        writeToDllDelivery = (& $pct $dll); dllDeliveryToConsumer = (& $pct $fs) }
 }
 function Stop-OwnedAndroid {
     # Propriedade: cada sessão só começa com o pacote ocioso e é esta execução que lança a instrumentação;
@@ -137,6 +163,24 @@ try {
             $r = Wait-CameraProbe $h
             $report.probe = $r.report; $report.checks['probeExit'] = $r.exit
             $report.checks['liveOnCamera'] = ($r.exit -eq 0 -and $r.report -and $r.report.pass)
+        }
+    } elseif ($Scenario -eq 'Latency') {
+        Invoke-SamsungSession 0 {
+            $tracePath = Join-Path $work 'probe-trace.json'
+            $h = Start-CameraProbe 1800 90 @('--expect-live', '--latency-trace', $tracePath)
+            $r = Wait-CameraProbe $h
+            Add-Stage 'desktop-trace'
+            $dt = Invoke-PreviewJS "window.__TAURI_INTERNALS__.invoke('vcam_latency_trace', { windowMs: 120000 })"
+            $rows = if (Test-Path $tracePath) { @((Get-Content -Raw $tracePath | ConvertFrom-Json).samples) } else { @() }
+            $report.probe = $r.report; $report.checks['probeExit'] = $r.exit
+            $report.checks['probeValid'] = ($r.exit -eq 0 -and $r.report -and $r.report.pass)
+            $fsTransit = [double[]]@($rows | Where-Object { [int]$_[2] -eq 1 } | ForEach-Object { [double]$_[1] - [double]$_[0] / 10 })
+            $report['sampleTimeOnQpc'] = [ordered]@{ p50us = Get-Pct $fsTransit 50; p95us = Get-Pct $fsTransit 95 }
+            $report.checks['sampleTimeIsQpc'] = ($fsTransit.Count -gt 0 -and (Get-Pct $fsTransit 50) -ge 0 -and (Get-Pct $fsTransit 95) -lt 100000)
+            $lat = Measure-Latency $rows @($dt.frames)
+            $report['latency'] = $lat
+            $report.checks['enoughMatched'] = ($lat.matched -ge 1500)
+            $report.checks['p95Within30ms'] = ($lat.receptionToConsumer -and $lat.receptionToConsumer.p95 -le 30000)
         }
     } else {
         Add-Stage 'probe-open-before-desktop'

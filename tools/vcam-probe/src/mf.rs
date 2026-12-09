@@ -24,6 +24,8 @@ pub struct Capture {
     pub geometry: Vec<Option<crate::geometry::FrameGeometry>>,
     /// Quantidade de STREAMTICK recebidos.
     pub ticks: usize,
+    /// Chegada de cada amostra (µs de QPC, mesmo relógio do `steady_clock` da DLL).
+    pub recv_qpc_us: Vec<u64>,
 }
 
 #[cfg(not(windows))]
@@ -149,6 +151,22 @@ mod imp {
         (w, h, sub)
     }
 
+    /// `floor(contador * 1e6 / frequência)`, como o `steady_clock` do MSVC; 0 se indisponível.
+    fn qpc_us_now() -> u64 {
+        use windows::Win32::System::Performance::{
+            QueryPerformanceCounter, QueryPerformanceFrequency,
+        };
+        let (mut c, mut f) = (0i64, 0i64);
+        // SAFETY: ponteiros para locais válidos.
+        let ok = unsafe {
+            QueryPerformanceCounter(&mut c).is_ok() && QueryPerformanceFrequency(&mut f).is_ok()
+        };
+        if !ok || c < 0 || f <= 0 {
+            return 0;
+        }
+        (c as u128 * 1_000_000 / f as u128) as u64
+    }
+
     pub fn capture(
         name: &str,
         frames: usize,
@@ -179,6 +197,7 @@ mod imp {
                 pattern: Vec::new(),
                 geometry: Vec::new(),
                 ticks: 0,
+                recv_qpc_us: Vec::new(),
             };
 
             // Tipo nativo antes de pedir NV12 (reportado se a conversão falhar).
@@ -215,6 +234,7 @@ mod imp {
                         Some(&mut sample),
                     )
                     .map_err(err("ReadSample"))?;
+                let recv_us = qpc_us_now();
                 if flags & MF_SOURCE_READERF_STREAMTICK.0 as u32 != 0 {
                     cap.ticks += 1;
                 }
@@ -255,6 +275,7 @@ mod imp {
                     ts,
                     hash: h.finish(),
                 });
+                cap.recv_qpc_us.push(recv_us);
             }
             let _ = source.Shutdown();
             Ok(cap)

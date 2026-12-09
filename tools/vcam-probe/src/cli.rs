@@ -51,6 +51,9 @@ pub struct Cli {
     /// IT-4.02: região escrita "x,y,w,h"; exige quadrantes do padrão nela e barras pretas fora.
     #[arg(long = "expect-region")]
     pub expect_region: Option<String>,
+    /// PT-4.03: grava em JSON, por amostra, [tempo da amostra (100 ns), chegada em µs de QPC, novo?].
+    #[arg(long = "latency-trace")]
+    pub latency_trace: Option<std::path::PathBuf>,
 }
 
 #[cfg(test)]

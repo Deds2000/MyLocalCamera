@@ -147,6 +147,19 @@ impl VcamMetrics {
         self.slot_drops_base.store(slot_drops, Ordering::Relaxed);
     }
 
+    /// Pares `[fim_us, latência_us]` (relógio de `monotonic_micros`) dos quadros com origem na
+    /// recepção e fim em `[now - window, now]`, em ordem de escrita. Só números (PT-4.03).
+    pub fn trace(&self, now: Instant, window: Duration) -> Vec<[u64; 2]> {
+        let now_us = monotonic_micros(now).unwrap_or(u64::MAX);
+        let from = now_us.saturating_sub(window.as_micros().min(u64::MAX as u128) as u64);
+        let r = self.ring.lock().unwrap_or_else(|e| e.into_inner());
+        (0..r.len)
+            .map(|k| r.buf[(r.next + CAPACITY - r.len + k) % CAPACITY])
+            .filter(|s| s.from_reception && s.end_us >= from && s.end_us <= now_us)
+            .map(|s| [s.end_us, s.latency_us as u64])
+            .collect()
+    }
+
     /// Agrega as amostras com fim em `[now - window, now]`. Aloca (cópia + ordenação).
     pub fn snapshot(&self, now: Instant, slot_drops: u64, window: Duration) -> VcamMetricsSnapshot {
         let now_us = monotonic_micros(now).unwrap_or(u64::MAX);
