@@ -54,6 +54,9 @@ pub struct Cli {
     /// PT-4.03: grava em JSON, por amostra, [tempo da amostra (100 ns), chegada em µs de QPC, novo?].
     #[arg(long = "latency-trace")]
     pub latency_trace: Option<std::path::PathBuf>,
+    /// Encerra a captura quando este arquivo existir; a contagem esperada passa a ser a capturada.
+    #[arg(long = "stop-file")]
+    pub stop_file: Option<std::path::PathBuf>,
 }
 
 #[cfg(test)]

@@ -38,6 +38,7 @@ pub fn capture(
     _name: &str,
     _frames: usize,
     _region: Option<crate::geometry::Region>,
+    _stop_file: Option<&std::path::Path>,
 ) -> Result<Capture, ProbeError> {
     Err(ProbeError::Other("windows_only".into()))
 }
@@ -171,6 +172,7 @@ mod imp {
         name: &str,
         frames: usize,
         region: Option<crate::geometry::Region>,
+        stop_file: Option<&std::path::Path>,
     ) -> Result<Capture, ProbeError> {
         let _g = MfGuard::new()?;
         unsafe {
@@ -218,8 +220,12 @@ mod imp {
             }
 
             let max_reads = frames.saturating_mul(10).saturating_add(100);
-            for _ in 0..max_reads {
+            for read in 0..max_reads {
                 if cap.obs.len() >= frames {
+                    break;
+                }
+                // --stop-file: o harness encerra a captura criando o arquivo (checado a cada 15 leituras).
+                if read % 15 == 0 && stop_file.is_some_and(|f| f.exists()) {
                     break;
                 }
                 let (mut flags, mut ts) = (0u32, 0i64);

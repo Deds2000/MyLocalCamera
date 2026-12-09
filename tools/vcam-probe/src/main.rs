@@ -70,8 +70,9 @@ fn main() {
             EXIT_OTHER,
         ),
     };
+    let stop_file = args.stop_file.clone();
     std::thread::spawn(move || {
-        let _ = tx.send(mf::capture(&name, frames, region));
+        let _ = tx.send(mf::capture(&name, frames, region, stop_file.as_deref()));
     });
     let result = match rx.recv_timeout(Duration::from_secs(args.timeout_s.max(1))) {
         Ok(r) => r,
@@ -123,7 +124,11 @@ fn main() {
         fps_tol: 0.3,
         format: args.expect_format.clone(),
         max_jitter_ms: args.max_jitter_ms,
-        frames: args.frames,
+        frames: if args.stop_file.is_some() {
+            cap.obs.len().min(args.frames)
+        } else {
+            args.frames
+        },
         mode,
     };
     let measured = Measured {
