@@ -63,3 +63,12 @@ Executor: IA (PowerShell + UIA + PrintWindow). Automação sem login (critério 
 
 **PASS**: o OBS lista a LocalCamera no combo de dispositivo e exibe 1080p30 (preview com
 placeholder + log 1920x1080@30.00 NV12 + status 30,00/30,00 FPS).
+## Observação complementar do usuário (2026-12-09)
+
+Durante o smoke de `scripts/tests/fase-4/Start-LcUserSession.ps1` (Samsung real via USB/ADB,
+pareamento + aprovação "Só desta vez" + preview desenhando no desktop), o OBS 33.0.3 do usuário,
+com a fonte em `LocalCamera`, exibiu o **vídeo vivo do celular**. Relato do usuário: "nesse
+pequeno momento que você mostrou a câmera funcionando, eu já consegui perceber que funcionou no
+OBS que tava aberto". Executor: usuário por decisão (2026-12-09). O mesmo smoke confirmou o
+consumidor único: o probe da IA foi recusado (`0xC00D3704`) porque o OBS segurava a câmera.
+Complementa o AT-4.04 (já PASS com placeholder) com vídeo vivo do remetente real.

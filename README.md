@@ -49,7 +49,8 @@ O Windows enxerga o celular como uma webcam `LocalCamera` (1920×1080 NV12, 30 f
 - **Instalação de desenvolvimento (elevada):** tarefa agendada E1 (`scripts/elevated/README.md`) + `scripts/dev-setup.ps1`, que copia a DLL para `C:\Program Files\LocalCamera\`, registra o CLSID, cria a câmera e a regra de firewall TCP 48650 (Privado). A DLL é a saída Release `build\virtualcam-vs2022\Release\LocalCameraMediaSource.dll`.
 - **Remoção:** `scripts/dev-setup.ps1 -Uninstall` (remove DLL, chaves de registro, firewall e câmera; verificada em ST-4.06) e a desinstalação da tarefa E1 no fim da fase.
 - **Requisitos:** Windows 11 x64 (testado no build 26300), desktop Tauri em execução e celular pareado (QR → aprovação) para vídeo vivo.
-- **Limitações atuais:** caminho de desenvolvimento (E1, removida no F4-GATE); decode por software (desvio de GPU aceito na F3); PT-4.03 (latência recepção→câmera) com desvio aceito; matriz de apps de terceiros em andamento.
+- **Limitações atuais:** caminho de desenvolvimento (E1, removida no F4-GATE); decode por software (desvio de GPU aceito na F3); PT-4.03 (latência recepção→câmera) com desvio aceito.
+- **Apps testados:** Câmera do Windows 2026.2610.4.0 e OBS Studio 33.0.3 (lista, placeholder e vídeo vivo do celular; 1080p30 no OBS). NVIDIA Broadcast, Google Meet e Discord **não foram testados** (pulados por decisão do usuário); Zoom e Teams fora do escopo. A latência vidro a vidro (PT-4.04) não foi medida.
 - **Status e matriz de compatibilidade:** [docs/tests/fase-4.md](docs/tests/fase-4.md) (evidências em `docs/tests/evidence/fase-4/`). Harnesses: `scripts/tests/fase-4*`.
 
 ## Estrutura

@@ -1,0 +1,88 @@
+{
+  "schema": "F4-user-session-v1",
+  "status": "PASS",
+  "failure": "NONE",
+  "source": "Samsung real via USB/ADB (sem mock)",
+  "startUtc": "2026-12-09T21:00:59.9593234Z",
+  "stages": [
+    "usb-selection@0s",
+    "pairing-broker@42s",
+    "approve-one-time@45s",
+    "streaming@51s",
+    "probe-live@51s",
+    "on-air@53s"
+  ],
+  "sessions": [
+    {
+      "paired": true,
+      "approved": true,
+      "previewDrawing": true,
+      "streamSeconds": 300,
+      "androidIdleAfter": true
+    }
+  ],
+  "probe": {
+    "device": "LocalCamera (Câmera Virtual do Windows)",
+    "width": 1920,
+    "height": 1080,
+    "subtype": "NV12",
+    "frames": 30,
+    "fps": 29.96567380400796,
+    "jitter_ms": {
+      "p50": 0.1630000000000038,
+      "p95": 0.5919999999999987,
+      "max": 1.3260000000000005
+    },
+    "delta_ms": {
+      "p50": 33.347,
+      "p95": 33.713,
+      "max": 34.673
+    },
+    "repeats": 0,
+    "out_of_order": 0,
+    "gaps": 0,
+    "dropped_estimate": 0,
+    "delta_std_ms": 0.33547111707625454,
+    "segments": [
+      {
+        "kind": "live",
+        "frames": 30
+      }
+    ],
+    "stream_ticks": 1,
+    "seq_gaps": 0,
+    "pts_violations": 0,
+    "pattern": {
+      "frames_decoded": 0,
+      "quadrant_mismatches": 0,
+      "seq_gaps": 0,
+      "seq_repeats": 0,
+      "seq_out_of_order": 0,
+      "loop_wraps": 0,
+      "leading_undecoded": 30,
+      "undecoded_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "geometry": null,
+    "errors": [],
+    "pass": true
+  },
+  "checks": {
+    "probeExit": 0,
+    "liveOnCamera": true,
+    "androidAliveUntilStop": true
+  },
+  "onAirSeconds": 32,
+  "stopReason": "stop-file",
+  "androidCleanupConfirmed": true,
+  "elapsedMs": 85777,
+  "endUtc": "2026-12-09T21:02:25.7370087Z"
+}
