@@ -2,8 +2,8 @@
   "card": "F4-T01",
   "milestone": "M1.a",
   "environment": "H+E (host principal, tarefa E1)",
-  "startUtc": "2026-12-09T16:34:12.8931577Z",
-  "endUtc": "2026-12-09T16:36:05.4547752Z",
+  "startUtc": "2026-12-09T16:42:44.4735103Z",
+  "endUtc": "2026-12-09T16:44:07.6560709Z",
   "classification": "FAIL",
   "dllSha256": "24f8e7f39f6c3ebacc3006e19de3ac13c805c04f8febe73c49486ed92a60ea9e",
   "steps": [
@@ -63,43 +63,43 @@
       "step": "etw-stop",
       "code": "OK",
       "detail": null,
-      "t": 42
+      "t": 40
     },
     {
       "step": "remove-camera",
       "code": "OK",
       "detail": null,
-      "t": 45
+      "t": 43
     },
     {
       "step": "unregister-clsid",
       "code": "OK",
       "detail": null,
-      "t": 48
+      "t": 46
     },
     {
       "step": "remove-files",
       "code": "DEST_IN_USE",
       "detail": null,
-      "t": 51
+      "t": 49
     },
     {
       "step": "frameserver-idle-wait",
-      "code": "FrameServer=Stopped;FrameServerMonitor=Stopped;t=54",
+      "code": "FrameServer=Stopped;FrameServerMonitor=Stopped;t=27",
       "detail": null,
-      "t": 105
+      "t": 76
     },
     {
       "step": "remove-files",
       "code": "OK",
       "detail": null,
-      "t": 108
+      "t": 79
     },
     {
       "step": "idle-after",
       "code": "FrameServer=Stopped;FrameServerMonitor=Stopped;t=0",
       "detail": null,
-      "t": 108
+      "t": 79
     }
   ],
   "probe": {
@@ -108,22 +108,22 @@
     "height": 1080,
     "subtype": "NV12",
     "frames": 300,
-    "fps": 29.997157794380218,
+    "fps": 29.996727447326652,
     "jitter_ms": {
-      "p50": 0.15500000000000114,
-      "p95": 0.40800000000000125,
-      "max": 1.0829999999999984
+      "p50": 0.17300000000000182,
+      "p95": 0.4939999999999998,
+      "max": 0.7740000000000009
     },
     "delta_ms": {
-      "p50": 33.336,
-      "p95": 33.718,
-      "max": 34.419
+      "p50": 33.329,
+      "p95": 33.757,
+      "max": 34.103
     },
     "repeats": 299,
     "out_of_order": 0,
     "gaps": 0,
     "dropped_estimate": 0,
-    "delta_std_ms": 0.22017166249742395,
+    "delta_std_ms": 0.24980643161170196,
     "segments": [
       {
         "kind": "placeholder",
@@ -154,18 +154,23 @@
     },
     "etwStarted": true,
     "etw": {
-      "dllProcessFileOpens": 2724,
+      "dllProcessFileOpens": 2739,
+      "frameServerOpenedProbeImage": 1,
       "loadedInFrameServer": true,
+      "frameServerLocalCameraHits": 0,
+      "frameServerProfileExtensions": {
+        ".exe": 21
+      },
       "otherUsersHits": 3,
-      "frameServerFileOpens": 131,
+      "frameServerFileOpens": 130,
       "profileSamples": [
-        "outro:<perfil>\\AppData\\Local\\LocalCamera",
+        "outro:<perfil>\\AppData\\Local\\LocalCamera\\elevated",
         "outro:<perfil>\\AppData\\Local\\LocalCamera",
         "outro:<perfil>\\AppData\\Local",
         "outro:<perfil>\\AppData",
-        "outro:<perfil>\\AppData\\Local\\LocalCamera"
+        "frameserver:<perfil>\\AppData\\Local\\<x>\\<x>"
       ],
-      "imageLoadEvents": 2157,
+      "imageLoadEvents": 1704,
       "profileHits": 32,
       "frameServerProfileHits": 21,
       "dllLoadProcesses": 2

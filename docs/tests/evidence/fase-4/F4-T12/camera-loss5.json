@@ -1,0 +1,89 @@
+{
+  "schema": "F4T12-chain-v2",
+  "target": "Camera",
+  "scenario": "Loss5",
+  "status": "PASS",
+  "failure": "NONE",
+  "probeReport2": null,
+  "scenarioChecks": {
+    "repeatsUnderLoss": true
+  },
+  "scenarioPass": true,
+  "startedUtc": "2026-12-09T16:31:12.9573124Z",
+  "endedUtc": "2026-12-09T16:31:29.4920992Z",
+  "elapsedMs": 16535,
+  "buildPerformed": false,
+  "buildExit": null,
+  "desktopExeUtc": "2026-12-09T16:21:34.5677424Z",
+  "fixture": "pattern1080.h264",
+  "frames": 300,
+  "desktopStarted": true,
+  "mockStarted": true,
+  "approved": true,
+  "desktopAliveAtProbeEnd": true,
+  "mockExit": null,
+  "probeExit": 0,
+  "probeReport": {
+    "device": "LocalCamera (Câmera Virtual do Windows)",
+    "width": 1920,
+    "height": 1080,
+    "subtype": "NV12",
+    "frames": 300,
+    "fps": 29.99633623344734,
+    "jitter_ms": {
+      "p50": 0.1559999999999988,
+      "p95": 0.4380000000000024,
+      "max": 0.7310000000000016
+    },
+    "delta_ms": {
+      "p50": 33.331,
+      "p95": 33.7,
+      "max": 34.048
+    },
+    "repeats": 25,
+    "out_of_order": 0,
+    "gaps": 0,
+    "dropped_estimate": 0,
+    "delta_std_ms": 0.22948813212765667,
+    "segments": [
+      {
+        "kind": "live",
+        "frames": 300
+      }
+    ],
+    "stream_ticks": 1,
+    "seq_gaps": 0,
+    "pts_violations": 0,
+    "errors": [],
+    "pass": true
+  },
+  "probeElapsedMs": 10110,
+  "cleanupConfirmed": true,
+  "leftoverProcesses": 0,
+  "harnessExit": 0,
+  "errorDetail": null,
+  "probeOutputTail": [
+    "\"p95\": 33.7,",
+    "\"max\": 34.048",
+    "},",
+    "\"repeats\": 25,",
+    "\"out_of_order\": 0,",
+    "\"gaps\": 0,",
+    "\"dropped_estimate\": 0,",
+    "\"delta_std_ms\": 0.22948813212765667,",
+    "\"segments\": [",
+    "{",
+    "\"kind\": \"live\",",
+    "\"frames\": 300",
+    "}",
+    "],",
+    "\"stream_ticks\": 1,",
+    "\"seq_gaps\": 0,",
+    "\"pts_violations\": 0,",
+    "\"errors\": [],",
+    "\"pass\": true",
+    "}"
+  ],
+  "mockOutputTail": [],
+  "uiSnapshot": null
+}

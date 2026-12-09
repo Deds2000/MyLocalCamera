@@ -1,0 +1,103 @@
+{
+  "schema": "F4T12-chain-v2",
+  "target": "Camera",
+  "scenario": "Transitions",
+  "status": "PASS",
+  "failure": "NONE",
+  "probeReport2": null,
+  "scenarioChecks": {
+    "segments": "placeholder>live>placeholder",
+    "placeholderLivePlaceholder": true,
+    "cameraStayedOpen": true
+  },
+  "scenarioPass": true,
+  "startedUtc": "2026-12-09T16:44:40.4355589Z",
+  "endedUtc": "2026-12-09T16:45:04.4794087Z",
+  "elapsedMs": 24044,
+  "buildPerformed": false,
+  "buildExit": null,
+  "desktopExeUtc": "2026-12-09T16:21:34.5677424Z",
+  "fixture": "pattern1080.h264",
+  "frames": 600,
+  "desktopStarted": true,
+  "mockStarted": true,
+  "approved": true,
+  "desktopAliveAtProbeEnd": true,
+  "mockExit": 0,
+  "probeExit": 0,
+  "probeReport": {
+    "device": "LocalCamera (Câmera Virtual do Windows)",
+    "width": 1920,
+    "height": 1080,
+    "subtype": "NV12",
+    "frames": 600,
+    "fps": 29.998304770256308,
+    "jitter_ms": {
+      "p50": 0.15800000000000125,
+      "p95": 0.4239999999999995,
+      "max": 1.2250000000000014
+    },
+    "delta_ms": {
+      "p50": 33.333,
+      "p95": 33.708,
+      "max": 34.558
+    },
+    "repeats": 297,
+    "out_of_order": 0,
+    "gaps": 0,
+    "dropped_estimate": 0,
+    "delta_std_ms": 0.23242549845287921,
+    "segments": [
+      {
+        "kind": "placeholder",
+        "frames": 53
+      },
+      {
+        "kind": "live",
+        "frames": 300
+      },
+      {
+        "kind": "placeholder",
+        "frames": 247
+      }
+    ],
+    "stream_ticks": 1,
+    "seq_gaps": 0,
+    "pts_violations": 0,
+    "errors": [],
+    "pass": true
+  },
+  "probeElapsedMs": 22052,
+  "cleanupConfirmed": true,
+  "leftoverProcesses": 0,
+  "harnessExit": 0,
+  "errorDetail": null,
+  "probeOutputTail": [
+    "\"segments\": [",
+    "{",
+    "\"kind\": \"placeholder\",",
+    "\"frames\": 53",
+    "},",
+    "{",
+    "\"kind\": \"live\",",
+    "\"frames\": 300",
+    "},",
+    "{",
+    "\"kind\": \"placeholder\",",
+    "\"frames\": 247",
+    "}",
+    "],",
+    "\"stream_ticks\": 1,",
+    "\"seq_gaps\": 0,",
+    "\"pts_violations\": 0,",
+    "\"errors\": [],",
+    "\"pass\": true",
+    "}"
+  ],
+  "mockOutputTail": [
+    "2026-12-09T16:44:45.065431Z INFO mock_sender::session: aguardando aprovação no PC timeout_s=30",
+    "2026-12-09T16:44:45.749217Z INFO mock_sender::session: sessão aberta session=794e52b356a6945102a1cb8f0d736f0d",
+    "vídeo: 302 quadros / 136702 bytes · áudio: 0 blocos · sessão 794e52b356a6945102a1cb8f0d736f0d · encerrada por prazo/ctrl+c"
+  ],
+  "uiSnapshot": null
+}
