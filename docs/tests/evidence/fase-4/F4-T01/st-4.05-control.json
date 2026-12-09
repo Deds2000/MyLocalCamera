@@ -1,0 +1,63 @@
+{
+  "schema": "F4T01-st405-control-v1",
+  "startUtc": "2026-12-09T16:40:53.4020259Z",
+  "controlDevice": "<outra camera do host>",
+  "steps": [
+    {
+      "step": "idle-before",
+      "code": "FrameServer=Stopped;FrameServerMonitor=Stopped;t=6",
+      "t": 6
+    },
+    {
+      "step": "baseline",
+      "code": "OK",
+      "t": 10
+    },
+    {
+      "step": "etw-start",
+      "code": "OK",
+      "t": 13
+    },
+    {
+      "step": "probe-control",
+      "code": 2,
+      "t": 14
+    },
+    {
+      "step": "etw-stop",
+      "code": "OK",
+      "t": 19
+    },
+    {
+      "step": "idle-after",
+      "code": "FrameServer=Stopped;FrameServerMonitor=Stopped;t=27",
+      "t": 46
+    }
+  ],
+  "probe": {
+    "exit": 2,
+    "frames": 0,
+    "fps": 0.0,
+    "errors": [
+      "frames_short:0/60",
+      "resolution:640x360!=1920x1080",
+      "format:YUY2!=NV12"
+    ]
+  },
+  "etw": {
+    "dllProcessFileOpens": 56,
+    "loadedInFrameServer": false,
+    "frameServerLocalCameraHits": 0,
+    "otherUsersHits": 0,
+    "frameServerFileOpens": 56,
+    "profileSamples": [],
+    "imageLoadEvents": 592,
+    "profileHits": 0,
+    "frameServerProfileHits": 0,
+    "dllLoadProcesses": 0
+  },
+  "baselineEqual": true,
+  "baselineDifferences": null,
+  "exitCode": 0,
+  "endUtc": "2026-12-09T16:41:43.7546075Z"
+}

@@ -236,6 +236,8 @@ function Invoke-LcEtwStop {
         # Atribuição por processo: o executor da E1 também carrega a DLL (MFCreateVirtualCamera no
         # create-camera) e lê o pedido no perfil; o critério do ST-4.05 vale para o FrameServer.
         $total = 0; $profileHits = 0; $otherUsersHits = 0; $fsOpens = 0; $fsProfileHits = 0; $fsLcHits = 0
+        # Mecanismo: o FrameServer abre a imagem (.exe) de cada app cliente; o vcam-probe é um cliente fora do perfil.
+        $fsExt = @{}; $fsProbeImage = 0
         $samples = New-Object Collections.ArrayList
         foreach ($e in @(Read-LcEtl $fileEtl @(12, 30))) {
             if (-not $pids.Contains([int]$e.pid)) { continue }
@@ -244,10 +246,16 @@ function Invoke-LcEtwStop {
             if ($isFs) { $fsOpens++ }
             $name = @($e.props | Where-Object { $_ -is [string] -and $_.StartsWith('\') }) | Select-Object -First 1
             if ($null -eq $name) { continue }
+            if ($isFs -and $name.EndsWith('\vcam-probe.exe', [StringComparison]::OrdinalIgnoreCase)) { $fsProbeImage++ }
             $i = $name.IndexOf($profileMark, [StringComparison]::OrdinalIgnoreCase)
             if ($i -ge 0) {
                 $profileHits++
-                if ($isFs) { $fsProfileHits++ }
+                if ($isFs) {
+                    $fsProfileHits++
+                    $leafName = $name.Split('\')[-1]
+                    $ext = if ($leafName.Contains('.')) { $leafName.Substring($leafName.LastIndexOf('.')).ToLowerInvariant() } else { '<sem-extensao>' }
+                    $fsExt[$ext] = 1 + $(if ($fsExt.ContainsKey($ext)) { $fsExt[$ext] } else { 0 })
+                }
                 if ($isFs -and $name.IndexOf('\LocalCamera', [StringComparison]::OrdinalIgnoreCase) -ge 0) { $fsLcHits++ }
                 # Amostras distintas por processo (até 6 de cada), 4 níveis abaixo do perfil.
                 $rest = @($name.Substring($i + $profileMark.Length).Split('\') | Select-Object -First 4 |
@@ -260,6 +268,7 @@ function Invoke-LcEtwStop {
         }
         return New-LcResult $true 'OK' @{ imageLoadEvents = $imageEvents.Count; dllLoadProcesses = $dllProcesses
             loadedInFrameServer = $loadedInFs; dllProcessFileOpens = $total; frameServerLocalCameraHits = $fsLcHits
+            frameServerProfileExtensions = $fsExt; frameServerOpenedProbeImage = $fsProbeImage
             profileHits = $profileHits; otherUsersHits = $otherUsersHits; profileSamples = @($samples)
             frameServerFileOpens = $fsOpens; frameServerProfileHits = $fsProfileHits }
     } finally {
