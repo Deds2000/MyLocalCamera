@@ -15,12 +15,72 @@ param(
     [ValidateRange(5, 900)]
     [int]$TimeoutSec = 600,
     # Apaga um request.json antigo deixado por uma execução que não chegou a rodar.
-    [switch]$ReplaceStale
+    [switch]$ReplaceStale,
+    # Uso interno: marca a instância relançada fora de um pacote MSIX (ver abaixo).
+    [switch]$Unpackaged
 )
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 2.0
+# Erros de uso vão para stderr com [Console]::Error: Write-Error com 'Stop' encerraria com código 1
+# antes do exit documentado (2, 3, 4).
 $taskName = 'LocalCamera-DevElevated'
+
+# Dentro de um app empacotado (MSIX, ex.: um agente rodando no Claude Desktop), a escrita em
+# %LOCALAPPDATA% é redirecionada para Packages\<pacote>\LocalCache e o executor SYSTEM não vê o
+# pedido (REQUEST_MISSING). Nesse caso o cliente se relança fora do pacote via WMI
+# (Win32_Process.Create, mesmo usuário, sem elevação) e repassa a saída e o código de saída.
+if (-not $Unpackaged) {
+    Add-Type -Namespace LcPkg -Name Native -MemberDefinition @'
+[System.Runtime.InteropServices.DllImport("kernel32.dll")]
+public static extern int GetCurrentPackageFullName(ref int length, System.Text.StringBuilder name);
+'@
+    $pkgLen = 0
+    $packaged = ([LcPkg.Native]::GetCurrentPackageFullName([ref]$pkgLen, $null) -ne 15700) # 15700 = sem pacote
+    if ($packaged) {
+        $relayDir = Join-Path ([IO.Path]::GetTempPath()) ('lc-elevated-' + [guid]::NewGuid().ToString('N'))
+        New-Item -ItemType Directory -Path $relayDir | Out-Null
+        $outPath = Join-Path $relayDir 'out.txt'
+        $codePath = Join-Path $relayDir 'code.txt'
+        $ps = Join-Path ([Environment]::SystemDirectory) 'WindowsPowerShell\v1.0\powershell.exe'
+        $cmd = Join-Path ([Environment]::SystemDirectory) 'cmd.exe'
+        $childArgs = "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File `"$PSCommandPath`" -Action $Action -TimeoutSec $TimeoutSec -Unpackaged"
+        if ($ReplaceStale) { $childArgs += ' -ReplaceStale' }
+        $line = "`"$cmd`" /d /v:on /c `"`"$ps`" $childArgs >`"$outPath`" 2>&1 & (echo !errorlevel!)>`"$codePath`"`""
+        $startup = New-CimInstance -ClassName Win32_ProcessStartup -ClientOnly -Property @{ ShowWindow = [uint16]0 }
+        $created = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{
+            CommandLine = $line; ProcessStartupInformation = $startup }
+        if ($created.ReturnValue -ne 0) {
+            Remove-Item -LiteralPath $relayDir -Recurse -Force -ErrorAction SilentlyContinue
+            [Console]::Error.WriteLine("Win32_Process.Create falhou (código $($created.ReturnValue)).")
+            exit 4
+        }
+        $childPid = $created.ProcessId
+        # Prazo da instância relançada + margem para o PowerShell iniciar e gravar a saída.
+        $deadline = [Diagnostics.Stopwatch]::StartNew()
+        while (Get-CimInstance Win32_Process -Filter "ProcessId=$childPid") {
+            if ($deadline.Elapsed.TotalSeconds -ge ($TimeoutSec + 30)) {
+                # Só encerra o próprio filho: confere a linha de comando antes do Terminate.
+                $proc = Get-CimInstance Win32_Process -Filter "ProcessId=$childPid"
+                if ($proc -and $proc.CommandLine -and $proc.CommandLine.Contains($codePath)) {
+                    Invoke-CimMethod -InputObject $proc -MethodName Terminate | Out-Null
+                }
+                $timeout = [ordered]@{ action = $Action; ok = $false; code = 'CLIENT_TIMEOUT'; timeoutSec = $TimeoutSec; relay = 'unpackaged' }
+                ConvertTo-Json -InputObject $timeout
+                exit 124
+            }
+            Start-Sleep -Milliseconds 250
+        }
+        $exitCode = 2
+        if (Test-Path -LiteralPath $outPath) { [Console]::Out.Write([IO.File]::ReadAllText($outPath)) }
+        if (Test-Path -LiteralPath $codePath) {
+            $parsed = 0
+            if ([int]::TryParse(([IO.File]::ReadAllText($codePath)).Trim(), [ref]$parsed)) { $exitCode = $parsed }
+        }
+        Remove-Item -LiteralPath $relayDir -Recurse -Force -ErrorAction SilentlyContinue
+        exit $exitCode
+    }
+}
 
 $isAdmin = (New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())).IsInRole(
     [Security.Principal.WindowsBuiltInRole]::Administrator)
@@ -30,7 +90,7 @@ if ($isAdmin) { Write-Warning 'Este cliente deve rodar sem elevação; a elevaç
 $dir = Join-Path $env:LOCALAPPDATA 'LocalCamera\elevated'
 $expectedLocal = Join-Path $env:USERPROFILE 'AppData\Local'
 if (-not [string]::Equals($env:LOCALAPPDATA.TrimEnd('\'), $expectedLocal, 'OrdinalIgnoreCase')) {
-    Write-Error 'LOCALAPPDATA difere de <perfil>\AppData\Local; o executor não encontraria o pedido.'
+    [Console]::Error.WriteLine('LOCALAPPDATA difere de <perfil>\AppData\Local; o executor não encontraria o pedido.')
     exit 2
 }
 if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
@@ -38,7 +98,7 @@ if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $di
 $requestPath = Join-Path $dir 'request.json'
 if (Test-Path -LiteralPath $requestPath) {
     if (-not $ReplaceStale) {
-        Write-Error 'Já existe request.json pendente (use -ReplaceStale se ele for de uma execução abandonada).'
+        [Console]::Error.WriteLine('Já existe request.json pendente (use -ReplaceStale se ele for de uma execução abandonada).')
         exit 3
     }
     Remove-Item -LiteralPath $requestPath -Force
@@ -56,7 +116,7 @@ $schtasks = Join-Path ([Environment]::SystemDirectory) 'schtasks.exe'
 $runOutput = & $schtasks /run /tn $taskName 2>&1
 if ($LASTEXITCODE -ne 0) {
     Remove-Item -LiteralPath $requestPath -Force -ErrorAction SilentlyContinue
-    Write-Error "schtasks /run falhou (código $LASTEXITCODE): $($runOutput -join ' ')"
+    [Console]::Error.WriteLine("schtasks /run falhou (código $LASTEXITCODE): $($runOutput -join ' ')")
     exit 4
 }
 
