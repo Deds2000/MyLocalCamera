@@ -1,0 +1,125 @@
+{
+  "schema": "F4-samsung-camera-v1",
+  "scenario": "Latency",
+  "status": "FAIL",
+  "failure": "CHECKS_FAILED",
+  "source": "Samsung real via USB/ADB (sem mock)",
+  "stages": [
+    "usb-selection@0s",
+    "pairing-broker@58s",
+    "approve-one-time@62s",
+    "streaming@68s",
+    "desktop-trace@128s"
+  ],
+  "sessions": [
+    {
+      "paired": true,
+      "approved": true,
+      "previewDrawing": true,
+      "streamSeconds": 0,
+      "androidIdleAfter": true
+    }
+  ],
+  "probe": {
+    "device": "LocalCamera (Câmera Virtual do Windows)",
+    "width": 1920,
+    "height": 1080,
+    "subtype": "NV12",
+    "frames": 1800,
+    "fps": 29.99950556679263,
+    "jitter_ms": {
+      "p50": 0.15200000000000102,
+      "p95": 0.43599999999999994,
+      "max": 1.3670000000000044
+    },
+    "delta_ms": {
+      "p50": 33.333,
+      "p95": 33.702,
+      "max": 34.7
+    },
+    "repeats": 124,
+    "out_of_order": 0,
+    "gaps": 0,
+    "dropped_estimate": 0,
+    "delta_std_ms": 0.23137831236093934,
+    "segments": [
+      {
+        "kind": "live",
+        "frames": 761
+      },
+      {
+        "kind": "placeholder",
+        "frames": 27
+      },
+      {
+        "kind": "live",
+        "frames": 1012
+      }
+    ],
+    "stream_ticks": 1,
+    "seq_gaps": 0,
+    "pts_violations": 0,
+    "pattern": {
+      "frames_decoded": 0,
+      "quadrant_mismatches": 0,
+      "seq_gaps": 0,
+      "seq_repeats": 0,
+      "seq_out_of_order": 0,
+      "loop_wraps": 0,
+      "leading_undecoded": 1800,
+      "undecoded_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "geometry": null,
+    "errors": [],
+    "pass": true
+  },
+  "checks": {
+    "probeExit": 0,
+    "probeValid": true,
+    "sampleTimeIsQpc": true,
+    "enoughMatched": true,
+    "p95Within30ms": false
+  },
+  "androidCleanupConfirmed": true,
+  "elapsedMs": 129816,
+  "sampleTimeOnQpc": {
+    "p50us": 728.0,
+    "p95us": 1101.0
+  },
+  "latency": {
+    "unit": "us",
+    "matched": 1675,
+    "unmatched": 1,
+    "ambiguousUnder1ms": 46,
+    "desktopFrames": 1750,
+    "receptionToConsumer": {
+      "p50": 31399.0,
+      "p95": 48213.0,
+      "max": 53718.0
+    },
+    "receptionToWrite": {
+      "p50": 17462.0,
+      "p95": 20031.0,
+      "max": 30477.0
+    },
+    "writeToDllDelivery": {
+      "p50": 13412.0,
+      "p95": 29788.0,
+      "max": 33733.0
+    },
+    "dllDeliveryToConsumer": {
+      "p50": 728.0,
+      "p95": 1096.0,
+      "max": 1595.0
+    }
+  }
+}
