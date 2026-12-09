@@ -129,6 +129,15 @@ try {
 $null = Get-LcInventory 'inventoryBeforeUninstall'
 $uninstallCodes = @{}
 foreach ($a in $uninstallSteps) { $r = Invoke-LcReq $a "uninstall:$a"; $uninstallCodes[$a] = if ($null -ne $r) { [string]$r.code } else { 'NO_JSON' } }
+if ($uninstallCodes['remove-files'] -eq 'DEST_IN_USE') {
+    # Após create-camera o Frame Server mantém a DLL até parar por ociosidade (M1.a): espera até
+    # 150 s, sem reinício forçado do serviço, e tenta remover de novo.
+    $idle = [Diagnostics.Stopwatch]::StartNew()
+    while ($idle.Elapsed.TotalSeconds -lt 150 -and (Get-Service FrameServer).Status -ne 'Stopped') { Start-Sleep -Seconds 3 }
+    [void]$report.notes.Add("FRAMESERVER_IDLE_WAIT $([int]$idle.Elapsed.TotalSeconds)s status=$((Get-Service FrameServer).Status)")
+    $r = Invoke-LcReq 'remove-files' 'uninstall:remove-files-retry'
+    $uninstallCodes['remove-files'] = if ($null -ne $r) { [string]$r.code } else { 'NO_JSON' }
+}
 $invAfter = Get-LcInventory 'inventoryAfterUninstall'
 $zero = ($null -ne $invAfter -and -not $invAfter.clsid -and -not $invAfter.allowedUserSid -and -not $invAfter.dllInstalled -and
     -not $invAfter.installDir -and -not $invAfter.firewallRule -and $invAfter.cameraCount -eq 0)

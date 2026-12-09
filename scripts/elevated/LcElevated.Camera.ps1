@@ -108,7 +108,7 @@ function Get-LcVirtualCameraDiag {
     Initialize-LcVCam
     $out = New-Object Collections.ArrayList
     foreach ($iface in [LcVCam]::Interfaces($LcVideoCameraCategory)) {
-        if ($iface -notmatch '#SWD#VCAMDEVAPI#') { continue }
+        if ($iface -notmatch 'SWD#VCAMDEVAPI#') { continue }
         $name = [LcVCam]::FriendlyName($iface)
         $shown = if ($null -eq $name) { '<sem nome>' } elseif ($name.StartsWith($LcCameraName, [StringComparison]::Ordinal)) { $name } else { '<outra>' }
         [void]$out.Add(@{ name = $shown; matches = (Test-LcCameraName $name) })
@@ -120,7 +120,7 @@ function Get-LcCameraEntries {
     Initialize-LcVCam
     $list = New-Object Collections.ArrayList
     foreach ($iface in [LcVCam]::Interfaces($LcVideoCameraCategory)) {
-        if ($iface -notmatch '#SWD#VCAMDEVAPI#') { continue }  # só câmeras virtuais (MFCreateVirtualCamera)
+        if ($iface -notmatch 'SWD#VCAMDEVAPI#') { continue }  # só câmeras virtuais (MFCreateVirtualCamera)
         if (Test-LcCameraName ([LcVCam]::FriendlyName($iface))) {
             # O nome lido só é comparado ao fixo; nunca é passado ao MFCreateVirtualCamera.
             [void]$list.Add(@{ nameMatches = $true; lifetime = $null; access = $null })

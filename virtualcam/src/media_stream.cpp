@@ -292,6 +292,8 @@ HRESULT MediaStream::SetStreamStateLocked(MF_STREAM_STATE state) noexcept {
       }
     }
     const bool allocatorWasReady = allocatorReady_;
+    const bool wasRunning = state_ == MF_STREAM_STATE_RUNNING ||
+                            state_ == MF_STREAM_STATE_PAUSED;
     const HRESULT hr = InitializeAllocatorLocked();
     if (FAILED(hr)) {
       return hr;
@@ -303,7 +305,13 @@ HRESULT MediaStream::SetStreamStateLocked(MF_STREAM_STATE state) noexcept {
       return E_FAIL;  // estado anterior preservado
     }
     const HRESULT pacerHr = StartPacerLocked();
-    if (FAILED(pacerHr)) {
+    if (FAILED(pacerHr)) {  // desfaz o que esta chamada ligou
+      if (!wasRunning) {
+        pipe_->Stop();
+      }
+      if (!allocatorWasReady) {
+        UninitializeAllocatorLocked();
+      }
       return pacerHr;
     }
     state_ = state;
