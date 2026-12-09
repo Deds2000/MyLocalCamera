@@ -232,7 +232,9 @@ fn ut304_4_3_contain_has_centered_equal_side_bars() {
     assert_eq!(info.region.width, 1440);
     assert!(
         out[..OUTPUT_WIDTH * OUTPUT_HEIGHT]
-            .chunks_exact(OUTPUT_WIDTH)
+            .as_chunks::<OUTPUT_WIDTH>()
+            .0
+            .iter()
             .all(|row| row[..240].iter().all(|p| *p == 0) && row[1680..].iter().all(|p| *p == 0))
     );
     assert_eq!(
