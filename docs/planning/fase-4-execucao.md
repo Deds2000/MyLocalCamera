@@ -73,7 +73,7 @@ A IA **não aprova UAC** e não cria a tarefa. O usuário a cria **uma única ve
 
 1. **Executor fora do repositório.** `C:\ProgramData\LocalCamera\elevated\Invoke-LcElevated.ps1`. A pasta, incluindo `log\` e `staging\`, tem herança redefinida e escrita só para Administradores/SYSTEM; o usuário tem apenas leitura. **Motivo:** o repositório (`D:\…`) é gravável pelo usuário comum, e executar um script de lá elevado permitiria escalada. O instalador copia o script e registra seu SHA-256.
 2. **Tarefa sob demanda.**
-   - **Identidade:** nome fixo `LocalCamera-DevElevated`; principal vinculado ao **SID do usuário**; "executar com privilégios mais altos".
+   - **Identidade:** nome fixo `LocalCamera-DevElevated`; principal **SYSTEM** (S-1-5-18). **Motivo (achado da implementação, 2026-12-09):** com o principal sendo o usuário, variáveis de ambiente do perfil dele (`COR_PROFILER`, `COMPlus_*`) injetariam código no PowerShell elevado, uma escalada usuário→Administrador que **não** foi aceita. O executor obtém a pasta do pedido pelo SID do instalador gravado em `allowed-user.sid` (pasta protegida) e por `ProfileList` em HKLM, nunca pelo ambiente.
    - **Permissão de disparo:** ACL da tarefa restrita a esse SID.
    - **Comportamento:** sem gatilho; uma instância por vez (`MultipleInstances=IgnoreNew`, comportamento **a confirmar**); `ExecutionTimeLimit` de 10 min (se encerra a árvore de filhos é **a confirmar**; o executor tem watchdog próprio).
    - **Ação fixa:** `powershell.exe -NoProfile -File <executor>`, **sem argumentos**.

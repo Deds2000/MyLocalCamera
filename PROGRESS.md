@@ -8,9 +8,9 @@
 
 **Cobertura UT-3.10 (2026-11-20):** teste desktop T10 verifica o payload Stats completo e atualizações reais da slice em janelas móveis de 500 ms sob agenda mock de 2 Hz; Vitest 1/1 (11,117 s no wrapper), typecheck (9,314 s), ESLint direcionado (14,719 s), cleanup confirmado e revisão Luna sem blockers. A UT cobre somente event→slice mock, não cadência do backend; reutilizar a evidência já aprovada Rust `stats_cadence_500ms` e AT-3.08 runtime. F3-T10 continua incompleta por LT-3.02.
 
-**Próxima tarefa:** **F4-T01 em andamento (2026-12-09), implementação supervisionada a pedido do usuário** (Haiku para tarefas simples, Sonnet intermediárias, Opus complexas). Em curso: scripts da tarefa elevada E1 em `scripts/elevated/` (Opus) e linha de base `scripts/tests/fase-4/Get-LcHostBaseline.ps1` (Haiku). Depois: revisão (Sonnet); o usuário executa uma vez `Install-LcElevatedTask.ps1`; M1.a (câmera de sessão + Frame Server + cleanup).
+**Próxima tarefa:** **Fase 4 em andamento no branch `fase-4-host` (2026-12-09, supervisão autônoma a pedido do usuário).** O H0 de T01–T05, T11 e T12 está commitado no branch. Em curso: correções de segurança da tarefa E1 (`scripts/elevated/`) e a cadeia mock→desktop→pipe do T12. **Depende do usuário:** reconfirmar o risco residual (usuário→SYSTEM na prática, ver acima) ou fixar o hash por build, e executar uma vez `Install-LcElevatedTask.ps1` elevado com o hash do manifesto. Sem isso, os critérios H+E e com Frame Server ficam PENDENTES.
 
-**Caminho elevado da Fase 4 (decisão do usuário, 2026-12-09): E1.** Tarefa agendada sob demanda, `LocalCamera-DevElevated`, criada uma vez pelo usuário. O executor fica numa pasta protegida em ProgramData e só aceita uma lista fechada de ações (`docs/planning/fase-4-execucao.md` §3.3). Risco residual usuário→LocalService aceito pelo usuário (2026-12-09), sem hash fixo por build; reavaliar no F4-GATE e remover a tarefa ao fim da fase. Nada foi criado ainda.
+**Caminho elevado da Fase 4 (decisão do usuário, 2026-12-09): E1.** Tarefa agendada sob demanda, `LocalCamera-DevElevated`, criada uma vez pelo usuário. O executor fica numa pasta protegida em ProgramData e só aceita uma lista fechada de ações (`docs/planning/fase-4-execucao.md` §3.3). Risco residual usuário→LocalService aceito pelo usuário (2026-12-09), sem hash fixo por build; reavaliar no F4-GATE e remover a tarefa ao fim da fase. Nada foi criado ainda. **Reavaliação pendente com o usuário (achado da revisão de segurança, 2026-12-09):** o Frame Server roda com todos os privilégios de LocalService, inclusive `SeImpersonate` (`sc qprivs FrameServer` vazio). Por isso o risco aceito "usuário→LocalService" (DLL plantada na saída de build) equivale, na prática, a **usuário→SYSTEM** enquanto a tarefa existir. Antes de instalar a E1, o usuário deve reconfirmar esse risco ou optar pela fixação de hash por build (`Set-LcPinnedDll.ps1`).
 
 **Decisão do usuário para a Fase 4 (2026-12-09):** "não precisa de todos os testes". A Fase 4 é testada só no PC principal com o Samsung, sem VM nem PC secundário. Foram retirados do escopo: FT-4.05 (suspender/retomar), FT-4.06 (logoff/troca de usuário), FT-4.09 (RDP), ST-4.01 (outro usuário do Windows) e ST-4.02 (máquina remota), além do LT-4.01 já retirado. Restam 48 IDs obrigatórios mais RS-S.b/d. Retirado não equivale a PASS.
 
@@ -351,18 +351,18 @@ Plano completo de execução, dependências, ambiente isolado, evidências e gat
 | [x] | R-03 | CI hospedado Windows; Actions #44008311541 verde em todos os checks | R-02 | `docs/tasks/R-03.md` |
 | [x] | R-04 | Threat model da LAN; `cargo audit` executado (5 advisories, 1 yanked); licenças bloqueadas por falta de `deny.toml` | — | `docs/tasks/R-04.md` |
 | [x] | F4-CARDS | 54 IDs mapeados, DAG validado, cartões T01–T12 e gate gerados | — | `docs/tasks/fase-4/F4-CARDS.md` |
-| [~] | F4-T01 | Retomada no host (2026-12-09, sem VM): DLL/harness existentes em `virtualcam/` (fora do Git); falta a tarefa elevada E1 (em implementação), a linha de base e a prova de que o Frame Server carrega a DLL | F4-CARDS | `docs/tasks/fase-4/F4-T01.md` |
-| [ ] | F4-T02 | Cliente do canal na DLL | T01 | `docs/tasks/fase-4/F4-T02.md` |
-| [ ] | F4-T03 | Placeholder e temporização | T01, T02 | `docs/tasks/fase-4/F4-T03.md` |
-| [ ] | F4-T04 | Servidor Rust do named pipe | T02, F3-T08 | `docs/tasks/fase-4/F4-T04.md` |
-| [ ] | F4-T05 | Indicador de câmera virtual | T04, T06 | `docs/tasks/fase-4/F4-T05.md` |
+| [~] | F4-T01 | Código versionado no branch `fase-4-host` (CTest 5/5). Falta provar a carga pelo Frame Server e o ST-4.05 (H+E): depende da tarefa E1 instalada pelo usuário | F4-CARDS | `docs/tasks/fase-4/F4-T01.md` |
+| [~] | F4-T02 | H0 pronto (UT-4.01, ST-4.04, reconexão com pipe real; verificação do SID do servidor). Falta reconexão com Frame Server (H) | T01 | `docs/tasks/fase-4/F4-T02.md` |
+| [~] | F4-T03 | H0 pronto (UT-4.02–04, relógio virtual). Placeholder **sem texto** (decisão do manager: não há fluxo de i18n para NV12 embutido) | T01, T02 | `docs/tasks/fase-4/F4-T03.md` |
+| [~] | F4-T04 | H0 pronto (UT-4.05–08, FT-4.07 com pipe real; canvas composto do preview enviado ao pipe) | T02, F3-T08 | `docs/tasks/fase-4/F4-T04.md` |
+| [~] | F4-T05 | H0 pronto (comando `vcam_state`, indicador no HealthBar, i18n). Falta AT-4.13 (H) e FT-4.03 (H+E) | T04, T06 | `docs/tasks/fase-4/F4-T05.md` |
 | [ ] | F4-T06 | Instalação de desenvolvimento | T01, T04 | `docs/tasks/fase-4/F4-T06.md` |
 | [ ] | F4-T07 | Assistente de primeiro uso | T05 | `docs/tasks/fase-4/F4-T07.md` |
 | [x] | F4-T08 | N/A — DirectShow descartado pelo ADR 0002; sem implementação | F4-CARDS | `docs/tasks/fase-4/F4-T08.md` |
 | [ ] | F4-T09 | Ciclo de vida e testes longos | T03, T06, T12 | `docs/tasks/fase-4/F4-T09.md` |
 | [ ] | F4-T10 | README e matriz de compatibilidade | T07, T09, T12 | `docs/tasks/fase-4/F4-T10.md` |
-| [ ] | F4-T11 | Métricas do canal de vídeo | T04 | `docs/tasks/fase-4/F4-T11.md` |
-| [ ] | F4-T12 | `vcam-probe` e integração | T03, T04, T11 | `docs/tasks/fase-4/F4-T12.md` |
+| [~] | F4-T11 | H0 pronto (métricas recepção→escrita no pipe; IT-4.07 local 30,04 fps, 0 descartes). Falta PT-4.02/05 com a câmera real | T04 | `docs/tasks/fase-4/F4-T11.md` |
+| [~] | F4-T12 | `vcam-probe` pronto (modos câmera e `--pipe`); harness de integração em ajuste (cadeia pelo pipe) | T03, T04, T11 | `docs/tasks/fase-4/F4-T12.md` |
 | [ ] | F4-GATE | Aprovação da Fase 4 / marco M1 | T10, T11, T12 | `docs/tasks/fase-4/F4-GATE.md` |
 | [x] | F3-T01 | Janela, titlebar e layout | — | `docs/tasks/fase-3/F3-T01.md` |
 | [x] | F3-T02 | Componentes base e animações | T01 | `docs/tasks/fase-3/F3-T02.md` |
