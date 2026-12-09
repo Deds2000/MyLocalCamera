@@ -1,6 +1,9 @@
 #pragma once
 
+#include <cstdint>
+#include <deque>
 #include <memory>
+#include <thread>
 
 #include "localcamera/clock.h"
 #include "localcamera/frame_scheduler.h"
@@ -49,6 +52,18 @@ class MediaStream final : public IMFMediaStream2 {
 
  private:
   ~MediaStream();
+  // Alocador fornecido pelo Frame Server (IMFSampleAllocatorControl): precisa de
+  // InitializeSampleAllocator antes de AllocateSample (senao MF_E_NOT_INITIALIZED).
+  HRESULT InitializeAllocatorLocked() noexcept;
+  void UninitializeAllocatorLocked() noexcept;
+  // Entrega cadenciada (media_stream_pacer.cpp): RequestSample so enfileira o
+  // token; a thread de entrega monta a amostra no horario da grade de 30 fps.
+  HRESULT DeliverSampleLocked(IUnknown* token) noexcept;
+  HRESULT SetStreamStateLocked(MF_STREAM_STATE state) noexcept;
+  HRESULT ShutdownLocked() noexcept;
+  HRESULT StartPacerLocked() noexcept;
+  void StopPacer() noexcept;  // chamar SEM mutex_
+  void PacerLoop(std::uint64_t generation) noexcept;
 
   std::atomic<ULONG> references_{1};
   mutable std::mutex mutex_;
@@ -56,6 +71,7 @@ class MediaStream final : public IMFMediaStream2 {
   IMFStreamDescriptor* descriptor_{};
   IMFMediaEventQueue* events_{};
   IMFVideoSampleAllocator* allocator_{};
+  bool allocatorReady_{};
   MF_STREAM_STATE state_{MF_STREAM_STATE_STOPPED};
   std::uint64_t frameIndex_{};
   LONGLONG lastTimestamp_{};
@@ -65,6 +81,13 @@ class MediaStream final : public IMFMediaStream2 {
   SteadyClock clock_;
   std::unique_ptr<FrameScheduler> scheduler_;
   std::unique_ptr<PipeClient> pipe_;
+  // Entrega cadenciada: tokens pendentes, thread e evento de despertar.
+  std::deque<IUnknown*> pendingTokens_;
+  std::thread pacer_;
+  HANDLE pacerWake_{};
+  std::uint64_t pacerGeneration_{};
+  bool hasNextDue_{};
+  std::int64_t nextDue100ns_{};
 };
 
 }  // namespace localcamera

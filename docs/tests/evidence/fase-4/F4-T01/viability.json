@@ -1,0 +1,116 @@
+{
+  "card": "F4-T01",
+  "milestone": "M1.a",
+  "environment": "H+E (host principal, tarefa E1)",
+  "startUtc": "2026-12-09T15:48:05.2895497Z",
+  "endUtc": "2026-12-09T15:49:03.9959323Z",
+  "classification": "PASS",
+  "dllSha256": "74113484b9a6be208d297ba1ab661949df1bebd8421117626ec942025ed4fa81",
+  "steps": [
+    {
+      "step": "baseline",
+      "code": "OK",
+      "detail": null,
+      "t": 4
+    },
+    {
+      "step": "install-files",
+      "code": "OK",
+      "detail": null,
+      "t": 6
+    },
+    {
+      "step": "register-clsid",
+      "code": "OK",
+      "detail": null,
+      "t": 8
+    },
+    {
+      "step": "create-camera",
+      "code": "OK",
+      "detail": null,
+      "t": 11
+    },
+    {
+      "step": "probe-list",
+      "code": 0,
+      "detail": {
+        "exit": 0,
+        "deviceLines": 2,
+        "localCameraListed": true
+      },
+      "t": 11
+    },
+    {
+      "step": "probe-camera",
+      "code": 0,
+      "detail": null,
+      "t": 19
+    },
+    {
+      "step": "remove-camera",
+      "code": "OK",
+      "detail": null,
+      "t": 21
+    },
+    {
+      "step": "unregister-clsid",
+      "code": "OK",
+      "detail": null,
+      "t": 23
+    },
+    {
+      "step": "remove-files",
+      "code": "DEST_IN_USE",
+      "detail": null,
+      "t": 25
+    },
+    {
+      "step": "frameserver-idle-wait",
+      "code": "Stopped",
+      "detail": 27,
+      "t": 52
+    },
+    {
+      "step": "remove-files",
+      "code": "OK",
+      "detail": null,
+      "t": 54
+    }
+  ],
+  "probe": {
+    "device": "LocalCamera (Câmera Virtual do Windows)",
+    "width": 1920,
+    "height": 1080,
+    "subtype": "NV12",
+    "frames": 90,
+    "fps": 29.98868516800066,
+    "jitter_ms": {
+      "p50": 0.1529999999999987,
+      "p95": 0.5189999999999984,
+      "max": 1.0050000000000026
+    },
+    "delta_ms": {
+      "p50": 33.346,
+      "p95": 33.712,
+      "max": 34.351
+    },
+    "repeats": 89,
+    "out_of_order": 0,
+    "gaps": 0,
+    "dropped_estimate": 0,
+    "stream_ticks": 1,
+    "seq_gaps": 0,
+    "pts_violations": 0,
+    "errors": [],
+    "pass": true
+  },
+  "listing": {
+    "exit": 0,
+    "deviceLines": 2,
+    "localCameraListed": true
+  },
+  "baselineEqual": true,
+  "baselineDifferences": null,
+  "cleanupConfirmed": true
+}

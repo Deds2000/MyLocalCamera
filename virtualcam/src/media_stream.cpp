@@ -9,6 +9,12 @@
 
 namespace localcamera {
 
+namespace {
+// Quadros pre-alocados pelo alocador do Frame Server (mesmo valor do sample
+// VirtualCamera da Microsoft).
+constexpr DWORD kAllocatorFrames = 10;
+}  // namespace
+
 MediaStream::MediaStream(MediaSource* owner,
                          IMFStreamDescriptor* descriptor) noexcept
     : owner_(owner), descriptor_(descriptor) {
@@ -20,6 +26,9 @@ MediaStream::MediaStream(MediaSource* owner,
 
 MediaStream::~MediaStream() {
   Shutdown();
+  if (pacerWake_ != nullptr) {
+    CloseHandle(pacerWake_);
+  }
   if (allocator_ != nullptr) {
     allocator_->Release();
   }
@@ -147,15 +156,8 @@ HRESULT MediaStream::GetStreamDescriptor(
   return S_OK;
 }
 
-HRESULT MediaStream::RequestSample(IUnknown* token) {
-  std::lock_guard lock(mutex_);
-  if (shutdown_) {
-    return MF_E_SHUTDOWN;
-  }
-  if (state_ != MF_STREAM_STATE_RUNNING) {
-    return MF_E_INVALIDREQUEST;
-  }
-
+// Monta e entrega uma amostra; chamado pela thread de entrega com mutex_.
+HRESULT MediaStream::DeliverSampleLocked(IUnknown* token) noexcept {
   // F4-T02/T03: o quadro vem do slot alimentado pela thread do pipe; o
   // scheduler nunca bloqueia (so le o slot e o relogio monotonico).
   if (scheduler_ == nullptr) {
@@ -269,6 +271,14 @@ HRESULT MediaStream::SetStreamState(MF_STREAM_STATE state) {
       state != MF_STREAM_STATE_PAUSED) {
     return E_INVALIDARG;
   }
+  const HRESULT hr = SetStreamStateLocked(state);
+  if (SUCCEEDED(hr) && state == MF_STREAM_STATE_STOPPED) {
+    StopPacer();  // join fora do mutex_
+  }
+  return hr;
+}
+
+HRESULT MediaStream::SetStreamStateLocked(MF_STREAM_STATE state) noexcept {
   std::lock_guard lock(mutex_);
   if (shutdown_) {
     return MF_E_SHUTDOWN;
@@ -281,17 +291,68 @@ HRESULT MediaStream::SetStreamState(MF_STREAM_STATE state) {
         return E_OUTOFMEMORY;
       }
     }
+    const bool allocatorWasReady = allocatorReady_;
+    const HRESULT hr = InitializeAllocatorLocked();
+    if (FAILED(hr)) {
+      return hr;
+    }
     if (!pipe_->Start()) {
+      if (!allocatorWasReady) {
+        UninitializeAllocatorLocked();
+      }
       return E_FAIL;  // estado anterior preservado
     }
+    const HRESULT pacerHr = StartPacerLocked();
+    if (FAILED(pacerHr)) {
+      return pacerHr;
+    }
     state_ = state;
+    SetEvent(pacerWake_);
     return S_OK;
   }
   state_ = state;
-  if (state == MF_STREAM_STATE_STOPPED && pipe_ != nullptr) {
-    pipe_->Stop();
+  if (state == MF_STREAM_STATE_STOPPED) {
+    if (pipe_ != nullptr) {
+      pipe_->Stop();
+    }
+    UninitializeAllocatorLocked();
   }
   return S_OK;
+}
+
+HRESULT MediaStream::InitializeAllocatorLocked() noexcept {
+  if (allocator_ == nullptr || allocatorReady_) {
+    return S_OK;  // sem alocador fornecido: amostras em memoria propria
+  }
+  if (descriptor_ == nullptr) {
+    return E_UNEXPECTED;
+  }
+  IMFMediaTypeHandler* handler = nullptr;
+  IMFMediaType* type = nullptr;
+  HRESULT hr = descriptor_->GetMediaTypeHandler(&handler);
+  if (SUCCEEDED(hr)) {
+    hr = handler->GetCurrentMediaType(&type);
+  }
+  if (SUCCEEDED(hr)) {
+    hr = allocator_->InitializeSampleAllocator(kAllocatorFrames, type);
+  }
+  if (SUCCEEDED(hr)) {
+    allocatorReady_ = true;
+  }
+  if (type != nullptr) {
+    type->Release();
+  }
+  if (handler != nullptr) {
+    handler->Release();
+  }
+  return hr;
+}
+
+void MediaStream::UninitializeAllocatorLocked() noexcept {
+  if (allocator_ != nullptr && allocatorReady_) {
+    allocator_->UninitializeSampleAllocator();
+  }
+  allocatorReady_ = false;
 }
 
 HRESULT MediaStream::GetStreamState(MF_STREAM_STATE* state) {
@@ -319,6 +380,7 @@ HRESULT MediaStream::SetSampleAllocator(
     return MF_E_INVALIDREQUEST;
   }
   allocator->AddRef();
+  UninitializeAllocatorLocked();
   if (allocator_ != nullptr) {
     allocator_->Release();
   }
@@ -327,6 +389,12 @@ HRESULT MediaStream::SetSampleAllocator(
 }
 
 HRESULT MediaStream::Shutdown() noexcept {
+  const HRESULT hr = ShutdownLocked();
+  StopPacer();  // join fora do mutex_; idempotente
+  return hr;
+}
+
+HRESULT MediaStream::ShutdownLocked() noexcept {
   std::lock_guard lock(mutex_);
   if (shutdown_) {
     return S_OK;
@@ -339,6 +407,7 @@ HRESULT MediaStream::Shutdown() noexcept {
   if (events_ != nullptr) {
     events_->Shutdown();
   }
+  UninitializeAllocatorLocked();
   if (allocator_ != nullptr) {
     allocator_->Release();
     allocator_ = nullptr;

@@ -52,4 +52,17 @@ class FrameScheduler {
   std::int64_t lastTimestamp_{0};
 };
 
+// Proximo horario de entrega de amostra (100 ns), em grade absoluta: atraso
+// do despertar nao se acumula no periodo (30 fps exatos). Sem horario anterior,
+// ou se a entrega atrasou mais de um periodo (parada), reancora no envio para
+// nao disparar rajada.
+inline std::int64_t NextDeliveryDue(bool hasDue, std::int64_t due,
+                                    std::int64_t sentAt,
+                                    std::int64_t period) noexcept {
+  if (hasDue && sentAt - due <= period) {
+    return due + period;
+  }
+  return sentAt + period;
+}
+
 }  // namespace localcamera

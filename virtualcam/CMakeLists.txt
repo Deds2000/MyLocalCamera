@@ -38,6 +38,7 @@ add_library(LocalCameraMediaSource SHARED
   src/media_source.cpp
   src/media_source_runtime.cpp
   src/media_stream.cpp
+  src/media_stream_pacer.cpp
 )
 
 target_include_directories(LocalCameraMediaSource PRIVATE include)

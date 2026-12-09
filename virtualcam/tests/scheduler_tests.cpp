@@ -142,5 +142,27 @@ int main() {
     ok &= Expect(clock.nowUs == before && f.timestamp100ns > last,
                  "salto do relogio civil nao afeta o agendamento");
   }
+  {  // Entrega cadenciada (F4-T03): grade absoluta de 30 fps.
+    constexpr std::int64_t kPeriod = 333'333;
+    std::int64_t due = 0;
+    bool has = false;
+    std::int64_t first = 0;
+    for (int i = 0; i < 300; ++i) {  // despertar sempre 0,4 ms atrasado
+      const std::int64_t sent = has ? due + 4'000 : 1'000'000;
+      if (!has) {
+        first = sent;
+      }
+      due = NextDeliveryDue(has, due, sent, kPeriod);
+      has = true;
+    }
+    ok &= Expect(due == first + 300 * kPeriod,
+                 "atraso do despertar nao se acumula (30 fps exatos)");
+    const std::int64_t stalled = due + 5 * kPeriod;  // parada de 5 periodos
+    ok &= Expect(NextDeliveryDue(true, due, stalled, kPeriod) ==
+                     stalled + kPeriod,
+                 "parada longa reancora sem rajada");
+    ok &= Expect(NextDeliveryDue(false, 0, 7, kPeriod) == 7 + kPeriod,
+                 "primeira entrega ancora no envio");
+  }
   return ok ? 0 : 1;
 }

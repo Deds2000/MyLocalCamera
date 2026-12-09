@@ -60,6 +60,19 @@ HRESULT CreateVideoDescriptor(IMFMediaType* type,
     return hr;
   }
 
+  // Tipo atual definido de saida (como no sample VirtualCamera da Microsoft):
+  // a stream inicializa o alocador do Frame Server com ele no Start.
+  IMFMediaTypeHandler* handler = nullptr;
+  hr = streamDescriptor->GetMediaTypeHandler(&handler);
+  if (SUCCEEDED(hr)) {
+    hr = handler->SetCurrentMediaType(type);
+    handler->Release();
+  }
+  if (FAILED(hr)) {
+    streamDescriptor->Release();
+    return hr;
+  }
+
   hr = streamDescriptor->SetGUID(MF_DEVICESTREAM_STREAM_CATEGORY,
                                  PINNAME_VIDEO_CAPTURE);
   if (SUCCEEDED(hr)) {
