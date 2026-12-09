@@ -6,14 +6,14 @@
 
 ## Objetivo
 
-Reconciliar `docs/tests/fase-5.md` (56 IDs: 11 UT, 6 IT, 15 AT, 10 FT, 5 PT, 6 ST, 1 LT + LT-5.02/03 retirados) e decidir **APROVADA**, **APROVADA COM DESVIOS** (só com decisão explícita do usuário) ou **NÃO APROVADA**. Tag `v0.2.0` local (sem push) só com aprovação ou desvios aceitos. Avisar o usuário antes de iniciar a Fase 6.
+Reconciliar `docs/tests/fase-5.md` (56 IDs: 51 ativos — 11 UT, 6 IT, 14 AT, 9 FT, 5 PT, 5 ST, 1 LT — + 5 retirados: LT-5.02, LT-5.03, FT-5.10, ST-5.05, AT-5.15) e decidir **APROVADA**, **APROVADA COM DESVIOS** (só com decisão explícita do usuário) ou **NÃO APROVADA**. Tag `v0.2.0` local (sem push) só com aprovação ou desvios aceitos. Avisar o usuário antes de iniciar a Fase 6.
 
 ## Passos
 
-1. Criar `scripts/tests/fase-5-gate.ps1` no molde de `scripts/tests/fase-4-gate.ps1` (auditoria estática, não executa testes nem toca o aparelho): 56 IDs únicos; estados válidos; LT-5.02/03 como RETIRADO e fora de PASS; nenhum SIMULAÇÃO/PENDENTE sem decisão registrada; links de evidência existentes e não vazios; contagens do resumo iguais às da matriz; F5-T01–T13 marcadas `[x]` no `PROGRESS.md`; nenhuma linha de evidência com padrão de serial/IP/token completo.
+1. Criar `scripts/tests/fase-5-gate.ps1` no molde de `scripts/tests/fase-4-gate.ps1` (auditoria estática, não executa testes nem toca o aparelho): 56 IDs únicos; estados válidos; os 5 retirados como RETIRADO e fora de PASS; DESVIO ACEITO (simulação) só nos IDs das três simulações aceitas em 2026-12-09; nenhum PENDENTE sem decisão registrada; links de evidência existentes e não vazios; contagens do resumo iguais às da matriz; F5-T01–T13 marcadas `[x]` no `PROGRESS.md`; nenhuma linha de evidência com padrão de serial/IP/token completo.
 2. Conferir o checklist de saída da fase (§8): testes obrigatórios, metas de PT registradas (PT-5.01 mediana, PT-5.02, PT-5.03 taxa, PT-5.04 CPU, PT-5.05), README, relatório.
-3. Revisão do próprio agente (registrada como tal) dos diffs sensíveis da fase: chamadas ao `adb` (injeção, vetor de argumentos), janela USB, download (origem/destino), TXT do mDNS, ações de firewall da E1. Para cada um, apontar o teste que cobre.
-4. Pedir ao usuário, numa mensagem só, as decisões pendentes (lista de `F5-CARDS.md` e da seção de pendências do relatório): aceitar cada simulação S como desvio, retirar ou manter PENDENTE cada P; decidir sobre elevação (firewall UDP 5353/AT-4.14) e download real se ainda não decididos.
+3. Revisão do próprio agente (registrada como tal) dos diffs sensíveis da fase: chamadas ao `adb` (injeção, vetor de argumentos), janela USB, TXT do mDNS e, se o caminho (b) de F5-T07 tiver sido usado, ações de firewall da E1. Para cada um, apontar o teste que cobre.
+4. Pedir ao usuário, numa mensagem só, as decisões pendentes (lista de `F5-CARDS.md` e da seção de pendências do relatório): retirar ou aceitar como desvio cada ID P restante (incluindo AT-5.06 e AT-5.07, cujas simulações não foram aceitas) e decidir sobre elevação se F5-T07 ou AT-4.14 tiverem ficado bloqueados. As decisões de 2026-12-09 (download, AT-5.15, simulações aceitas) já valem e não são perguntadas de novo.
 5. Com as respostas: atualizar a matriz, rodar o gate de novo, registrar o veredito no relatório e no `PROGRESS.md`, criar a tag `v0.2.0` se aplicável e informar o usuário sobre a Fase 6 (sem iniciá-la).
 
 ## Verificação

@@ -148,7 +148,7 @@ Convenções: seções com rótulo `section`; cada linha é um `SettingRow` (ró
 | `unauthorized` | "Autorize no celular" (`warn`) | Desabilitado + ajuda "Toque em Permitir na caixa de diálogo do celular" |
 | `offline` | "Offline" (muted) | Desabilitado |
 | conectando | "Conectando…" | Spinner |
-Vazio: texto de ajuda para ativar a depuração USB. Interruptor **"Conectar automaticamente ao plugar"** (padrão desligado). Se o ADB não existe: cartão com **Baixar** (ver Ajustes).
+Vazio: texto de ajuda para ativar a depuração USB. Interruptor **"Conectar automaticamente ao plugar"** (padrão desligado). Se o ADB não existe: cartão com a mensagem `desktop.adb.missing` explicando que é preciso instalar o ADB por conta própria e indicar o caminho em Ajustes (Decisão do usuário 2026-12-09: o app não baixa o platform-tools).
 
 **Seção "Dispositivos confiáveis"**: `DeviceRow` com nome, modelo, "visto por último há …", ação **Remover** (`Trash2`) → `AlertDialog` "Remover *{nome}*? Ele precisará ser pareado e aprovado de novo." Vazio: "Nenhum aparelho pareado."
 
@@ -189,7 +189,7 @@ Rodapé da aba: texto `small` "Aplicado no celular" / "Aplicado no PC" explicand
 | Geral | **Minimizar para a bandeja ao fechar** | `Switch` (padrão desligado) |
 | Rede | **Porta** | Campo numérico 1024–65535; validação inline; mudar mostra banner "Reiniciar o servidor para aplicar" com botão. Se a porta está ocupada: aviso e porta alternativa sugerida |
 | Rede | **Regra de firewall** | Status (ok / ausente) + **Corrigir** (UAC) |
-| ADB | **Caminho do ADB** | Campo + **Procurar…** + **Baixar platform-tools** (com diálogo de consentimento mostrando a origem oficial do Google e o destino) |
+| ADB | **Caminho do ADB** | Campo + **Procurar…** + **Limpar** (sem download; Decisão do usuário 2026-12-09) |
 | Câmera virtual | **Registro** | Status + **Reparar** / **Remover** |
 | Diagnóstico | **Nível de log** | `Select`: Erro / Aviso / Info / Debug |
 | Diagnóstico | **Abrir pasta de logs** / **Exportar diagnóstico** | Botões; exportação **sem** tokens/chaves |
@@ -215,7 +215,7 @@ Cinco `HealthIndicator`s (ponto + rótulo curto). Clique abre um popover com det
 | | Bloqueado (integridade de memória) | `warn` | "Bloqueado pelo Windows" | Guia |
 | | Ativo | `ok` | "Microfone pronto" | — |
 | **ADB** | Encontrado | `ok` | "ADB v{versão}" | — |
-| | Ausente | muted | "ADB ausente" | **Baixar** |
+| | Ausente | muted | "ADB ausente" | Ajuda (instalar o ADB) / Abrir Ajustes |
 
 (Enquanto a fase do respectivo recurso não foi implementada, o indicador aparece como "Em breve" em `muted`, sem ação.)
 
@@ -245,7 +245,7 @@ Modal de 4 passos com indicador de progresso; cada passo mostra o estado atual e
 1. **Rede:** regra de firewall (UAC) e descoberta.
 2. **Câmera virtual:** registrar a DLL e a câmera (UAC).
 3. **Microfone virtual** (opcional): explica modo de teste/HVCI e oferece "Pular por enquanto".
-4. **ADB** (opcional): localizar/baixar.
+4. **ADB** (opcional): localizar (sem download).
 No final: "Tudo pronto — escaneie o QR com o app do celular".
 
 ### 2.8.3 Demais diálogos
@@ -253,7 +253,6 @@ No final: "Tudo pronto — escaneie o QR com o app do celular".
 |---|---|---|
 | Regenerar QR | `AlertDialog` | `desktop.connection.regenerateConfirm` |
 | Remover dispositivo confiável | `AlertDialog` (foco em Cancelar) | `desktop.trusted.removeConfirm` |
-| Baixar platform-tools | `Dialog` (consentimento) | `desktop.adb.downloadConsent` |
 | Versão incompatível | `Dialog` | `common.errors.version_mismatch.*` (diz **qual lado atualizar**, com as versões) |
 | Trocar modo dual (recria câmeras) | `AlertDialog` | `desktop.camera.dualModeWarning` |
 | Reiniciar servidor (porta) | Banner no painel | `desktop.settings.portRestart` |
@@ -282,7 +281,7 @@ Atalhos de tecla única só valem quando o foco **não** está em campo de texto
 | Sem celular | Preview | `desktop.empty.*` | QR / USB |
 | Porta ocupada | Rodapé + banner | `desktop.errors.portInUse` | Usar porta alternativa |
 | Firewall bloqueando | Passo 1 do assistente / rodapé | `desktop.errors.firewall` | Corrigir (UAC) |
-| ADB ausente | Aba Conexão + rodapé | `desktop.adb.missing` | Baixar |
+| ADB ausente | Aba Conexão + rodapé | `desktop.adb.missing` | Abrir Ajustes |
 | Aparelho USB não autorizado | Linha USB | `desktop.adb.unauthorized` | Instrução |
 | Câmera virtual não registrada | Rodapé / assistente | `desktop.vcam.notRegistered` | Corrigir |
 | Erro de decodificação | Toast + preview "Reconectando" breve | `desktop.errors.decode` | Automático (pede keyframe) |
