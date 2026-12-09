@@ -249,6 +249,118 @@ function Invoke-LcRestartFrameServer {
 }
 
 
+# --- OBS VirtualCam (FT-4.10): coexistência com a câmera virtual de terceiro.
+# Usa as DLLs do próprio OBS com os mesmos comandos do virtualcam-install.bat /
+# virtualcam-uninstall.bat (regsvr32 /i|/u /s), porém com bitness correta por vista
+# (o bat chama regsvr32.exe sem bitness e termina em `pause`). O CLSID é fixo e
+# diferente do da LocalCamera; nada mais do OBS é tocado. Estados verificados no
+# registro antes/depois; o código de saída do regsvr32 é apenas secundário.
+
+function Get-LcObsClsidState {
+    $path = "SOFTWARE\Classes\CLSID\$($LcConst.ObsVcamClsid)"
+    $state = @{ present64 = $false; present32 = $false; inproc64 = $null }
+    $b64 = [Microsoft.Win32.RegistryKey]::OpenBaseKey('LocalMachine', 'Registry64')
+    try {
+        $k = $b64.OpenSubKey($path)
+        if ($null -ne $k) {
+            $state.present64 = $true
+            $ip = $k.OpenSubKey('InprocServer32')
+            try { if ($null -ne $ip) { try { $state.inproc64 = [string]$ip.GetValue('') } finally { $ip.Dispose() } } }
+            finally { $k.Dispose() }
+        }
+    } finally { $b64.Dispose() }
+    $b32 = [Microsoft.Win32.RegistryKey]::OpenBaseKey('LocalMachine', 'Registry32')
+    try {
+        $k32 = $b32.OpenSubKey($path)
+        if ($null -ne $k32) { $state.present32 = $true; $k32.Dispose() }
+    } finally { $b32.Dispose() }
+    return $state
+}
+
+# regsvr32 com prazo próprio (60 s); o watchdog de 10 min do executor segue valendo.
+function Invoke-LcObsRegsvr32([string]$Regsvr, [string]$Dll, [bool]$Uninstall) {
+    if (-not (Test-LcPathSafe $Regsvr)) { return 'REGSVR_UNSAFE' }
+    if (-not [IO.File]::Exists($Regsvr)) { return 'REGSVR_MISSING' }
+    if (-not (Test-LcPathSafe $Dll)) { return 'DLL_UNSAFE' }
+    if (-not [IO.File]::Exists($Dll)) { return 'DLL_MISSING' }
+    $argLine = $(if ($Uninstall) { '/u /s' } else { '/i /s' }) + ' "' + $Dll + '"'
+    $p = Start-Process -FilePath $Regsvr -ArgumentList $argLine -NoNewWindow -PassThru
+    if (-not $p.WaitForExit(60000)) {
+        try { $p.Kill() } catch { }
+        try { $p.WaitForExit(5000) } catch { }
+        return 'REGSVR_TIMEOUT'
+    }
+    $p.WaitForExit()
+    return $(if ($p.ExitCode -eq 0) { 'OK' } else { 'REGSVR_EXIT_' + $p.ExitCode })
+}
+
+function Invoke-LcInstallObsVirtualCam {
+    $c = $LcConst
+    if (-not (Test-LcPathSafe $c.ObsVcamDir)) { return New-LcResult $false 'OBS_PATH_UNSAFE' $null }
+    $dll64 = Join-Path $c.ObsVcamDir $c.ObsVcamDll64
+    $dll32 = Join-Path $c.ObsVcamDir $c.ObsVcamDll32
+    if (-not [IO.File]::Exists($dll64)) { return New-LcResult $false 'OBS_NOT_FOUND' $null }
+    $before = Get-LcObsClsidState
+    if ($before.present64) {
+        return New-LcResult $true 'ALREADY_PRESENT' @{ clsid64 = $true; clsid32 = $before.present32 }
+    }
+    $steps = [ordered]@{ }
+    $steps['regsvr32-64'] = Invoke-LcObsRegsvr32 (Join-Path ([Environment]::SystemDirectory) 'regsvr32.exe') $dll64 $false
+    $wowRegsvr = Join-Path (Split-Path ([Environment]::SystemDirectory)) 'SysWOW64\regsvr32.exe'
+    # Espelha o skip do instalador do OBS: 32-bit só quando falta e está disponível.
+    if (-not [IO.File]::Exists($dll32)) {
+        $steps['regsvr32-32'] = 'DLL32_ABSENT'
+    } elseif ($before.present32) {
+        $steps['regsvr32-32'] = 'ALREADY_PRESENT'
+    } elseif (-not [IO.File]::Exists($wowRegsvr) -or -not (Test-LcPathSafe $wowRegsvr)) {
+        $steps['regsvr32-32'] = 'WOW64_UNAVAILABLE'
+    } else {
+        $steps['regsvr32-32'] = Invoke-LcObsRegsvr32 $wowRegsvr $dll32 $false
+    }
+    $after = Get-LcObsClsidState
+    if (-not $after.present64) {
+        return New-LcResult $false 'INSTALL_FAILED' @{ steps = $steps; before = $before; after = $after }
+    }
+    $bad32 = ($steps['regsvr32-32'] -notin @('OK', 'ALREADY_PRESENT', 'DLL32_ABSENT', 'WOW64_UNAVAILABLE'))
+    $code = if ($bad32) { 'PARTIAL' } else { 'OK' }
+    return New-LcResult (-not $bad32) $code @{ steps = $steps; clsid64 = $after.present64; clsid32 = $after.present32; inproc64 = $after.inproc64 }
+}
+
+function Invoke-LcRemoveObsVirtualCam {
+    $c = $LcConst
+    if (-not (Test-LcPathSafe $c.ObsVcamDir)) { return New-LcResult $false 'OBS_PATH_UNSAFE' $null }
+    $dll64 = Join-Path $c.ObsVcamDir $c.ObsVcamDll64
+    $dll32 = Join-Path $c.ObsVcamDir $c.ObsVcamDll32
+    $before = Get-LcObsClsidState
+    if (-not $before.present64 -and -not $before.present32) {
+        return New-LcResult $true 'ALREADY_ABSENT' $null
+    }
+    $steps = [ordered]@{ }
+    if ($before.present64) {
+        $steps['regsvr32-64'] = Invoke-LcObsRegsvr32 (Join-Path ([Environment]::SystemDirectory) 'regsvr32.exe') $dll64 $true
+    } else {
+        $steps['regsvr32-64'] = 'NOT_PRESENT'
+    }
+    $wowRegsvr = Join-Path (Split-Path ([Environment]::SystemDirectory)) 'SysWOW64\regsvr32.exe'
+    if ($before.present32) {
+        if ([IO.File]::Exists($dll32) -and (Test-LcPathSafe $dll32) -and [IO.File]::Exists($wowRegsvr)) {
+            $steps['regsvr32-32'] = Invoke-LcObsRegsvr32 $wowRegsvr $dll32 $true
+        } else {
+            $steps['regsvr32-32'] = 'DLL32_OR_WOW64_UNAVAILABLE'
+        }
+    } else {
+        $steps['regsvr32-32'] = 'NOT_PRESENT'
+    }
+    $after = Get-LcObsClsidState
+    if ($after.present64) {
+        return New-LcResult $false 'REMOVE_FAILED' @{ steps = $steps; before = $before; after = $after }
+    }
+    if ($after.present32) {
+        return New-LcResult $false 'PARTIAL' @{ steps = $steps; before = $before; after = $after }
+    }
+    return New-LcResult $true 'OK' @{ steps = $steps; clsid64 = $false; clsid32 = $false }
+}
+
 # Remove só os artefatos fixos desta lista; inventário registrado antes de mudar.
 function Invoke-LcCleanupAll([scriptblock]$Logger) {
     $inventory = (Invoke-LcStatus).data
@@ -282,6 +394,8 @@ function Invoke-LcAction([string]$Name, [scriptblock]$Logger) {
         'cleanup-all' { return Invoke-LcCleanupAll $Logger }
         'create-camera' { return Invoke-LcCreateCamera }
         'remove-camera' { return Invoke-LcRemoveCamera }
+        'install-obs-virtualcam' { return Invoke-LcInstallObsVirtualCam }
+        'remove-obs-virtualcam' { return Invoke-LcRemoveObsVirtualCam }
     }
     return New-LcResult $false 'ACTION_UNKNOWN' $null
 }

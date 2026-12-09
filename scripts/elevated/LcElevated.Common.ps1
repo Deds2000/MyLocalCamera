@@ -36,7 +36,14 @@ $LcConst = @{
     WatchdogMs      = 600000
     Actions         = @('status', 'install-files', 'remove-files', 'register-clsid',
         'unregister-clsid', 'firewall-add', 'firewall-remove', 'restart-frameserver',
-        'etw-start', 'etw-stop', 'cleanup-all', 'create-camera', 'remove-camera')
+        'etw-start', 'etw-stop', 'cleanup-all', 'create-camera', 'remove-camera',
+        'install-obs-virtualcam', 'remove-obs-virtualcam')
+    # OBS VirtualCam (FT-4.10): DLLs e CLSID do instalador oficial do OBS
+    # (virtualcam-install.bat/-uninstall.bat), com bitness correta por vista.
+    ObsVcamDir      = 'C:\Program Files\obs-studio\data\obs-plugins\win-dshow'
+    ObsVcamClsid    = '{A3FCE0F5-3493-419F-958A-ABA1250EC20B}'
+    ObsVcamDll64    = 'obs-virtualcam-module64.dll'
+    ObsVcamDll32    = 'obs-virtualcam-module32.dll'
 }
 # SIDs bem conhecidos: Administradores, SYSTEM, Usuários, LocalService, ALL APPLICATION PACKAGES.
 $LcSid = @{ Admins = 'S-1-5-32-544'; System = 'S-1-5-18'; Users = 'S-1-5-32-545'

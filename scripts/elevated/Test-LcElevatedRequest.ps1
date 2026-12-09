@@ -134,6 +134,14 @@ Assert-Lc 'restart-depois-parado' (-not (Test-LcServiceRestarted $running12 $sto
 Assert-Lc 'restart-processo-mais-antigo' (-not (Test-LcServiceRestarted $running12 $running34 $t1 $t0))
 Assert-Lc 'restart-inicio-processo-desconhecido' (Test-LcServiceRestarted $running12 $running34 $null $null)
 
+# --- OBS VirtualCam (FT-4.10): só partes puras; nenhum regsvr32 é iniciado ---
+$obsExec = Get-LcFunctionText 'LcElevated.Actions.ps1' @('Invoke-LcObsRegsvr32')
+. ([scriptblock]::Create($obsExec))
+Assert-Lc 'obs-acoes-na-lista' (($LcConst.Actions -ccontains 'install-obs-virtualcam') -and ($LcConst.Actions -ccontains 'remove-obs-virtualcam'))
+Assert-Lc 'obs-regsvr-caminho-relativo' ((Invoke-LcObsRegsvr32 'regsvr32.exe' 'C:\Windows\System32\regsvr32.exe' $false) -ceq 'REGSVR_UNSAFE')
+Assert-Lc 'obs-regsvr-regsvr-ausente' ((Invoke-LcObsRegsvr32 'C:\Windows\missing-regsvr.exe' 'C:\Windows\System32\regsvr32.exe' $false) -ceq 'REGSVR_MISSING')
+Assert-Lc 'obs-regsvr-dll-ausente' ((Invoke-LcObsRegsvr32 'C:\Windows\System32\regsvr32.exe' 'C:\Windows\missing.dll' $false) -ceq 'DLL_MISSING')
+
 # --- Validação em memória ---
 $good = '{"id":"3f2a9c1e-0b7d-4c55-9e1a-2b3c4d5e6f70","action":"status","params":{}}'
 Test-LcCase 'valido-status' (ConvertTo-LcBytes $good) 'OK' '3f2a9c1e-0b7d-4c55-9e1a-2b3c4d5e6f70'
@@ -168,6 +176,11 @@ Test-LcCase 'params-null' (ConvertTo-LcBytes '{"id":"a","action":"status","param
 Test-LcCase 'params-string' (ConvertTo-LcBytes '{"id":"a","action":"status","params":"x"}') 'REQUEST_BAD_PARAMS'
 foreach ($a in $LcConst.Actions) {
     Test-LcCase "acao-$a" (ConvertTo-LcBytes ('{"id":"a","action":"' + $a + '","params":{}}')) 'OK'
+}
+# O cliente não elevado deve aceitar exatamente as ações da lista fechada do executor.
+$reqText = [IO.File]::ReadAllText("$PSScriptRoot\Request-LcElevated.ps1")
+foreach ($a in $LcConst.Actions) {
+    Assert-Lc "request-aceita-$a" ($reqText -cmatch ("'" + [regex]::Escape($a) + "'"))
 }
 
 # --- SID autorizado e pasta derivada do ProfileList (partes puras) ---
