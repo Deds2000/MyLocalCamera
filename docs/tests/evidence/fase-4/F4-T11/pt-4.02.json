@@ -2,15 +2,20 @@
   "id": "PT-4.02",
   "threshold": "custo vcam <= 5% de um nucleo (1080p30)",
   "status": "FAIL",
-  "schema": "F4T11-v1",
-  "started_utc": "2026-12-09T09:53:49.2862040Z",
-  "ended_utc": "2026-12-09T09:56:29.4411648Z",
-  "elapsed_s": 160,
+  "schema": "F4T11-v2",
+  "started_utc": "2026-12-09T10:09:22.3113239Z",
+  "ended_utc": "2026-12-09T10:14:33.1282571Z",
+  "elapsed_s": 311,
   "warmup_s": 10,
   "steady_s": 60,
+  "cpu_sample_interval_ms": 250,
+  "design": "A1(baseline) B1(com consumidor) A2 B2, mesma cadeia, 60 s cada",
   "harness_failure": "NONE",
   "harness_detail": null,
-  "probe_exit": 0,
+  "probe_exits": [
+    0,
+    0
+  ],
   "mock_exit": null,
   "cleanup_confirmed": true,
   "leftover_processes": 0,
@@ -18,29 +23,64 @@
     "environment": "H (host principal, release desktop, mock-sender 1080p30 fixture pattern1080, vcam-probe --pipe)",
     "logical_cores": 16,
     "os": "Microsoft Windows NT 10.0.26300.0",
-    "desktop_exe_utc": "2026-12-09T09:53:35.3727023Z",
+    "desktop_exe_utc": "2026-12-09T10:01:37.8090284Z",
     "consumer": "vcam-probe --pipe (camera virtual nao usada)",
     "level": "pipe"
   },
   "result": {
-    "baseline_no_consumer": {
-      "seconds": 60.0,
-      "samples": 60,
-      "mean_pct_one_core": 53.72,
-      "p95_pct_one_core": 101.82,
-      "max_pct_one_core": 152.33,
-      "vcam_consumers": 0
-    },
-    "with_consumer": {
-      "seconds": 60.0,
-      "samples": 60,
-      "mean_pct_one_core": 62.81,
-      "p95_pct_one_core": 122.54,
-      "max_pct_one_core": 144.91,
-      "probe_alive_at_end": true
-    },
-    "vcam_path_cost_delta_pct_one_core": 9.09,
-    "desktop_total_with_consumer_le_5": false
+    "baseline_runs": [
+      {
+        "seconds": 60.01,
+        "samples": 240,
+        "interval_ms": 250,
+        "mean_pct_one_core": 50.85,
+        "p95_pct_one_core": 119.57,
+        "max_pct_one_core": 264.3,
+        "vcam_consumers": 0
+      },
+      {
+        "seconds": 60.0,
+        "samples": 240,
+        "interval_ms": 250,
+        "mean_pct_one_core": 46.41,
+        "p95_pct_one_core": 119.3,
+        "max_pct_one_core": 189.12,
+        "vcam_consumers": 0
+      }
+    ],
+    "with_consumer_runs": [
+      {
+        "seconds": 60.01,
+        "samples": 240,
+        "interval_ms": 250,
+        "mean_pct_one_core": 55.28,
+        "p95_pct_one_core": 150.4,
+        "max_pct_one_core": 202.06,
+        "probe_alive_at_end": true
+      },
+      {
+        "seconds": 60.02,
+        "samples": 240,
+        "interval_ms": 250,
+        "mean_pct_one_core": 56.94,
+        "p95_pct_one_core": 145.44,
+        "max_pct_one_core": 269.29,
+        "probe_alive_at_end": true
+      }
+    ],
+    "baseline_mean_pct": 48.63,
+    "with_consumer_mean_pct": 56.11,
+    "vcam_path_cost_delta_mean_pct_one_core": 7.48,
+    "paired_deltas_pct": [
+      4.43,
+      10.53
+    ],
+    "noise_baseline_AA_diff_pct": 4.44,
+    "noise_consumer_BB_diff_pct": 1.66,
+    "delta_spread_min_max_pct": [
+      4.43,
+      10.53
+    ]
   },
-  "caveat": "CPU = TotalProcessorTime do processo desktop (sem filhos WebView2). Inclui decode software+compose+preview, nao so o caminho vcam; o custo vcam e o delta com/sem consumidor na mesma cadeia. Ambiente H (host nao dedicado): comparabilidade limitada."
+  "caveat": "CPU = TotalProcessorTime do processo desktop (sem filhos WebView2). Inclui decode software+compose+preview, nao so o caminho vcam; o custo vcam e o delta com/sem consumidor (media das duas rodadas). Ambiente H (host nao dedicado): ruido estimado por A-A e B-B."
 }

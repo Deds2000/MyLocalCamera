@@ -58,7 +58,7 @@ impl PreviewProcessor {
         height: u32,
         rotation: u16,
         mirror: bool,
-        received: Option<Instant>,
+        timing: Option<(Instant, Instant)>,
     ) -> Result<(&[u8], Instant), String> {
         compose::compose(
             data,
@@ -78,7 +78,8 @@ impl PreviewProcessor {
                 &self.composed,
                 OUTPUT_WIDTH as u32,
                 OUTPUT_HEIGHT as u32,
-                received,
+                timing.map(|t| t.0),
+                timing.map(|t| t.1),
                 composed_at,
             );
         }
@@ -117,7 +118,7 @@ impl PreviewProcessor {
     pub(super) fn encode_frame_timed(
         &mut self,
         frame: &super::PreviewFrame,
-        received: Option<Instant>,
+        timing: Option<(Instant, Instant)>,
     ) -> Result<(&[u8], Instant), String> {
         let rotation = compose::total_rotation(frame.rotation_hint, frame.user_rotation)
             .map_err(|error| error.to_string())?;
@@ -127,7 +128,7 @@ impl PreviewProcessor {
             frame.frame.height,
             rotation,
             frame.mirror,
-            received,
+            timing,
         )
     }
 }

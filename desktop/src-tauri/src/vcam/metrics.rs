@@ -27,6 +27,8 @@ const CAPACITY: usize = 18_000;
 struct Sample {
     end_us: u64,
     latency_us: u32,
+    /// `u32::MAX` = decodificação desconhecida.
+    decoded_us: u32,
     from_reception: bool,
 }
 
@@ -48,6 +50,10 @@ pub struct VcamMetricsSnapshot {
     pub reception_to_write: Option<DurationMicros>,
     /// Maior latência recepção→escrita na janela (µs).
     pub reception_to_write_max_us: Option<u64>,
+    /// Decodificação→escrita (isola o trecho da câmera virtual da latência herdada da F3).
+    pub decoded_to_write: Option<DurationMicros>,
+    pub decoded_to_write_max_us: Option<u64>,
+    pub decoded_samples: usize,
     /// Quadros cuja origem foi a recepção / o compose (reserva), na janela.
     pub origin_reception_frames: usize,
     pub origin_compose_frames: usize,
@@ -87,6 +93,15 @@ impl VcamMetrics {
 
     /// Registra um quadro escrito por inteiro (`start` = entrada no slot, `end` = fim do WriteFile).
     pub fn record_delivery(&self, start: Instant, end: Instant, from_reception: bool) {
+        self.record(start, None, end, from_reception);
+    }
+
+    /// Como `record_delivery`, com as marcas do slot (inclui o fim da decodificação).
+    pub fn record_stamped(&self, stamp: super::slot::Stamp, end: Instant) {
+        self.record(stamp.origin, stamp.decoded, end, stamp.from_reception);
+    }
+
+    fn record(&self, start: Instant, decoded: Option<Instant>, end: Instant, from_reception: bool) {
         let (Some(end_us), latency) = (monotonic_micros(end), end.saturating_duration_since(start))
         else {
             return;
@@ -94,6 +109,11 @@ impl VcamMetrics {
         let s = Sample {
             end_us,
             latency_us: latency.as_micros().min(u32::MAX as u128) as u32,
+            decoded_us: decoded.map_or(u32::MAX, |d| {
+                end.saturating_duration_since(d)
+                    .as_micros()
+                    .min(u32::MAX as u128 - 1) as u32
+            }),
             from_reception,
         };
         {
@@ -132,6 +152,7 @@ impl VcamMetrics {
         let now_us = monotonic_micros(now).unwrap_or(u64::MAX);
         let from = now_us.saturating_sub(window.as_micros().min(u64::MAX as u128) as u64);
         let mut lat = Vec::new();
+        let mut dec = Vec::new();
         let mut rx = 0usize;
         let (mut first, mut last) = (None, 0u64);
         {
@@ -143,12 +164,17 @@ impl VcamMetrics {
                     first.get_or_insert(s.end_us);
                     last = s.end_us;
                     lat.push(s.latency_us as u64);
+                    if s.decoded_us != u32::MAX {
+                        dec.push(s.decoded_us as u64);
+                    }
                     rx += s.from_reception as usize;
                 }
             }
         }
         let samples = lat.len();
         let max_us = lat.iter().copied().max();
+        let decoded_samples = dec.len();
+        let dec_max = dec.iter().copied().max();
         let delivered_fps = first.and_then(|f| {
             (last > f && samples > 1).then(|| (samples - 1) as f64 * 1e6 / (last - f) as f64)
         });
@@ -162,6 +188,9 @@ impl VcamMetrics {
             delivered_fps,
             reception_to_write: percentiles(&mut lat),
             reception_to_write_max_us: max_us,
+            decoded_to_write: percentiles(&mut dec),
+            decoded_to_write_max_us: dec_max,
+            decoded_samples,
             origin_reception_frames: rx,
             origin_compose_frames: samples - rx,
             slot_overwrites,

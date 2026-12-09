@@ -88,6 +88,25 @@ fn ut_4_07_consumidor_lento_conta_descartes_e_limita_memoria() {
 }
 
 #[test]
+fn slot_troca_buffers_sem_realocar_em_regime() {
+    let slot = FrameSlot::default();
+    let frame = vec![0x11u8; 640 * 360 * 3 / 2];
+    let mut out = Vec::new();
+    let mut ptrs = std::collections::HashSet::new();
+    for i in 0..200u64 {
+        slot.push_message(640, 360, i, i, &frame);
+        assert!(slot.take(&mut out, Duration::from_millis(50)));
+        assert_eq!(read_header(&out).seq, i);
+        if i >= 3 {
+            ptrs.insert(out.as_ptr() as usize);
+        }
+    }
+    // No máximo 3 buffers circulam (ready, reserva, servidor).
+    assert!(ptrs.len() <= 3, "{} buffers", ptrs.len());
+    assert_eq!(slot.drops(), 0);
+}
+
+#[test]
 fn ut_4_08_dacl_so_usuario_e_localservice() {
     use super::sec::{PIPE_FULL_ACCESS, PIPE_READ_ACCESS};
     use std::ffi::c_void;

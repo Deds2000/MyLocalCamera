@@ -167,3 +167,26 @@ fn it_4_07_pipe_real_1080p30_fps_drops_e_latencia() {
     assert_eq!(s.drops, 0, "{s:?}");
     assert!(s.reception_to_write.expect("p95").p95 > 0);
 }
+
+#[test]
+fn decoded_to_write_e_distribuicao_separada() {
+    use crate::vcam::slot::Stamp;
+    let m = VcamMetrics::new();
+    let base = Instant::now();
+    for i in 1..=100u64 {
+        let end = at(base, i * 33);
+        // recepção 40 ms antes do fim; decodificado i ms antes; os pares ímpares sem `decoded`.
+        let stamp = Stamp {
+            origin: end - Duration::from_millis(40),
+            decoded: (i % 2 == 0).then(|| end - Duration::from_millis(i)),
+            from_reception: true,
+        };
+        m.record_stamped(stamp, end);
+    }
+    let s = m.snapshot(at(base, 3_400), 0, Duration::from_secs(60));
+    assert_eq!(s.samples, 100);
+    assert_eq!(s.decoded_samples, 50);
+    assert_eq!(s.reception_to_write.unwrap().p95, 40_000);
+    assert_eq!(s.decoded_to_write_max_us, Some(100_000));
+    assert_eq!(s.decoded_to_write.unwrap().p50, 50_000);
+}

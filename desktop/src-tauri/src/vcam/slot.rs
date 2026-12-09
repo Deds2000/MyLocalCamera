@@ -1,9 +1,12 @@
 //! Fila de um único quadro (o mais recente) com descarte contado.
 //!
-//! O produtor nunca espera pelo pipe: `push_message` só segura o lock durante a
-//! cópia em memória. Se o quadro anterior ainda não foi consumido, ele é
-//! substituído e `drops` é incrementado. Memória limitada: 1 buffer no slot +
-//! 1 buffer do escritor (trocados por `swap`).
+//! Buffers trocados por `swap`, sem cópia dentro do slot: o produtor retira o
+//! buffer reserva, preenche **fora do lock** e o troca com o `ready` sob o lock
+//! (o antigo vira reserva); o servidor troca o seu buffer com o `ready`. No
+//! máximo 3 buffers circulam (ready, reserva, o do servidor). O produtor nunca
+//! espera pelo pipe nem por cópia alheia; se o quadro anterior não foi
+//! consumido, ele é substituído e `drops` é incrementado. Um único produtor por
+//! vez (um segundo concorrente apenas alocaria um buffer novo).
 
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Condvar, Mutex};
@@ -11,12 +14,22 @@ use std::time::{Duration, Instant};
 
 use super::protocol::{FORMAT_NV12, FrameHeader, HEADER_SIZE, write_header};
 
+/// Marcas de tempo do quadro (relógio monotônico).
+#[derive(Clone, Copy, Debug)]
+pub struct Stamp {
+    /// Origem da latência oficial (recepção, se `from_reception`; senão compose/entrada).
+    pub origin: Instant,
+    /// Fim da decodificação, se conhecido.
+    pub decoded: Option<Instant>,
+    pub from_reception: bool,
+}
+
 #[derive(Default)]
 struct Inner {
-    buf: Vec<u8>,
+    ready: Vec<u8>,
+    spare: Vec<u8>,
     fresh: bool,
-    /// Instante em que o quadro entrou no slot (relógio monotônico).
-    stamp: Option<(Instant, bool)>,
+    stamp: Option<Stamp>,
 }
 
 #[derive(Default)]
@@ -31,9 +44,12 @@ impl FrameSlot {
         self.drops.load(Ordering::Relaxed)
     }
 
-    /// Capacidade atual do buffer do slot (para testes de memória limitada).
+    /// Capacidade dos buffers que ficam no slot (ready + reserva), para testes de memória.
     pub fn capacity(&self) -> usize {
-        self.inner.lock().map(|g| g.buf.capacity()).unwrap_or(0)
+        self.inner
+            .lock()
+            .map(|g| g.ready.capacity() + g.spare.capacity())
+            .unwrap_or(0)
     }
 
     /// Monta cabeçalho + payload no slot. `nv12` já deve estar compacto e validado.
@@ -49,27 +65,27 @@ impl FrameSlot {
         pts_us: u64,
         fill: impl FnOnce(&mut Vec<u8>),
     ) {
-        self.push_with_origin(w, h, seq, pts_us, Instant::now(), false, fill);
+        let stamp = Stamp {
+            origin: Instant::now(),
+            decoded: None,
+            from_reception: false,
+        };
+        self.push_with_stamp(w, h, seq, pts_us, stamp, fill);
     }
 
-    /// `origin` = início da latência (recepção, se `from_reception`; senão compose/entrada).
-    #[allow(clippy::too_many_arguments)]
-    pub fn push_with_origin(
+    pub fn push_with_stamp(
         &self,
         w: u32,
         h: u32,
         seq: u64,
         pts_us: u64,
-        origin: Instant,
-        from_reception: bool,
+        stamp: Stamp,
         fill: impl FnOnce(&mut Vec<u8>),
     ) {
-        let mut g = self.inner.lock().unwrap_or_else(|e| e.into_inner());
-        if g.fresh {
-            self.drops.fetch_add(1, Ordering::Relaxed);
-        }
-        g.buf.clear();
-        g.buf.resize(HEADER_SIZE, 0);
+        let mut buf =
+            std::mem::take(&mut self.inner.lock().unwrap_or_else(|e| e.into_inner()).spare);
+        buf.clear();
+        buf.resize(HEADER_SIZE, 0);
         let hdr = FrameHeader {
             w,
             h,
@@ -77,10 +93,15 @@ impl FrameSlot {
             seq,
             pts_us,
         };
-        write_header(&mut g.buf[..HEADER_SIZE], &hdr);
-        fill(&mut g.buf);
+        write_header(&mut buf[..HEADER_SIZE], &hdr);
+        fill(&mut buf);
+        let mut g = self.inner.lock().unwrap_or_else(|e| e.into_inner());
+        if g.fresh {
+            self.drops.fetch_add(1, Ordering::Relaxed);
+        }
+        g.spare = std::mem::replace(&mut g.ready, buf);
         g.fresh = true;
-        g.stamp = Some((origin, from_reception));
+        g.stamp = Some(stamp);
         drop(g);
         self.cv.notify_one();
     }
@@ -90,8 +111,8 @@ impl FrameSlot {
         self.take_stamped(out, timeout).is_some()
     }
 
-    /// Como `take`, devolvendo a origem da latência e se ela é a recepção.
-    pub fn take_stamped(&self, out: &mut Vec<u8>, timeout: Duration) -> Option<(Instant, bool)> {
+    /// Como `take`, devolvendo as marcas de tempo do quadro.
+    pub fn take_stamped(&self, out: &mut Vec<u8>, timeout: Duration) -> Option<Stamp> {
         let g = self.inner.lock().unwrap_or_else(|e| e.into_inner());
         let (mut g, _) = self
             .cv
@@ -100,9 +121,13 @@ impl FrameSlot {
         if !g.fresh {
             return None;
         }
-        std::mem::swap(&mut g.buf, out);
+        std::mem::swap(&mut g.ready, out);
         g.fresh = false;
-        Some(g.stamp.take().unwrap_or_else(|| (Instant::now(), false)))
+        Some(g.stamp.take().unwrap_or(Stamp {
+            origin: Instant::now(),
+            decoded: None,
+            from_reception: false,
+        }))
     }
 
     /// Descarta qualquer quadro pendente (sem contar como descarte por lentidão).

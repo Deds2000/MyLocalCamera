@@ -213,20 +213,19 @@ fn preview_loop(
             continue;
         }
         let frame = &queued.frame;
-        let (mut bytes, composed) =
-            match processor.encode_frame_timed(frame, queued.timing.map(|t| t.0)) {
-                Ok((bytes, composed)) => (bytes.to_vec(), composed),
-                Err(error) => {
-                    tracing::debug!(
-                        session_id = %frame.session_id,
-                        stream = frame.stream,
-                        pts_us = frame.frame.pts_us,
-                        error = %error,
-                        "preview frame skipped"
-                    );
-                    continue;
-                }
-            };
+        let (mut bytes, composed) = match processor.encode_frame_timed(frame, queued.timing) {
+            Ok((bytes, composed)) => (bytes.to_vec(), composed),
+            Err(error) => {
+                tracing::debug!(
+                    session_id = %frame.session_id,
+                    stream = frame.stream,
+                    pts_us = frame.frame.pts_us,
+                    error = %error,
+                    "preview frame skipped"
+                );
+                continue;
+            }
+        };
         // Pace the completed encode against the previous delivery. Sleeping
         // before encoding added the full encode cost to every 33 ms interval.
         if let Some(last) = last_slot

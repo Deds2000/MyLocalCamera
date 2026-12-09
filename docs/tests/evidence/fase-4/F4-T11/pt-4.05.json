@@ -1,16 +1,21 @@
 {
   "id": "PT-4.05",
-  "threshold": "zero quadros descartados em regime (slot_overwrites + write_failures = 0)",
+  "threshold": "zero quadros descartados em regime (slot_overwrites + write_failures = 0) nas duas execucoes B",
   "status": "PASS",
-  "schema": "F4T11-v1",
-  "started_utc": "2026-12-09T09:53:49.2862040Z",
-  "ended_utc": "2026-12-09T09:56:29.4411648Z",
-  "elapsed_s": 160,
+  "schema": "F4T11-v2",
+  "started_utc": "2026-12-09T10:09:22.3113239Z",
+  "ended_utc": "2026-12-09T10:14:33.1282571Z",
+  "elapsed_s": 311,
   "warmup_s": 10,
   "steady_s": 60,
+  "cpu_sample_interval_ms": 250,
+  "design": "A1(baseline) B1(com consumidor) A2 B2, mesma cadeia, 60 s cada",
   "harness_failure": "NONE",
   "harness_detail": null,
-  "probe_exit": 0,
+  "probe_exits": [
+    0,
+    0
+  ],
   "mock_exit": null,
   "cleanup_confirmed": true,
   "leftover_processes": 0,
@@ -18,18 +23,67 @@
     "environment": "H (host principal, release desktop, mock-sender 1080p30 fixture pattern1080, vcam-probe --pipe)",
     "logical_cores": 16,
     "os": "Microsoft Windows NT 10.0.26300.0",
-    "desktop_exe_utc": "2026-12-09T09:53:35.3727023Z",
+    "desktop_exe_utc": "2026-12-09T10:01:37.8090284Z",
     "consumer": "vcam-probe --pipe (camera virtual nao usada)",
     "level": "pipe"
   },
   "result": {
-    "drops": 0,
-    "slot_overwrites": 0,
-    "write_failures": 0,
-    "delivered_total": 1800,
-    "delivered_fps": 29.999980822691526,
-    "samples": 1800,
-    "probe_report_errors": [],
-    "probe_frames": 2550
+    "drops_total": 0.0,
+    "runs": [
+      {
+        "run": "B1",
+        "samples": 1801,
+        "delivered_fps": 30.0,
+        "reception_to_write_us": {
+          "p50": 38310,
+          "p95": 45255,
+          "max": 46799
+        },
+        "decoded_to_write_us": {
+          "p50": 36042,
+          "p95": 43012,
+          "max": 44573,
+          "samples": 1801
+        },
+        "origin_reception_frames": 1801,
+        "origin_compose_frames": 0,
+        "drops": 0,
+        "slot_overwrites": 0,
+        "write_failures": 0
+      },
+      {
+        "run": "B2",
+        "samples": 1800,
+        "delivered_fps": 30.0,
+        "reception_to_write_us": {
+          "p50": 36701,
+          "p95": 43750,
+          "max": 45206
+        },
+        "decoded_to_write_us": {
+          "p50": 34175,
+          "p95": 41443,
+          "max": 42941,
+          "samples": 1800
+        },
+        "origin_reception_frames": 1800,
+        "origin_compose_frames": 0,
+        "drops": 0,
+        "slot_overwrites": 0,
+        "write_failures": 0
+      }
+    ],
+    "probe_reports": [
+      {
+        "exit": 0,
+        "frames": 2550,
+        "errors": []
+      },
+      {
+        "exit": 0,
+        "frames": 2550,
+        "errors": []
+      }
+    ]
   }
 }

@@ -108,7 +108,7 @@ fn run(h: HANDLE, shared: Arc<VcamShared>, cell: HandleCell) {
         shared.metrics.clear_window(); // conexões não se misturam nas amostras
         shared.slot.clear(); // sÃ³ quadros posteriores Ã  conexÃ£o
         while !shared.stop.load(Ordering::Acquire) {
-            let Some((stamp, from_rx)) = shared
+            let Some(stamp) = shared
                 .slot
                 .take_stamped(&mut out, Duration::from_millis(100))
             else {
@@ -124,7 +124,7 @@ fn run(h: HANDLE, shared: Arc<VcamShared>, cell: HandleCell) {
             }
             shared
                 .metrics
-                .record_delivery(stamp, std::time::Instant::now(), from_rx);
+                .record_stamped(stamp, std::time::Instant::now());
             shared.frames_sent.fetch_add(1, Ordering::Relaxed);
         }
         shared.consumers.fetch_sub(1, Ordering::AcqRel);

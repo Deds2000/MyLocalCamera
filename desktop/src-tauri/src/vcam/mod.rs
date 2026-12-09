@@ -133,7 +133,7 @@ impl Vcam {
     /// Entrega um canvas NV12 compacto. Nunca bloqueia no pipe. Sem consumidor o
     /// quadro é ignorado (não conta como descarte). `false` se as dimensões não casam.
     pub fn push_frame(&self, nv12: &[u8], w: u32, h: u32, pts_us: u64) -> bool {
-        self.push_frame_origin(nv12, w, h, pts_us, None, false)
+        self.push_frame_origin(nv12, w, h, pts_us, None)
     }
 
     fn push_frame_origin(
@@ -142,8 +142,7 @@ impl Vcam {
         w: u32,
         h: u32,
         pts_us: u64,
-        origin: Option<Instant>,
-        from_reception: bool,
+        stamp: Option<slot::Stamp>,
     ) -> bool {
         let fallback = Instant::now();
         if protocol::nv12_len(w, h) != Some(nv12.len()) {
@@ -153,15 +152,14 @@ impl Vcam {
             return true;
         }
         let seq = self.shared.seq.fetch_add(1, Ordering::Relaxed);
-        self.shared.slot.push_with_origin(
-            w,
-            h,
-            seq,
-            pts_us,
-            origin.unwrap_or(fallback),
-            from_reception,
-            |buf| buf.extend_from_slice(nv12),
-        );
+        let stamp = stamp.unwrap_or(slot::Stamp {
+            origin: fallback,
+            decoded: None,
+            from_reception: false,
+        });
+        self.shared
+            .slot
+            .push_with_stamp(w, h, seq, pts_us, stamp, |buf| buf.extend_from_slice(nv12));
         true
     }
 
@@ -174,6 +172,7 @@ impl Vcam {
         w: u32,
         h: u32,
         received: Option<Instant>,
+        decoded: Option<Instant>,
         composed_at: Instant,
     ) -> bool {
         self.push_frame_origin(
@@ -181,8 +180,11 @@ impl Vcam {
             w,
             h,
             self.pts_us(),
-            Some(received.unwrap_or(composed_at)),
-            received.is_some(),
+            Some(slot::Stamp {
+                origin: received.unwrap_or(composed_at),
+                decoded,
+                from_reception: received.is_some(),
+            }),
         )
     }
 
