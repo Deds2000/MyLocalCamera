@@ -7,6 +7,7 @@ members = [
     "desktop/src-tauri",
     "crates/lc-testkit",
     "crates/lc-server",
+    "tools/vcam-probe",
 ]
 
 [workspace.package]

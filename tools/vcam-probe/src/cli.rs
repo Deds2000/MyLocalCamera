@@ -1,0 +1,60 @@
+//! Argumentos de linha de comando.
+use clap::Parser;
+use std::path::PathBuf;
+
+/// Consumidor Media Foundation independente para validar a câmera virtual.
+#[derive(Debug, Parser)]
+#[command(name = "vcam-probe", version)]
+pub struct Cli {
+    /// Lista os dispositivos de captura de vídeo e sai.
+    #[arg(long)]
+    pub list: bool,
+    /// Substring (sem distinção de caixa) do nome do dispositivo.
+    #[arg(long, default_value = "LocalCamera")]
+    pub name: String,
+    /// Quantidade de quadros a ler.
+    #[arg(long, default_value_t = 90)]
+    pub frames: usize,
+    /// Prazo máximo total (s), aplicado internamente.
+    #[arg(long = "timeout-s", default_value_t = 20)]
+    pub timeout_s: u64,
+    #[arg(long = "expect-width", default_value_t = 1920)]
+    pub expect_width: u32,
+    #[arg(long = "expect-height", default_value_t = 1080)]
+    pub expect_height: u32,
+    #[arg(long = "expect-fps", default_value_t = 30.0)]
+    pub expect_fps: f64,
+    /// Subtipo esperado (FourCC), ex.: NV12.
+    #[arg(long = "expect-format", default_value = "NV12")]
+    pub expect_format: String,
+    /// Jitter máximo aceito (ms): |intervalo - mediana|.
+    #[arg(long = "max-jitter-ms", default_value_t = 10.0)]
+    pub max_jitter_ms: f64,
+    /// Caminho do relatório JSON.
+    #[arg(long)]
+    pub json: Option<PathBuf>,
+    /// Heurística: espera placeholder (quadros quase todos idênticos).
+    #[arg(long = "expect-placeholder", conflicts_with = "expect_live")]
+    pub expect_placeholder: bool,
+    /// Heurística: espera vídeo vivo (poucos quadros idênticos).
+    #[arg(long = "expect-live")]
+    pub expect_live: bool,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn defaults() {
+        let c = Cli::try_parse_from(["vcam-probe"]).unwrap();
+        assert_eq!((c.name.as_str(), c.frames, c.timeout_s), ("LocalCamera", 90, 20));
+        assert_eq!((c.expect_width, c.expect_height, c.expect_fps), (1920, 1080, 30.0));
+        assert_eq!(c.max_jitter_ms, 10.0);
+    }
+
+    #[test]
+    fn placeholder_and_live_conflict() {
+        assert!(Cli::try_parse_from(["vcam-probe", "--expect-placeholder", "--expect-live"]).is_err());
+    }
+}
