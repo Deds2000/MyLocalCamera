@@ -1,0 +1,45 @@
+{
+  "schema": "F4T09-lifecycle-v1",
+  "scenario": "reconnect",
+  "target": "Pipe",
+  "level": "pre-evidencia nivel pipe (nao substitui o ID na camera)",
+  "status": "PASS",
+  "failure": "NONE",
+  "startedUtc": "2026-12-09T09:48:25.9661432Z",
+  "endedUtc": "2026-12-09T09:48:50.8429992Z",
+  "elapsedMs": 24878,
+  "budgetSeconds": 540,
+  "desktopExeUtc": "2026-12-09T09:45:58.9194059Z",
+  "result": {
+    "requested": 100,
+    "completed": 100,
+    "succeeded": 100,
+    "incomplete": false,
+    "framesPerCycle": 5,
+    "wallMsP50": 199,
+    "wallMsP95": 201,
+    "wallMsMax": 203,
+    "csv": "reconnect-pipe.csv",
+    "note": "wallMs = tempo do processo probe (inicio, conexao ao pipe, N quadros, saida); inclui startup do probe",
+    "handleGrowth": -1,
+    "workingSetGrowthMB": 2.9,
+    "bounds": "handles <= +50 (limite de vazamento operacional, escolha do harness); workingSet <= +150 MB",
+    "desktopAlive": true,
+    "pass": true
+  },
+  "metricsBefore": {
+    "handles": 537,
+    "workingSetMB": 71.6,
+    "threads": 42
+  },
+  "metricsAfter": {
+    "handles": 536,
+    "workingSetMB": 74.5,
+    "threads": 40
+  },
+  "cleanupConfirmed": true,
+  "leftoverProcesses": 0,
+  "mockExit": null,
+  "errorDetail": null,
+  "harnessExit": 0
+}

@@ -1,0 +1,45 @@
+{
+  "schema": "F4T09-lifecycle-v1",
+  "scenario": "openclose",
+  "target": "Pipe",
+  "level": "pre-evidencia nivel pipe (nao substitui o ID na camera)",
+  "status": "PASS",
+  "failure": "NONE",
+  "startedUtc": "2026-12-09T09:48:54.8465446Z",
+  "endedUtc": "2026-12-09T09:49:12.9845848Z",
+  "elapsedMs": 18139,
+  "budgetSeconds": 540,
+  "desktopExeUtc": "2026-12-09T09:45:58.9194059Z",
+  "result": {
+    "requested": 200,
+    "completed": 200,
+    "succeeded": 200,
+    "incomplete": false,
+    "framesPerCycle": 1,
+    "wallMsP50": 66,
+    "wallMsP95": 67,
+    "wallMsMax": 69,
+    "csv": "openclose-pipe.csv",
+    "note": "wallMs = tempo do processo probe (inicio, conexao ao pipe, N quadros, saida); inclui startup do probe",
+    "handleGrowth": -1,
+    "workingSetGrowthMB": 3.0,
+    "bounds": "handles <= +50 (limite de vazamento operacional, escolha do harness); workingSet <= +150 MB",
+    "desktopAlive": true,
+    "pass": true
+  },
+  "metricsBefore": {
+    "handles": 539,
+    "workingSetMB": 71.6,
+    "threads": 42
+  },
+  "metricsAfter": {
+    "handles": 538,
+    "workingSetMB": 74.6,
+    "threads": 40
+  },
+  "cleanupConfirmed": true,
+  "leftoverProcesses": 0,
+  "mockExit": null,
+  "errorDetail": null,
+  "harnessExit": 0
+}

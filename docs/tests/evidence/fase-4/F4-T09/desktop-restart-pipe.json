@@ -1,0 +1,38 @@
+{
+  "schema": "F4T09-lifecycle-v1",
+  "scenario": "desktop-restart",
+  "target": "Pipe",
+  "level": "pre-evidencia nivel pipe (nao substitui o ID na camera)",
+  "status": "PASS",
+  "failure": "NONE",
+  "startedUtc": "2026-12-09T09:49:38.4013007Z",
+  "endedUtc": "2026-12-09T09:49:54.2981724Z",
+  "elapsedMs": 15898,
+  "budgetSeconds": 540,
+  "desktopExeUtc": "2026-12-09T09:45:58.9194059Z",
+  "result": {
+    "consumerSawDisconnect": true,
+    "disconnectDetectMs": 80,
+    "probeAExit": 2,
+    "probeAErrors": [
+      "frames_short:120/100000",
+      "pipe_closed_early"
+    ],
+    "reconnectProbeExit": 0,
+    "reconnectFrames": 60,
+    "reconnectMs": 3187,
+    "restartedDesktopMetrics": {
+      "handles": 540,
+      "workingSetMB": 80.9,
+      "threads": 42
+    },
+    "pass": true
+  },
+  "metricsBefore": null,
+  "metricsAfter": null,
+  "cleanupConfirmed": true,
+  "leftoverProcesses": 0,
+  "mockExit": null,
+  "errorDetail": null,
+  "harnessExit": 0
+}

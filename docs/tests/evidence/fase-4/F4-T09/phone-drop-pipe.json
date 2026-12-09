@@ -1,0 +1,39 @@
+{
+  "schema": "F4T09-lifecycle-v1",
+  "scenario": "phone-drop",
+  "target": "Pipe",
+  "level": "pre-evidencia nivel pipe (nao substitui o ID na camera)",
+  "status": "PASS",
+  "failure": "NONE",
+  "startedUtc": "2026-12-09T09:50:08.4209874Z",
+  "endedUtc": "2026-12-09T09:50:32.6634179Z",
+  "elapsedMs": 24244,
+  "budgetSeconds": 540,
+  "desktopExeUtc": "2026-12-09T09:45:58.9194059Z",
+  "result": {
+    "consumerAliveDuringDrop": true,
+    "secondMockApproval": "dialog",
+    "probeExit": 2,
+    "probeMs": 19236,
+    "frames": 450,
+    "gaps": 1,
+    "dropped_estimate": 127,
+    "maxDeltaMs": 4268.3796,
+    "errors": [
+      "fps:23.39!=30.00",
+      "jitter:4236.75>1000.00",
+      "dropped:127"
+    ],
+    "desktopAlive": true,
+    "interpretation": "consumidor segue conectado ao pipe; quadros retomam quando novo mock conecta (maxDeltaMs ~ janela sem quadros)",
+    "unexpectedErrors": [],
+    "pass": true
+  },
+  "metricsBefore": null,
+  "metricsAfter": null,
+  "cleanupConfirmed": true,
+  "leftoverProcesses": 0,
+  "mockExit": null,
+  "errorDetail": null,
+  "harnessExit": 0
+}
