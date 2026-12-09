@@ -8,6 +8,7 @@ pub mod metrics;
 mod perf_report;
 pub mod preview;
 pub mod server;
+pub mod vcam;
 mod window;
 
 use std::sync::atomic::Ordering;
@@ -56,6 +57,10 @@ pub fn run() {
             preview::set_preview_presentation,
         ])
         .setup(|app| {
+            // Câmera virtual: melhor esforço; falha só vira log de código.
+            if let Err(code) = vcam::start_global() {
+                tracing::warn!(code = %code, "vcam_start_failed");
+            }
             app.manage(preview::PreviewState::new());
             // Restaura tamanho/posição/estado salvos (validando o monitor).
             let window = app
@@ -124,6 +129,7 @@ pub fn run() {
                 let state = app.state::<server::AppState>();
                 state.shutting_down.store(true, Ordering::Release);
                 app.state::<preview::PreviewState>().stop();
+                vcam::stop_global();
                 tauri::async_runtime::block_on(async {
                     let _lifecycle = state.lifecycle.lock().await;
                     let pending_id = state.pending_request_id.swap(0, Ordering::AcqRel);

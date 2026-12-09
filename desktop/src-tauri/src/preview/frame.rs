@@ -11,6 +11,9 @@ const DEFAULT_JPEG_QUALITY: u8 = 75;
 const RGB_BYTES: usize = PREVIEW_WIDTH * PREVIEW_HEIGHT * 3;
 
 pub struct PreviewProcessor {
+    /// Servidor da câmera virtual (F4-T04); recebe o canvas já composto.
+    #[cfg(windows)]
+    vcam: Option<std::sync::Arc<crate::vcam::Vcam>>,
     composed: Vec<u8>,
     rgb: Vec<u8>,
     jpeg: Vec<u8>,
@@ -24,6 +27,8 @@ impl PreviewProcessor {
 
     pub fn with_quality(quality: u8) -> Self {
         Self {
+            #[cfg(windows)]
+            vcam: crate::vcam::global(),
             composed: vec![0; OUTPUT_BYTES],
             rgb: vec![0; RGB_BYTES],
             jpeg: Vec::with_capacity(32 * 1024),
@@ -65,6 +70,11 @@ impl PreviewProcessor {
         )
         .map_err(|error| error.to_string())?;
         let composed_at = Instant::now();
+        // Tap não bloqueante: só copia se houver consumidor conectado.
+        #[cfg(windows)]
+        if let Some(vcam) = &self.vcam {
+            vcam.push_composed(&self.composed, OUTPUT_WIDTH as u32, OUTPUT_HEIGHT as u32);
+        }
 
         for y in 0..PREVIEW_HEIGHT {
             for x in 0..PREVIEW_WIDTH {
