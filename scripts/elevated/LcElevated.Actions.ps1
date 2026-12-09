@@ -278,20 +278,30 @@ function Get-LcObsClsidState {
 }
 
 # regsvr32 com prazo próprio (60 s); o watchdog de 10 min do executor segue valendo.
+# Captura via [Diagnostics.Process]: o ExitCode do Start-Process chegou vazio no executor
+# SYSTEM da tarefa (2026-12-09, FT-4.10) embora o regsvr32 tenha tido efeito no registro.
+# O código é apenas diagnóstico; o veredicto das ações usa o registro (autoritativo).
 function Invoke-LcObsRegsvr32([string]$Regsvr, [string]$Dll, [bool]$Uninstall) {
     if (-not (Test-LcPathSafe $Regsvr)) { return 'REGSVR_UNSAFE' }
     if (-not [IO.File]::Exists($Regsvr)) { return 'REGSVR_MISSING' }
     if (-not (Test-LcPathSafe $Dll)) { return 'DLL_UNSAFE' }
     if (-not [IO.File]::Exists($Dll)) { return 'DLL_MISSING' }
     $argLine = $(if ($Uninstall) { '/u /s' } else { '/i /s' }) + ' "' + $Dll + '"'
-    $p = Start-Process -FilePath $Regsvr -ArgumentList $argLine -NoNewWindow -PassThru
+    $psi = [Diagnostics.ProcessStartInfo]::new()
+    $psi.FileName = $Regsvr
+    $psi.Arguments = $argLine
+    $psi.UseShellExecute = $false
+    $psi.CreateNoWindow = $true
+    $p = [Diagnostics.Process]::Start($psi)
     if (-not $p.WaitForExit(60000)) {
         try { $p.Kill() } catch { }
         try { $p.WaitForExit(5000) } catch { }
         return 'REGSVR_TIMEOUT'
     }
     $p.WaitForExit()
-    return $(if ($p.ExitCode -eq 0) { 'OK' } else { 'REGSVR_EXIT_' + $p.ExitCode })
+    $code = $p.ExitCode
+    if ($null -eq $code) { return 'REGSVR_EXIT_UNKNOWN' }
+    return $(if ($code -eq 0) { 'OK' } else { 'REGSVR_EXIT_' + $code })
 }
 
 function Invoke-LcInstallObsVirtualCam {
@@ -321,9 +331,12 @@ function Invoke-LcInstallObsVirtualCam {
     if (-not $after.present64) {
         return New-LcResult $false 'INSTALL_FAILED' @{ steps = $steps; before = $before; after = $after }
     }
-    $bad32 = ($steps['regsvr32-32'] -notin @('OK', 'ALREADY_PRESENT', 'DLL32_ABSENT', 'WOW64_UNAVAILABLE'))
-    $code = if ($bad32) { 'PARTIAL' } else { 'OK' }
-    return New-LcResult (-not $bad32) $code @{ steps = $steps; clsid64 = $after.present64; clsid32 = $after.present32; inproc64 = $after.inproc64 }
+    # Veredicto pelo registro (autoritativo): 64-bit registrado; 32-bit só reprova quando
+    # a DLL 32 existe, não estava registrada antes e também não ficou registrada depois.
+    $need32 = [IO.File]::Exists($dll32)
+    $ok32 = if (-not $need32) { $true } elseif ($before.present32) { $true } else { $after.present32 }
+    $code = if ($ok32) { 'OK' } else { 'PARTIAL' }
+    return New-LcResult $ok32 $code @{ steps = $steps; clsid64 = $after.present64; clsid32 = $after.present32; inproc64 = $after.inproc64 }
 }
 
 function Invoke-LcRemoveObsVirtualCam {
