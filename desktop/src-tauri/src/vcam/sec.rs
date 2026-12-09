@@ -1,4 +1,4 @@
-//! DACL do pipe (ADR 0003): usuÃ¡rio atual + `NT AUTHORITY\LocalService`
+//! DACL do pipe (ADR 0003): usuário atual + `NT AUTHORITY\LocalService`
 //! (S-1-5-19). O usuário tem acesso total; o LocalService só leitura
 //! (FILE_GENERIC_READ), para que o cliente não consiga escrever no pipe. Portado de `spikes/s2/common/src/sec.rs`.
 
@@ -17,7 +17,7 @@ pub const PIPE_FULL_ACCESS: u32 = 0x1F01FF;
 pub const PIPE_READ_ACCESS: u32 = 0x120089;
 const SD_REVISION: u32 = 1;
 
-/// Buffer proprietÃ¡rio do descritor; `sa` aponta para `data` (nÃ£o mover `data`).
+/// Buffer proprietário do descritor; `sa` aponta para `data` (não mover `data`).
 pub struct SecBuf {
     /// Alinhado a 8 bytes (Vec<u64>) para SECURITY_DESCRIPTOR/ACL.
     pub data: Vec<u64>,
@@ -76,7 +76,7 @@ pub fn local_service_sid() -> Result<Vec<u8>, String> {
     Ok(buf)
 }
 
-/// ConstrÃ³i o SECURITY_DESCRIPTOR com DACL de exatamente 2 ACEs.
+/// Constrói o SECURITY_DESCRIPTOR com DACL de exatamente 2 ACEs.
 pub fn build_sd(user_mask: u32, service_mask: u32) -> Result<Box<SecBuf>, String> {
     let user_sid = current_user_sid()?;
     let service_sid = local_service_sid()?;
@@ -122,7 +122,7 @@ pub fn build_sd(user_mask: u32, service_mask: u32) -> Result<Box<SecBuf>, String
     }))
 }
 
-/// Texto `S-1-...` de um SID (sÃ³ para testes/diagnÃ³stico; nunca logar o do usuÃ¡rio).
+/// Texto `S-1-...` de um SID (só para testes/diagnóstico; nunca logar o do usuário).
 pub fn sid_to_string(b: &[u8]) -> String {
     let sid = unsafe { &*(b.as_ptr() as *const SID) };
     let subs = unsafe {

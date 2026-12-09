@@ -34,7 +34,7 @@ fn open_retry(name: &str) -> std::fs::File {
     }
 }
 
-/// Espera `cond` atÃ© `ms`; falha o teste no prazo.
+/// Espera `cond` até `ms`; falha o teste no prazo.
 fn wait_for(ms: u64, what: &str, cond: impl Fn() -> bool) {
     let end = Instant::now() + Duration::from_millis(ms);
     while !cond() {
@@ -58,7 +58,7 @@ fn ut_4_05_header_e_stride() {
     assert_eq!(read_header(&b), h);
     assert_eq!(nv12_len(1920, 1080), Some(3_110_400));
     assert_eq!(nv12_len(3, 2), None);
-    // 4x2 com stride 8: Y = 2 linhas, UV = 1 linha; padding (0xEE) Ã© descartado.
+    // 4x2 com stride 8: Y = 2 linhas, UV = 1 linha; padding (0xEE) é descartado.
     let mut src = vec![0xEEu8; 8 * 3];
     src[0..4].copy_from_slice(&[1, 2, 3, 4]);
     src[8..12].copy_from_slice(&[5, 6, 7, 8]);
@@ -83,7 +83,7 @@ fn ut_4_07_consumidor_lento_conta_descartes_e_limita_memoria() {
     assert!(slot.capacity() <= (HEADER_SIZE + frame.len()) * 2);
     let mut out = Vec::new();
     assert!(slot.take(&mut out, Duration::from_millis(50)));
-    assert_eq!(read_header(&out).seq, 999); // sÃ³ o mais recente sobrevive
+    assert_eq!(read_header(&out).seq, 999); // só o mais recente sobrevive
     assert!(!slot.take(&mut out, Duration::from_millis(10)));
 }
 
@@ -259,7 +259,7 @@ fn ft_4_07_pipe_cheio_nao_bloqueia_e_descartes_sao_contados() {
     v.start_test_pattern(1920, 1080);
     let client = OpenOptions::new().read(true).open(&name).expect("conectar");
     wait_for(5000, "consumidor=1", || v.consumers() == 1);
-    // Cliente conectado que nunca lÃª: o escritor trava no pipe, o produtor nÃ£o.
+    // Cliente conectado que nunca lê: o escritor trava no pipe, o produtor não.
     let f = vec![0u8; 1920 * 1080 * 3 / 2];
     let t0 = Instant::now();
     for i in 0..30 {

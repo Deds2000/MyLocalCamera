@@ -1,5 +1,5 @@
-//! Thread dona da instÃ¢ncia do named pipe: aceita o consumidor, envia os
-//! quadros do slot e atualiza a contagem. Escritas bloqueantes ficam sÃ³ aqui;
+//! Thread dona da instância do named pipe: aceita o consumidor, envia os
+//! quadros do slot e atualiza a contagem. Escritas bloqueantes ficam só aqui;
 //! o caminho de quadros/UI nunca espera pelo pipe.
 //!
 //! `nMaxInstances = 1`: há uma só instância, logo a contagem de consumidores é
@@ -54,7 +54,7 @@ pub(super) fn create_pipe(name: &str) -> Result<HANDLE, String> {
     Ok(h)
 }
 
-/// Cria o pipe de forma sÃ­ncrona (erro de criaÃ§Ã£o volta ao chamador) e
+/// Cria o pipe de forma síncrona (erro de criação volta ao chamador) e
 /// devolve a thread do servidor.
 pub fn spawn(
     name: &str,
@@ -90,7 +90,7 @@ fn peer_alive(h: HANDLE) -> bool {
 fn run(h: HANDLE, shared: Arc<VcamShared>, cell: HandleCell) {
     let mut out: Vec<u8> = Vec::new();
     while !shared.stop.load(Ordering::Acquire) {
-        // Bloqueia atÃ© um cliente conectar (cancelado por stop()).
+        // Bloqueia até um cliente conectar (cancelado por stop()).
         let connected = match unsafe { ConnectNamedPipe(h, None) } {
             Ok(()) => true,
             Err(_) => (unsafe { GetLastError() }) == ERROR_PIPE_CONNECTED,
@@ -106,7 +106,7 @@ fn run(h: HANDLE, shared: Arc<VcamShared>, cell: HandleCell) {
         }
         shared.consumers.fetch_add(1, Ordering::AcqRel);
         shared.metrics.clear_window(); // conexões não se misturam nas amostras
-        shared.slot.clear(); // sÃ³ quadros posteriores Ã  conexÃ£o
+        shared.slot.clear(); // só quadros posteriores à conexão
         while !shared.stop.load(Ordering::Acquire) {
             let Some(stamp) = shared
                 .slot
@@ -130,7 +130,7 @@ fn run(h: HANDLE, shared: Arc<VcamShared>, cell: HandleCell) {
         shared.consumers.fetch_sub(1, Ordering::AcqRel);
         let _ = unsafe { DisconnectNamedPipe(h) };
     }
-    // Retira o handle da cÃ©lula antes de fechar, evitando CancelIoEx em handle morto.
+    // Retira o handle da célula antes de fechar, evitando CancelIoEx em handle morto.
     *cell.lock().unwrap_or_else(|e| e.into_inner()) = None;
     let _ = unsafe { CloseHandle(h) };
 }
