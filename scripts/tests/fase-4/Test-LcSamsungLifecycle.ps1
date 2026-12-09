@@ -9,11 +9,14 @@ F4-T09 com o Samsung REAL (sem mock), dentro de Invoke-LcWithCamera.ps1 (câmera
   -Scenario OpenClose  : AT-4.11 / LT-4.03. Com o Samsung transmitindo, abre/fecha a câmera -Cycles vezes
                          pelo probe (-FramesPerCycle quadros cada). Exige todos os ciclos OK, fps sem queda
                          (quando FramesPerCycle >= 30) e handles do desktop/Frame Server estáveis (<= +50).
+  -Scenario FrameServerRestart: FT-4.02. Com o Samsung transmitindo e um consumidor aberto, a E1 reinicia o
+                         serviço Frame Server; um novo consumidor precisa receber vídeo vivo (câmera de vida
+                         System volta e a DLL reconecta ao pipe) com o desktop e o preview vivos o tempo todo.
 Serial/IP só em memória; evidência sem identificadores.
 #>
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)][ValidateSet('PhoneDrop', 'WindowClose', 'OpenClose')][string]$Scenario,
+    [Parameter(Mandatory)][ValidateSet('PhoneDrop', 'WindowClose', 'OpenClose', 'FrameServerRestart')][string]$Scenario,
     [ValidateRange(1, 40)][int]$Drops = 3,
     [ValidateRange(1, 250)][int]$Cycles = 50,
     [ValidateRange(1, 120)][int]$FramesPerCycle = 60,
@@ -51,6 +54,13 @@ function Get-HandleGrowth([string]$Key) {
     # Base = 1ª amostra depois do aquecimento (2ª), comparada com a última.
     $v[-1] - $v[[Math]::Min(1, $v.Count - 1)]
 }
+function Invoke-E1([string]$Action) {
+    $ps51 = Join-Path ([Environment]::SystemDirectory) 'WindowsPowerShell\v1.0\powershell.exe'
+    $client = Join-Path $Repo 'scripts\elevated\Request-LcElevated.ps1'
+    $out = & $ps51 -NoProfile -ExecutionPolicy Bypass -File $client -Action $Action -TimeoutSec 120 2>&1 | Out-String
+    try { ($out | ConvertFrom-Json).code } catch { "EXIT_$LASTEXITCODE" }
+}
+function Get-PreviewFrames { [int](Invoke-PreviewJS "Number(document.querySelector('[data-testid=preview-image]')?.dataset.previewFrames||0)") }
 function Get-Segments($probeReport) { @($probeReport.segments | ForEach-Object { $_.kind }) -join '>' }
 
 $script:probeH = $null
@@ -123,6 +133,37 @@ try {
             $report.checks['segments'] = $kinds
             $report.checks['placeholderAfterClose'] = ($kinds -match '^(placeholder>)?live>placeholder$')
             $report.checks['consumerNotHung'] = ($r.exit -eq 0 -and $r.report.frames -ge 600)
+        }
+        'FrameServerRestart' {
+            Invoke-SamsungSession 150 {
+                Add-Stage 'consumer-a-open'
+                $a = Start-CameraProbe 900 45 @()
+                Start-Sleep -Seconds 4
+                $framesBefore = Get-PreviewFrames
+                Add-Stage 'restart-frameserver'
+                $sw = [Diagnostics.Stopwatch]::StartNew()
+                $code = Invoke-E1 'restart-frameserver'
+                $report.checks['restartCode'] = $code
+                $report.checks['restartOk'] = ($code -eq 'OK')
+                $report.checks['restartMs'] = [int]$sw.ElapsedMilliseconds
+                $ra = Wait-CameraProbe $a
+                $report['consumerA'] = [ordered]@{ exit = $ra.exit; frames = $ra.report.frames; errors = @($ra.report.errors) }
+                Add-Stage 'consumer-b-open'
+                $rb = $null
+                for ($k = 1; $k -le 3; $k++) {
+                    $rb = Wait-CameraProbe (Start-CameraProbe 150 30 @('--expect-live'))
+                    if ($rb.exit -eq 0) { break }
+                    Start-Sleep -Seconds 3
+                }
+                $report.probe = $rb.report
+                $report.checks['consumerBAttempts'] = $k
+                $report.checks['liveAfterRestart'] = ($rb.exit -eq 0 -and $rb.report.pass)
+                $desktop.Refresh()
+                $report.checks['desktopAlive'] = !$desktop.HasExited
+                $framesAfter = Get-PreviewFrames
+                $report.checks['previewKeptDrawing'] = ($framesAfter -gt $framesBefore + 30)
+                $report.checks['phoneStillStreaming'] = ($script:androidTest -and !$script:androidTest.HasExited)
+            }
         }
         'OpenClose' {
             $hold = [Math]::Max(30, $DeadlineSeconds - 60)
