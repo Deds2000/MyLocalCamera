@@ -10,7 +10,7 @@ Implementação do desenho em `docs/planning/fase-4-execucao.md` §3.3, revisado
 | `Get-LcElevatedManifest.ps1` | Com o mesmo preâmbulo dos pontos de entrada, imprime o manifesto completo (todos os arquivos de `scripts\elevated\` + `scripts\dev-setup.ps1`, nomes relativos a `scripts\`; `<sha256>  <nome>` por arquivo, ordem ordinal, UTF-8 sem BOM, LF) e o SHA-256 dele, valor de `-ExpectedManifestSha256`. |
 | `Invoke-LcElevated.ps1` | Executor: só como SYSTEM, só da pasta protegida, árvore conferida. Lê os módulos uma vez, confere dono/DACL no handle e os executa da memória. Pega a pasta do pedido em `HKLM\...\ProfileList\<SID>\ProfileImagePath` → `<perfil>\AppData\Local\LocalCamera\elevated\request.json`. O pedido é entrada hostil: sem reparse point, no máximo 4 KB, esquema fechado, apagado ao ler. Grava o resultado em `...\elevated\results\` (poda após 24 h). Tem watchdog de 10 min. |
 | `LcElevated.Common.ps1` / `LcElevated.Actions.ps1` / `LcElevated.Camera.ps1` | Constantes fixas, validação, E/S sem seguir links, log; ações `create-camera`/`remove-camera` (`MFCreateVirtualCamera` em `mfsensorgroup.dll`: nome `LocalCamera`, sourceId = CLSID, SoftwareCameraSource, Lifetime_System, Access_AllUsers; remoção idempotente pelos metadados da interface de dispositivo, como `spikes/s1/uninstall.ps1`), `status`, `install-files`, `remove-files`, `register-clsid` (CLSID + `HKLM\SOFTWARE\LocalCamera\AllowedUserSid`), `unregister-clsid`, `firewall-add`/`-remove`, `restart-frameserver`, `etw-start`/`-stop` (`NOT_IMPLEMENTED_ETW_SESSION_UNDEFINED`), `cleanup-all` (inclui `remove-camera`). `install-files` não recopia DLL idêntica (`ALREADY_CURRENT`). |
-| `Uninstall-LcElevatedTask.ps1` | Roda só a **cópia instalada** (a do repositório só imprime instruções). Faz `cleanup-all` e, se completo, remove a tarefa. Apaga sem recursão os arquivos conhecidos ou enumerados e depois as pastas vazias, cada um aberto sem seguir link e conferido no handle. Remove a origem do Event Log. |
+| `Uninstall-LcElevatedTask.ps1` | Roda só a **cópia instalada** (a do repositório só imprime instruções). Remove a tarefa **primeiro** e depois faz `cleanup-all`; se o cleanup sair parcial, mantém só a pasta para nova tentativa. Apaga sem recursão os arquivos conhecidos ou enumerados e depois as pastas vazias, cada um aberto sem seguir link e conferido no handle. Remove a origem do Event Log. |
 | `Set-LcPinnedDll.ps1` | Roda só a cópia instalada, elevado, fora da tarefa. `-Sha256 <hash>` grava `pinned-dll.sha256`; `-Clear` remove. Com a fixação, `install-files` recusa outra DLL (`PIN_MISMATCH`). |
 | `Request-LcElevated.ps1` | Cliente **não elevado**: grava o pedido, roda `schtasks /run /tn LocalCamera-DevElevated` e lê `results\result-<id>.json` (padrão 600 s). `124` = sem resultado (interrompido). |
 | `Test-LcElevatedRequest.ps1` | Autoteste unitário não elevado (partes puras e pasta temporária própria), incluindo preâmbulo dos pontos de entrada e resolução de todos os cmdlets num `powershell.exe` sem autoload. |
@@ -26,22 +26,27 @@ Pontos de entrada elevados (instalador, desinstalador, `Set-LcPinnedDll`, execut
 Instalação (administrador), **sem nenhum comando interativo de PowerShell**:
 
 1. Abra um **cmd.exe elevado** (Win+R → `cmd` com Ctrl+Shift+Enter). Não use uma janela de PowerShell, que carrega o perfil e faz autoload de módulos de `Documents\WindowsPowerShell\Modules`.
-2. Copie com `robocopy` para `C:\Program Files\LocalCameraDevSrc\`. A pasta é criada sob Program Files e herda escrita só de administradores. Não fica dentro de `C:\Program Files\LocalCameraDev\`, porque o instalador recusa essa raiz se ela já existir sem a DACL exata. O `robocopy` não copia ACL por padrão e `/XJ` ignora junções/links. Códigos 0–7 indicam sucesso; 8 ou mais, falha.
-3. Rode `Get-LcElevatedManifest.ps1` da cópia, com o `powershell.exe` do sistema por caminho completo, e compare o SHA-256 do manifesto com o valor que **o manager informa ao usuário diretamente no chat**. `PROGRESS.md`, commits e este README são graváveis pelo usuário não elevado e **não** servem de referência. O manifesto cobre todos os arquivos de `scripts\elevated\` e `scripts\dev-setup.ps1`.
-4. Se o hash conferir, rode o instalador (ou o `dev-setup.ps1`) da mesma cópia e do mesmo modo. O instalador confere de novo o manifesto completo, instala só o subconjunto do executor, confere cada cópia e imprime o próprio SHA-256. O `dev-setup.ps1` também imprime o próprio SHA-256.
+2. **Confira o ambiente antes de qualquer `powershell.exe`.** O cmd elevado herda `HKCU\Environment`, que qualquer processo seu pode alterar. `COR_ENABLE_PROFILING`/`COR_PROFILER*`/`COMPlus_*` carregariam uma DLL no PowerShell elevado. O comando `set` abaixo **não pode imprimir nada**. Se imprimir, pare e remova as variáveis de `HKCU\Environment`.
+3. Copie com o `robocopy` do sistema, por caminho literal, para `C:\Program Files\LocalCameraDevSrc\`. A pasta herda escrita só de administradores. Não fica em `C:\Program Files\LocalCameraDev\`, porque o instalador recusa raiz pré-existente.
+4. **Antes de executar qualquer script da cópia**, confira com `certutil` (caminho literal) os SHA-256 de `Get-LcElevatedManifest.ps1` e de `Install-LcElevatedTask.ps1` com os valores que **o manager informa no chat**. Eles vêm do repositório, e só depois dessa conferência podem rodar elevados.
+5. Rode `Get-LcElevatedManifest.ps1` da cópia e compare o SHA-256 do manifesto com o valor informado no chat. `PROGRESS.md`, commits e o próprio repositório são graváveis pelo usuário e **não** servem de referência.
+6. Se tudo conferir, rode o instalador (e o `dev-setup.ps1`) da mesma cópia e do mesmo modo. O instalador confere de novo o manifesto completo, instala só o subconjunto do executor e imprime o próprio SHA-256.
 
 ```bat
-robocopy "D:\Repositorios\MyLocalCamera\scripts\elevated" "C:\Program Files\LocalCameraDevSrc\elevated" /MIR /XJ /R:0 /W:0
-robocopy "D:\Repositorios\MyLocalCamera\scripts" "C:\Program Files\LocalCameraDevSrc" dev-setup.ps1 /XJ /R:0 /W:0
+set | C:\Windows\System32\findstr.exe /i /b "COR_ COMPLUS_ DOTNET_"
+C:\Windows\System32\Robocopy.exe "D:\Repositorios\MyLocalCamera\scripts\elevated" "C:\Program Files\LocalCameraDevSrc\elevated" /MIR /XJ /R:0 /W:0
+C:\Windows\System32\Robocopy.exe "D:\Repositorios\MyLocalCamera\scripts" "C:\Program Files\LocalCameraDevSrc" dev-setup.ps1 /XJ /R:0 /W:0
+C:\Windows\System32\certutil.exe -hashfile "C:\Program Files\LocalCameraDevSrc\elevated\Get-LcElevatedManifest.ps1" SHA256
+C:\Windows\System32\certutil.exe -hashfile "C:\Program Files\LocalCameraDevSrc\elevated\Install-LcElevatedTask.ps1" SHA256
 C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\Program Files\LocalCameraDevSrc\elevated\Get-LcElevatedManifest.ps1"
 C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\Program Files\LocalCameraDevSrc\elevated\Install-LcElevatedTask.ps1" -ExpectedManifestSha256 <hash informado no chat>
 C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\Program Files\LocalCameraDevSrc\dev-setup.ps1"
-rem Remoção (cmd.exe elevado), fim da Fase 4 ou a qualquer momento:
+rem Remocao (cmd.exe elevado, depois do mesmo "set | findstr"), fim da Fase 4 ou a qualquer momento:
 C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\Program Files\LocalCameraDevSrc\dev-setup.ps1" -Uninstall
 C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\Program Files\LocalCameraDev\elevated\Uninstall-LcElevatedTask.ps1"
 ```
 
-O `powershell.exe` é chamado por caminho literal, e não por `%SystemRoot%`, porque esse valor vem do ambiente do processo. A IA, sem elevação, usa `pwsh -NoProfile -File scripts\elevated\Request-LcElevated.ps1 -Action status` e `pwsh -NoProfile -File scripts\tests\fase-4-install.ps1`.
+O `powershell.exe`, o `robocopy` e o `certutil` são chamados por caminho literal (o `PATH` vem do ambiente do usuário), e não por `%SystemRoot%`, porque esse valor vem do ambiente do processo. A IA, sem elevação, usa `pwsh -NoProfile -File scripts\elevated\Request-LcElevated.ps1 -Action status` e `pwsh -NoProfile -File scripts\tests\fase-4-install.ps1`.
 A fonte autoritativa é `...\elevated\log\elevated-AAAAMMDD.jsonl` mais o log Application (origem `LocalCamera-DevElevated`, eventos 1000/1001/1002/1009). Com a DLL em uso pelo Frame Server, a desinstalação sai parcial e mantém tarefa e pasta para nova tentativa.
 
 ## Riscos

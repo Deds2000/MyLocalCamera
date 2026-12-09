@@ -2,7 +2,7 @@
 # Roda SOMENTE a cópia instalada pelo instalador, numa sessão PowerShell elevada:
 #   powershell -NoProfile -ExecutionPolicy Bypass -File "C:\Program Files\LocalCameraDev\elevated\Uninstall-LcElevatedTask.ps1"
 # A cópia do repositório só imprime estas instruções (não executa código do repositório elevado).
-# Ordem: cleanup-all (regra de firewall, CLSID e AllowedUserSid em HKLM, DLL em Program Files,
+# Ordem: remove a tarefa, depois cleanup-all (regra de firewall, CLSID e AllowedUserSid em HKLM, DLL em Program Files,
 # staging), remoção da tarefa, dos arquivos conhecidos/enumerados (sem recursão, cada um conferido
 # no handle) e das pastas vazias, e da origem do Event Log. Idempotente.
 [CmdletBinding()]
@@ -84,23 +84,24 @@ foreach ($m in @('LcElevated.Common.ps1', 'LcElevated.Actions.ps1', 'LcElevated.
 Initialize-LcNative
 $logger = { param($e) Write-LcLog $e }
 
-# 1) cleanup-all com a mesma lógica do executor (lista fechada, valores fixos).
-$cleanup = Invoke-LcCleanupAll $logger
-& $logger @{ event = 'uninstall-cleanup'; ok = $cleanup.ok; code = $cleanup.code; steps = $cleanup.data.steps }
-if (-not $cleanup.ok) {
-    # Mantém tarefa e pasta para permitir nova tentativa com esta mesma cópia instalada.
-    foreach ($k in $cleanup.data.steps.Keys) { Write-Host "  $k : $($cleanup.data.steps[$k])" }
-    Write-Host 'Cleanup parcial (ex.: DLL em uso pelo Frame Server). Nada mais foi removido; reinicie o serviço FrameServer e rode de novo.'
-    exit 1
-}
-
-# 2) Tarefa agendada.
+# 1) Tarefa agendada primeiro (achado da revisão de segurança): um cleanup parcial
+# forçado pelo usuário (DLL em uso) não pode manter a tarefa SYSTEM viva.
 $taskCode = 'ALREADY_ABSENT'
 if ($null -ne (Get-ScheduledTask -TaskName $LcConst.TaskName -TaskPath '\' -ErrorAction SilentlyContinue)) {
     Unregister-ScheduledTask -TaskName $LcConst.TaskName -TaskPath '\' -Confirm:$false
     $taskCode = 'OK'
 }
 & $logger @{ event = 'uninstall-task'; code = $taskCode }
+
+# 2) cleanup-all com a mesma lógica do executor (lista fechada, valores fixos).
+$cleanup = Invoke-LcCleanupAll $logger
+& $logger @{ event = 'uninstall-cleanup'; ok = $cleanup.ok; code = $cleanup.code; steps = $cleanup.data.steps }
+if (-not $cleanup.ok) {
+    # A tarefa já foi removida; mantém só a pasta para nova tentativa com esta cópia instalada.
+    foreach ($k in $cleanup.data.steps.Keys) { Write-Host "  $k : $($cleanup.data.steps[$k])" }
+    Write-Host 'Cleanup parcial (ex.: DLL em uso pelo Frame Server). Nada mais foi removido; reinicie o serviço FrameServer e rode de novo.'
+    exit 1
+}
 
 # 3) Arquivos: nomes conhecidos na raiz e arquivos enumerados (sem recursão) nas subpastas,
 # cada um aberto sem seguir link e conferido no handle; depois as pastas vazias.
