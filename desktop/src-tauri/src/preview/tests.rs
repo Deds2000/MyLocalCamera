@@ -36,6 +36,26 @@ fn cadence_wait_is_only_the_residual_after_encoding() {
 }
 
 #[test]
+fn cadence_slot_does_not_accumulate_wake_overshoot() {
+    let start = Instant::now();
+    let overshoot = Duration::from_micros(300);
+    let mut slot = advance_slot(None, start);
+    // 90 entregas, cada uma acordando 0,3 ms depois do horário agendado.
+    for _ in 0..90 {
+        let sent_at = slot + MIN_FRAME_INTERVAL + overshoot;
+        slot = advance_slot(Some(slot), sent_at);
+    }
+    assert_eq!(slot, start + MIN_FRAME_INTERVAL * 90);
+}
+
+#[test]
+fn cadence_slot_reanchors_after_a_stall() {
+    let start = Instant::now();
+    let late = start + Duration::from_secs(1);
+    assert_eq!(advance_slot(Some(start), late), late);
+}
+
+#[test]
 fn pause_epoch_rejects_a_popped_frame_after_fast_resume() {
     let state = PreviewState::new();
     state.control.active.store(true, Ordering::Release);

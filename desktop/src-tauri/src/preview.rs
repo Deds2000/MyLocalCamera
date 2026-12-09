@@ -201,7 +201,10 @@ fn preview_loop(
     expected_generation: u64,
 ) {
     let mut processor = PreviewProcessor::new();
-    let mut last_sent: Option<Instant> = None;
+    // Horário agendado da entrega anterior (prazo absoluto). Usar o instante
+    // real do envio somava o atraso de cada despertar (~0,3 ms) ao período e
+    // derrubava a cadência para ~29,7 fps, transbordando a fila (F4-T12).
+    let mut last_slot: Option<Instant> = None;
     while let Some(queued) = queue.wait_pop(&control.generation, expected_generation) {
         if !is_current(&control, expected_generation, queued.pause_epoch) {
             if control.generation.load(Ordering::Acquire) != expected_generation {
@@ -225,7 +228,7 @@ fn preview_loop(
         };
         // Pace the completed encode against the previous delivery. Sleeping
         // before encoding added the full encode cost to every 33 ms interval.
-        if let Some(last) = last_sent
+        if let Some(last) = last_slot
             && let Some(remaining) = remaining_frame_delay(last, Instant::now())
         {
             std::thread::sleep(remaining);
@@ -247,7 +250,7 @@ fn preview_loop(
         if channel.send(InvokeResponseBody::Raw(bytes)).is_err() {
             break;
         }
-        last_sent = Some(sent_at);
+        last_slot = Some(advance_slot(last_slot, sent_at));
         if let Some((received, decoded)) = queued.timing {
             lock_latency(&control).record(
                 expected_generation,
@@ -284,6 +287,23 @@ fn is_current(control: &PreviewControl, generation: u64, pause_epoch: u64) -> bo
         && !control.paused.load(Ordering::Acquire)
         && control.generation.load(Ordering::Acquire) == generation
         && control.pause_epoch.load(Ordering::Acquire) == pause_epoch
+}
+
+/// Próximo horário agendado: anterior + período, sem herdar o atraso do
+/// despertar. Se a entrega real ficou mais de um período atrás do agendado
+/// (fonte parou ou encode lento), reancora no envio para não disparar rajada.
+fn advance_slot(previous: Option<Instant>, sent_at: Instant) -> Instant {
+    match previous {
+        Some(slot) => {
+            let next = slot + MIN_FRAME_INTERVAL;
+            if sent_at.saturating_duration_since(next) > MIN_FRAME_INTERVAL {
+                sent_at
+            } else {
+                next
+            }
+        }
+        None => sent_at,
+    }
 }
 
 fn remaining_frame_delay(last_sent: Instant, now: Instant) -> Option<Duration> {
