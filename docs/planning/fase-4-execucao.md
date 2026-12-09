@@ -65,18 +65,52 @@ Windows 11 Pro (build 26300), RTX 3090 (segundo `PROGRESS.md`) e Samsung conecta
 
 **Achado (a confirmar com Luna):** o harness (`virtualcam/harness/run-in-sandbox.ps1`) grava o CLSID em `HKLM\SOFTWARE\Classes\CLSID`. Câmera de sessão só dispensa persistência do objeto câmera; se o Frame Server (LocalService) não resolver CLSID em HKCU, até T01 exige HKLM e, portanto, elevação. A decisão 9.2 fica no caminho crítico, antes de T01.
 
-### 3.3 Caminho de elevação (a única decisão remanescente de ambiente)
+### 3.3 Caminho de elevação: E1, tarefa agendada (decisão do usuário, 2026-12-09)
 
-A IA **não aprova UAC**. Exigem elevação: CLSID em HKLM, cópia para `C:\Program Files\LocalCamera\` com ACL, firewall, reinício do Frame Server, ETW de ST-4.05 (**a confirmar**) e instaladores de terceiros. Opções:
-- **E1.** Tarefa agendada de escopo estreito, criada uma vez pelo usuário em sessão elevada, com ação fixa (script do repositório, caminho/hash fixos), parâmetros validados, log e remoção documentada; a IA só a dispara. Risco: superfície de escalada e configuração persistente, por isso decisão do usuário.
-- **E2.** O usuário executa **uma vez por lote** um script elevado fornecido pelo repositório (lista fechada de ações, log, remoção total); a IA prepara e valida o script, sem tocar em UAC. **A confirmar** com o usuário.
-- **E3.** Nenhum caminho: todo critério H+E fica **PENDENTE** (T01 provavelmente bloqueado) e só H0 e H sem HKLM avançam.
+A IA **não aprova UAC** e não cria a tarefa. O usuário a cria **uma única vez**, numa sessão elevada, com um script de instalação que o repositório fornece e que ele pode ler antes. Depois disso, a IA apenas a dispara. Exigem elevação: CLSID em HKLM, cópia para `C:\Program Files\LocalCamera\` com ACL, regra de firewall, reinício do Frame Server, ETW de ST-4.05 (**a confirmar**) e instaladores de terceiros. As alternativas E2 (script por lote) e E3 (nenhum caminho) foram descartadas.
 
-Qualquer caminho precisa de lista fechada de ações, idempotência, log, nada de comando arbitrário e remoção total.
+**Desenho (a implementar no preparo do M1.a; nada disso existe ainda). Revisado quanto à segurança em 2026-12-09.**
+
+1. **Executor fora do repositório.** `C:\ProgramData\LocalCamera\elevated\Invoke-LcElevated.ps1`. A pasta, incluindo `log\` e `staging\`, tem herança redefinida e escrita só para Administradores/SYSTEM; o usuário tem apenas leitura. **Motivo:** o repositório (`D:\…`) é gravável pelo usuário comum, e executar um script de lá elevado permitiria escalada. O instalador copia o script e registra seu SHA-256.
+2. **Tarefa sob demanda.**
+   - **Identidade:** nome fixo `LocalCamera-DevElevated`; principal vinculado ao **SID do usuário**; "executar com privilégios mais altos".
+   - **Permissão de disparo:** ACL da tarefa restrita a esse SID.
+   - **Comportamento:** sem gatilho; uma instância por vez (`MultipleInstances=IgnoreNew`, comportamento **a confirmar**); `ExecutionTimeLimit` de 10 min (se encerra a árvore de filhos é **a confirmar**; o executor tem watchdog próprio).
+   - **Ação fixa:** `powershell.exe -NoProfile -File <executor>`, **sem argumentos**.
+   - **Disparo:** a IA usa `schtasks /run /tn LocalCamera-DevElevated`. Se a conta não elevada pode disparar uma tarefa elevada é **a confirmar** no M1.a.
+3. **Pedido tratado como entrada hostil.** O pedido fica em `%LOCALAPPDATA%\LocalCamera\elevated\request.json`, gravável por qualquer processo da sessão. Por isso:
+   - tamanho máximo de 4 KB e JSON estrito com esquema fechado (`id`, `action`, `params`); chaves desconhecidas são rejeitadas;
+   - `action` é um enum; `id` precisa casar com `^[A-Za-z0-9-]{1,36}$` antes de ser usado em qualquer nome de arquivo;
+   - o pedido é **apagado ao ser lido** e executado uma única vez, o que impede replay e corrida.
+
+   Toda ação é idempotente e não aceita caminho, comando ou GUID vindos do pedido.
+
+   | Ação | O que faz | Valores fixos no executor |
+   |---|---|---|
+   | `status` | leitura do estado (CLSID, arquivos, regra, Frame Server) | — |
+   | `install-files` / `remove-files` | instala ou remove a DLL em `C:\Program Files\LocalCamera\` | origem, destino e nome fixos; ver item 4 |
+   | `register-clsid` / `unregister-clsid` | CLSID do produto em HKLM | GUID e caminho `InprocServer32` **fixos no script** |
+   | `firewall-add` / `firewall-remove` | regra de entrada | nome fixo; porta inteira **48650** (outra porta só alterando o script); TCP; `Direction=In`; perfil Privado; vinculada ao executável do desktop |
+   | `restart-frameserver` | reinicia `FrameServer` (FT-4.02) | sem parâmetros |
+   | `etw-start` / `etw-stop` | sessão ETW nomeada de ST-4.05 | nome fixo; **a confirmar** |
+   | `cleanup-all` | remove só os artefatos da lista acima, sem exclusão recursiva de caminho vindo de entrada | inventário gravado antes de mudar |
+4. **Instalação da DLL sem TOCTOU.** A origem é o caminho fixo da saída de build no repositório (**a confirmar** entre `build\virtualcam` e `build\virtualcam-vs2022`). Procedimento:
+   1. resolver o caminho final (`GetFinalPathNameByHandle`), rejeitando reparse points, junctions e `..`, e conferir o prefixo depois da canonicalização;
+   2. abrir com compartilhamento só de leitura e copiar para `C:\ProgramData\LocalCamera\elevated\staging\`;
+   3. calcular o SHA-256 da cópia em staging e instalar **a partir dela**;
+   4. pré-checar que o destino não é junction e aplicar a ACL Administradores/SYSTEM com herança redefinida; `remove-files` faz a mesma checagem.
+5. **Resultado e auditoria.**
+   - **Resultado:** gravado em `%LOCALAPPDATA%\LocalCamera\elevated\result-<id>.json`. Como é gravável pela sessão, serve só de conveniência.
+   - **Fonte autoritativa:** o log JSONL sanitizado em `C:\ProgramData\LocalCamera\elevated\log\`, protegido, mais um evento no Event Log a cada execução. Valores vindos do pedido são escapados antes de ir ao log.
+   - **Watchdog:** sem resultado em 10 min, o teste é classificado como interrompido.
+6. **Risco residual explícito.** Sem assinatura Authenticode, o executor confia no binário presente na saída de build no momento da cópia. Um processo malicioso já rodando como o usuário poderia plantar ali uma DLL e fazê-la carregar no Frame Server, que roda como LocalService. Isso é um **vetor de escalada usuário→LocalService** enquanto a tarefa existir.
+   - **Mitigações:** pasta protegida, staging com hash registrado, lista fechada de ações, tarefa restrita ao SID e remoção ao fim da fase.
+   - **Alternativa mais forte, que exige aprovação por build:** fixar o SHA-256 num manifesto protegido; cada build nova precisaria de uma atualização elevada. A escolha entre aceitar o risco residual e adotar essa alternativa fica para a decisão 9.2.
+7. **Remoção ao fim da Fase 4 (ou a qualquer momento).** A IA dispara `cleanup-all`. O usuário remove a tarefa (`Unregister-ScheduledTask -TaskName LocalCamera-DevElevated`) e a pasta `C:\ProgramData\LocalCamera\elevated\` numa sessão elevada.
 
 ### 3.4 Condicionados e fora do escopo
 
-**H+E (PENDENTE sem 9.2):** FT-4.02, FT-4.03, FT-4.04, FT-4.10 (instalar OBS VirtualCam; também 9.3), ST-4.03, ST-4.05 (ETW, **a confirmar**), ST-4.06, AT-4.12 (registro elevado e depois app sem elevação; equivalência do token não elevado com "conta comum" **a confirmar**), T01 e qualquer ID cujo CLSID exija HKLM. ST-4.03 também usa token não elevado como "conta comum" (**a confirmar**).
+**H+E (via tarefa E1, §3.3):** FT-4.02, FT-4.03, FT-4.04, FT-4.10 (instalar OBS VirtualCam; também 9.3), ST-4.03, ST-4.05 (ETW, **a confirmar**), ST-4.06, AT-4.12 (registro elevado e depois app sem elevação; equivalência do token não elevado com "conta comum" **a confirmar**), T01 e qualquer ID cujo CLSID exija HKLM. ST-4.03 também usa token não elevado como "conta comum" (**a confirmar**).
 
 **H+S:** AT-4.14, PT-4.04, RS-S.b, RS-S.d (Samsung na mesma LAN; verificar se a regra de firewall da F3 cobre a porta, **a confirmar**). **AT-4.01/15** (Broadcast no host, RTX 3090) são H, **a confirmar**, após instalar o app (9.3).
 
@@ -93,7 +127,7 @@ Nota histórica: tentativas anteriores no Windows Sandbox (`Start` com `E_NOINTE
 
 ### 3.6 Critérios de "ambiente pronto" (M1.a)
 
-Build ≥ 22000 registrado; `FrameServer`/`FrameServerMonitor` consultáveis e base gravada (3.1); decisão 9.2 tomada (ou IDs H+E PENDENTES); script de remoção/inventário revisado por Luna; sem dados pessoais; Samsung na mesma LAN com a porta (padrão 48650) acessível, firewall da F3 verificado (**a confirmar**); prova de cleanup por teste; viabilidade 3.5 demonstrada ou replanejada (R-02).
+Build ≥ 22000 registrado; `FrameServer`/`FrameServerMonitor` consultáveis e base gravada (3.1); tarefa E1 instalada e disparo verificado (IDs H+E dependem dela; sem ela, PENDENTES); script de remoção/inventário revisado por Luna; sem dados pessoais; Samsung na mesma LAN com a porta (padrão 48650) acessível, firewall da F3 verificado (**a confirmar**); prova de cleanup por teste; viabilidade 3.5 demonstrada ou replanejada (R-02).
 
 ## 4. Caminho crítico e DAG
 
@@ -150,7 +184,7 @@ Evidência: `docs/tests/evidence/fase-4/<cartão>/<ID>.json` (a confirmar contra
 - **Objetivo:** `scripts/dev-setup.ps1` (+ `-Uninstall`) idempotente, com ACL restritiva.
 - **Dependências:** T01, T04. **Arquivos:** `scripts/dev-setup.ps1`, `scripts/tests/fase-4-install.ps1`.
 - **Passos:** (1) preflight; (2) copiar a DLL para `C:\Program Files\LocalCamera\` com ACL sem escrita para comuns, leitura/execução ao Frame Server; (3) CLSID em HKLM com `Threading=Both`, câmera por `MFCreateVirtualCamera`, sem `regsvr32`; (4) firewall de entrada só para a porta TCP configurada (padrão 48650; se não derivável, parar e pedir decisão); (5) `-Uninstall` idempotente sem tocar em itens alheios; (6) testes no host (H+E): sucesso, repetição, DLL ausente, câmera em uso, tentativa com token não elevado, cleanup; registro persistente com 3.1 e inventário de resíduos.
-- **Testes:** FT-4.04, ST-4.03, ST-4.06 (H+E; PENDENTES sem 9.2; ≤10 min cada).
+- **Testes:** FT-4.04, ST-4.03, ST-4.06 (H+E via tarefa E1; ≤10 min cada).
 - **Evidência:** `ft-4.04.json`, `st-4.03.json` (escrita negada), `st-4.06.json` (inventário antes/depois).
 - **Critério:** instalar/remover idempotente em sistema limpo; ACL impede escrita por comum; `regsvr32`/DirectShow ausentes.
 - **Riscos:** R-14, R-15, R-05. **Commit:** `feat(installer): adicionar setup de desenvolvimento da vcam (F4-T06)`.
@@ -216,7 +250,7 @@ Só registrar N/A (ADR 0002); nenhum filtro, registro, pacote ou fallback. Passo
 
 ## 6. Matriz de rastreabilidade (54 IDs)
 
-Estado: **PENDENTE** salvo indicação. Toda linha H+E fica PENDENTE sem 9.2.
+Estado: **PENDENTE** salvo indicação. Toda linha H+E roda pela tarefa E1 (§3.3).
 
 | ID | Cartão | Amb. | Automação | Estado |
 |---|---|---|---|---|
@@ -293,7 +327,7 @@ Riscos sobre VM, segunda máquina e IDs retirados foram removidos; R-08, R-09 e 
 | R-10 | Contas/serviços de terceiros indisponíveis; Broadcast no host a confirmar | AT-4.01/05/06/14/15, RS-S.d | Alta | Decisão 9.3; contas dedicadas | Sem conta/Broadcast: IDs PENDENTES e gate só com decisão formal |
 | R-11 | Teste excede 10 min ou deixa processo residual | Evidência inválida | Média | Watchdog por árvore, prazo, cleanup | Timeout: incompleto; causa antes de reexecutar |
 | R-13 | Frame Server/webcam do usuário degradados durante teste | Webcam e apps do usuário | Média | Protocolo 3.1; câmera de sessão; um teste por vez; reinício só em FT-4.02 | Divergência: parar, remover, confirmar recuperação, bloquear |
-| R-14 | Elevação indisponível (sem 9.2) | T01, T06 e IDs H+E | Alta (sem decisão) | Decisão 9.2; PENDENTE; seguir por H0 | Sem decisão: T01 bloqueado; só H0 avança |
+| R-14 | Tarefa E1 indisponível ou não disparável sem elevação | T01, T06 e IDs H+E | Média | Validar o disparo no M1.a; se falhar, os IDs H+E ficam PENDENTE e o trabalho segue por H0 | Disparo recusado ou sem resultado em 10 min |
 | R-15 | Resíduos no PC principal (CLSID, DLL, ACL, firewall, câmera órfã, apps) | Segurança e estabilidade do host | Média | Remoção idempotente + inventário; revisão Luna do script | Resíduo após uma remoção: bloquear novos testes |
 
 ## 8. Marcos e ordem de execução
@@ -307,7 +341,7 @@ Ordem: M1.a → M1.b → M1.c → M1.d → (M1.e → M1.f → M1.g) em paralelo 
 O ambiente já está decidido (host + Samsung, sem VM, testes inviáveis retirados). Restam:
 
 1. **Confirmar este plano**, como exige `PROGRESS.md` antes de implementar a Fase 4.
-2. **Caminho elevado** (3.3): E1 (tarefa agendada estreita criada uma vez pelo usuário), E2 (usuário executa um script elevado fornecido, uma vez por lote; a confirmar) ou E3 (nenhum: IDs H+E PENDENTES e T01 provavelmente bloqueado). Destrava T01.
+2. **Caminho elevado: decidido, E1 (2026-12-09).** Quando a implementação começar, o usuário revisa e executa uma vez o instalador da tarefa (§3.3). Pendente só um ponto: **aceitar o risco residual usuário→LocalService** (§3.3, item 6) ou exigir hash fixo por build, com aprovação elevada a cada build.
 3. **Contas e apps de T10:** contas dedicadas de teste para Zoom, Teams, Meet (Chrome) e Discord; permissão para instalar OBS (com OBS VirtualCam, elevado) e NVIDIA Broadcast no PC principal (RTX 3090; viabilidade a confirmar). Sem dados pessoais.
 4. **Método de latência vidro a vidro** (PT-4.04; sem método automatizado na F3). A IA propõe com Luna; o usuário aceita o método ou o desvio.
 5. **Assinatura de teste da DLL:** só se o Frame Server rejeitar a DLL sem assinatura (spec §9); decidir então, com ADR. O alcance da vedação de `testsigning` do `AGENTS.md` para DLL em modo usuário é **a confirmar** antes de qualquer uso.
