@@ -4,8 +4,10 @@ import Titlebar from "./Titlebar";
 import { panelWidth } from "./layout";
 import { SidePanel } from "@/components/SidePanel";
 import { PreviewArea } from "@/features/preview/PreviewArea";
+import { VcamSetupAssistant } from "@/features/vcam/VcamSetupAssistant";
 import { HealthBar } from "@/features/health/HealthBar";
 import { useVisibility } from "@/hooks/useVisibility";
+import { tauri } from "@/lib/tauri";
 import { appStore } from "@/store";
 
 /** Grade do app (F3-T01): titlebar 40 px · (preview + painel) · rodapé 32 px. */
@@ -43,6 +45,7 @@ export default function Shell() {
           </aside>
         ) : null}
       </div>
+      {!fullscreen ? <VcamSetupAssistant client={tauri} /> : null}
       {!fullscreen ? (
         <footer
           data-testid="footer"

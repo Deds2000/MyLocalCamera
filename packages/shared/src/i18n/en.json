@@ -310,7 +310,26 @@
       "done": "All set. Scan the QR code with the phone app."
     },
     "vcam": {
-      "notRegistered": "The virtual camera hasn't been registered yet."
+      "notRegistered": "The virtual camera hasn't been registered yet.",
+      "setup": {
+        "title": "Register the virtual camera",
+        "body": "Windows doesn't know the LocalCamera camera yet. Fix asks for administrator permission once.",
+        "fix": "Fix",
+        "retry": "Try again",
+        "later": "Later",
+        "running": "Waiting for the installer…",
+        "verifying": "Installer finished. Checking the registration…",
+        "cancelled": "Permission declined. Nothing was changed; you can try again.",
+        "failed": "Could not register the camera: {{cause}}",
+        "notDetected": "The installer finished, but the registration was not detected. Try again.",
+        "failedExit": "Could not register the camera: {{cause}} (code {{exit}})",
+        "cause": {
+          "failed": "the installer failed",
+          "timeout_running": "the installer may still be running; wait and try again",
+          "installer_not_found": "installer not found",
+          "busy": "a fix is already running"
+        }
+      }
     },
     "errors": {
       "portInUse": "Port {{port}} is in use. Using {{alt}}.",

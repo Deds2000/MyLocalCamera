@@ -256,6 +256,21 @@ Regras: nenhuma frase vem da rede (só **códigos**); textos em pt-BR podem ser 
 | `desktop.wizard.skip` | Pular por enquanto | Skip for now |
 | `desktop.wizard.done` | Tudo pronto. Escaneie o QR code com o app do celular. | All set. Scan the QR code with the phone app. |
 | `desktop.vcam.notRegistered` | A câmera virtual ainda não foi registrada. | The virtual camera hasn't been registered yet. |
+| `desktop.vcam.setup.title` | Registre a câmera virtual | Register the virtual camera |
+| `desktop.vcam.setup.body` | O Windows ainda não conhece a câmera do LocalCamera. Corrigir pede permissão de administrador uma única vez. | Windows doesn't know the LocalCamera camera yet. Fix asks for administrator permission once. |
+| `desktop.vcam.setup.fix` | Corrigir | Fix |
+| `desktop.vcam.setup.retry` | Tentar novamente | Try again |
+| `desktop.vcam.setup.later` | Depois | Later |
+| `desktop.vcam.setup.running` | Aguardando o instalador… | Waiting for the installer… |
+| `desktop.vcam.setup.verifying` | Instalador concluído. Verificando o registro… | Installer finished. Checking the registration… |
+| `desktop.vcam.setup.cancelled` | Permissão negada. Nada foi alterado; você pode tentar novamente. | Permission declined. Nothing was changed; you can try again. |
+| `desktop.vcam.setup.failed` | Não foi possível registrar a câmera: {{cause}} | Could not register the camera: {{cause}} |
+| `desktop.vcam.setup.notDetected` | O instalador terminou, mas o registro não foi detectado. Tente novamente. | The installer finished, but the registration was not detected. Try again. |
+| `desktop.vcam.setup.failedExit` | Não foi possível registrar a câmera: {{cause}} (código {{exit}}) | Could not register the camera: {{cause}} (code {{exit}}) |
+| `desktop.vcam.setup.cause.failed` | o instalador falhou | the installer failed |
+| `desktop.vcam.setup.cause.timeout_running` | o instalador ainda pode estar em execução; aguarde e tente novamente | the installer may still be running; wait and try again |
+| `desktop.vcam.setup.cause.installer_not_found` | instalador não encontrado | installer not found |
+| `desktop.vcam.setup.cause.busy` | já há uma correção em andamento | a fix is already running |
 | `desktop.errors.portInUse` | A porta {{port}} está em uso. Usando {{alt}}. | Port {{port}} is in use. Using {{alt}}. |
 | `desktop.errors.firewall` | O firewall pode estar bloqueando as conexões. | The firewall may be blocking connections. |
 | `desktop.errors.decode` | Imagem retomada após um erro. | Video resumed after an error. |

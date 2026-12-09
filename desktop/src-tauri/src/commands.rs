@@ -12,6 +12,9 @@ use crate::server::{AppState, lock_server};
 mod network;
 #[path = "commands/vcam_state.rs"]
 mod vcam_state;
+#[path = "commands/vcam_fix.rs"]
+mod vcam_fix;
+use vcam_fix::VcamFixResult;
 use vcam_state::VcamStateInfo;
 use network::{InterfaceInfo, list_interfaces, mask_pair_token, pairing_hosts, pairing_uri};
 
@@ -173,6 +176,12 @@ pub(crate) fn get_health(state: State<'_, AppState>) -> Result<HealthInfo, Comma
 #[tauri::command]
 pub(crate) fn vcam_state() -> VcamStateInfo {
     vcam_state::current()
+}
+
+/// "Corrigir" da camera virtual (F4-T07): UAC via instalador; roda fora da thread da UI.
+#[tauri::command]
+pub(crate) async fn vcam_fix() -> VcamFixResult {
+    vcam_fix::fix_async().await
 }
 
 #[tauri::command]

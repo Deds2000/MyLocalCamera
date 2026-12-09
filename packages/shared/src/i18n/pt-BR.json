@@ -310,7 +310,26 @@
       "done": "Tudo pronto. Escaneie o QR code com o app do celular."
     },
     "vcam": {
-      "notRegistered": "A câmera virtual ainda não foi registrada."
+      "notRegistered": "A câmera virtual ainda não foi registrada.",
+      "setup": {
+        "title": "Registre a câmera virtual",
+        "body": "O Windows ainda não conhece a câmera do LocalCamera. Corrigir pede permissão de administrador uma única vez.",
+        "fix": "Corrigir",
+        "retry": "Tentar novamente",
+        "later": "Depois",
+        "running": "Aguardando o instalador…",
+        "verifying": "Instalador concluído. Verificando o registro…",
+        "cancelled": "Permissão negada. Nada foi alterado; você pode tentar novamente.",
+        "failed": "Não foi possível registrar a câmera: {{cause}}",
+        "notDetected": "O instalador terminou, mas o registro não foi detectado. Tente novamente.",
+        "failedExit": "Não foi possível registrar a câmera: {{cause}} (código {{exit}})",
+        "cause": {
+          "failed": "o instalador falhou",
+          "timeout_running": "o instalador ainda pode estar em execução; aguarde e tente novamente",
+          "installer_not_found": "instalador não encontrado",
+          "busy": "já há uma correção em andamento"
+        }
+      }
     },
     "errors": {
       "portInUse": "A porta {{port}} está em uso. Usando {{alt}}.",

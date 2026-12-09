@@ -241,6 +241,21 @@ const DESKTOP_SOURCE: Record<string, { pt: string; en: string }> = {
     pt: "A câmera virtual ainda não foi registrada.",
     en: "The virtual camera hasn't been registered yet.",
   },
+  "desktop.vcam.setup.title": { pt: "Registre a câmera virtual", en: "Register the virtual camera" },
+  "desktop.vcam.setup.body": { pt: "O Windows ainda não conhece a câmera do LocalCamera. Corrigir pede permissão de administrador uma única vez.", en: "Windows doesn't know the LocalCamera camera yet. Fix asks for administrator permission once." },
+  "desktop.vcam.setup.fix": { pt: "Corrigir", en: "Fix" },
+  "desktop.vcam.setup.retry": { pt: "Tentar novamente", en: "Try again" },
+  "desktop.vcam.setup.later": { pt: "Depois", en: "Later" },
+  "desktop.vcam.setup.running": { pt: "Aguardando o instalador…", en: "Waiting for the installer…" },
+  "desktop.vcam.setup.verifying": { pt: "Instalador concluído. Verificando o registro…", en: "Installer finished. Checking the registration…" },
+  "desktop.vcam.setup.cancelled": { pt: "Permissão negada. Nada foi alterado; você pode tentar novamente.", en: "Permission declined. Nothing was changed; you can try again." },
+  "desktop.vcam.setup.failed": { pt: "Não foi possível registrar a câmera: {{cause}}", en: "Could not register the camera: {{cause}}" },
+  "desktop.vcam.setup.notDetected": { pt: "O instalador terminou, mas o registro não foi detectado. Tente novamente.", en: "The installer finished, but the registration was not detected. Try again." },
+  "desktop.vcam.setup.failedExit": { pt: "Não foi possível registrar a câmera: {{cause}} (código {{exit}})", en: "Could not register the camera: {{cause}} (code {{exit}})" },
+  "desktop.vcam.setup.cause.failed": { pt: "o instalador falhou", en: "the installer failed" },
+  "desktop.vcam.setup.cause.timeout_running": { pt: "o instalador ainda pode estar em execução; aguarde e tente novamente", en: "the installer may still be running; wait and try again" },
+  "desktop.vcam.setup.cause.installer_not_found": { pt: "instalador não encontrado", en: "installer not found" },
+  "desktop.vcam.setup.cause.busy": { pt: "já há uma correção em andamento", en: "a fix is already running" },
   "desktop.errors.portInUse": {
     pt: "A porta {{port}} está em uso. Usando {{alt}}.",
     en: "Port {{port}} is in use. Using {{alt}}.",
@@ -276,8 +291,8 @@ function variables(text: string): string[] {
 }
 
 describe("F3-T14b cobertura desktop.* (fonte: docs/ui/copy.md)", () => {
-  it("a lista estática espelha as seções desktop do copy.md (145 chaves)", () => {
-    expect(Object.keys(DESKTOP_SOURCE).length).toBe(147);
+  it("a lista estática espelha as seções desktop do copy.md (162 chaves)", () => {
+    expect(Object.keys(DESKTOP_SOURCE).length).toBe(162);
   });
 
   it("toda chave desktop existe como string em pt-BR e em en", () => {

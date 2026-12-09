@@ -1,4 +1,4 @@
-import { act, screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { renderWithProviders } from "@localcamera/shared/test";
 import { describe, expect, it } from "vitest";
 import { createMockTauriAdapter, createTauriClient, type VcamStateInfo } from "@/lib/tauri";
@@ -63,7 +63,8 @@ describe("VcamIndicator", () => {
     const { set } = await setup(info("error", 0, "novo_codigo"));
     expect(await screen.findByRole("alert")).toHaveTextContent("Erro na câmera: novo_codigo");
     set(new Error("x"));
-    await act(async () => {});
-    expect(await screen.findByRole("alert")).toHaveTextContent("Erro na câmera: Estado indisponível");
+    await waitFor(() =>
+      expect(screen.getByRole("alert")).toHaveTextContent("Erro na câmera: Estado indisponível"),
+    );
   });
 });

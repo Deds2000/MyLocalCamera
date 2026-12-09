@@ -40,6 +40,13 @@ export interface VcamStateInfo {
   consumers: number;
 }
 
+export type VcamFixCode = "ok" | "cancelled" | "failed" | "timeout_running" | "installer_not_found" | "busy";
+
+export interface VcamFixResult {
+  code: VcamFixCode;
+  exitCode?: number | null;
+}
+
 export type ConnectionState =
   | "listening"
   | "altPort"
@@ -103,6 +110,7 @@ export interface TauriClient {
   getHealth(): Promise<HealthInfo>;
   restartServer(): Promise<void>;
   getVcamState(): Promise<VcamStateInfo>;
+  fixVcam(): Promise<VcamFixResult>;
   onConnection(handler: EventHandler<ConnectionEvent>): Promise<UnlistenFn>;
   onStats(handler: EventHandler<StatsEvent>): Promise<UnlistenFn>;
   onPendingApproval(handler: EventHandler<PendingApprovalEvent>): Promise<UnlistenFn>;
@@ -122,6 +130,7 @@ export function createTauriClient(adapter: TauriAdapter): TauriClient {
     getHealth: () => adapter.invoke("get_health"),
     restartServer: () => adapter.invoke("restart_server"),
     getVcamState: () => adapter.invoke("vcam_state"),
+    fixVcam: () => adapter.invoke("vcam_fix"),
     onConnection: (handler) => adapter.listen("session://connection", handler),
     onStats: (handler) => adapter.listen("session://stats", handler),
     onPendingApproval: (handler) => adapter.listen("trust://pending", handler),
@@ -159,6 +168,7 @@ export function createMockTauriAdapter(): MockTauriAdapter {
         },
         restart_server: undefined,
         vcam_state: { state: "not_registered", errorCode: null, consumers: 0 },
+        vcam_fix: { code: "failed", exitCode: null }, // mock: nunca abre UAC
       };
       if (!(command in responses)) {
         throw new Error("Unsupported LocalCamera mock command");
