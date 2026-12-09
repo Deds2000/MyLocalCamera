@@ -3,11 +3,15 @@
 # MFCreateVirtualCamera (mfsensorgroup.dll, conforme mfvirtualcamera.h/mfsensorgroup.lib do SDK
 # 10.0.22621) com valores fixos: nome "LocalCamera", sourceId = CLSID do produto,
 # MFVirtualCameraType_SoftwareCameraSource (0), MFVirtualCameraLifetime_System (1),
-# MFVirtualCameraAccess_AllUsers (1). Remoção espelha spikes/s1/uninstall.ps1: lê os metadados
-# da câmera nas chaves de interface de dispositivo e recria o objeto para chamar Remove().
+# MFVirtualCameraAccess_AllUsers (1). Detecção pela cfgmgr32: interfaces KSCATEGORY_VIDEO_CAMERA
+# de dispositivos SWD\VCAMDEVAPI com nome "LocalCamera" (DEVPKEY_DeviceInterface_FriendlyName,
+# devpkey.h). A chave Control\DeviceInterfaces\{...} com valores VCamCreate_* do spike S1 não existe
+# no Windows 11 26300 (M1.a, 2026-12-09). Remoção: recria o objeto com os mesmos valores fixos da
+# criação e chama Remove(); MF_E_INVALIDREQUEST = câmera inexistente.
 
 $LcCameraName = 'LocalCamera'
-$LcCameraInterfaceKey = 'SYSTEM\CurrentControlSet\Control\DeviceInterfaces\{e5323777-f976-4f5b-9b55-b94699c46e44}'
+$LcVideoCameraCategory = [Guid]'e5323777-f976-4f5b-9b55-b94699c46e44'  # KSCATEGORY_VIDEO_CAMERA (ksmedia.h)
+$LcHrInvalidRequest = [int]0xC00D36B2  # MF_E_INVALIDREQUEST (mferror.h)
 
 # Compilação sob demanda: só depois de TMP apontar para uma pasta protegida (executor/dev-setup).
 function Initialize-LcVCam {
@@ -51,6 +55,38 @@ public static class LcVCam {
             } finally { Marshal.Release(cam); }
         } finally { MFShutdown(); }
     }
+
+    [StructLayout(LayoutKind.Sequential)] struct DevPropKey { public Guid fmtid; public uint pid; }
+    [DllImport("cfgmgr32.dll", CharSet = CharSet.Unicode)]
+    static extern int CM_Get_Device_Interface_List_SizeW(out uint len, ref Guid cls, string dev, uint flags);
+    [DllImport("cfgmgr32.dll", CharSet = CharSet.Unicode)]
+    static extern int CM_Get_Device_Interface_ListW(ref Guid cls, string dev, char[] buf, uint len, uint flags);
+    [DllImport("cfgmgr32.dll", CharSet = CharSet.Unicode)]
+    static extern int CM_Get_Device_Interface_PropertyW(string iface, ref DevPropKey key, out uint type,
+        byte[] buf, ref uint size, uint flags);
+    // Todas as interfaces registradas da categoria (CM_GET_DEVICE_INTERFACE_LIST_ALL_DEVICES = 1).
+    public static string[] Interfaces(Guid category) {
+        for (int attempt = 0; attempt < 3; attempt++) {
+            uint len; int cr = CM_Get_Device_Interface_List_SizeW(out len, ref category, null, 1u);
+            if (cr != 0) { throw new InvalidOperationException("CM_LIST_SIZE_" + cr); }
+            char[] buf = new char[len];
+            cr = CM_Get_Device_Interface_ListW(ref category, null, buf, len, 1u);
+            if (cr == 0x1A) { continue; }  // CR_BUFFER_SMALL: a lista mudou entre as chamadas
+            if (cr != 0) { throw new InvalidOperationException("CM_LIST_" + cr); }
+            return new string(buf).Split(new[] { '\0' }, StringSplitOptions.RemoveEmptyEntries);
+        }
+        throw new InvalidOperationException("CM_LIST_UNSTABLE");
+    }
+    // DEVPKEY_DeviceInterface_FriendlyName (devpkey.h): {026e516e-b814-414b-83cd-856d6fef4822}, 2.
+    public static string FriendlyName(string iface) {
+        DevPropKey key = new DevPropKey { fmtid = new Guid("026e516e-b814-414b-83cd-856d6fef4822"), pid = 2 };
+        uint type, size = 0;
+        CM_Get_Device_Interface_PropertyW(iface, ref key, out type, null, ref size, 0u);
+        if (size == 0 || size > 1024) { return null; }
+        byte[] buf = new byte[size];
+        if (CM_Get_Device_Interface_PropertyW(iface, ref key, out type, buf, ref size, 0u) != 0 || type != 0x12) { return null; }
+        return System.Text.Encoding.Unicode.GetString(buf, 0, (int)size).TrimEnd('\0');
+    }
 }
 '@
 }
@@ -59,26 +95,16 @@ function Format-LcHresult([int]$Hr) { '0x{0:X8}' -f $Hr }
 
 # Câmeras cujo sourceId é o CLSID do produto (metadados gravados pelo próprio Windows em HKLM).
 function Get-LcCameraEntries {
+    Initialize-LcVCam
     $list = New-Object Collections.ArrayList
-    $base = [Microsoft.Win32.RegistryKey]::OpenBaseKey('LocalMachine', 'Registry64')
-    try {
-        $k = $base.OpenSubKey($LcCameraInterfaceKey)
-        if ($null -eq $k) { return }
-        try {
-            foreach ($n in $k.GetSubKeyNames()) {
-                $s = $k.OpenSubKey($n)
-                if ($null -eq $s) { continue }
-                try {
-                    if ([string]::Equals([string]$s.GetValue('DeviceInterface_VCamCreate_SourceId'), $LcConst.Clsid, 'OrdinalIgnoreCase')) {
-                        # O nome gravado só é comparado ao fixo; nunca é passado ao MFCreateVirtualCamera.
-                        [void]$list.Add(@{ nameMatches = [string]::Equals([string]$s.GetValue('DeviceInterface_VCamCreate_FriendlyName'), $LcCameraName, 'Ordinal')
-                            lifetime = $s.GetValue('DeviceInterface_VCamCreate_Lifetime')
-                            access = $s.GetValue('DeviceInterface_VCamCreate_Access') })
-                    }
-                } finally { $s.Dispose() }
-            }
-        } finally { $k.Dispose() }
-    } finally { $base.Dispose() }
+    foreach ($iface in [LcVCam]::Interfaces($LcVideoCameraCategory)) {
+        if ($iface -notmatch '#SWD#VCAMDEVAPI#') { continue }  # só câmeras virtuais (MFCreateVirtualCamera)
+        $name = [LcVCam]::FriendlyName($iface)
+        if ([string]::Equals($name, $LcCameraName, 'Ordinal')) {
+            # O nome lido só é comparado ao fixo; nunca é passado ao MFCreateVirtualCamera.
+            [void]$list.Add(@{ nameMatches = $true; lifetime = $null; access = $null })
+        }
+    }
     # Sem vírgula unária: os chamadores usam @(...); com ', ' o array vazio virava 1 elemento.
     return $list.ToArray()
 }
@@ -95,24 +121,14 @@ function Invoke-LcCreateCamera {
     return New-LcResult $true 'OK' @{ cameraCount = @(Get-LcCameraEntries).Count }
 }
 
-# Remove as câmeras com o CLSID do produto e o nome fixo; lifetime/access gravados (validados 0..1).
-# Câmera com nosso CLSID e outro nome: não é removida e o resultado sai CAMERA_NAME_MISMATCH.
+# Só a câmera com o nome e o CLSID fixos do produto é afetada por Remove().
 function Invoke-LcRemoveCamera {
-    $entries = @(Get-LcCameraEntries)
-    if ($entries.Count -eq 0) { return New-LcResult $true 'ALREADY_ABSENT' @{ cameraCount = 0 } }
     Initialize-LcVCam
-    $errors = New-Object Collections.ArrayList
-    foreach ($e in $entries) {
-        if (-not $e.nameMatches) { [void]$errors.Add('CAMERA_NAME_MISMATCH'); continue }  # não é a câmera que criamos
-        $lifetime = 1; $access = 0  # padrões do spike S1 quando o valor não existe
-        if ($null -ne $e.lifetime) { $lifetime = [int]$e.lifetime }
-        if ($null -ne $e.access) { $access = [int]$e.access }
-        if ($lifetime -notin 0, 1 -or $access -notin 0, 1) { [void]$errors.Add('CAMERA_METADATA_INVALID'); continue }
-        $hr = [LcVCam]::Run($false, $LcCameraName, $LcConst.Clsid, $lifetime, $access)
-        if ($hr -lt 0) { [void]$errors.Add((Format-LcHresult $hr)) }
-    }
+    # Mesmos valores fixos da criação (System, AllUsers): Remove() não depende da enumeração, que
+    # pode não ver a interface. MF_E_INVALIDREQUEST = não havia câmera com esse nome e CLSID.
+    $hr = [LcVCam]::Run($false, $LcCameraName, $LcConst.Clsid, 1, 1)
     $left = @(Get-LcCameraEntries).Count
-    if ($left -eq 0) { return New-LcResult $true 'OK' @{ cameraCount = 0 } }
-    $code = if ($errors -contains 'CAMERA_NAME_MISMATCH') { 'CAMERA_NAME_MISMATCH' } else { 'CAMERA_REMOVE_FAILED' }
-    return New-LcResult $false $code @{ cameraCount = $left; errors = @($errors) }
+    if ($hr -eq $LcHrInvalidRequest -and $left -eq 0) { return New-LcResult $true 'ALREADY_ABSENT' @{ cameraCount = 0 } }
+    if ($hr -ge 0 -and $left -eq 0) { return New-LcResult $true 'OK' @{ cameraCount = 0 } }
+    return New-LcResult $false 'CAMERA_REMOVE_FAILED' @{ cameraCount = $left; hresult = (Format-LcHresult $hr) }
 }
