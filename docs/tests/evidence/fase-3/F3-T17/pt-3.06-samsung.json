@@ -1,0 +1,84 @@
+{
+  "schema": "F3T17-PT306-v1",
+  "status": "PASS",
+  "failure": "NONE",
+  "elapsedMs": 111432,
+  "stages": [
+    "usb-selection",
+    "owned-desktop-runtime",
+    "pairing-broker",
+    "approval-and-stream-correlation",
+    "pt306-gpu-sample",
+    "junit-natural-completion"
+  ],
+  "usbSamsungSelected": true,
+  "packagesInstalled": true,
+  "packagesIdleBefore": true,
+  "appInstalledSha256": "CEDDCB6018D50A6B7D0E29E5FE60656940D1C1D99367087F469C9EB7C292CBEF",
+  "testInstalledSha256": "5BAF290901FE8115885221480BFB784F091E2BDCBE9BE9AA35F8F4F09668587A",
+  "appMatchesLocal": true,
+  "testMatchesLocal": true,
+  "brokerServed": true,
+  "dialogPeerMatched": true,
+  "dialogNameObserved": true,
+  "previewSocketOwned": true,
+  "appProcessObserved": true,
+  "appProcessStarted": true,
+  "instrumentationStarted": true,
+  "cutIssued": false,
+  "instrumentationAliveBeforeCut": false,
+  "instrumentationFailedBeforeCut": false,
+  "collectionInterruptedByDesign": false,
+  "junitPassRequired": true,
+  "desktopSha256": "C57DB286391FCB36838E935D9CFA26A6B869A2AFB35D0CDC85B9515F9A76BA74",
+  "profileProof": {
+    "tauriProfileVerified": true,
+    "webViewProfileVerified": true,
+    "loopbackCdpOwned": true
+  },
+  "androidCleanupConfirmed": true,
+  "disconnect": null,
+  "pt306": {
+    "status": "COLLECTED",
+    "failure": null,
+    "decodeMode": "SOFTWARE_FORCED",
+    "gpu": {
+      "status": "COLLECTED",
+      "failure": null,
+      "peakPercent": 5.093486462901758,
+      "samplesRequested": 10,
+      "samplesWithTarget": 10,
+      "sampledMs": 11552
+    },
+    "latency": {
+      "status": "COLLECTED",
+      "samples": 309,
+      "drops": 0,
+      "steps": {
+        "receive_to_decode": {
+          "p50Us": 842464.0,
+          "p95Us": 1168722.0
+        },
+        "decode_to_compose": {
+          "p50Us": 27625.0,
+          "p95Us": 39446.0
+        },
+        "compose_to_send": {
+          "p50Us": 25717.0,
+          "p95Us": 26233.0
+        },
+        "receive_to_compose": {
+          "p50Us": 870688.0,
+          "p95Us": 1177155.0
+        },
+        "receive_to_send": {
+          "p50Us": 896009.0,
+          "p95Us": 1193059.0
+        }
+      }
+    },
+    "framesDrawn": 268,
+    "videoHeight": 1080
+  },
+  "at304JUnit": "PASS"
+}

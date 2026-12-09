@@ -11,6 +11,7 @@ use crate::server::{AppState, lock_server};
 
 const CONNECTION_EVENT: &str = "session://connection";
 const STATS_EVENT: &str = "session://stats";
+const STATE_EVENT: &str = "session://state";
 const PENDING_EVENT: &str = "trust://pending";
 const HEALTH_EVENT: &str = "health://changed";
 const EMPTY_POLL_INTERVAL: Duration = Duration::from_millis(10);
@@ -180,6 +181,17 @@ fn dispatch<E: TauriEventSink>(
             let lost = total_dropped_frames.saturating_sub(*last_dropped_frames);
             *last_dropped_frames = total_dropped_frames;
             emit(app, STATS_EVENT, stats_payload(session_id, stats, lost));
+        }
+        ServerEvent::State {
+            session_id,
+            state: camera_state,
+        } => {
+            let active = lock_server(state)
+                .as_ref()
+                .is_some_and(|server| server.sessions().is_active(&session_id));
+            if active {
+                emit(app, STATE_EVENT, camera_state);
+            }
         }
         ServerEvent::ApprovalRequested(request) => {
             state

@@ -8,6 +8,7 @@ use lc_protocol::{
 use lc_server::frames::{VideoFrame, VideoFrameSource, VideoSourceEvent};
 use tauri::{AppHandle, Emitter, Manager, Runtime};
 
+use super::decoder::DecodeTiming;
 use super::{DecodeEvent, DecodedFrame, H264Decoder};
 use crate::preview::{PreviewFrame, PreviewState};
 use crate::server::{AppState, lock_server};
@@ -25,6 +26,7 @@ pub(crate) enum DecodeAction {
         user_rotation: u16,
         mirror: bool,
         frame: DecodedFrame,
+        timing: Option<DecodeTiming>,
     },
     RequestKeyframe {
         session_id: String,
@@ -142,10 +144,11 @@ impl VideoDecoderSession {
                     stream: frame.stream,
                 }];
             };
-            let result = configured.decoder.send(
+            let result = configured.decoder.send_timed(
                 &frame.data,
                 frame.flags & flags::KEYFRAME != 0,
                 frame.pts_us,
+                frame.received_at,
             );
             (
                 result,
@@ -156,7 +159,7 @@ impl VideoDecoderSession {
         };
         let mut actions = Self::decoder_events(&frame.session_id, frame.stream, events);
         match result {
-            Ok(Some(decoded)) => actions.push(DecodeAction::Decoded {
+            Ok((Some(decoded), timing)) => actions.push(DecodeAction::Decoded {
                 session_id: frame.session_id,
                 stream: frame.stream,
                 rotation_hint,
@@ -171,8 +174,9 @@ impl VideoDecoderSession {
                     self.presentation.mirror.back
                 },
                 frame: decoded,
+                timing,
             }),
-            Ok(None) => {}
+            Ok((None, _)) => {}
             Err(error) => actions.push(DecodeAction::Error {
                 session_id: frame.session_id,
                 stream: frame.stream,
@@ -246,6 +250,7 @@ fn dispatch_action<R: Runtime>(app: &AppHandle<R>, action: DecodeAction) {
             user_rotation,
             mirror,
             frame,
+            timing,
         } => {
             tracing::debug!(
                 %session_id,
@@ -256,14 +261,17 @@ fn dispatch_action<R: Runtime>(app: &AppHandle<R>, action: DecodeAction) {
                 rotation_hint,
                 "decoded video frame"
             );
-            app.state::<PreviewState>().publish(PreviewFrame {
-                session_id,
-                stream,
-                rotation_hint,
-                user_rotation,
-                mirror,
-                frame,
-            });
+            app.state::<PreviewState>().publish_timed(
+                PreviewFrame {
+                    session_id,
+                    stream,
+                    rotation_hint,
+                    user_rotation,
+                    mirror,
+                    frame,
+                },
+                timing.map(|timing| (timing.received, timing.decoded)),
+            );
         }
         DecodeAction::RequestKeyframe { session_id, stream } => {
             send_keyframe_request(app, &session_id, stream);

@@ -1,6 +1,7 @@
 use std::collections::VecDeque;
 use std::env;
 use std::fmt;
+use std::time::Instant;
 
 use super::annexb::{parameter_sets, sps_dimensions};
 use super::mft::{MftDecoder, MftFrame};
@@ -53,6 +54,17 @@ pub struct DecodedFrame {
     pub keyframe: bool,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct DecodeTiming {
+    pub received: Instant,
+    pub decoded: Instant,
+}
+
+struct PendingFrame {
+    frame: DecodedFrame,
+    timing: Option<DecodeTiming>,
+}
+
 #[derive(Clone, Copy)]
 struct VideoConfig {
     width: u32,
@@ -73,8 +85,9 @@ pub struct H264Decoder {
     recovery_pending: bool,
     last_output_pts_us: Option<u64>,
     diagnostics: DecodeDiagnostics,
+    diagnostic_au_index: u64,
     events: Vec<DecodeEvent>,
-    pending: VecDeque<DecodedFrame>,
+    pending: VecDeque<PendingFrame>,
 }
 
 impl H264Decoder {
@@ -92,6 +105,7 @@ impl H264Decoder {
             recovery_pending: false,
             last_output_pts_us: None,
             diagnostics: DecodeDiagnostics::default(),
+            diagnostic_au_index: 0,
             events: Vec::new(),
             pending: VecDeque::new(),
         })
@@ -148,6 +162,51 @@ impl H264Decoder {
         keyframe: bool,
         pts_us: u64,
     ) -> Result<Option<DecodedFrame>, DecodeError> {
+        self.submit(annexb_au, keyframe, pts_us, None)
+            .map(|frame| frame.map(|item| item.frame))
+    }
+
+    /// Submits an AU and returns timing only when its output has an exact, real PTS match.
+    pub(crate) fn send_timed(
+        &mut self,
+        annexb_au: &[u8],
+        keyframe: bool,
+        pts_us: u64,
+        received_at: Instant,
+    ) -> Result<(Option<DecodedFrame>, Option<DecodeTiming>), DecodeError> {
+        self.submit(annexb_au, keyframe, pts_us, Some(received_at))
+            .map(|frame| frame.map_or((None, None), |item| (Some(item.frame), item.timing)))
+    }
+
+    fn submit(
+        &mut self,
+        annexb_au: &[u8],
+        keyframe: bool,
+        pts_us: u64,
+        received_at: Option<Instant>,
+    ) -> Result<Option<PendingFrame>, DecodeError> {
+        self.diagnostic_au_index = self.diagnostic_au_index.saturating_add(1);
+        let au_index = self.diagnostic_au_index;
+        let diagnostic =
+            self.is_hardware_active() && env::var_os("LOCALCAMERA_IT_304_DIAGNOSTIC_AUS").is_some();
+        if diagnostic {
+            eprintln!("IT-3.04 H264Decoder.send.enter au_index={au_index} pts_us={pts_us}");
+        }
+        let result = self.send_inner(annexb_au, keyframe, pts_us, received_at, au_index);
+        if diagnostic {
+            eprintln!("IT-3.04 H264Decoder.send.return au_index={au_index} pts_us={pts_us}");
+        }
+        result
+    }
+
+    fn send_inner(
+        &mut self,
+        annexb_au: &[u8],
+        keyframe: bool,
+        pts_us: u64,
+        received_at: Option<Instant>,
+        au_index: u64,
+    ) -> Result<Option<PendingFrame>, DecodeError> {
         if self.config.is_none() || self.backend.is_none() {
             return Err(DecodeError("decoder is not configured".into()));
         }
@@ -207,11 +266,13 @@ impl H264Decoder {
         }
 
         self.diagnostics.submitted_access_units += 1;
-        let result = self
-            .backend
-            .as_mut()
-            .expect("configured backend")
-            .decode(annexb_au, pts_us, keyframe);
+        let result = self.backend.as_mut().expect("configured backend").decode(
+            annexb_au,
+            pts_us,
+            keyframe,
+            au_index,
+            received_at,
+        );
         match result {
             Ok(frames) => {
                 self.process_frames(frames);
@@ -243,7 +304,7 @@ impl H264Decoder {
             .ok_or_else(|| DecodeError("decoder is not configured".into()))?;
         let drained = backend.drain()?;
         self.process_frames(drained);
-        Ok(std::mem::take(&mut self.pending).into_iter().collect())
+        Ok(self.pending.drain(..).map(|item| item.frame).collect())
     }
 
     pub fn is_hardware_active(&self) -> bool {
@@ -286,6 +347,9 @@ impl H264Decoder {
                     self.recovery_pending = true;
                     self.request_keyframe_once();
                     self.pending.clear();
+                    if let Some(backend) = self.backend.as_mut() {
+                        backend.invalidate_timing();
+                    }
                     self.last_output_pts_us = Some(frame.pts_us);
                     break;
                 }
@@ -300,22 +364,28 @@ impl H264Decoder {
                 self.recovery_pending = true;
                 self.request_keyframe_once();
                 self.pending.clear();
+                if let Some(backend) = self.backend.as_mut() {
+                    backend.invalidate_timing();
+                }
                 self.last_output_pts_us = Some(frame.pts_us);
                 break;
             }
             self.last_output_pts_us = Some(frame.pts_us);
-            self.pending.push_back(DecodedFrame {
-                data: frame.data,
-                width: frame.width,
-                height: frame.height,
-                pts_us: frame.pts_us,
-                keyframe: frame.keyframe,
+            self.pending.push_back(PendingFrame {
+                frame: DecodedFrame {
+                    data: frame.data,
+                    width: frame.width,
+                    height: frame.height,
+                    pts_us: frame.pts_us,
+                    keyframe: frame.keyframe,
+                },
+                timing: frame.timing,
             });
         }
         if let Some(frame) = self.pending.back() {
             self.config = Some(VideoConfig {
-                width: frame.width,
-                height: frame.height,
+                width: frame.frame.width,
+                height: frame.frame.height,
                 fps,
             });
             self.keyframe_request_outstanding = false;
@@ -328,6 +398,9 @@ impl H264Decoder {
         self.restart_on_keyframe = true;
         self.recovery_pending = true;
         self.pending.clear();
+        if let Some(backend) = self.backend.as_mut() {
+            backend.invalidate_timing();
+        }
         self.request_keyframe_once();
         Err(error)
     }

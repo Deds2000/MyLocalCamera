@@ -1,6 +1,6 @@
 use super::pattern::{check_pattern_counter, decode_jpeg};
 use desktop_lib::decode::{DecodeEvent, H264Decoder};
-use desktop_lib::preview::{PreviewFrame, PreviewState};
+use desktop_lib::preview::{PREVIEW_FRAME_HEADER_BYTES, PreviewFrame, PreviewState};
 use lc_protocol::flags;
 use lc_server::config::ServerConfig;
 use lc_server::events::{Decision, ServerEvent};
@@ -120,6 +120,7 @@ async fn it301_pattern_stream_runs_through_preview_pump_and_channel() {
                             stream,
                             flags: frame_flags,
                             pts_us,
+                            received_at: _,
                             data,
                         }) => {
                             aus_received += 1;
@@ -168,9 +169,21 @@ async fn it301_pattern_stream_runs_through_preview_pump_and_channel() {
                 jpeg = preview_rx.recv(), if preview_frames < EXPECTED_FRAMES => {
                     stage = format!("receiving pump JPEG {}", preview_frames);
                     let bytes = jpeg.ok_or_else(|| "preview channel closed".to_owned())?;
-                    let (width, height, pixels) = decode_jpeg(&bytes)?;
+                    if bytes.len() < PREVIEW_FRAME_HEADER_BYTES || &bytes[..4] != b"LCF3" {
+                        return Err("preview frame timing header missing".to_owned());
+                    }
+                    let received_at_us = u64::from_le_bytes(
+                        bytes[4..PREVIEW_FRAME_HEADER_BYTES]
+                            .try_into()
+                            .expect("timing header is eight bytes"),
+                    );
+                    if received_at_us != u64::MAX {
+                        return Err("untimed software frame was incorrectly attributed".to_owned());
+                    }
+                    let jpeg = &bytes[PREVIEW_FRAME_HEADER_BYTES..];
+                    let (width, height, pixels) = decode_jpeg(jpeg)?;
                     check_pattern_counter(&pixels, width, height, preview_frames as u64)?;
-                    jpeg_bytes += bytes.len();
+                    jpeg_bytes += jpeg.len();
                     preview_frames += 1;
                 }
             }

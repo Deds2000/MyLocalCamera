@@ -103,12 +103,10 @@ pub(crate) async fn session_stats_task(
 ) {
     let mut prev = counters.snapshot();
     let mut last = tokio::time::Instant::now();
-    let mut interval = tokio::time::interval(stats_interval);
-    interval.tick().await; // descarta o tick imediato (1ª emissão após 1 ciclo)
     loop {
         tokio::select! {
             _ = &mut done_rx => return,
-            _ = interval.tick() => {}
+            _ = tokio::time::sleep(stats_interval) => {}
         }
         let now = tokio::time::Instant::now();
         let dt = now.saturating_duration_since(last);
@@ -222,5 +220,49 @@ mod tests {
             .await
             .expect("done_rx deve cancelar o send bloqueado")
             .expect("task stats não deve panicar");
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn delayed_stats_do_not_catch_up_in_a_burst() {
+        let cadence = Duration::from_millis(500);
+        let (tx, mut rx) = mpsc::channel(1);
+        tx.try_send(ServerEvent::Listening { port: 1 })
+            .expect("preenche fila");
+        let (_shutdown_tx, shutdown_rx) = tokio::sync::watch::channel(false);
+        let sink = EventSink::new(tx, shutdown_rx);
+        let (done_tx, done_rx) = oneshot::channel();
+        let task = tokio::spawn(session_stats_task(
+            "session-test".to_owned(),
+            Arc::new(SessionCounters::default()),
+            cadence,
+            sink,
+            done_rx,
+        ));
+
+        // A primeira emissão bloqueia na fila cheia; vários períodos vencem.
+        tokio::task::yield_now().await;
+        tokio::time::advance(cadence).await;
+        tokio::task::yield_now().await;
+        tokio::time::advance(cadence * 5).await;
+        tokio::task::yield_now().await;
+        assert!(matches!(rx.try_recv(), Ok(ServerEvent::Listening { .. })));
+
+        // Libera o envio antigo. O próximo período só começa após sua conclusão.
+        tokio::task::yield_now().await;
+        let first = rx.recv().await.expect("primeira estatística");
+        assert!(matches!(first, ServerEvent::Stats { .. }));
+        tokio::task::yield_now().await;
+        tokio::time::advance(cadence - Duration::from_millis(1)).await;
+        tokio::task::yield_now().await;
+        assert!(rx.try_recv().is_err(), "não deve emitir antes de 500 ms");
+        tokio::time::advance(Duration::from_millis(1)).await;
+        tokio::task::yield_now().await;
+        assert!(matches!(rx.try_recv(), Ok(ServerEvent::Stats { .. })));
+
+        done_tx.send(()).expect("sinaliza fim da sessão");
+        tokio::time::timeout(Duration::from_millis(100), task)
+            .await
+            .expect("task encerra")
+            .expect("task não deve panicar");
     }
 }

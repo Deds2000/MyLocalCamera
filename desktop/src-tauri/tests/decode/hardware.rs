@@ -42,12 +42,21 @@ pub(super) fn compare_hardware_and_software() {
         if diagnostic_mode {
             eprintln!("IT-3.04 AU {}: software done; hardware send", index + 1);
         }
-        let hardware_output = hardware
-            .send(au, is_idr(au), index as u64 * 33_333)
-            .expect("hardware decode");
+        let pts_us = index as u64 * 33_333;
         if diagnostic_mode {
-            eprintln!("IT-3.04 AU {}: hardware done", index + 1);
+            eprintln!(
+                "IT-3.04 hardware.send.call.begin au_index={} pts_us={pts_us}",
+                index + 1
+            );
         }
+        let hardware_result = hardware.send(au, is_idr(au), pts_us);
+        if diagnostic_mode {
+            eprintln!(
+                "IT-3.04 hardware.send.call.returned au_index={} pts_us={pts_us}",
+                index + 1
+            );
+        }
+        let hardware_output = hardware_result.expect("hardware decode");
         if let Some(frame) = software_output {
             software_frames.push_back(frame);
         }

@@ -46,7 +46,7 @@ export function createCanvas() {
 }
 
 export function mockTransport() {
-  let onFrame: ((buffer: ArrayBuffer) => void) | null = null;
+  let onFrame: ((buffer: ArrayBuffer, receivedAtUs?: number | null) => void) | null = null;
   const transport: PreviewTransport = {
     start: vi.fn(async (handler) => {
       onFrame = handler;
@@ -57,9 +57,9 @@ export function mockTransport() {
   };
   return {
     transport,
-    send: (marker: number) => {
+    send: (marker: number, receivedAtUs?: number | null) => {
       if (!onFrame) throw new Error("preview transport has not started");
-      onFrame(makeBuffer(marker));
+      onFrame(makeBuffer(marker), receivedAtUs);
     },
   };
 }

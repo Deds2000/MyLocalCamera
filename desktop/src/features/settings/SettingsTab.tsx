@@ -12,6 +12,7 @@ import { Switch } from "@/components/ui/switch";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { appStore, type AppStore } from "@/store";
 import { resolveLanguage, type LanguageChoice } from "@/app/lang";
+import { getActivePreviewDrawStatsInput } from "@/lib/preview-player";
 
 type LogLevel = "error" | "warn" | "info" | "debug";
 
@@ -27,10 +28,12 @@ export function SettingsTab({ store = appStore }: { store?: StoreApi<AppStore> }
   const [logLevelError, setLogLevelError] = useState(false);
   const [openingLogs, setOpeningLogs] = useState(false);
   const [openLogsError, setOpenLogsError] = useState(false);
+  const [exportingDiagnostics, setExportingDiagnostics] = useState(false);
+  const [exportDiagnosticsError, setExportDiagnosticsError] = useState(false);
+  const [exportedDiagnosticsPath, setExportedDiagnosticsPath] = useState<string | null>(null);
   const phase4 = t("desktop.settings.disabled.phase4");
   const phase5 = t("desktop.settings.disabled.phase5");
   const phase9 = t("desktop.settings.disabled.phase9");
-  const diagnosticsReason = t("desktop.settings.disabled.diagnostics");
 
   useEffect(() => {
     const state = store.getState();
@@ -79,6 +82,23 @@ export function SettingsTab({ store = appStore }: { store?: StoreApi<AppStore> }
       setOpenLogsError(true);
     } finally {
       setOpeningLogs(false);
+    }
+  };
+
+  const exportDiagnostics = async () => {
+    setExportingDiagnostics(true);
+    setExportDiagnosticsError(false);
+    setExportedDiagnosticsPath(null);
+    try {
+      const drawStats = await invoke("get_preview_draw_stats", {
+        ...getActivePreviewDrawStatsInput(),
+      });
+      const path = await invoke<string>("export_perf_report", { drawStats });
+      setExportedDiagnosticsPath(path);
+    } catch {
+      setExportDiagnosticsError(true);
+    } finally {
+      setExportingDiagnostics(false);
     }
   };
 
@@ -137,11 +157,28 @@ export function SettingsTab({ store = appStore }: { store?: StoreApi<AppStore> }
         {openLogsError ? (
           <p role="alert" className="text-xs text-danger">{t("desktop.settings.openLogsFailed")}</p>
         ) : null}
-        <SettingRow label={t("desktop.settings.exportDiagnostics")} disabledReason={diagnosticsReason}>
-          <Button type="button" variant="outline" size="sm" disabled aria-label={t("desktop.settings.exportDiagnostics")}>
+        <SettingRow label={t("desktop.settings.exportDiagnostics")}>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            aria-label={t("desktop.settings.exportDiagnostics")}
+            aria-busy={exportingDiagnostics}
+            disabled={exportingDiagnostics}
+            onClick={() => void exportDiagnostics()}
+          >
+            {exportingDiagnostics ? <LoaderCircle className="motion-safe:animate-spin" aria-hidden="true" /> : null}
             {t("desktop.settings.exportDiagnostics")}
           </Button>
         </SettingRow>
+        {exportDiagnosticsError ? (
+          <p role="alert" className="text-xs text-danger">{t("desktop.settings.exportDiagnosticsFailed")}</p>
+        ) : null}
+        {exportedDiagnosticsPath ? (
+          <p role="status" className="break-all text-xs text-text-muted">
+            {t("desktop.settings.exportDiagnosticsSaved", { path: exportedDiagnosticsPath })}
+          </p>
+        ) : null}
       </section>
 
       <section aria-labelledby="settings-system-heading" className="space-y-3">

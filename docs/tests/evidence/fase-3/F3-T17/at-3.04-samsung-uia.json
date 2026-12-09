@@ -1,0 +1,65 @@
+{
+  "schema": "F3T17-AT304-v1",
+  "status": "INCOMPLETE",
+  "failure": "AT304_JUNIT_RESULT_INVALID",
+  "elapsedMs": 54669,
+  "stages": [
+    "usb-selection",
+    "owned-desktop-runtime",
+    "pairing-broker",
+    "approval-and-stream-correlation",
+    "at304-observation"
+  ],
+  "usbSamsungSelected": true,
+  "packagesInstalled": true,
+  "packagesIdleBefore": true,
+  "appInstalledSha256": "CEDDCB6018D50A6B7D0E29E5FE60656940D1C1D99367087F469C9EB7C292CBEF",
+  "testInstalledSha256": "5BAF290901FE8115885221480BFB784F091E2BDCBE9BE9AA35F8F4F09668587A",
+  "appMatchesLocal": true,
+  "testMatchesLocal": true,
+  "brokerServed": true,
+  "dialogPeerMatched": true,
+  "dialogNameObserved": true,
+  "previewSocketOwned": true,
+  "appProcessObserved": true,
+  "appProcessStarted": true,
+  "instrumentationStarted": true,
+  "cutIssued": false,
+  "instrumentationAliveBeforeCut": false,
+  "instrumentationFailedBeforeCut": false,
+  "collectionInterruptedByDesign": false,
+  "junitPassRequired": true,
+  "desktopSha256": "BAA95628FC4DF08C5CCB06B701264F916FA4072137AAE13B113A52FAA8A131CC",
+  "profileProof": {
+    "tauriProfileVerified": true,
+    "webViewProfileVerified": true,
+    "loopbackCdpOwned": true
+  },
+  "androidCleanupConfirmed": true,
+  "disconnect": null,
+  "at304": {
+    "status": "INCOMPLETE",
+    "failure": "AT304_CHIPS_INVALID",
+    "canvasOwned": true,
+    "resolution1080p": false,
+    "liveChip": true,
+    "resolutionChip": false,
+    "bitrateChip": true,
+    "latencyChip": true,
+    "droppedChipValid": true,
+    "framesStart": 86,
+    "framesEnd": 0,
+    "previewFpsStart": 29.7,
+    "previewFpsEnd": 0.0,
+    "elapsedMs": 2061,
+    "fpsApprox": 0,
+    "durationMs": 0,
+    "observerRemoved": true,
+    "pt302": {
+      "status": "INCOMPLETE"
+    },
+    "pt303": {
+      "status": "INCOMPLETE"
+    }
+  }
+}

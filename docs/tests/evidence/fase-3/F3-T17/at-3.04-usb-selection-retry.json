@@ -1,0 +1,28 @@
+{
+  "schema": "F3T17-AT304-USB-selection-retry-v1",
+  "executionStatus": "INCOMPLETE",
+  "incompleteReason": "WATCHDOG_TIMEOUT_CLEANUP_UNCONFIRMED",
+  "serverStart": "COMMAND_SUCCEEDED",
+  "selection": "CONFIRMED",
+  "failure": "NONE",
+  "startedUtc": "2026-12-02T06:48:47.8673083Z",
+  "finishedUtc": "2026-12-02T06:48:55.5465191Z",
+  "elapsedMs": 7677,
+  "wrapper": {
+    "exitCode": 124,
+    "timedOut": true,
+    "reason": "no_output_deadline",
+    "elapsedSeconds": 38.029,
+    "hardDeadlineSeconds": 90,
+    "idleDeadlineSeconds": 30,
+    "toolTimeoutMs": 120000,
+    "cleanupVerified": false
+  },
+  "hostProcessPostcheck": {
+    "startedUtc": "2026-12-02T06:57:53Z",
+    "finishedUtc": "2026-12-02T06:57:54Z",
+    "runnerAlive": false,
+    "identifiableDescendants": 0,
+    "adbQueried": false
+  }
+}

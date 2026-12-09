@@ -23,6 +23,8 @@ pub struct VideoFrame {
     pub flags: u8,
     /// Timestamp de apresentação em microssegundos.
     pub pts_us: u64,
+    /// Instante monotônico local de recepção; nunca faz parte do protocolo.
+    pub received_at: std::time::Instant,
     /// Access unit H.264 Annex-B.
     pub data: Bytes,
 }
@@ -234,6 +236,7 @@ mod tests {
             stream: 1,
             flags,
             pts_us,
+            received_at: std::time::Instant::now(),
             data: Bytes::from(vec![u8::try_from(pts_us).expect("test PTS cabe")]),
         }
     }

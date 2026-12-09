@@ -8,7 +8,7 @@ import {
   mockTransport,
   type TestBitmap,
 } from "./preview-player.test-helpers";
-import { PreviewPlayer } from "./preview-player";
+import { PreviewPlayer, readPreviewFrameHeader } from "./preview-player";
 
 describe("PreviewPlayer", () => {
   let originalDpr: number;
@@ -26,6 +26,48 @@ describe("PreviewPlayer", () => {
       configurable: true,
       value: originalDpr,
     });
+  });
+
+  it("parses the Rust receipt timestamp without copying the JPEG payload", () => {
+    const buffer = new ArrayBuffer(14);
+    new Uint8Array(buffer).set([0x4c, 0x43, 0x46, 0x33]);
+    new DataView(buffer).setBigUint64(4, BigInt(123_456), true);
+
+    expect(readPreviewFrameHeader(buffer)).toEqual({ receivedAtUs: 123_456, byteOffset: 12 });
+    expect(new Uint8Array(buffer, 12)).toEqual(Uint8Array.of(0, 0));
+  });
+
+  it("calibrates the WebView clock and correlates latency for that frame", async () => {
+    const { canvas, context } = createCanvas();
+    const { transport, send } = mockTransport();
+    transport.getClockReference = vi.fn(async () => 104_500);
+    vi.spyOn(performance, "now")
+      .mockReturnValueOnce(100)
+      .mockReturnValueOnce(101)
+      .mockReturnValueOnce(200)
+      .mockReturnValueOnce(202)
+      .mockReturnValueOnce(300)
+      .mockReturnValueOnce(303)
+      .mockReturnValueOnce(400)
+      .mockReturnValueOnce(404)
+      .mockReturnValueOnce(500)
+      .mockReturnValueOnce(505)
+      .mockReturnValueOnce(150);
+    const drew = deferred<void>();
+    context.drawImage.mockImplementation(() => {
+      drew.resolve();
+      return 0;
+    });
+    const player = new PreviewPlayer(canvas, transport, imageBitmapFromBlob);
+
+    await player.start();
+    send(42, 100_000);
+    await drew.promise;
+    await Promise.resolve();
+
+    expect(player.getDrawStatsInput().receiveToCanvasUs).toEqual([54_000]);
+    expect(player.getDrawStatsInput().clockUncertaintyUs).toEqual([500]);
+    await player.stop();
   });
 
   it("limita a fila, descarta o mais antigo e fecha cada bitmap", async () => {

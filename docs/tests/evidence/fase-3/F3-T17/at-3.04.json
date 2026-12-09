@@ -1,0 +1,37 @@
+{
+  "schema": "F3T17-AT304-v1",
+  "status": "INCOMPLETE",
+  "failure": "FT304_RUNNER_FAILED",
+  "elapsedMs": 73,
+  "stages": [
+    "usb-selection"
+  ],
+  "usbSamsungSelected": false,
+  "packagesInstalled": false,
+  "packagesIdleBefore": false,
+  "appInstalledSha256": null,
+  "testInstalledSha256": null,
+  "appMatchesLocal": false,
+  "testMatchesLocal": false,
+  "brokerServed": false,
+  "dialogPeerMatched": false,
+  "dialogNameObserved": false,
+  "previewSocketOwned": false,
+  "appProcessObserved": false,
+  "appProcessStarted": false,
+  "instrumentationStarted": false,
+  "cutIssued": false,
+  "instrumentationAliveBeforeCut": false,
+  "instrumentationFailedBeforeCut": false,
+  "collectionInterruptedByDesign": true,
+  "junitPassRequired": false,
+  "desktopSha256": null,
+  "profileProof": {
+    "tauriProfileVerified": false,
+    "webViewProfileVerified": false,
+    "loopbackCdpOwned": false
+  },
+  "androidCleanupConfirmed": false,
+  "disconnect": null,
+  "at304": null
+}

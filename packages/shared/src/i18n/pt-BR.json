@@ -226,6 +226,8 @@
       "openLogs": "Abrir pasta de logs",
       "openLogsFailed": "Não foi possível abrir a pasta de logs.",
       "exportDiagnostics": "Exportar diagnóstico",
+      "exportDiagnosticsFailed": "Não foi possível exportar o diagnóstico.",
+      "exportDiagnosticsSaved": "Relatório salvo em {{path}}.",
       "about": "Sobre",
       "editPort": "Editar porta",
       "disabled": {
@@ -234,8 +236,7 @@
         "phase6": "Disponível na fase 6.",
         "phase7": "Disponível na fase 7.",
         "phase8": "Disponível na fase 8.",
-        "phase9": "Disponível na fase 9.",
-        "diagnostics": "Em breve: após a instrumentação da Fase 3 (F3-T17)."
+        "phase9": "Disponível na fase 9."
       }
     },
     "health": {

@@ -113,6 +113,11 @@ pub enum ServerEvent {
         session_id: String,
         stats: crate::stats::SessionStats,
     },
+    /// Estado tipado mais recente recebido da sessão ativa.
+    State {
+        session_id: String,
+        state: lc_protocol::json::State,
+    },
     /// Novo dispositivo pediu pareamento; aguardando a decisão da UI.
     ApprovalRequested(ApprovalRequest),
     /// Pedido de aprovação resolvido (aprovado, recusado, timeout ou

@@ -1,4 +1,5 @@
-use std::time::Duration;
+use std::collections::HashMap;
+use std::time::{Duration, Instant};
 
 use bytes::Bytes;
 use lc_protocol::json::StreamConfig;
@@ -27,13 +28,19 @@ fn stream_config_and_video_events_reach_the_software_decoder() {
     ));
 
     let mut decoded = Vec::new();
+    let base = Instant::now() - Duration::from_secs(1);
+    let mut received_by_pts = HashMap::new();
     for (index, range) in access_units.iter().take(30).enumerate() {
         let au = &data[range.clone()];
+        let pts_us = index as u64 * 33_333;
+        let received_at = base + Duration::from_micros(index as u64);
+        received_by_pts.insert(pts_us, received_at);
         decoded.extend(pipeline.handle(VideoSourceEvent::Frame(VideoFrame {
             session_id: session_id.clone(),
             stream: 1,
             flags: u8::from(is_idr(au)),
-            pts_us: index as u64 * 33_333,
+            pts_us,
+            received_at,
             data: Bytes::copy_from_slice(au),
         })));
     }
@@ -43,18 +50,26 @@ fn stream_config_and_video_events_reach_the_software_decoder() {
             DecodeAction::Decoded {
                 frame,
                 rotation_hint,
+                timing,
                 ..
-            } => Some((frame, rotation_hint)),
+            } => Some((frame, rotation_hint, timing)),
             _ => None,
         })
         .collect();
     assert!(!frames.is_empty(), "video AUs produce decoded frames");
-    assert!(frames.iter().all(|(frame, rotation_hint)| {
+    assert!(frames.iter().all(|(frame, rotation_hint, _)| {
         frame.width == 1920
             && frame.height == 1080
             && frame.data.len() == 1920 * 1080 * 3 / 2
             && *rotation_hint == 90
     }));
+    assert!(frames.iter().any(|(_, _, timing)| timing.is_some()));
+    for (frame, _, timing) in frames {
+        if let Some(timing) = timing {
+            assert_eq!(received_by_pts.get(&frame.pts_us), Some(&timing.received));
+            assert!(timing.decoded >= timing.received);
+        }
+    }
 }
 
 #[test]
@@ -81,6 +96,7 @@ fn decoder_keyframe_action_keeps_its_session_and_stream_identity() {
             stream: 2,
             flags: u8::from(is_idr(au)),
             pts_us: index as u64 * 33_333,
+            received_at: std::time::Instant::now(),
             data: Bytes::copy_from_slice(au),
         })) {
             match action {

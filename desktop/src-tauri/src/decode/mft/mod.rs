@@ -1,8 +1,9 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::marker::PhantomData;
 use std::ptr;
 use std::rc::Rc;
 use std::sync::OnceLock;
+use std::time::Instant;
 
 use windows::Win32::Graphics::Direct3D11::{ID3D11Device, ID3D11DeviceContext};
 use windows::Win32::Media::MediaFoundation::*;
@@ -30,6 +31,8 @@ pub(super) struct MftDecoder {
     device: Option<ID3D11Device>,
     context: Option<ID3D11DeviceContext>,
     input_keyframes: HashMap<i64, bool>,
+    input_timing: VecDeque<(i64, Instant)>,
+    timing_high_watermark: Option<i64>,
     last_pts_ticks: i64,
     // Must be last: COM interfaces above are released before CoUninitialize.
     _apartment: ComApartment,
@@ -42,6 +45,7 @@ pub(super) struct MftFrame {
     pub(super) pts_us: u64,
     pub(super) keyframe: bool,
     pub(super) corruption: Option<bool>,
+    pub(super) timing: Option<super::decoder::DecodeTiming>,
 }
 
 struct ComApartment {
@@ -102,6 +106,15 @@ impl MftDecoder {
                 attributes.GetUINT32(&MF_DISABLE_FRAME_CORRUPTION_INFO)
             })
             .is_ok_and(|value| value == 0);
+        if !hardware {
+            // F3-T17: sem CODECAPI_AVLowLatencyMode o MFT H.264 de software
+            // retém dezenas de quadros antes da primeira saída (p95 ~1,17 s
+            // recepção→decode no PT-3.06). Best effort: o decoder segue válido
+            // se o atributo for recusado. Caminho GPU fica fora (IT-3.04).
+            let _ = unsafe { transform.GetAttributes() }.and_then(|attributes| unsafe {
+                attributes.SetUINT32(&CODECAPI_AVLowLatencyMode, 1)
+            });
+        }
         if let Some(manager) = manager {
             unsafe {
                 transform.ProcessMessage(MFT_MESSAGE_SET_D3D_MANAGER, manager.as_raw() as usize)
@@ -138,6 +151,8 @@ impl MftDecoder {
             device,
             context,
             input_keyframes: HashMap::new(),
+            input_timing: VecDeque::with_capacity(64),
+            timing_high_watermark: None,
             last_pts_ticks: 0,
             _apartment: apartment,
         })
@@ -148,6 +163,27 @@ impl MftDecoder {
         annexb: &[u8],
         pts_us: u64,
         keyframe: bool,
+        au_index: u64,
+        received_at: Option<Instant>,
+    ) -> Result<Vec<MftFrame>, DecodeError> {
+        let diagnostic =
+            self.hardware && std::env::var_os("LOCALCAMERA_IT_304_DIAGNOSTIC_AUS").is_some();
+        if diagnostic {
+            eprintln!("IT-3.04 MftDecoder.decode.enter au_index={au_index} pts_us={pts_us}");
+        }
+        let result = self.decode_inner(annexb, pts_us, keyframe, received_at);
+        if diagnostic {
+            eprintln!("IT-3.04 MftDecoder.decode.return au_index={au_index} pts_us={pts_us}");
+        }
+        result
+    }
+
+    fn decode_inner(
+        &mut self,
+        annexb: &[u8],
+        pts_us: u64,
+        keyframe: bool,
+        received_at: Option<Instant>,
     ) -> Result<Vec<MftFrame>, DecodeError> {
         let length = u32::try_from(annexb.len())
             .map_err(|_| DecodeError("access unit exceeds MFT limit".into()))?;
@@ -175,6 +211,21 @@ impl MftDecoder {
         if let Err(error) = input_result {
             self.input_keyframes.remove(&pts_ticks);
             return Err(decode_error("submit H.264 access unit")(error));
+        }
+        if self
+            .timing_high_watermark
+            .is_some_and(|previous| pts_ticks <= previous)
+        {
+            // Once a PTS has been reused, neither matching output can be attributed.
+            self.input_timing.retain(|(pts, _)| *pts != pts_ticks);
+        } else {
+            self.timing_high_watermark = Some(pts_ticks);
+            if let Some(received_at) = received_at {
+                if self.input_timing.len() == 64 {
+                    self.input_timing.pop_front();
+                }
+                self.input_timing.push_back((pts_ticks, received_at));
+            }
         }
 
         let mut frames = Vec::new();
@@ -207,6 +258,10 @@ impl MftDecoder {
 
     pub(super) fn corruption_info_enabled(&self) -> bool {
         self.corruption_info_enabled
+    }
+
+    pub(super) fn invalidate_timing(&mut self) {
+        self.input_timing.clear();
     }
 
     fn diagnostic_stage(&self, stage: &'static str) {

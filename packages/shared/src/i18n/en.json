@@ -226,6 +226,8 @@
       "openLogs": "Open logs folder",
       "openLogsFailed": "The logs folder could not be opened.",
       "exportDiagnostics": "Export diagnostics",
+      "exportDiagnosticsFailed": "The diagnostics report could not be exported.",
+      "exportDiagnosticsSaved": "Report saved to {{path}}.",
       "about": "About",
       "editPort": "Edit port",
       "disabled": {
@@ -234,8 +236,7 @@
         "phase6": "Available in phase 6.",
         "phase7": "Available in phase 7.",
         "phase8": "Available in phase 8.",
-        "phase9": "Available in phase 9.",
-        "diagnostics": "Coming soon: after Phase 3 instrumentation (F3-T17)."
+        "phase9": "Available in phase 9."
       }
     },
     "health": {

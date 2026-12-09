@@ -1,3 +1,5 @@
+use std::time::Instant;
+
 use image::ExtendedColorType;
 use image::codecs::jpeg::JpegEncoder;
 
@@ -41,6 +43,7 @@ impl PreviewProcessor {
         rotation_hint: u16,
     ) -> Result<&[u8], String> {
         self.encode_presented(data, width, height, rotation_hint, false)
+            .map(|(jpeg, _)| jpeg)
     }
 
     fn encode_presented(
@@ -50,7 +53,7 @@ impl PreviewProcessor {
         height: u32,
         rotation: u16,
         mirror: bool,
-    ) -> Result<&[u8], String> {
+    ) -> Result<(&[u8], Instant), String> {
         compose::compose(
             data,
             width,
@@ -61,6 +64,7 @@ impl PreviewProcessor {
             &mut self.composed,
         )
         .map_err(|error| error.to_string())?;
+        let composed_at = Instant::now();
 
         for y in 0..PREVIEW_HEIGHT {
             for x in 0..PREVIEW_WIDTH {
@@ -86,10 +90,17 @@ impl PreviewProcessor {
                 ExtendedColorType::Rgb8,
             )
             .map_err(|error| error.to_string())?;
-        Ok(&self.jpeg)
+        Ok((&self.jpeg, composed_at))
     }
 
     pub fn encode_frame(&mut self, frame: &super::PreviewFrame) -> Result<&[u8], String> {
+        self.encode_frame_timed(frame).map(|(jpeg, _)| jpeg)
+    }
+
+    pub(super) fn encode_frame_timed(
+        &mut self,
+        frame: &super::PreviewFrame,
+    ) -> Result<(&[u8], Instant), String> {
         let rotation = compose::total_rotation(frame.rotation_hint, frame.user_rotation)
             .map_err(|error| error.to_string())?;
         self.encode_presented(

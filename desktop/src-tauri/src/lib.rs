@@ -4,6 +4,8 @@ pub mod decode;
 mod error_counter;
 mod events_pump;
 pub mod health;
+pub mod metrics;
+mod perf_report;
 pub mod preview;
 pub mod server;
 mod window;
@@ -39,6 +41,10 @@ pub fn run() {
             commands::revoke_trusted,
             commands::get_health,
             commands::get_error_instrumentation,
+            commands::get_latency_report,
+            commands::get_preview_clock,
+            commands::get_preview_draw_stats,
+            commands::export_perf_report,
             commands::set_log_level,
             commands::get_log_level,
             commands::prepare_log_directory,

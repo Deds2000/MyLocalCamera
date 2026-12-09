@@ -20,6 +20,8 @@ use crate::version::SERVER_PROTOCOL;
 pub(super) struct SessionData {
     /// Contexto do servidor (store de tickets p/ `AUDIO_TICKET_REQUEST`).
     pub(super) ctx: Arc<ServerCtx>,
+    /// Fila de eventos do servidor.
+    pub(super) events_tx: EventSink,
     /// `sessionId` da sessão.
     pub(super) session_id: String,
     /// Contadores da sessão (vídeo + RTT; `None` na race de
@@ -92,12 +94,14 @@ pub(super) async fn session_loop(
                                 }
                             }
                             Message::Video { stream, flags, pts_us, data } => {
+                                let received_at = std::time::Instant::now();
                                 count_video(session.counters.as_ref(), stream, flags, data.len());
                                 session.ctx.video_frames.push(VideoFrame {
                                     session_id: session.session_id.clone(),
                                     stream,
                                     flags,
                                     pts_us,
+                                    received_at,
                                     data,
                                 });
                             }
@@ -110,8 +114,12 @@ pub(super) async fn session_loop(
                             Message::State(value) => {
                                 session.ctx.video_frames.push_presentation(
                                     session.session_id.clone(),
-                                    value.presentation,
+                                    value.presentation.clone(),
                                 );
+                                let _ = session.events_tx.send(ServerEvent::State {
+                                    session_id: session.session_id.clone(),
+                                    state: value,
+                                }).await;
                             }
                             Message::AudioTicketRequest => {
                                 // Sessão ativa: emite um novo ticket de

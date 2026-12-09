@@ -1,5 +1,6 @@
 use std::mem::ManuallyDrop;
 use std::ptr;
+use std::time::Instant;
 
 use windows::Win32::Media::MediaFoundation::*;
 
@@ -67,11 +68,26 @@ impl MftDecoder {
         self.diagnostic_stage("GetSampleTime.begin");
         let sample_time = unsafe { sample.GetSampleTime() };
         self.diagnostic_stage("GetSampleTime.end");
+        let real_sample_time = sample_time.is_ok();
         let pts_ticks = sample_time.unwrap_or(self.last_pts_ticks);
         self.diagnostic_stage("GetCorruptionInfo.begin");
         let corruption_info = unsafe { sample.GetUINT32(&MFSampleExtension_FrameCorruption) };
         self.diagnostic_stage("GetCorruptionInfo.end");
         let keyframe = self.input_keyframes.remove(&pts_ticks).unwrap_or(false);
+        let timing = if real_sample_time {
+            self.input_timing
+                .iter()
+                .position(|(pts, _)| *pts == pts_ticks)
+                .and_then(|index| self.input_timing.remove(index))
+                .map(|(_, received)| crate::decode::decoder::DecodeTiming {
+                    received,
+                    decoded: Instant::now(),
+                })
+        } else {
+            // A fallback PTS is useful for playback but cannot identify an AU.
+            self.invalidate_timing();
+            None
+        };
         let corruption = corruption_info.ok().map(|value| value != 0);
         self.diagnostic_stage("ConvertToContiguousBuffer.begin");
         let buffer_result = unsafe { sample.ConvertToContiguousBuffer() };
@@ -115,6 +131,7 @@ impl MftDecoder {
             pts_us: (pts_ticks.max(0) as u64) / 10,
             keyframe,
             corruption,
+            timing,
         }))
     }
 

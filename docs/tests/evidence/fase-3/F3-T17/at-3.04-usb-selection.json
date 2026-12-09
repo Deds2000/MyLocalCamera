@@ -1,0 +1,8 @@
+{
+  "schema": "F3T17-AT304-USB-selection-v1",
+  "selection": "NOT_CONFIRMED",
+  "failure": "LT302_USB_SERVER_UNAVAILABLE",
+  "startedUtc": "2026-12-02T06:34:52.3707032Z",
+  "finishedUtc": "2026-12-02T06:34:52.4869662Z",
+  "elapsedMs": 112
+}

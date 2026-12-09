@@ -157,6 +157,7 @@ async fn stream_config_is_delivered_before_its_video_frames() {
         profile: Some("test".to_owned()),
     };
     peer.send(&Message::StreamConfig(config.clone())).await;
+    let before_send = std::time::Instant::now();
     peer.send(&Message::Video {
         stream: config.stream,
         flags: flags::KEYFRAME,
@@ -174,18 +175,19 @@ async fn stream_config_is_delivered_before_its_video_frames() {
             config: config.clone(),
         }
     );
-    assert_eq!(
-        tokio::time::timeout(Duration::from_secs(1), source.recv_event())
-            .await
-            .expect("VIDEO arrives after STREAM_CONFIG"),
-        VideoSourceEvent::Frame(lc_server::frames::VideoFrame {
-            session_id,
-            stream: config.stream,
-            flags: flags::KEYFRAME,
-            pts_us: 333,
-            data: Bytes::from_static(&[0, 0, 1, 0x65]),
-        })
-    );
+    let event = tokio::time::timeout(Duration::from_secs(1), source.recv_event())
+        .await
+        .expect("VIDEO arrives after STREAM_CONFIG");
+    let VideoSourceEvent::Frame(frame) = event else {
+        panic!("expected VIDEO after STREAM_CONFIG, received {event:?}");
+    };
+    let after_receive = std::time::Instant::now();
+    assert_eq!(frame.session_id, session_id);
+    assert_eq!(frame.stream, config.stream);
+    assert_eq!(frame.flags, flags::KEYFRAME);
+    assert_eq!(frame.pts_us, 333);
+    assert_eq!(frame.data, Bytes::from_static(&[0, 0, 1, 0x65]));
+    assert!((before_send..=after_receive).contains(&frame.received_at));
     drop(peer);
     server.shutdown().await;
 }

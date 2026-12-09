@@ -1,4 +1,5 @@
 use std::sync::atomic::Ordering;
+use std::time::Instant;
 
 use lc_server::events::Decision;
 use serde::Serialize;
@@ -22,6 +23,7 @@ pub(crate) enum CommandError {
     InterfaceEnumerationFailed,
     ServerUnavailable,
     LogDirectoryUnavailable,
+    ReportExportFailure,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -167,6 +169,54 @@ pub(crate) fn get_health(state: State<'_, AppState>) -> Result<HealthInfo, Comma
 #[tauri::command]
 pub(crate) fn get_error_instrumentation() -> crate::error_counter::ErrorInstrumentation {
     crate::error_counter::snapshot()
+}
+
+#[tauri::command]
+pub(crate) fn get_latency_report(
+    state: State<'_, crate::preview::PreviewState>,
+) -> crate::metrics::LatencyReport {
+    state.latency_report()
+}
+
+#[tauri::command]
+pub(crate) fn get_preview_clock() -> u64 {
+    crate::metrics::monotonic_micros(Instant::now()).unwrap_or_default()
+}
+
+#[tauri::command(rename_all = "camelCase")]
+pub(crate) fn get_preview_draw_stats(
+    timestamps: Vec<f64>,
+    receive_to_canvas_us: Vec<u64>,
+    clock_uncertainty_us: Vec<u64>,
+) -> Result<crate::perf_report::PreviewDrawStats, CommandError> {
+    crate::perf_report::PreviewDrawStats::from_samples(
+        &timestamps,
+        &receive_to_canvas_us,
+        &clock_uncertainty_us,
+    )
+    .map_err(|_| CommandError::InvalidInput)
+}
+
+#[tauri::command(rename_all = "camelCase")]
+pub(crate) fn export_perf_report(
+    app: AppHandle,
+    state: State<'_, crate::preview::PreviewState>,
+    draw_stats: crate::perf_report::PreviewDrawStats,
+) -> Result<String, CommandError> {
+    let app_data_dir = app
+        .path()
+        .app_data_dir()
+        .map_err(|_| CommandError::ReportExportFailure)?;
+    crate::perf_report::export(
+        std::env::var_os("LOCALCAMERA_DOCS_DIR")
+            .filter(|path| !path.is_empty())
+            .map(std::path::PathBuf::from),
+        &app_data_dir,
+        &state.latency_report(),
+        &draw_stats,
+    )
+    .map(|path| path.to_string_lossy().into_owned())
+    .map_err(|_| CommandError::ReportExportFailure)
 }
 
 #[tauri::command]

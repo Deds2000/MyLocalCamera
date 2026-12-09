@@ -211,6 +211,7 @@ pub(super) async fn run_conn(
             });
             let mut session_data = SessionData {
                 ctx: ctx.clone(),
+                events_tx: events_tx.clone(),
                 session_id: session_id.clone(),
                 counters,
                 command_rx,

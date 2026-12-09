@@ -1,0 +1,16 @@
+{
+  "schema": "F3T17-ADB-connection-check-v1",
+  "executionStatus": "NOT_CONFIRMED",
+  "status": "NOT_CONFIRMED",
+  "failure": "LT302_USB_SELECTION_FAILED",
+  "adbCommand": "devices -l",
+  "adbInvocationAttempted": true,
+  "uniqueSamsungUsb": true,
+  "transportState": "UNKNOWN",
+  "startedUtc": "2026-12-02T07:48:29.9810094Z",
+  "finishedUtc": "2026-12-02T07:48:31.8536053Z",
+  "elapsedMs": 1871,
+  "shellExitCode": 1,
+  "shellTimeoutMs": 30000,
+  "timedOut": false
+}

@@ -84,17 +84,58 @@ describe("SettingsTab (F3-T14a2)", () => {
     expect(openPathMock).toHaveBeenCalledWith("C:/localcamera/logs");
   });
 
-  it("mantém ações futuras desabilitadas e anuncia o motivo", async () => {
+  it("exporta o diagnóstico e anuncia o caminho gerado", async () => {
     const user = userEvent.setup();
+    invokeMock.mockImplementation((command: string) => {
+      if (command === "get_log_level") return Promise.resolve("info");
+      if (command === "get_preview_draw_stats") {
+        return Promise.resolve({
+          fps: null,
+          interval: null,
+          samples: 0,
+          receiveToCanvas: null,
+          correlatedSamples: 0,
+          clockUncertaintyUs: null,
+        });
+      }
+      if (command === "export_perf_report") return Promise.resolve("C:/docs/perf/fase-3.md");
+      return Promise.resolve(undefined);
+    });
     await renderWithProviders(<SettingsTab store={createAppStore()} />);
     await act(async () => { await Promise.resolve(); });
 
-    expect(screen.getByRole("button", { name: "Exportar diagnóstico" })).toBeDisabled();
-    const exportGroup = screen.getByRole("group", {
-      name: "Exportar diagnóstico. Em breve: após a instrumentação da Fase 3 (F3-T17).",
-    });
-    await user.hover(exportGroup);
-    expect(await screen.findByRole("tooltip")).toHaveTextContent("F3-T17");
+    await user.click(screen.getByRole("button", { name: "Exportar diagnóstico" }));
+    await waitFor(() => expect(invokeMock).toHaveBeenCalledWith("get_preview_draw_stats", {
+      timestamps: [],
+      receiveToCanvasUs: [],
+      clockUncertaintyUs: [],
+    }));
+    await waitFor(() => expect(invokeMock).toHaveBeenCalledWith("export_perf_report", {
+      drawStats: {
+        fps: null,
+        interval: null,
+        samples: 0,
+        receiveToCanvas: null,
+        correlatedSamples: 0,
+        clockUncertaintyUs: null,
+      },
+    }));
+    expect(await screen.findByText("Relatório salvo em C:/docs/perf/fase-3.md.")).toBeInTheDocument();
     await waitFor(() => expect(screen.getByRole("status", { name: "Porta" })).toHaveTextContent("48650"));
+  });
+
+  it("anuncia uma falha na exportação do diagnóstico", async () => {
+    const user = userEvent.setup();
+    invokeMock.mockImplementation((command: string) => {
+      if (command === "get_log_level") return Promise.resolve("info");
+      if (command === "get_preview_draw_stats") return Promise.resolve({});
+      if (command === "export_perf_report") return Promise.reject(new Error("export failed"));
+      return Promise.resolve(undefined);
+    });
+    await renderWithProviders(<SettingsTab store={createAppStore()} />);
+    await act(async () => { await Promise.resolve(); });
+
+    await user.click(screen.getByRole("button", { name: "Exportar diagnóstico" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível exportar");
   });
 });

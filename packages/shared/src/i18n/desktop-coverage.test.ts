@@ -185,6 +185,14 @@ const DESKTOP_SOURCE: Record<string, { pt: string; en: string }> = {
   "desktop.settings.logLevel": { pt: "Nível de log", en: "Log level" },
   "desktop.settings.openLogs": { pt: "Abrir pasta de logs", en: "Open logs folder" },
   "desktop.settings.exportDiagnostics": { pt: "Exportar diagnóstico", en: "Export diagnostics" },
+  "desktop.settings.exportDiagnosticsFailed": {
+    pt: "Não foi possível exportar o diagnóstico.",
+    en: "The diagnostics report could not be exported.",
+  },
+  "desktop.settings.exportDiagnosticsSaved": {
+    pt: "Relatório salvo em {{path}}.",
+    en: "Report saved to {{path}}.",
+  },
   "desktop.settings.about": { pt: "Sobre", en: "About" },
   // desktop — saúde, assistente e erros
   "desktop.health.server.ok": { pt: "Servidor :{{port}}", en: "Server :{{port}}" },
@@ -262,7 +270,7 @@ function variables(text: string): string[] {
 
 describe("F3-T14b cobertura desktop.* (fonte: docs/ui/copy.md)", () => {
   it("a lista estática espelha as seções desktop do copy.md (138 chaves)", () => {
-    expect(Object.keys(DESKTOP_SOURCE).length).toBe(138);
+    expect(Object.keys(DESKTOP_SOURCE).length).toBe(140);
   });
 
   it("toda chave desktop existe como string em pt-BR e em en", () => {
