@@ -4,3 +4,6 @@
 *.png binary
 *.ico binary
 *.jar binary
+
+# Bytes exatos: o manifesto da tarefa elevada E1 depende do SHA-256 de cada arquivo
+scripts/elevated/** -text

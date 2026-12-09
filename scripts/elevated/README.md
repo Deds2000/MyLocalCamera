@@ -1,0 +1,48 @@
+# Caminho elevado E1 (tarefa agendada) — Fase 4
+
+Implementação do desenho em `docs/planning/fase-4-execucao.md` §3.3, revisado após a revisão de segurança. A IA **não** aprova UAC e **não** cria a tarefa: o usuário a instala numa sessão elevada, depois de ler os scripts. A IA só dispara a tarefa com `Request-LcElevated.ps1`.
+
+## Arquivos
+
+| Arquivo | Papel |
+|---|---|
+| `Install-LcElevatedTask.ps1` | (elevado) Autocontido. Exige `-ExpectedManifestSha256`, recalcula o manifesto e recusa se divergir. Cria de forma atômica, já com a DACL final, `C:\Program Files\LocalCameraDev\elevated\` com `log\`, `staging\`, `results\` (Usuários: leitura) e `tmp\` (só Administradores/SYSTEM). Recusa raiz pré-existente que não seja instalação E1 anterior (dono e DACL exatos). Copia os 5 arquivos instalados, confere o manifesto das cópias e grava o SID de quem instala em `allowed-user.sid`. Registra `\LocalCamera-DevElevated` como **SYSTEM**: sem gatilho, `IgnoreNew`, `PT10M`, ação `C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File <executor>`. A DACL da tarefa permite só esse SID (`GRGX`) + Administradores/SYSTEM. |
+| `Get-LcElevatedManifest.ps1` | (não elevado) Imprime o manifesto (`<sha256>  <nome>` por arquivo, ordem ordinal, UTF-8 sem BOM, LF) e o SHA-256 dele, valor de `-ExpectedManifestSha256`. |
+| `Invoke-LcElevated.ps1` | Executor: só como SYSTEM, só da pasta protegida, árvore conferida. Lê os módulos uma vez, confere dono/DACL no handle e os executa da memória. Pega a pasta do pedido em `HKLM\...\ProfileList\<SID>\ProfileImagePath` → `<perfil>\AppData\Local\LocalCamera\elevated\request.json`. O pedido é entrada hostil: sem reparse point, no máximo 4 KB, esquema fechado, apagado ao ler. Grava o resultado em `...\elevated\results\` (poda após 24 h). Tem watchdog de 10 min. |
+| `LcElevated.Common.ps1` / `LcElevated.Actions.ps1` | Constantes fixas, validação, E/S sem seguir links, log; ações `status`, `install-files`, `remove-files`, `register-clsid` (CLSID + `HKLM\SOFTWARE\LocalCamera\AllowedUserSid`), `unregister-clsid`, `firewall-add`/`-remove`, `restart-frameserver`, `etw-start`/`-stop` (`NOT_IMPLEMENTED_ETW_SESSION_UNDEFINED`), `cleanup-all`. |
+| `Uninstall-LcElevatedTask.ps1` | Roda só a **cópia instalada** (a do repositório só imprime instruções). Faz `cleanup-all` e, se completo, remove a tarefa. Apaga sem recursão os arquivos conhecidos ou enumerados e depois as pastas vazias, cada um aberto sem seguir link e conferido no handle. Remove a origem do Event Log. |
+| `Set-LcPinnedDll.ps1` | Roda só a cópia instalada, elevado, fora da tarefa. `-Sha256 <hash>` grava `pinned-dll.sha256`; `-Clear` remove. Com a fixação, `install-files` recusa outra DLL (`PIN_MISMATCH`). |
+| `Request-LcElevated.ps1` | Cliente **não elevado**: grava o pedido, roda `schtasks /run /tn LocalCamera-DevElevated` e lê `results\result-<id>.json` (padrão 600 s). `124` = sem resultado (interrompido). |
+| `Test-LcElevatedRequest.ps1` | Autoteste unitário não elevado (partes puras e pasta temporária própria). |
+
+Valores fixos: DLL de origem `build\virtualcam-vs2022\Release\LocalCameraMediaSource.dll` (rejeita hardlink); destino `C:\Program Files\LocalCamera\LocalCameraMediaSource.dll`; CLSID `{B9F21301-DF91-4F89-AA49-94484F37218E}`; regra `LocalCamera-DevE1-TCP-48650` (entrada, TCP 48650, Privado, `target\release\desktop.exe`).
+
+## Instalar, usar, remover
+
+```powershell
+pwsh -NoProfile -File scripts\elevated\Get-LcElevatedManifest.ps1          # confira o hash publicado
+# PowerShell como administrador, na raiz do repositório:
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\elevated\Install-LcElevatedTask.ps1 -ExpectedManifestSha256 <hash>
+# IA, sem elevação:
+pwsh -NoProfile -File scripts\elevated\Request-LcElevated.ps1 -Action status
+# Remoção (elevado), fim da Fase 4 ou a qualquer momento:
+powershell -NoProfile -ExecutionPolicy Bypass -File "C:\Program Files\LocalCameraDev\elevated\Uninstall-LcElevatedTask.ps1"
+```
+
+A fonte autoritativa é `...\elevated\log\elevated-AAAAMMDD.jsonl` mais o log Application (origem `LocalCamera-DevElevated`, eventos 1000/1001/1002/1009). Com a DLL em uso pelo Frame Server, a desinstalação sai parcial e mantém tarefa e pasta para nova tentativa.
+
+## Riscos
+
+- **Usuário→Administrador pelo ambiente: mitigado.** Como SYSTEM, a tarefa usa o ambiente da máquina, não o `HKCU\Environment` (`COR_PROFILER*`, `COMPlus_*`). Defesa em profundidade: `PSModulePath`/`TMP` restritos e recusa `ENV_INJECTION_SUSPECTED`.
+- **Raiz e código instalado:** a raiz fica em Program Files, onde não administradores não criam pastas, e só se reutiliza com dono e DACL exatos. Os arquivos instalados são conferidos por manifesto e os módulos verificados no handle. Instalador e desinstalador não executam código do repositório elevado, exceto o próprio instalador, que o usuário lê antes.
+- **Risco residual aceito em 2026-12-09 como usuário→LocalService — na prática equivale a usuário→SYSTEM.** Sem Authenticode nem fixação, o executor confia na DLL da saída de build no momento da cópia. Um processo do usuário pode plantar ali uma DLL que o Frame Server carregará. O Frame Server tem todos os privilégios de LocalService, inclusive `SeImpersonatePrivilege` (`sc qprivs FrameServer` vazio), o que permite chegar a SYSTEM enquanto a tarefa existir. **O usuário precisa reconfirmar essa aceitação ou optar pela fixação por build** (`Set-LcPinnedDll.ps1`, uma atualização elevada por build). Mitigações: pasta protegida, staging com SHA-256, lista fechada de ações, tarefa restrita ao SID, remoção no F4-GATE.
+
+## A confirmar no M1.a
+
+- Se o usuário dispara uma tarefa **SYSTEM** com `GRGX` via `schtasks /run` sem elevação.
+- Se `New-ScheduledTaskPrincipal` aceita a conta SYSTEM pelo nome traduzido do SID.
+- Estabilidade da comparação de DACL exata numa reinstalação.
+- Comportamento de `IgnoreNew` e se `ExecutionTimeLimit` encerra a árvore de processos.
+- Leitores da DLL (Usuários, LocalService, ALL APPLICATION PACKAGES).
+- Programa da regra de firewall.
+- Sessão ETW de ST-4.05.
