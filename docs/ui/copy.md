@@ -194,6 +194,8 @@ Regras: nenhuma frase vem da rede (só **códigos**); textos em pt-BR podem ser 
 | `desktop.settings.openLogs` | Abrir pasta de logs | Open logs folder |
 | `desktop.settings.openLogsFailed` | Não foi possível abrir a pasta de logs. | The logs folder could not be opened. |
 | `desktop.settings.exportDiagnostics` | Exportar diagnóstico | Export diagnostics |
+| `desktop.settings.exportDiagnosticsFailed` | Não foi possível exportar o diagnóstico. | The diagnostics report could not be exported. |
+| `desktop.settings.exportDiagnosticsSaved` | Relatório salvo em {{path}}. | Report saved to {{path}}. |
 | `desktop.settings.about` | Sobre | About |
 | `desktop.settings.editPort` | Editar porta | Edit port |
 | `desktop.settings.disabled.phase4` | Disponível na fase 4. | Available in phase 4. |
@@ -202,7 +204,6 @@ Regras: nenhuma frase vem da rede (só **códigos**); textos em pt-BR podem ser 
 | `desktop.settings.disabled.phase7` | Disponível na fase 7. | Available in phase 7. |
 | `desktop.settings.disabled.phase8` | Disponível na fase 8. | Available in phase 8. |
 | `desktop.settings.disabled.phase9` | Disponível na fase 9. | Available in phase 9. |
-| `desktop.settings.disabled.diagnostics` | Em breve: após a instrumentação da Fase 3 (F3-T17). | Coming soon: after Phase 3 instrumentation (F3-T17). |
 
 ## desktop — saúde, assistente e erros
 

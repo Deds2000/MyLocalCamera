@@ -94,7 +94,7 @@ A região de arrasto cobre tudo, **exceto** os botões e a pílula. Duplo clique
 | `streaming` | Vídeo | Chips + barra de ferramentas |
 | `reconnecting` | **Último quadro congelado** com escurecimento de 50% (opacidade, sem blur) + spinner + "Reconectando… (etapa)" | Chips em `warn` |
 | `error` | Ícone `TriangleAlert`, título e mensagem pelo código (`common.errors.*`) + ação (Tentar novamente / Parear de novo) | Nenhum |
-| `paused` (janela oculta) | Não visível ao usuário; ao voltar, retoma em < 200 ms sem salto | — |
+| `paused` (janela oculta) | Não visível ao usuário; ao voltar, exibe um quadro novo em até 2 s | — |
 
 ### 2.5.3 Chips (canto superior esquerdo, 8 px de margem, `gap` 6 px)
 1. **AO VIVO** (`StatusChip`, estado `streaming`, ponto pulsando) — vira "RECONECTANDO" em `warn`.
