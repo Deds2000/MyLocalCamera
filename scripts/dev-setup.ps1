@@ -1,7 +1,7 @@
 ﻿# dev-setup.ps1 - instalação de desenvolvimento da câmera virtual (F4-T06, ADR 0002). Sem regsvr32.
-# Executar num powershell.exe -NoProfile ELEVADO, a partir de uma cópia numa pasta só de
-# administradores contendo dev-setup.ps1 e a subpasta elevated\ (ver scripts\elevated\README.md):
-#   powershell -NoProfile -ExecutionPolicy Bypass -File <cópia>\dev-setup.ps1 [-Uninstall]
+# Executar de um cmd.exe ELEVADO, a partir da cópia numa pasta só de administradores com dev-setup.ps1 e
+# a subpasta elevated\, depois de conferir o manifesto (ver scripts\elevated\README.md):
+#   C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File <cópia>\dev-setup.ps1 [-Uninstall]
 # Instalar: install-files -> register-clsid (+AllowedUserSid) -> create-camera -> firewall-add.
 # -Uninstall: remove-camera -> firewall-remove -> unregister-clsid -> remove-files.
 # Usa as mesmas funções do executor E1 (elevated\LcElevated.*.ps1), lidas e verificadas no handle.
@@ -22,6 +22,9 @@ foreach ($LcMod in @('Microsoft.PowerShell.Utility', 'Microsoft.PowerShell.Manag
     Import-Module "$env:PSModulePath\$LcMod\$LcMod.psd1" -ErrorAction Stop
 }
 
+# Próprio SHA-256 (comparar com a linha dev-setup.ps1 do manifesto informado pelo manager no chat).
+[Console]::Error.WriteLine("SHA-256 deste dev-setup: $((Get-FileHash -LiteralPath $PSCommandPath -Algorithm SHA256).Hash.ToLowerInvariant())")
+
 $ErrorActionPreference = 'Stop'
 $ConfirmPreference = 'None'
 Set-StrictMode -Version 2.0
@@ -41,6 +44,8 @@ function Test-LcTrustedAcl($Security, [bool]$RequireProtected) {
     if ($trusted -notcontains $Security.GetOwner([Security.Principal.SecurityIdentifier]).Value) { return $false }
     foreach ($r in $Security.GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier])) {
         if ($r.AccessControlType -ne 'Allow' -or $trusted -contains $r.IdentityReference.Value) { continue }
+        # ACE só de herança de CREATOR OWNER (padrão de Program Files) não se aplica ao objeto.
+        if ($r.IdentityReference.Value -eq 'S-1-3-0' -and ($r.PropagationFlags -band [Security.AccessControl.PropagationFlags]::InheritOnly)) { continue }
         if (([int]$r.FileSystemRights -band 0x500D0156) -ne 0) { return $false }
     }
     return $true

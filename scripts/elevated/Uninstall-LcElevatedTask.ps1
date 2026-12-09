@@ -45,6 +45,8 @@ function Test-LcTrustedAcl($Security, [bool]$RequireProtected) {
     if ($trusted -notcontains $Security.GetOwner([Security.Principal.SecurityIdentifier]).Value) { return $false }
     foreach ($r in $Security.GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier])) {
         if ($r.AccessControlType -ne 'Allow' -or $trusted -contains $r.IdentityReference.Value) { continue }
+        # ACE só de herança de CREATOR OWNER (padrão de Program Files) não se aplica ao objeto.
+        if ($r.IdentityReference.Value -eq 'S-1-3-0' -and ($r.PropagationFlags -band [Security.AccessControl.PropagationFlags]::InheritOnly)) { continue }
         if (([int]$r.FileSystemRights -band 0x500D0156) -ne 0) { return $false }
     }
     return $true

@@ -70,7 +70,8 @@ function Get-LcCameraEntries {
                 if ($null -eq $s) { continue }
                 try {
                     if ([string]::Equals([string]$s.GetValue('DeviceInterface_VCamCreate_SourceId'), $LcConst.Clsid, 'OrdinalIgnoreCase')) {
-                        [void]$list.Add(@{ friendlyName = [string]$s.GetValue('DeviceInterface_VCamCreate_FriendlyName')
+                        # O nome gravado só é comparado ao fixo; nunca é passado ao MFCreateVirtualCamera.
+                        [void]$list.Add(@{ nameMatches = [string]::Equals([string]$s.GetValue('DeviceInterface_VCamCreate_FriendlyName'), $LcCameraName, 'Ordinal')
                             lifetime = $s.GetValue('DeviceInterface_VCamCreate_Lifetime')
                             access = $s.GetValue('DeviceInterface_VCamCreate_Access') })
                     }
@@ -84,6 +85,7 @@ function Get-LcCameraEntries {
 # Idempotente: se já existe câmera com o CLSID do produto, não cria outra (FT-4.04).
 function Invoke-LcCreateCamera {
     $existing = @(Get-LcCameraEntries)
+    if (@($existing | Where-Object { -not $_.nameMatches }).Count -gt 0) { return New-LcResult $false 'CAMERA_NAME_MISMATCH' @{ cameraCount = $existing.Count } }
     if ($existing.Count -gt 0) { return New-LcResult $true 'ALREADY_PRESENT' @{ cameraCount = $existing.Count } }
     if (-not [IO.File]::Exists($LcConst.DllDest)) { return New-LcResult $false 'DLL_NOT_INSTALLED' $null }
     Initialize-LcVCam
@@ -92,24 +94,24 @@ function Invoke-LcCreateCamera {
     return New-LcResult $true 'OK' @{ cameraCount = @(Get-LcCameraEntries).Count }
 }
 
-# Remove todas as câmeras com o CLSID do produto, com os parâmetros gravados (validados).
+# Remove as câmeras com o CLSID do produto e o nome fixo; lifetime/access gravados (validados 0..1).
+# Câmera com nosso CLSID e outro nome: não é removida e o resultado sai CAMERA_NAME_MISMATCH.
 function Invoke-LcRemoveCamera {
     $entries = @(Get-LcCameraEntries)
     if ($entries.Count -eq 0) { return New-LcResult $true 'ALREADY_ABSENT' @{ cameraCount = 0 } }
     Initialize-LcVCam
     $errors = New-Object Collections.ArrayList
     foreach ($e in $entries) {
-        $name = $e.friendlyName
+        if (-not $e.nameMatches) { [void]$errors.Add('CAMERA_NAME_MISMATCH'); continue }  # não é a câmera que criamos
         $lifetime = 1; $access = 0  # padrões do spike S1 quando o valor não existe
         if ($null -ne $e.lifetime) { $lifetime = [int]$e.lifetime }
         if ($null -ne $e.access) { $access = [int]$e.access }
-        if ([string]::IsNullOrEmpty($name) -or $name.Length -gt 128 -or $lifetime -notin 0, 1 -or $access -notin 0, 1) {
-            [void]$errors.Add('CAMERA_METADATA_INVALID'); continue
-        }
-        $hr = [LcVCam]::Run($false, $name, $LcConst.Clsid, $lifetime, $access)
+        if ($lifetime -notin 0, 1 -or $access -notin 0, 1) { [void]$errors.Add('CAMERA_METADATA_INVALID'); continue }
+        $hr = [LcVCam]::Run($false, $LcCameraName, $LcConst.Clsid, $lifetime, $access)
         if ($hr -lt 0) { [void]$errors.Add((Format-LcHresult $hr)) }
     }
     $left = @(Get-LcCameraEntries).Count
     if ($left -eq 0) { return New-LcResult $true 'OK' @{ cameraCount = 0 } }
-    return New-LcResult $false 'CAMERA_REMOVE_FAILED' @{ cameraCount = $left; errors = @($errors) }
+    $code = if ($errors -contains 'CAMERA_NAME_MISMATCH') { 'CAMERA_NAME_MISMATCH' } else { 'CAMERA_REMOVE_FAILED' }
+    return New-LcResult $false $code @{ cameraCount = $left; errors = @($errors) }
 }

@@ -56,7 +56,7 @@ Assert-Lc 'bootstrap-identico-dev-setup' ($bootExec -ceq $bootSetup)
 # comando usado (no script e nos módulos que ele carrega) resolve sem autoload.
 $ourFunctions = New-Object Collections.Generic.HashSet[string]
 $allFiles = @('Invoke-LcElevated.ps1', 'LcElevated.Common.ps1', 'LcElevated.Actions.ps1', 'LcElevated.Camera.ps1',
-    'Uninstall-LcElevatedTask.ps1', 'Set-LcPinnedDll.ps1', 'Install-LcElevatedTask.ps1', '..\dev-setup.ps1')
+    'Uninstall-LcElevatedTask.ps1', 'Set-LcPinnedDll.ps1', 'Install-LcElevatedTask.ps1', '..\dev-setup.ps1', 'Get-LcElevatedManifest.ps1')
 $astOf = @{}
 foreach ($f in $allFiles) {
     $t = $null; $e = $null
@@ -65,7 +65,7 @@ foreach ($f in $allFiles) {
 }
 $modulesUsed = @('LcElevated.Common.ps1', 'LcElevated.Actions.ps1', 'LcElevated.Camera.ps1')
 $entries = @{ 'Invoke-LcElevated.ps1' = $modulesUsed; 'Uninstall-LcElevatedTask.ps1' = $modulesUsed
-    'Set-LcPinnedDll.ps1' = @(); 'Install-LcElevatedTask.ps1' = @(); '..\dev-setup.ps1' = $modulesUsed }
+    'Set-LcPinnedDll.ps1' = @(); 'Install-LcElevatedTask.ps1' = @(); '..\dev-setup.ps1' = $modulesUsed; 'Get-LcElevatedManifest.ps1' = @() }
 $childScript = Join-Path ([IO.Path]::GetTempPath()) ('lc-e1-cmdcheck-' + [guid]::NewGuid().ToString('N') + '.ps1')
 foreach ($entry in $entries.Keys) {
     $stmts = @($astOf[$entry].EndBlock.Statements)
@@ -91,17 +91,30 @@ foreach ($entry in $entries.Keys) {
 }
 Remove-Item -LiteralPath $childScript -Force
 Assert-Lc 'manifesto-identico-helper' ($manInst.Length -gt 200 -and $manInst -ceq $manHelper)
-$listRe = "'Invoke-LcElevated\.ps1', 'LcElevated\.Common\.ps1', 'LcElevated\.Actions\.ps1',\s+'Uninstall-LcElevatedTask\.ps1', 'Set-LcPinnedDll\.ps1', 'LcElevated\.Camera\.ps1'\)"
-Assert-Lc 'lista-instalada-identica' (([IO.File]::ReadAllText("$PSScriptRoot\Install-LcElevatedTask.ps1") -match $listRe) -and
-    ([IO.File]::ReadAllText("$PSScriptRoot\Get-LcElevatedManifest.ps1") -match $listRe) -and
-    ((@($LcConst.ScriptNames) -join ',') -ceq 'Invoke-LcElevated.ps1,LcElevated.Common.ps1,LcElevated.Actions.ps1,Uninstall-LcElevatedTask.ps1,Set-LcPinnedDll.ps1,LcElevated.Camera.ps1'))
-
+# Manifesto completo: lista idêntica no instalador e no helper, igual aos arquivos reais de
+# scripts\elevated\ + scripts\dev-setup.ps1; os instalados são subconjunto e batem com $LcConst.
+$manRe = '(?s)\$ManifestNames = @\((.*?)\)\n'
+$mlInst = [regex]::Match([IO.File]::ReadAllText("$PSScriptRoot\Install-LcElevatedTask.ps1").Replace("`r`n", "`n"), $manRe).Groups[1].Value
+$mlHelp = [regex]::Match([IO.File]::ReadAllText("$PSScriptRoot\Get-LcElevatedManifest.ps1").Replace("`r`n", "`n"), $manRe).Groups[1].Value
+$manNames = @([regex]::Matches($mlInst, "'([^']+)'") | ForEach-Object { $_.Groups[1].Value })
+$realNames = @(@('dev-setup.ps1') + @(Get-ChildItem -LiteralPath $PSScriptRoot -File | ForEach-Object { "elevated\$($_.Name)" }))
+$sortedReal = [string[]]$realNames; [Array]::Sort($sortedReal, [StringComparer]::Ordinal)
+$sortedMan = [string[]]$manNames; [Array]::Sort($sortedMan, [StringComparer]::Ordinal)
+Assert-Lc 'manifesto-lista-identica' ($mlInst.Length -gt 100 -and $mlInst -ceq $mlHelp)
+Assert-Lc 'manifesto-cobre-todos-arquivos' (($sortedMan -join ',') -ceq ($sortedReal -join ',')) "(reais: $($sortedReal -join ','))"
+$instList = [regex]::Match([IO.File]::ReadAllText("$PSScriptRoot\Install-LcElevatedTask.ps1").Replace("`r`n", "`n"), '(?s)\$InstallNames = @\((.*?)\)\n').Groups[1].Value
+$instNames = @([regex]::Matches($instList, "'([^']+)'") | ForEach-Object { $_.Groups[1].Value })
+Assert-Lc 'instalados-subconjunto' ((@($instNames | Where-Object { $manNames -cnotcontains "elevated\$_" }).Count -eq 0) -and
+    (($instNames -join ',') -ceq (@($LcConst.ScriptNames) -join ',')))
 # --- DACL confiável (descritores sintéticos, nada é aplicado) ---
 function New-LcSec([string]$Sddl) { $s = New-Object Security.AccessControl.DirectorySecurity; $s.SetSecurityDescriptorSddlForm($Sddl); $s }
 Assert-Lc 'acl-admin-usuarios-leitura' (Test-LcTrustedAcl (New-LcSec 'O:BAD:P(A;OICI;FA;;;BA)(A;OICI;FA;;;SY)(A;OICI;0x1200a9;;;BU)') $true)
 Assert-Lc 'acl-usuarios-modify' (-not (Test-LcTrustedAcl (New-LcSec 'O:BAD:P(A;OICI;FA;;;BA)(A;OICI;0x1301bf;;;BU)') $true))
 Assert-Lc 'acl-generic-write-herdavel' (-not (Test-LcTrustedAcl (New-LcSec 'O:BAD:P(A;OICI;FA;;;BA)(A;OICIIO;GW;;;BU)') $true))
-Assert-Lc 'acl-creator-owner-ga' (-not (Test-LcTrustedAcl (New-LcSec 'O:BAD:P(A;OICI;FA;;;BA)(A;OICIIO;GA;;;CO)') $true))
+# CREATOR OWNER só de herança (padrão de Program Files) é aceito; aplicado ao objeto, não.
+Assert-Lc 'acl-creator-owner-herdavel' (Test-LcTrustedAcl (New-LcSec 'O:BAD:P(A;OICI;FA;;;BA)(A;OICIIO;GA;;;CO)') $true)
+Assert-Lc 'acl-creator-owner-objeto' (-not (Test-LcTrustedAcl (New-LcSec 'O:BAD:P(A;OICI;FA;;;BA)(A;OICI;GA;;;CO)') $true))
+Assert-Lc 'acl-program-files-herdada' (Test-LcTrustedAcl (New-LcSec 'O:BAD:AI(A;OICIID;FA;;;BA)(A;OICIID;FA;;;SY)(A;OICIID;0x1200a9;;;BU)(A;OICIIOID;GA;;;CO)') $false)
 Assert-Lc 'acl-dono-usuarios' (-not (Test-LcTrustedAcl (New-LcSec 'O:BUD:P(A;OICI;FA;;;BA)') $true))
 Assert-Lc 'acl-nao-protegida' (-not (Test-LcTrustedAcl (New-LcSec 'O:BAD:(A;OICI;FA;;;BA)') $true))
 Assert-Lc 'acl-write-dac' (-not (Test-LcTrustedAcl (New-LcSec 'O:BAD:P(A;;FA;;;BA)(A;;WD;;;WD)') $true))

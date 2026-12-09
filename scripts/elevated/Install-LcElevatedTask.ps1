@@ -1,7 +1,7 @@
 ﻿# Install-LcElevatedTask.ps1 - instala a tarefa elevada E1 (docs/planning/fase-4-execucao.md §3.3).
 # Executado pelo administrador num powershell.exe -NoProfile elevado, a partir de uma cópia de
-# scripts\elevated\ numa pasta só de administradores (ver README):
-#   powershell -NoProfile -ExecutionPolicy Bypass -File <cópia>\Install-LcElevatedTask.ps1 -ExpectedManifestSha256 <hash>
+# scripts\ (dev-setup.ps1 + elevated\) numa pasta só de administradores, a partir de um cmd.exe elevado (ver README):
+#   C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File <cópia>\elevated\Install-LcElevatedTask.ps1 -ExpectedManifestSha256 <hash>
 # Autocontido (não carrega outros arquivos). Imprime o próprio SHA-256. Confere o manifesto (nome +
 # SHA-256 de cada arquivo instalado) contra o hash informado, cria de forma atômica
 # C:\Program Files\LocalCameraDev\elevated\ com a DACL final, copia os arquivos, confere o manifesto
@@ -35,6 +35,12 @@ $ElevRoot = 'C:\Program Files\LocalCameraDev\elevated'
 $AllowedUserFile = "$ElevRoot\allowed-user.sid"
 $InstallNames = @('Invoke-LcElevated.ps1', 'LcElevated.Common.ps1', 'LcElevated.Actions.ps1',
     'Uninstall-LcElevatedTask.ps1', 'Set-LcPinnedDll.ps1', 'LcElevated.Camera.ps1')
+# Manifesto completo (texto idêntico em Get-LcElevatedManifest.ps1): todo arquivo de scripts\elevated\
+# mais scripts\dev-setup.ps1, com nomes relativos a scripts\.
+$ManifestNames = @('dev-setup.ps1', 'elevated\Get-LcElevatedManifest.ps1', 'elevated\Install-LcElevatedTask.ps1',
+    'elevated\Invoke-LcElevated.ps1', 'elevated\LcElevated.Actions.ps1', 'elevated\LcElevated.Camera.ps1',
+    'elevated\LcElevated.Common.ps1', 'elevated\README.md', 'elevated\Request-LcElevated.ps1',
+    'elevated\Set-LcPinnedDll.ps1', 'elevated\Test-LcElevatedRequest.ps1', 'elevated\Uninstall-LcElevatedTask.ps1')
 $SidAdmins = 'S-1-5-32-544'; $SidSystem = 'S-1-5-18'; $SidUsers = 'S-1-5-32-545'
 # Pastas na ordem de criação e seus leitores (tmp\: só Administradores/SYSTEM).
 $Tree = @(
@@ -112,14 +118,17 @@ if ($sid -cnotmatch '^S-1-5-21-\d{1,10}-\d{1,10}-\d{1,10}-\d{1,10}$') { throw 'O
 # Próprio SHA-256, para o administrador comparar com o valor publicado (pode rodar de qualquer pasta).
 Write-Host "SHA-256 deste instalador: $((Get-FileHash -LiteralPath $PSCommandPath -Algorithm SHA256).Hash.ToLowerInvariant())"
 
-# 2) Manifesto das origens contra o hash informado.
-$srcManifest = Get-LcManifest $PSScriptRoot $InstallNames
-Write-Host 'Manifesto dos arquivos a instalar:'
+# 2) Manifesto completo da cópia de instalação (pasta pai) contra o hash informado; guarda o hash
+# esperado de cada arquivo instalado, conferido de novo nas cópias.
+$srcManifest = Get-LcManifest ([IO.Path]::GetDirectoryName($PSScriptRoot)) $ManifestNames
+Write-Host 'Manifesto:'
 Write-Host -NoNewline $srcManifest.text
 Write-Host "SHA-256 do manifesto: $($srcManifest.sha256)"
 if ($srcManifest.sha256 -ne $ExpectedManifestSha256.ToLowerInvariant()) {
     throw 'Manifesto diferente do hash informado (-ExpectedManifestSha256). Nada foi alterado.'
 }
+$expectedHash = @{}
+foreach ($line in $srcManifest.text.Split("`n")) { if ($line.Length -gt 66) { $expectedHash[$line.Substring(66)] = $line.Substring(0, 64) } }
 
 # 3) Árvore protegida: reutiliza só uma instalação nossa anterior; senão cria atomicamente.
 if (Test-Path -LiteralPath $DevRoot) {
@@ -141,8 +150,13 @@ foreach ($n in $InstallNames) {
     [IO.File]::Copy((Join-Path $PSScriptRoot $n), $dest, $false)
     Set-LcAdminOwner $dest
 }
+$copyOk = $true
+foreach ($n in $InstallNames) {
+    $h = (Get-FileHash -LiteralPath (Join-Path $ElevRoot $n) -Algorithm SHA256).Hash.ToLowerInvariant()
+    if (-not $expectedHash.ContainsKey("elevated\$n") -or $h -cne $expectedHash["elevated\$n"]) { $copyOk = $false }
+}
 $dstManifest = Get-LcManifest $ElevRoot $InstallNames
-if ($dstManifest.sha256 -ne $srcManifest.sha256) {
+if (-not $copyOk) {
     foreach ($n in $InstallNames) { [IO.File]::Delete((Join-Path $ElevRoot $n)) }
     throw 'Manifesto das cópias difere da origem (arquivo alterado durante a cópia). Cópias removidas.'
 }
@@ -174,7 +188,7 @@ $appliedDacl = $task.GetSecurityDescriptor(4)  # DACL_SECURITY_INFORMATION
 
 # 7) Registro e resumo.
 $rid = ($sid -split '-')[-1]
-$entry = [ordered]@{ event = 'install'; mode = $mode; manifestSha256 = $dstManifest.sha256; taskDacl = $appliedDacl
+$entry = [ordered]@{ event = 'install'; mode = $mode; manifestSha256 = $srcManifest.sha256; installedSha256 = $dstManifest.sha256; taskDacl = $appliedDacl
     principal = $SidSystem; allowedUserRid = $rid; utc = [DateTime]::UtcNow.ToString('o') }
 [IO.File]::AppendAllText("$ElevRoot\log\install.jsonl", (ConvertTo-Json -InputObject $entry -Compress) + "`n",
     (New-Object Text.UTF8Encoding($false)))
