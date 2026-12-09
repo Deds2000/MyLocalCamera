@@ -243,10 +243,11 @@ function Invoke-LcEtwStop {
             if ($i -ge 0) {
                 $profileHits++
                 if ($isFs) { $fsProfileHits++ }
-                if ($samples.Count -lt 5) {
-                    $rest = @($name.Substring($i + $profileMark.Length).Split('\') | Select-Object -First 3) -join '\'
-                    [void]$samples.Add($(if ($isFs) { 'frameserver:' } else { 'outro:' }) + "<perfil>\$rest")
-                }
+                # Amostras distintas por processo (até 6 de cada), 4 níveis abaixo do perfil.
+                $rest = @($name.Substring($i + $profileMark.Length).Split('\') | Select-Object -First 4) -join '\'
+                $tag = $(if ($isFs) { 'frameserver:' } else { 'outro:' }) + "<perfil>\$rest"
+                $sameKind = @($samples | Where-Object { $_.StartsWith($tag.Split(':')[0] + ':') }).Count
+                if ($sameKind -lt 6 -and -not $samples.Contains($tag)) { [void]$samples.Add($tag) }
             } elseif ($name.IndexOf('\Users\', [StringComparison]::OrdinalIgnoreCase) -ge 0 -and
                 $name.IndexOf('\Users\Public\', [StringComparison]::OrdinalIgnoreCase) -lt 0) { $otherUsersHits++ }
         }

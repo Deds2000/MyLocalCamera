@@ -2,16 +2,22 @@
   "card": "F4-T01",
   "milestone": "M1.a",
   "environment": "H+E (host principal, tarefa E1)",
-  "startUtc": "2026-12-09T16:08:49.9471256Z",
-  "endUtc": "2026-12-09T16:10:13.6641160Z",
+  "startUtc": "2026-12-09T16:34:12.8931577Z",
+  "endUtc": "2026-12-09T16:36:05.4547752Z",
   "classification": "FAIL",
-  "dllSha256": "229fb6bc0f3744ba275fdefddf12a7915a6adbeec3f3f4dfb7e5fe96c6a80e01",
+  "dllSha256": "24f8e7f39f6c3ebacc3006e19de3ac13c805c04f8febe73c49486ed92a60ea9e",
   "steps": [
+    {
+      "step": "idle-before",
+      "code": "FrameServer=Stopped;FrameServerMonitor=Stopped;t=0",
+      "detail": null,
+      "t": 0
+    },
     {
       "step": "baseline",
       "code": "OK",
       "detail": null,
-      "t": 5
+      "t": 4
     },
     {
       "step": "install-files",
@@ -57,37 +63,43 @@
       "step": "etw-stop",
       "code": "OK",
       "detail": null,
-      "t": 41
+      "t": 42
     },
     {
       "step": "remove-camera",
       "code": "OK",
       "detail": null,
-      "t": 44
+      "t": 45
     },
     {
       "step": "unregister-clsid",
       "code": "OK",
       "detail": null,
-      "t": 47
+      "t": 48
     },
     {
       "step": "remove-files",
       "code": "DEST_IN_USE",
       "detail": null,
-      "t": 49
+      "t": 51
     },
     {
       "step": "frameserver-idle-wait",
-      "code": "Stopped",
-      "detail": 27,
-      "t": 77
+      "code": "FrameServer=Stopped;FrameServerMonitor=Stopped;t=54",
+      "detail": null,
+      "t": 105
     },
     {
       "step": "remove-files",
       "code": "OK",
       "detail": null,
-      "t": 79
+      "t": 108
+    },
+    {
+      "step": "idle-after",
+      "code": "FrameServer=Stopped;FrameServerMonitor=Stopped;t=0",
+      "detail": null,
+      "t": 108
     }
   ],
   "probe": {
@@ -96,21 +108,28 @@
     "height": 1080,
     "subtype": "NV12",
     "frames": 300,
-    "fps": 29.997666402272518,
+    "fps": 29.997157794380218,
     "jitter_ms": {
-      "p50": 0.16800000000000637,
-      "p95": 0.472999999999999,
-      "max": 0.8649999999999949
+      "p50": 0.15500000000000114,
+      "p95": 0.40800000000000125,
+      "max": 1.0829999999999984
     },
     "delta_ms": {
-      "p50": 33.337,
-      "p95": 33.721,
-      "max": 34.202
+      "p50": 33.336,
+      "p95": 33.718,
+      "max": 34.419
     },
     "repeats": 299,
     "out_of_order": 0,
     "gaps": 0,
     "dropped_estimate": 0,
+    "delta_std_ms": 0.22017166249742395,
+    "segments": [
+      {
+        "kind": "placeholder",
+        "frames": 300
+      }
+    ],
     "stream_ticks": 1,
     "seq_gaps": 0,
     "pts_violations": 0,
@@ -130,24 +149,26 @@
       "sourceFiles": 28,
       "profileApiHits": [],
       "createFileCalls": [
-        "pipe_client.cpp:61"
+        "pipe_client.cpp:62"
       ]
     },
     "etwStarted": true,
     "etw": {
-      "profileHits": 32,
+      "dllProcessFileOpens": 2724,
+      "loadedInFrameServer": true,
       "otherUsersHits": 3,
+      "frameServerFileOpens": 131,
       "profileSamples": [
-        "<perfil>\\AppData\\Local\\LocalCamera",
-        "<perfil>\\AppData\\Local\\LocalCamera",
-        "<perfil>\\AppData\\Local",
-        "<perfil>\\AppData",
-        "<perfil>\\AppData\\Local\\LocalCamera"
+        "outro:<perfil>\\AppData\\Local\\LocalCamera",
+        "outro:<perfil>\\AppData\\Local\\LocalCamera",
+        "outro:<perfil>\\AppData\\Local",
+        "outro:<perfil>\\AppData",
+        "outro:<perfil>\\AppData\\Local\\LocalCamera"
       ],
-      "dllLoadProcesses": 2,
-      "dllProcessFileOpens": 2674,
-      "imageLoadEvents": 1732,
-      "loadedInFrameServer": true
+      "imageLoadEvents": 2157,
+      "profileHits": 32,
+      "frameServerProfileHits": 21,
+      "dllLoadProcesses": 2
     },
     "pass": false
   }
