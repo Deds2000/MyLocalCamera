@@ -10,6 +10,15 @@ Projeto: celular Android vira webcam e microfone para Windows 11 (Wi-Fi ou USB).
 - Mantenha a serialização de recursos mutáveis (build, aparelho, porta, app, fixture): um comando por vez sobre o mesmo recurso, mesmo sem workers.
 - Menções a "Luna" em `PROGRESS.md`, evidências, cartões concluídos e arquivos históricos descrevem o processo da época: não as reescreva. Em trabalho novo, siga este fluxo direto.
 
+## Economia de tokens: Qwen local primeiro, Sonnet quando ele não progride
+- **Decisão do usuário (2026-12-09):** trabalho auxiliar vai primeiro ao **Qwen4 local** (Strata no Docker, contêiner `strata_qwen4_8892`, 256k de contexto), via `pwsh -File scripts/agentes/Invoke-QwenTask.ps1 -PromptFile <tarefa.md> -OutFile <resposta.txt> -TimeoutSeconds 480`. O script chama a skill `qwen-local` com prazo e encerra a própria árvore ao vencer.
+- **O que delegar:** leitura e busca no repositório, resumo de arquivos/logs/evidências, extração de trechos, rascunho de texto ou de código pequeno e revisão de diff com perguntas objetivas. O Qwen só lê (`Read`/`Glob`/`Grep`); `-Edit` apenas para mudanças já autorizadas, sempre com revisão do diff.
+- **O que nunca delegar:** comandos, builds, testes, ADB/Samsung, elevação/E1, câmera virtual, commits e decisões de aprovação. Recursos mutáveis continuam com o agente principal, um comando por vez.
+- **Tarefa autocontida:** o Qwen não vê a conversa. Escreva no scratchpad um arquivo com arquivos, o que fazer e o formato da resposta. Não inclua segredos, serial, IP nem dados pessoais.
+- **Escalar para o Sonnet** (ferramenta Agent, `model: sonnet`) quando o Qwen: vencer o prazo, travar (`no progress` no log do Strata), devolver resposta vazia/errada na conferência ou declarar que não consegue. Uma nova tentativa no máximo, e só com causa nova (motor reiniciado, tarefa menor). Opus só quando o Sonnet também não resolver.
+- **Conferir sempre:** a resposta do Qwen é dado, não evidência. Confira por grep/leitura direcionada antes de usar; não aprove critério com base nela.
+- **Motor compartilhado:** outro cliente pode estar usando o Strata com uma conversa longa no cache. Um prompt novo pode esgotar a VRAM e o motor reinicia sozinho, perdendo esse cache (observado em 2026-12-09). Uma chamada por vez; não insista após um travamento.
+
 ## Continuidade até concluir o projeto
 - **O objetivo contínuo é terminar o projeto e entregar o aplicativo funcional conforme os cartões e gates aplicáveis.** Não encerre porque concluiu uma tarefa, atingiu uma contagem fixa, gastou certo tempo ou encontrou um bug. Não peça “posso continuar?” para trabalho já autorizado.
 - Após cada tarefa, selecione e inicie a próxima elegível. Ao concluir uma fase, revise seu gate, comunique o resultado e planeje a seguinte antes de implementá-la. Preserve restrições explícitas: não iniciar a Fase 4 antes de concluir o F3-GATE e avisar o usuário.
