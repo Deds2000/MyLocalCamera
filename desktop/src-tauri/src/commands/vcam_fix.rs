@@ -87,7 +87,11 @@ pub(super) fn find_beside_exe(exe: &Path) -> Option<PathBuf> {
 }
 
 pub(super) fn find_installer(exe: &Path) -> Option<PathBuf> {
-    if cfg!(debug_assertions) { find_in_repo(exe) } else { find_beside_exe(exe) }
+    if cfg!(debug_assertions) {
+        find_in_repo(exe)
+    } else {
+        find_beside_exe(exe)
+    }
 }
 
 pub(super) fn run_fix(
@@ -104,7 +108,10 @@ pub(super) fn run_fix_with(
     timeout: Duration,
 ) -> VcamFixResult {
     let Some(script) = script else {
-        return VcamFixResult { code: VcamFixCode::InstallerNotFound, exit_code: None };
+        return VcamFixResult {
+            code: VcamFixCode::InstallerNotFound,
+            exit_code: None,
+        };
     };
     map_outcome(launcher.launch(&script, timeout))
 }
@@ -114,7 +121,10 @@ static RUNNING: AtomicBool = AtomicBool::new(false);
 /// Executa fora da thread da UI; recusa chamadas concorrentes (nenhum UAC em duplicidade).
 pub(super) async fn fix_async() -> VcamFixResult {
     if real::installer_still_running() || RUNNING.swap(true, Ordering::AcqRel) {
-        return VcamFixResult { code: VcamFixCode::Busy, exit_code: None };
+        return VcamFixResult {
+            code: VcamFixCode::Busy,
+            exit_code: None,
+        };
     }
     let joined = tauri::async_runtime::spawn_blocking(|| {
         let start = std::env::current_exe().ok();
@@ -122,7 +132,10 @@ pub(super) async fn fix_async() -> VcamFixResult {
     })
     .await;
     RUNNING.store(false, Ordering::Release);
-    joined.unwrap_or(VcamFixResult { code: VcamFixCode::Failed, exit_code: None })
+    joined.unwrap_or(VcamFixResult {
+        code: VcamFixCode::Failed,
+        exit_code: None,
+    })
 }
 
 #[cfg(windows)]
@@ -161,7 +174,9 @@ mod real {
     impl InstallerLauncher for ShellLauncher {
         fn launch(&self, script: &Path, timeout: Duration) -> LaunchOutcome {
             // SAFETY: init COM da thread bloqueante (docs do ShellExecute); desfeito abaixo.
-            let com = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE) }.is_ok();
+            let com =
+                unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE) }
+                    .is_ok();
             let out = self.launch_inner(script, timeout);
             if com {
                 // SAFETY: par do CoInitializeEx bem-sucedido acima.
@@ -265,7 +280,11 @@ mod tests {
         let v = serde_json::to_value(map_outcome(LaunchOutcome::Exited(3))).unwrap();
         assert_eq!(v["code"], "failed");
         assert_eq!(v["exitCode"], 3);
-        let v = serde_json::to_value(VcamFixResult { code: VcamFixCode::InstallerNotFound, exit_code: None }).unwrap();
+        let v = serde_json::to_value(VcamFixResult {
+            code: VcamFixCode::InstallerNotFound,
+            exit_code: None,
+        })
+        .unwrap();
         assert_eq!(v["code"], "installer_not_found");
     }
 
@@ -273,10 +292,17 @@ mod tests {
     fn installer_not_found_never_launches() {
         let dir = tempfile::tempdir().unwrap();
         let fake = Fake(LaunchOutcome::Exited(0), Cell::new(0));
-        let r = run_fix(&fake, Some(&dir.path().join("a").join("app.exe")), Duration::from_secs(1));
+        let r = run_fix(
+            &fake,
+            Some(&dir.path().join("a").join("app.exe")),
+            Duration::from_secs(1),
+        );
         assert_eq!(r.code, VcamFixCode::InstallerNotFound);
         assert_eq!(fake.1.get(), 0);
-        assert_eq!(run_fix(&fake, None, Duration::from_secs(1)).code, VcamFixCode::InstallerNotFound);
+        assert_eq!(
+            run_fix(&fake, None, Duration::from_secs(1)).code,
+            VcamFixCode::InstallerNotFound
+        );
     }
 
     #[test]

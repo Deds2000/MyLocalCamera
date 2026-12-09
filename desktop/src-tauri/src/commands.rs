@@ -10,13 +10,13 @@ use crate::server::{AppState, lock_server};
 
 #[path = "commands/network.rs"]
 mod network;
-#[path = "commands/vcam_state.rs"]
-mod vcam_state;
 #[path = "commands/vcam_fix.rs"]
 mod vcam_fix;
+#[path = "commands/vcam_state.rs"]
+mod vcam_state;
+use network::{InterfaceInfo, list_interfaces, mask_pair_token, pairing_hosts, pairing_uri};
 use vcam_fix::VcamFixResult;
 use vcam_state::VcamStateInfo;
-use network::{InterfaceInfo, list_interfaces, mask_pair_token, pairing_hosts, pairing_uri};
 
 const MAX_DEVICE_ID_BYTES: usize = 256;
 
@@ -176,6 +176,37 @@ pub(crate) fn get_health(state: State<'_, AppState>) -> Result<HealthInfo, Comma
 #[tauri::command]
 pub(crate) fn vcam_state() -> VcamStateInfo {
     vcam_state::current()
+}
+
+/// Metricas agregadas do canal de video (F4-T11): somente numeros, sem payload. `None` sem servidor vcam.
+#[tauri::command]
+pub(crate) fn vcam_metrics(
+    window_ms: Option<u64>,
+) -> Option<crate::vcam::metrics::VcamMetricsSnapshot> {
+    vcam_metrics_for(crate::vcam::global(), window_ms)
+}
+
+/// Zera a janela/contadores de metricas (inicio de uma coleta).
+#[tauri::command]
+pub(crate) fn vcam_metrics_reset() -> bool {
+    match crate::vcam::global() {
+        Some(v) => {
+            v.reset_metrics();
+            true
+        }
+        None => false,
+    }
+}
+
+const VCAM_METRICS_DEFAULT_WINDOW_MS: u64 = 120_000;
+
+fn vcam_metrics_for(
+    vcam: Option<std::sync::Arc<crate::vcam::Vcam>>,
+    window_ms: Option<u64>,
+) -> Option<crate::vcam::metrics::VcamMetricsSnapshot> {
+    let window =
+        std::time::Duration::from_millis(window_ms.unwrap_or(VCAM_METRICS_DEFAULT_WINDOW_MS));
+    vcam.map(|v| v.metrics_snapshot(window))
 }
 
 /// "Corrigir" da camera virtual (F4-T07): UAC via instalador; roda fora da thread da UI.

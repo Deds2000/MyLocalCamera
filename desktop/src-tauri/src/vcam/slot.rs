@@ -41,7 +41,14 @@ impl FrameSlot {
         self.push_with(w, h, seq, pts_us, |buf| buf.extend_from_slice(nv12));
     }
 
-    pub fn push_with(&self, w: u32, h: u32, seq: u64, pts_us: u64, fill: impl FnOnce(&mut Vec<u8>)) {
+    pub fn push_with(
+        &self,
+        w: u32,
+        h: u32,
+        seq: u64,
+        pts_us: u64,
+        fill: impl FnOnce(&mut Vec<u8>),
+    ) {
         self.push_with_origin(w, h, seq, pts_us, Instant::now(), false, fill);
     }
 
@@ -63,7 +70,13 @@ impl FrameSlot {
         }
         g.buf.clear();
         g.buf.resize(HEADER_SIZE, 0);
-        let hdr = FrameHeader { w, h, format: FORMAT_NV12, seq, pts_us };
+        let hdr = FrameHeader {
+            w,
+            h,
+            format: FORMAT_NV12,
+            seq,
+            pts_us,
+        };
         write_header(&mut g.buf[..HEADER_SIZE], &hdr);
         fill(&mut g.buf);
         g.fresh = true;

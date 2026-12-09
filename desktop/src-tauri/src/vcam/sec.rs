@@ -42,7 +42,13 @@ pub fn current_user_sid() -> Result<Vec<u8>, String> {
     }
     let mut buf = vec![0u8; len as usize];
     let ret = unsafe {
-        GetTokenInformation(token, TokenUser, Some(buf.as_mut_ptr() as *mut _), len, &mut len)
+        GetTokenInformation(
+            token,
+            TokenUser,
+            Some(buf.as_mut_ptr() as *mut _),
+            len,
+            &mut len,
+        )
     };
     let _ = unsafe { CloseHandle(token) };
     ret.map_err(|e| format!("GetTokenInformation: {e}"))?;
@@ -58,7 +64,12 @@ pub fn local_service_sid() -> Result<Vec<u8>, String> {
     let mut buf = vec![0u8; 68];
     let mut size = buf.len() as u32;
     unsafe {
-        CreateWellKnownSid(WinLocalServiceSid, None, Some(PSID(buf.as_mut_ptr() as *mut _)), &mut size)
+        CreateWellKnownSid(
+            WinLocalServiceSid,
+            None,
+            Some(PSID(buf.as_mut_ptr() as *mut _)),
+            &mut size,
+        )
     }
     .map_err(|e| format!("CreateWellKnownSid: {e}"))?;
     buf.truncate(size as usize);
@@ -79,11 +90,22 @@ pub fn build_sd(user_mask: u32, service_mask: u32) -> Result<Box<SecBuf>, String
         InitializeSecurityDescriptor(sd, SD_REVISION)
             .map_err(|e| format!("InitializeSecurityDescriptor: {e}"))?;
         let dacl = (data.as_mut_ptr() as *mut u8).add(dacl_off) as *mut ACL;
-        InitializeAcl(dacl, dacl_size as u32, ACL_REVISION).map_err(|e| format!("InitializeAcl: {e}"))?;
-        AddAccessAllowedAce(dacl, ACL_REVISION, user_mask, PSID(user_sid.as_ptr() as *mut _))
-            .map_err(|e| format!("AddAccessAllowedAce usuario: {e}"))?;
-        AddAccessAllowedAce(dacl, ACL_REVISION, service_mask, PSID(service_sid.as_ptr() as *mut _))
-            .map_err(|e| format!("AddAccessAllowedAce servico: {e}"))?;
+        InitializeAcl(dacl, dacl_size as u32, ACL_REVISION)
+            .map_err(|e| format!("InitializeAcl: {e}"))?;
+        AddAccessAllowedAce(
+            dacl,
+            ACL_REVISION,
+            user_mask,
+            PSID(user_sid.as_ptr() as *mut _),
+        )
+        .map_err(|e| format!("AddAccessAllowedAce usuario: {e}"))?;
+        AddAccessAllowedAce(
+            dacl,
+            ACL_REVISION,
+            service_mask,
+            PSID(service_sid.as_ptr() as *mut _),
+        )
+        .map_err(|e| format!("AddAccessAllowedAce servico: {e}"))?;
         SetSecurityDescriptorDacl(sd, true, Some(dacl as *const ACL), false)
             .map_err(|e| format!("SetSecurityDescriptorDacl: {e}"))?;
     }
@@ -92,7 +114,12 @@ pub fn build_sd(user_mask: u32, service_mask: u32) -> Result<Box<SecBuf>, String
         lpSecurityDescriptor: data.as_ptr() as *mut core::ffi::c_void,
         bInheritHandle: false.into(),
     };
-    Ok(Box::new(SecBuf { data, sa, user_sid, service_sid }))
+    Ok(Box::new(SecBuf {
+        data,
+        sa,
+        user_sid,
+        service_sid,
+    }))
 }
 
 /// Texto `S-1-...` de um SID (sÃ³ para testes/diagnÃ³stico; nunca logar o do usuÃ¡rio).

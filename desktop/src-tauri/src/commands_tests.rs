@@ -3,7 +3,7 @@ use std::sync::atomic::Ordering;
 use super::{
     CommandError, MAX_DEVICE_ID_BYTES, connection_info, ensure_server_running,
     install_restarted_server, mask_pair_token, pairing_uri, validate_device_id,
-    validate_pending_request,
+    validate_pending_request, vcam_metrics_for,
 };
 use crate::server::{AppState, REQUESTED_PORT, take_server};
 
@@ -139,4 +139,31 @@ async fn connection_info_reports_live_port_and_pairing_uri() {
     if let Some(mut server) = take_server(&state) {
         server.shutdown().await;
     }
+}
+
+#[test]
+fn vcam_metrics_none_without_server_and_numbers_only_with_one() {
+    assert!(vcam_metrics_for(None, Some(1000)).is_none());
+    let name = format!(r"\\.\pipe\LocalCameraCmdT11-{}", std::process::id());
+    let v = crate::vcam::Vcam::start(&name).expect("vcam");
+    let snap = vcam_metrics_for(Some(v.clone()), None).expect("snapshot");
+    assert_eq!(snap.samples, 0);
+    let json = serde_json::to_value(snap).expect("serialize");
+    let obj = json.as_object().expect("object");
+    for k in [
+        "window_ms",
+        "delivered_fps",
+        "reception_to_write",
+        "reception_to_write_max_us",
+        "origin_reception_frames",
+        "origin_compose_frames",
+        "drops",
+    ] {
+        assert!(obj.contains_key(k), "{k}");
+    }
+    assert!(
+        obj.values()
+            .all(|x| x.is_number() || x.is_null() || x.is_object())
+    );
+    v.stop();
 }

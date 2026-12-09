@@ -74,7 +74,13 @@ impl PreviewProcessor {
         // Tap não bloqueante: só copia se houver consumidor conectado.
         #[cfg(windows)]
         if let Some(vcam) = &self.vcam {
-            vcam.push_composed(&self.composed, OUTPUT_WIDTH as u32, OUTPUT_HEIGHT as u32, received, composed_at);
+            vcam.push_composed(
+                &self.composed,
+                OUTPUT_WIDTH as u32,
+                OUTPUT_HEIGHT as u32,
+                received,
+                composed_at,
+            );
         }
 
         for y in 0..PREVIEW_HEIGHT {

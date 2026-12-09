@@ -32,7 +32,10 @@ fn agrega_p50_p95_fps_e_populacao() {
     assert_eq!((l.p50, l.p95), (50_000, 95_000)); // nearest-rank, µs
     let fps = s.delivered_fps.unwrap();
     assert!((fps - 1000.0 / 33.0).abs() < 0.01, "fps {fps}");
-    assert_eq!((s.origin_reception_frames, s.origin_compose_frames), (50, 50));
+    assert_eq!(
+        (s.origin_reception_frames, s.origin_compose_frames),
+        (50, 50)
+    );
     assert_eq!(s.drops, 0);
 }
 
@@ -63,7 +66,15 @@ fn descartes_somam_sobrescritas_e_falhas_e_reset_rebaseia() {
     assert_eq!((s.slot_overwrites, s.write_failures, s.drops), (5, 1, 6));
     m.reset(5);
     let s = m.snapshot(Instant::now(), 7, Duration::from_secs(1));
-    assert_eq!((s.slot_overwrites, s.write_failures, s.drops, s.delivered_total), (2, 0, 2, 0));
+    assert_eq!(
+        (
+            s.slot_overwrites,
+            s.write_failures,
+            s.drops,
+            s.delivered_total
+        ),
+        (2, 0, 2, 0)
+    );
 }
 
 #[test]
@@ -86,7 +97,11 @@ fn snapshot_serializa_sem_payload() {
 
 fn unique_name() -> String {
     static N: AtomicU32 = AtomicU32::new(0);
-    format!(r"\\.\pipe\LocalCameraMetrics-{}-{}", std::process::id(), N.fetch_add(1, Ordering::Relaxed))
+    format!(
+        r"\\.\pipe\LocalCameraMetrics-{}-{}",
+        std::process::id(),
+        N.fetch_add(1, Ordering::Relaxed)
+    )
 }
 
 /// IT-4.07 (local, H0): 1080p30 sintético por pipe real; cliente lê ~3 s.
@@ -137,7 +152,9 @@ fn it_4_07_pipe_real_1080p30_fps_drops_e_latencia() {
         let _ = tx.send(n);
     });
     // Prazo duro interno de 15 s (a falha derruba o servidor via Drop e destrava o cliente).
-    let received = rx.recv_timeout(Duration::from_secs(15)).expect("prazo de 15 s vencido");
+    let received = rx
+        .recv_timeout(Duration::from_secs(15))
+        .expect("prazo de 15 s vencido");
     let _ = client.join();
     stop.store(true, Ordering::Release);
     let _ = producer.join();

@@ -113,7 +113,17 @@ pub(super) fn read_registration() -> Registration {
     let rc = if rc == ERROR_SUCCESS {
         size = (buf.len() * 2) as u32;
         // SAFETY: `buf`/`size` descrevem o mesmo bloco; REG_EXPAND_SZ e expandido pelo sistema.
-        unsafe { RegGetValueW(key, &sub, None, flags, None, Some(buf.as_mut_ptr().cast()), Some(&mut size)) }
+        unsafe {
+            RegGetValueW(
+                key,
+                &sub,
+                None,
+                flags,
+                None,
+                Some(buf.as_mut_ptr().cast()),
+                Some(&mut size),
+            )
+        }
     } else {
         rc
     };
@@ -140,7 +150,9 @@ pub(super) fn read_registration() -> Registration {
 #[cfg(windows)]
 pub(super) fn current() -> VcamStateInfo {
     let server = match crate::vcam::global() {
-        Some(v) => ServerInput::Running { consumers: v.consumers() },
+        Some(v) => ServerInput::Running {
+            consumers: v.consumers(),
+        },
         None => ServerInput::Failed,
     };
     derive(read_registration(), server)
@@ -183,17 +195,22 @@ mod tests {
         assert_eq!(run(R::Absent, 1), (S::Error, Some("registration_lost"), 1));
         assert_eq!(run(R::DllMissing, 3), (S::Error, Some("dll_missing"), 3));
         let i = derive(R::Valid, ServerInput::Failed);
-        assert_eq!((i.state, i.error_code), (S::Error, Some("server_unavailable")));
+        assert_eq!(
+            (i.state, i.error_code),
+            (S::Error, Some("server_unavailable"))
+        );
         let i = derive(R::Absent, ServerInput::Failed);
         assert_eq!(i.error_code, Some("server_unavailable"));
     }
 
     #[test]
     fn serializes_codes_only() {
-        let v = serde_json::to_value(derive(R::DllMissing, ServerInput::Running { consumers: 0 })).unwrap();
+        let v = serde_json::to_value(derive(R::DllMissing, ServerInput::Running { consumers: 0 }))
+            .unwrap();
         assert_eq!(v["state"], "error");
         assert_eq!(v["errorCode"], "dll_missing");
-        let v = serde_json::to_value(derive(R::Valid, ServerInput::Running { consumers: 1 })).unwrap();
+        let v =
+            serde_json::to_value(derive(R::Valid, ServerInput::Running { consumers: 1 })).unwrap();
         assert_eq!(v["state"], "in_use");
         assert!(v["errorCode"].is_null());
     }

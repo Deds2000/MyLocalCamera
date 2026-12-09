@@ -46,6 +46,8 @@ pub struct VcamMetricsSnapshot {
     /// `None` se a janela tem menos de 2 quadros ou intervalo nulo.
     pub delivered_fps: Option<f64>,
     pub reception_to_write: Option<DurationMicros>,
+    /// Maior latência recepção→escrita na janela (µs).
+    pub reception_to_write_max_us: Option<u64>,
     /// Quadros cuja origem foi a recepção / o compose (reserva), na janela.
     pub origin_reception_frames: usize,
     pub origin_compose_frames: usize,
@@ -72,7 +74,11 @@ impl VcamMetrics {
     pub fn new() -> Self {
         crate::metrics::initialize_clock();
         Self {
-            ring: Mutex::new(Ring { buf: vec![Sample::default(); CAPACITY], next: 0, len: 0 }),
+            ring: Mutex::new(Ring {
+                buf: vec![Sample::default(); CAPACITY],
+                next: 0,
+                len: 0,
+            }),
             delivered: AtomicU64::new(0),
             write_failures: AtomicU64::new(0),
             slot_drops_base: AtomicU64::new(0),
@@ -81,10 +87,15 @@ impl VcamMetrics {
 
     /// Registra um quadro escrito por inteiro (`start` = entrada no slot, `end` = fim do WriteFile).
     pub fn record_delivery(&self, start: Instant, end: Instant, from_reception: bool) {
-        let (Some(end_us), latency) = (monotonic_micros(end), end.saturating_duration_since(start)) else {
+        let (Some(end_us), latency) = (monotonic_micros(end), end.saturating_duration_since(start))
+        else {
             return;
         };
-        let s = Sample { end_us, latency_us: latency.as_micros().min(u32::MAX as u128) as u32, from_reception };
+        let s = Sample {
+            end_us,
+            latency_us: latency.as_micros().min(u32::MAX as u128) as u32,
+            from_reception,
+        };
         {
             let mut r = self.ring.lock().unwrap_or_else(|e| e.into_inner());
             let i = r.next;
@@ -137,10 +148,12 @@ impl VcamMetrics {
             }
         }
         let samples = lat.len();
+        let max_us = lat.iter().copied().max();
         let delivered_fps = first.and_then(|f| {
             (last > f && samples > 1).then(|| (samples - 1) as f64 * 1e6 / (last - f) as f64)
         });
-        let slot_overwrites = slot_drops.saturating_sub(self.slot_drops_base.load(Ordering::Relaxed));
+        let slot_overwrites =
+            slot_drops.saturating_sub(self.slot_drops_base.load(Ordering::Relaxed));
         let write_failures = self.write_failures.load(Ordering::Relaxed);
         VcamMetricsSnapshot {
             window_ms: window.as_millis().min(u64::MAX as u128) as u64,
@@ -148,6 +161,7 @@ impl VcamMetrics {
             delivered_total: self.delivered.load(Ordering::Relaxed),
             delivered_fps,
             reception_to_write: percentiles(&mut lat),
+            reception_to_write_max_us: max_us,
             origin_reception_frames: rx,
             origin_compose_frames: samples - rx,
             slot_overwrites,

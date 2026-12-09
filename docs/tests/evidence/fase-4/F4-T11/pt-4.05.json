@@ -1,0 +1,35 @@
+{
+  "id": "PT-4.05",
+  "threshold": "zero quadros descartados em regime (slot_overwrites + write_failures = 0)",
+  "status": "PASS",
+  "schema": "F4T11-v1",
+  "started_utc": "2026-12-09T09:53:49.2862040Z",
+  "ended_utc": "2026-12-09T09:56:29.4411648Z",
+  "elapsed_s": 160,
+  "warmup_s": 10,
+  "steady_s": 60,
+  "harness_failure": "NONE",
+  "harness_detail": null,
+  "probe_exit": 0,
+  "mock_exit": null,
+  "cleanup_confirmed": true,
+  "leftover_processes": 0,
+  "environment": {
+    "environment": "H (host principal, release desktop, mock-sender 1080p30 fixture pattern1080, vcam-probe --pipe)",
+    "logical_cores": 16,
+    "os": "Microsoft Windows NT 10.0.26300.0",
+    "desktop_exe_utc": "2026-12-09T09:53:35.3727023Z",
+    "consumer": "vcam-probe --pipe (camera virtual nao usada)",
+    "level": "pipe"
+  },
+  "result": {
+    "drops": 0,
+    "slot_overwrites": 0,
+    "write_failures": 0,
+    "delivered_total": 1800,
+    "delivered_fps": 29.999980822691526,
+    "samples": 1800,
+    "probe_report_errors": [],
+    "probe_frames": 2550
+  }
+}

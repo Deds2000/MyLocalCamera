@@ -25,7 +25,10 @@ pub fn nv12_len(w: u32, h: u32) -> Option<usize> {
     if w == 0 || h == 0 || !w.is_multiple_of(2) || !h.is_multiple_of(2) {
         return None;
     }
-    (w as usize).checked_mul(h as usize)?.checked_mul(3).map(|n| n / 2)
+    (w as usize)
+        .checked_mul(h as usize)?
+        .checked_mul(3)
+        .map(|n| n / 2)
 }
 
 pub fn write_header(buf: &mut [u8], h: &FrameHeader) {
@@ -41,7 +44,13 @@ pub fn read_header(buf: &[u8]) -> FrameHeader {
     debug_assert!(buf.len() >= HEADER_SIZE);
     let u32_at = |i: usize| u32::from_le_bytes(buf[i..i + 4].try_into().unwrap());
     let u64_at = |i: usize| u64::from_le_bytes(buf[i..i + 8].try_into().unwrap());
-    FrameHeader { w: u32_at(0), h: u32_at(4), format: u32_at(8), seq: u64_at(12), pts_us: u64_at(20) }
+    FrameHeader {
+        w: u32_at(0),
+        h: u32_at(4),
+        format: u32_at(8),
+        seq: u64_at(12),
+        pts_us: u64_at(20),
+    }
 }
 
 /// Copia NV12 com stride (planos Y e UV) para NV12 compacto, anexando a `out`.

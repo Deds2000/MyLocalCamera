@@ -1,0 +1,35 @@
+{
+  "id": "IT-4.07",
+  "threshold": "p95 <= 30000 us",
+  "status": "FAIL",
+  "schema": "F4T11-v1",
+  "started_utc": "2026-12-09T09:53:49.2862040Z",
+  "ended_utc": "2026-12-09T09:56:29.4411648Z",
+  "elapsed_s": 160,
+  "warmup_s": 10,
+  "steady_s": 60,
+  "harness_failure": "NONE",
+  "harness_detail": null,
+  "probe_exit": 0,
+  "mock_exit": null,
+  "cleanup_confirmed": true,
+  "leftover_processes": 0,
+  "environment": {
+    "environment": "H (host principal, release desktop, mock-sender 1080p30 fixture pattern1080, vcam-probe --pipe)",
+    "logical_cores": 16,
+    "os": "Microsoft Windows NT 10.0.26300.0",
+    "desktop_exe_utc": "2026-12-09T09:53:35.3727023Z",
+    "consumer": "vcam-probe --pipe (camera virtual nao usada)",
+    "level": "pipe"
+  },
+  "result": {
+    "definition": "reception (Instant no decoder/preview) -> fim do WriteFile no pipe; nao inclui leitura pelo consumidor; relogio monotonico; populacao = quadros escritos com consumidor conectado apos reset",
+    "samples": 1800,
+    "p50_us": 41208,
+    "p95_us": 48592,
+    "max_us": 50546,
+    "origin_reception_frames": 1800,
+    "origin_compose_frames": 0
+  },
+  "note": "Mede o trecho recepcao->escrita no pipe do desktop; nao inclui decode antes da recepcao nem a camera/Frame Server."
+}

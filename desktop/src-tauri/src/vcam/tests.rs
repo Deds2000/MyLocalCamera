@@ -5,14 +5,18 @@ use std::io::Read;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::{Duration, Instant};
 
+use super::Vcam;
 use super::protocol::*;
 use super::sec::{build_sd, sid_to_string};
 use super::slot::FrameSlot;
-use super::Vcam;
 
 fn unique_name() -> String {
     static N: AtomicU32 = AtomicU32::new(0);
-    format!(r"\\.\pipe\LocalCameraTest-{}-{}", std::process::id(), N.fetch_add(1, Ordering::Relaxed))
+    format!(
+        r"\\.\pipe\LocalCameraTest-{}-{}",
+        std::process::id(),
+        N.fetch_add(1, Ordering::Relaxed)
+    )
 }
 
 /// Abre o cliente, repetindo em ERROR_PIPE_BUSY (231): com 1 instância há uma
@@ -41,7 +45,13 @@ fn wait_for(ms: u64, what: &str, cond: impl Fn() -> bool) {
 
 #[test]
 fn ut_4_05_header_e_stride() {
-    let h = FrameHeader { w: 1920, h: 1080, format: FORMAT_NV12, seq: 7, pts_us: 123_456 };
+    let h = FrameHeader {
+        w: 1920,
+        h: 1080,
+        format: FORMAT_NV12,
+        seq: 7,
+        pts_us: 123_456,
+    };
     let mut b = [0u8; HEADER_SIZE];
     write_header(&mut b, &h);
     assert_eq!(&b[0..4], &1920u32.to_le_bytes());
@@ -79,6 +89,7 @@ fn ut_4_07_consumidor_lento_conta_descartes_e_limita_memoria() {
 
 #[test]
 fn ut_4_08_dacl_so_usuario_e_localservice() {
+    use super::sec::{PIPE_FULL_ACCESS, PIPE_READ_ACCESS};
     use std::ffi::c_void;
     use windows::Win32::Foundation::{CloseHandle, HLOCAL, LocalFree};
     use windows::Win32::Security::Authorization::{GetSecurityInfo, SE_KERNEL_OBJECT};
@@ -86,7 +97,6 @@ fn ut_4_08_dacl_so_usuario_e_localservice() {
         ACCESS_ALLOWED_ACE, ACL, AclSizeInformation, DACL_SECURITY_INFORMATION, GetAce,
         GetAclInformation, PSECURITY_DESCRIPTOR,
     };
-    use super::sec::{PIPE_FULL_ACCESS, PIPE_READ_ACCESS};
 
     let sd = build_sd(PIPE_FULL_ACCESS, PIPE_READ_ACCESS).expect("sd");
     assert_eq!(sid_to_string(&sd.service_sid), "S-1-5-19");
@@ -97,12 +107,29 @@ fn ut_4_08_dacl_so_usuario_e_localservice() {
     let mut pdacl: *mut ACL = std::ptr::null_mut();
     let mut psd = PSECURITY_DESCRIPTOR::default();
     let err = unsafe {
-        GetSecurityInfo(h, SE_KERNEL_OBJECT, DACL_SECURITY_INFORMATION, None, None, Some(&mut pdacl), None, Some(&mut psd))
+        GetSecurityInfo(
+            h,
+            SE_KERNEL_OBJECT,
+            DACL_SECURITY_INFORMATION,
+            None,
+            None,
+            Some(&mut pdacl),
+            None,
+            Some(&mut psd),
+        )
     };
     assert_eq!(err.0, 0, "GetSecurityInfo");
     // ACL_SIZE_INFORMATION: AceCount, AclBytesInUse, AclBytesFree (3 x u32).
     let mut info = [0u32; 3];
-    unsafe { GetAclInformation(pdacl, info.as_mut_ptr() as *mut c_void, 12, AclSizeInformation) }.expect("acl info");
+    unsafe {
+        GetAclInformation(
+            pdacl,
+            info.as_mut_ptr() as *mut c_void,
+            12,
+            AclSizeInformation,
+        )
+    }
+    .expect("acl info");
     assert_eq!(info[0], 2, "exatamente 2 ACEs");
     let mut found = Vec::new();
     for i in 0..info[0] {
@@ -110,7 +137,9 @@ fn ut_4_08_dacl_so_usuario_e_localservice() {
         unsafe { GetAce(pdacl, i, &mut p) }.expect("ace");
         let ace = unsafe { &*(p as *const ACCESS_ALLOWED_ACE) };
         assert_eq!(ace.Header.AceType, 0, "ACE de permissao");
-        let sid = unsafe { std::slice::from_raw_parts(&ace.SidStart as *const u32 as *const u8, 8 + 4 * 5) };
+        let sid = unsafe {
+            std::slice::from_raw_parts(&ace.SidStart as *const u32 as *const u8, 8 + 4 * 5)
+        };
         let sid_str = sid_to_string(sid);
         found.push((sid_str, ace.Mask));
     }
@@ -119,8 +148,14 @@ fn ut_4_08_dacl_so_usuario_e_localservice() {
         let _ = CloseHandle(h);
     }
     let user = sid_to_string(&sd.user_sid);
-    assert!(found.contains(&(user, PIPE_FULL_ACCESS)), "usuario full: {found:?}");
-    assert!(found.contains(&("S-1-5-19".to_string(), PIPE_READ_ACCESS)), "localservice leitura: {found:?}");
+    assert!(
+        found.contains(&(user, PIPE_FULL_ACCESS)),
+        "usuario full: {found:?}"
+    );
+    assert!(
+        found.contains(&("S-1-5-19".to_string(), PIPE_READ_ACCESS)),
+        "localservice leitura: {found:?}"
+    );
 }
 
 #[test]
@@ -128,7 +163,10 @@ fn reconecta_apos_cliente_fechar_logo_e_detecta_sem_quadros() {
     let name = unique_name();
     let v = Vcam::start(&name).expect("start");
     // Conecta e fecha imediatamente; sem nenhum push, a contagem deve voltar a 0 em <= 1 s.
-    let c = OpenOptions::new().read(true).open(&name).expect("conectar 1");
+    let c = OpenOptions::new()
+        .read(true)
+        .open(&name)
+        .expect("conectar 1");
     drop(c);
     wait_for(1000, "consumidor=0 sem push (1)", || v.consumers() == 0);
     // Reconecta: o servidor precisa estar apto a aceitar de novo.
@@ -183,7 +221,10 @@ fn ut_4_06_pipe_real_conexao_quadros_e_contagem() {
         client.read_exact(&mut payload).expect("payload");
         seqs.push(h.seq);
     }
-    assert!(seqs.windows(2).all(|w| w[1] > w[0]), "seq crescente: {seqs:?}");
+    assert!(
+        seqs.windows(2).all(|w| w[1] > w[0]),
+        "seq crescente: {seqs:?}"
+    );
     drop(client);
     wait_for(5000, "consumidor=0", || v.consumers() == 0);
     assert!(v.status().frames_sent >= 4);

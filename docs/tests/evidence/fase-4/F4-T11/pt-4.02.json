@@ -1,0 +1,46 @@
+{
+  "id": "PT-4.02",
+  "threshold": "custo vcam <= 5% de um nucleo (1080p30)",
+  "status": "FAIL",
+  "schema": "F4T11-v1",
+  "started_utc": "2026-12-09T09:53:49.2862040Z",
+  "ended_utc": "2026-12-09T09:56:29.4411648Z",
+  "elapsed_s": 160,
+  "warmup_s": 10,
+  "steady_s": 60,
+  "harness_failure": "NONE",
+  "harness_detail": null,
+  "probe_exit": 0,
+  "mock_exit": null,
+  "cleanup_confirmed": true,
+  "leftover_processes": 0,
+  "environment": {
+    "environment": "H (host principal, release desktop, mock-sender 1080p30 fixture pattern1080, vcam-probe --pipe)",
+    "logical_cores": 16,
+    "os": "Microsoft Windows NT 10.0.26300.0",
+    "desktop_exe_utc": "2026-12-09T09:53:35.3727023Z",
+    "consumer": "vcam-probe --pipe (camera virtual nao usada)",
+    "level": "pipe"
+  },
+  "result": {
+    "baseline_no_consumer": {
+      "seconds": 60.0,
+      "samples": 60,
+      "mean_pct_one_core": 53.72,
+      "p95_pct_one_core": 101.82,
+      "max_pct_one_core": 152.33,
+      "vcam_consumers": 0
+    },
+    "with_consumer": {
+      "seconds": 60.0,
+      "samples": 60,
+      "mean_pct_one_core": 62.81,
+      "p95_pct_one_core": 122.54,
+      "max_pct_one_core": 144.91,
+      "probe_alive_at_end": true
+    },
+    "vcam_path_cost_delta_pct_one_core": 9.09,
+    "desktop_total_with_consumer_le_5": false
+  },
+  "caveat": "CPU = TotalProcessorTime do processo desktop (sem filhos WebView2). Inclui decode software+compose+preview, nao so o caminho vcam; o custo vcam e o delta com/sem consumidor na mesma cadeia. Ambiente H (host nao dedicado): comparabilidade limitada."
+}

@@ -116,7 +116,9 @@ impl Vcam {
 
     /// Métricas agregadas do canal sobre a janela `window` (alocação só aqui, fora do hot path).
     pub fn metrics_snapshot(&self, window: Duration) -> metrics::VcamMetricsSnapshot {
-        self.shared.metrics.snapshot(Instant::now(), self.shared.slot.drops(), window)
+        self.shared
+            .metrics
+            .snapshot(Instant::now(), self.shared.slot.drops(), window)
     }
 
     /// Zera as métricas (início de uma coleta; o contador de descartes do slot não é zerado).
@@ -134,7 +136,15 @@ impl Vcam {
         self.push_frame_origin(nv12, w, h, pts_us, None, false)
     }
 
-    fn push_frame_origin(&self, nv12: &[u8], w: u32, h: u32, pts_us: u64, origin: Option<Instant>, from_reception: bool) -> bool {
+    fn push_frame_origin(
+        &self,
+        nv12: &[u8],
+        w: u32,
+        h: u32,
+        pts_us: u64,
+        origin: Option<Instant>,
+        from_reception: bool,
+    ) -> bool {
         let fallback = Instant::now();
         if protocol::nv12_len(w, h) != Some(nv12.len()) {
             return false;
@@ -143,20 +153,52 @@ impl Vcam {
             return true;
         }
         let seq = self.shared.seq.fetch_add(1, Ordering::Relaxed);
-        self.shared.slot.push_with_origin(w, h, seq, pts_us, origin.unwrap_or(fallback), from_reception, |buf| buf.extend_from_slice(nv12));
+        self.shared.slot.push_with_origin(
+            w,
+            h,
+            seq,
+            pts_us,
+            origin.unwrap_or(fallback),
+            from_reception,
+            |buf| buf.extend_from_slice(nv12),
+        );
         true
     }
 
     /// Entrega o canvas composto 1920x1080 com o relógio interno como pts.
     /// `received` = instante de recepção do quadro no desktop (se conhecido);
     /// `composed_at` = fim do compose (origem de reserva da latência).
-    pub fn push_composed(&self, nv12: &[u8], w: u32, h: u32, received: Option<Instant>, composed_at: Instant) -> bool {
-        self.push_frame_origin(nv12, w, h, self.pts_us(), Some(received.unwrap_or(composed_at)), received.is_some())
+    pub fn push_composed(
+        &self,
+        nv12: &[u8],
+        w: u32,
+        h: u32,
+        received: Option<Instant>,
+        composed_at: Instant,
+    ) -> bool {
+        self.push_frame_origin(
+            nv12,
+            w,
+            h,
+            self.pts_us(),
+            Some(received.unwrap_or(composed_at)),
+            received.is_some(),
+        )
     }
 
     /// Como `push_frame`, para NV12 com stride (linhas alinhadas); compacta ao enviar.
-    pub fn push_frame_strided(&self, nv12: &[u8], w: u32, h: u32, stride: usize, pts_us: u64) -> bool {
-        if protocol::nv12_len(w, h).is_none() || stride < w as usize || nv12.len() < stride * h as usize * 3 / 2 {
+    pub fn push_frame_strided(
+        &self,
+        nv12: &[u8],
+        w: u32,
+        h: u32,
+        stride: usize,
+        pts_us: u64,
+    ) -> bool {
+        if protocol::nv12_len(w, h).is_none()
+            || stride < w as usize
+            || nv12.len() < stride * h as usize * 3 / 2
+        {
             return false;
         }
         if self.consumers() == 0 {
@@ -172,27 +214,37 @@ impl Vcam {
     /// Gera o padrão sintético a 30 fps, só enquanto houver consumidor.
     pub fn start_test_pattern(self: &Arc<Self>, w: u32, h: u32) {
         let me = self.clone();
-        let t = std::thread::Builder::new().name("vcam-pattern".into()).spawn(move || {
-            let tick = Duration::from_micros(protocol::TICK_US);
-            let mut next = Instant::now();
-            let mut buf = Vec::new();
-            while !me.shared.stop.load(Ordering::Acquire) {
-                next += tick;
-                if me.consumers() > 0 {
-                    buf.clear();
-                    pattern::fill_pattern(&mut buf, w, h, me.shared.seq.load(Ordering::Relaxed));
-                    me.push_frame(&buf, w, h, me.pts_us());
+        let t = std::thread::Builder::new()
+            .name("vcam-pattern".into())
+            .spawn(move || {
+                let tick = Duration::from_micros(protocol::TICK_US);
+                let mut next = Instant::now();
+                let mut buf = Vec::new();
+                while !me.shared.stop.load(Ordering::Acquire) {
+                    next += tick;
+                    if me.consumers() > 0 {
+                        buf.clear();
+                        pattern::fill_pattern(
+                            &mut buf,
+                            w,
+                            h,
+                            me.shared.seq.load(Ordering::Relaxed),
+                        );
+                        me.push_frame(&buf, w, h, me.pts_us());
+                    }
+                    let now = Instant::now();
+                    if next > now {
+                        std::thread::sleep(next - now);
+                    } else {
+                        next = now;
+                    }
                 }
-                let now = Instant::now();
-                if next > now {
-                    std::thread::sleep(next - now);
-                } else {
-                    next = now;
-                }
-            }
-        });
+            });
         if let Ok(t) = t {
-            self.threads.lock().unwrap_or_else(|e| e.into_inner()).push(t);
+            self.threads
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .push(t);
         }
     }
 

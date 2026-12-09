@@ -18,8 +18,8 @@ use windows::Win32::Storage::FileSystem::{
 };
 use windows::Win32::System::IO::CancelIoEx;
 use windows::Win32::System::Pipes::{
-    ConnectNamedPipe, CreateNamedPipeW, DisconnectNamedPipe, PIPE_READMODE_BYTE, PeekNamedPipe,
-    PIPE_REJECT_REMOTE_CLIENTS, PIPE_TYPE_BYTE, PIPE_WAIT,
+    ConnectNamedPipe, CreateNamedPipeW, DisconnectNamedPipe, PIPE_READMODE_BYTE,
+    PIPE_REJECT_REMOTE_CLIENTS, PIPE_TYPE_BYTE, PIPE_WAIT, PeekNamedPipe,
 };
 use windows::core::HSTRING;
 
@@ -46,7 +46,10 @@ pub(super) fn create_pipe(name: &str) -> Result<HANDLE, String> {
         )
     };
     if h.is_invalid() {
-        return Err(format!("pipe_create_failed:{}", unsafe { GetLastError() }.0));
+        return Err(format!(
+            "pipe_create_failed:{}",
+            unsafe { GetLastError() }.0
+        ));
     }
     Ok(h)
 }
@@ -105,7 +108,10 @@ fn run(h: HANDLE, shared: Arc<VcamShared>, cell: HandleCell) {
         shared.metrics.clear_window(); // conexões não se misturam nas amostras
         shared.slot.clear(); // sÃ³ quadros posteriores Ã  conexÃ£o
         while !shared.stop.load(Ordering::Acquire) {
-            let Some((stamp, from_rx)) = shared.slot.take_stamped(&mut out, Duration::from_millis(100)) else {
+            let Some((stamp, from_rx)) = shared
+                .slot
+                .take_stamped(&mut out, Duration::from_millis(100))
+            else {
                 // Sem quadros: detecta o cliente que fechou (ERROR_BROKEN_PIPE).
                 if !peer_alive(h) {
                     break;
@@ -116,7 +122,9 @@ fn run(h: HANDLE, shared: Arc<VcamShared>, cell: HandleCell) {
                 shared.metrics.record_write_failure();
                 break; // cliente saiu (ou stop cancelou a escrita)
             }
-            shared.metrics.record_delivery(stamp, std::time::Instant::now(), from_rx);
+            shared
+                .metrics
+                .record_delivery(stamp, std::time::Instant::now(), from_rx);
             shared.frames_sent.fetch_add(1, Ordering::Relaxed);
         }
         shared.consumers.fetch_sub(1, Ordering::AcqRel);
