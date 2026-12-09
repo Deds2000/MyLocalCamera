@@ -1,0 +1,38 @@
+{
+  "schema": "F3GATE-FT301-v1",
+  "status": "PASS",
+  "failure": "NONE",
+  "startedUtc": "2026-12-09T05:01:47.0322909Z",
+  "endedUtc": "2026-12-09T05:04:59.1470917Z",
+  "elapsedMs": 192107,
+  "fixture": "pattern1080.h264",
+  "corruptPercent": 5,
+  "fps": 30,
+  "seconds": 120,
+  "desktopSha256": "A49D",
+  "toastAppearances": 1,
+  "toastTimestampsMs": [
+    1737
+  ],
+  "maxSimultaneousToasts": 1,
+  "recoveredEvents": 181,
+  "recoveredEventListener": true,
+  "framesDrawnTotal": 3389,
+  "framesDrawnLast10s": 285,
+  "desktopAliveAtEnd": true,
+  "desktopAliveThroughout": true,
+  "mockCompleted": true,
+  "mockExitCode": 0,
+  "mockRuntimeMs": 121506,
+  "streamElapsedMs": 116023,
+  "criteria": {
+    "toastAtLeastOnce": true,
+    "maxSimultaneousIsOne": true,
+    "desktopAliveFullRun": true,
+    "framesLast10sPositive": true,
+    "mockCompleted": true,
+    "cleanupConfirmed": true
+  },
+  "cleanupConfirmed": true,
+  "harnessExit": 0
+}

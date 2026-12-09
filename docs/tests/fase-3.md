@@ -83,7 +83,7 @@ Decisões formais do usuário (2026-12-09), citadas como "Decisão do usuário 2
 ### 7.5 Falha e caos
 | ID | Critério (curto) | Cartão | Evidência | Estado |
 |---|---|---|---|---|
-| FT-3.01 | `--corrupt 5` por 2 min; toast "Imagem retomada" sem spam | F3-T07, F3-T11 | Parte decoder: soak de 120 s (PROGRESS F3-T07, reaproveitado em [fase-3-software.md](fase-3-software.md)). Parte UI do toast sem teste/evidência rastreável | PENDENTE |
+| FT-3.01 | `--corrupt 5` por 2 min; toast "Imagem retomada" sem spam | F3-GATE | [ft-3.01.json](evidence/fase-3/F3-GATE/ft-3.01.json): app Release com `--corrupt 5` por 120 s; 181 eventos de recuperação, 1 toast "Imagem retomada" (máximo 1 simultâneo), 285 quadros nos últimos 10 s, app vivo, cleanup confirmado (2026-12-09) | PASS |
 | FT-3.02 | `--loss 10`, keyframes pedidos | F3-T07 | PROGRESS (F3-T07); [fase-3-software.md](fase-3-software.md) | PASS |
 | FT-3.03 | 720p→1080p sem piscar para preto | F3-T09 | [fase-3-preview.md](fase-3-preview.md) (stub de transporte mantém o último JPEG) + UT-3.08 | PASS |
 | FT-3.04 | Celular some: Reconectando, depois erro | F3-T11 | [ft-3.04.json](evidence/fase-3/F3-T11/ft-3.04.json) | PASS |
@@ -160,7 +160,6 @@ Sem decisão de desvio, o gate não pode ser aprovado enquanto estes itens exist
 - IT-3.05: opcional pela especificação (§7.3); não executado e não bloqueia o gate.
 - AT-3.12: faltam leitor de tela real e os itens do checklist `ui-spec` §8 que exigem o app Tauri.
 - AT-3.16: o caso de DPIs diferentes não foi exercitado, e o PC só tem monitores a 96 DPI. Precisa de decisão de desvio.
-- FT-3.01: falta evidência do toast "Imagem retomada" (1 por rajada, sem spam). A parte do decoder passou.
 - RS-S.a: falta rodar o CI (`pnpm ci`/`scripts/ci.ps1`) na árvore final da Fase 3. A árvore está suja, com alterações de várias tarefas.
 - Documentação: atualizar `docs/perf/fase-3.md` com os desvios aceitos e a decisão final do preview.
 - Conferir ST-3.01 com ressalva: a evidência é por processo (`desktop.exe`), e o WebView2 tem conexões próprias do runtime.

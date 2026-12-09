@@ -3,14 +3,18 @@ function Invoke-F3T11Runtime {
     param(
         [Parameter(Mandatory)][string]$Repo,
         [Parameter(Mandatory)][scriptblock]$Verify,
-        [switch]$Synthetic
+        [switch]$Synthetic,
+        [scriptblock]$PreStream,
+        [string[]]$MockExtraArgs = @(),
+        [string]$MockSeconds = '100',
+        [string]$FixtureName = 'pattern1080.h264'
     )
     $ErrorActionPreference = 'Stop'
     . (Join-Path $PSScriptRoot '..\F3-T09\Cdp.ps1')
     $repoPath = [IO.Path]::GetFullPath($Repo)
     $desktopPath = Join-Path $repoPath 'target\release\desktop.exe'
     $mockPath = Join-Path $repoPath 'target\debug\mock-sender.exe'
-    $fixture = Join-Path $repoPath 'fixtures\pattern1080.h264'
+    $fixture = Join-Path $repoPath (Join-Path 'fixtures' $FixtureName)
     $startedUtc = [DateTime]::UtcNow
     $profileId = [guid]::NewGuid().ToString('N')
     $approvedTemp = [IO.Path]::GetFullPath((Join-Path $env:LOCALAPPDATA 'Temp\opencode'))
@@ -157,6 +161,7 @@ exit $LASTEXITCODE
             loopbackCdpOwned = $true
         }
         if ($Synthetic) {
+        if ($PreStream) { Stage 'pre-stream'; & $PreStream }
         Stage 'read-memory-pairing'
         $pairing = Invoke-PreviewJS "window.__TAURI_INTERNALS__.invoke('get_connection_info')"
         $uri = [uri]$pairing.qrcodeUri
@@ -169,7 +174,8 @@ exit $LASTEXITCODE
         Stage 'start-owned-mock'
         $mock = Start-Owned $mockPath @('--host','127.0.0.1','--port',[string]$port,
             '--token-stdin','--device-id',$deviceId,'--name',$deviceId,
-            '--file',$fixture,'--loop','--fps','30','--seconds','100') -NeedsInput
+            '--file',$fixture,'--loop','--fps','30','--seconds',$MockSeconds + $MockExtraArgs) -NeedsInput
+        $script:F3T11Mock = $mock
         Assert-Ancestor $mock.Id $PID
         $mock.StandardInput.WriteLine($token)
         $mock.StandardInput.Close()
