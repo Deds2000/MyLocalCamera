@@ -63,7 +63,7 @@ function Get-LcCameraEntries {
     $base = [Microsoft.Win32.RegistryKey]::OpenBaseKey('LocalMachine', 'Registry64')
     try {
         $k = $base.OpenSubKey($LcCameraInterfaceKey)
-        if ($null -eq $k) { return , @() }
+        if ($null -eq $k) { return }
         try {
             foreach ($n in $k.GetSubKeyNames()) {
                 $s = $k.OpenSubKey($n)
@@ -79,7 +79,8 @@ function Get-LcCameraEntries {
             }
         } finally { $k.Dispose() }
     } finally { $base.Dispose() }
-    return , $list.ToArray()
+    # Sem vírgula unária: os chamadores usam @(...); com ', ' o array vazio virava 1 elemento.
+    return $list.ToArray()
 }
 
 # Idempotente: se já existe câmera com o CLSID do produto, não cria outra (FT-4.04).
