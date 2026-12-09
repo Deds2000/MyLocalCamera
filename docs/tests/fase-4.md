@@ -89,7 +89,7 @@ RS-S herdadas da F3 (obrigatórias no gate): **RS-S.b PASS** (evidência `eviden
 |---|---|---|---|---|
 | PT-4.01 | Variação do intervalo entre quadros (probe, 5 min): desvio-padrão ≤3 ms, nenhum >66 ms | F4-T12 | [camera-jitter5m.json](evidence/fase-4/F4-T12/camera-jitter5m.json): 9000 quadros/5 min, desvio-padrão 0,23 ms, máximo 34,4 ms | PASS |
 | PT-4.02 | CPU do envio ao pipe 1080p30 ≤5% de um núcleo | F4-T11 | [pt-4.02.json](evidence/fase-4/F4-T11/pt-4.02.json): delta CPU 0,71 (nível do pipe, ambiente H) | PASS |
-| PT-4.03 | Latência recepção→câmera no Samsung real ≤30 ms p95 | F4-T12 | [samsung-pt403.json](evidence/fase-4/F4-T12/samsung-pt403.json): p95 48,2 ms; decomposição desktop 20,0 + tique 29,8 + DLL→consumidor 1,1 | DESVIO ACEITO |
+| PT-4.03 | Latência recepção→câmera no Samsung real ≤30 ms p95 | F4-T12 | [samsung-pt403.json](evidence/fase-4/F4-T12/samsung-pt403.json): p95 48,2 ms; decomposição desktop 20,0 + tique 29,8 + DLL→consumidor 1,1; decisão do usuário 2026-12-09: desvio aceito | DESVIO ACEITO |
 | PT-4.04 | Latência vidro a vidro celular→Meet ≤250 ms (Wi-Fi) | F4-T10 | Decisão do usuário 2026-12-09: "A gente pode pular os outros aplicativos, porque se funcionar nesses dois, vai funcionar em qualquer outro" (vídeo vivo do Samsung no OBS e na Câmera do Windows); medição de latência não executada | RETIRADO |
 | PT-4.05 | Quadros descartados no pipe em regime: 0 | F4-T11 | [pt-4.05.json](evidence/fase-4/F4-T11/pt-4.05.json): 0 descartes em regime | PASS |
 
@@ -129,9 +129,12 @@ Nenhum pendente. AT-4.01, AT-4.03, AT-4.06 e PT-4.04 foram retirados e AT-4.14/R
 | LT-4.03 | Aceito sem 200 aberturas, com base nas evidências curtas | 2026-12-09 |
 | AT-4.14 / RS-S.d | Destino Meet trocado por Câmera do Windows (IA) e OBS (usuário), com vídeo vivo do Samsung | 2026-12-09 |
 
-## Veredito (preenchido no F4-GATE)
-- [ ] Todos os testes obrigatórios aprovados (ou desvio aceito acima)
-- [ ] RS-S.b/RS-S.d executadas
-- [ ] Documentação e ADRs atualizados
+## Veredito (F4-GATE, 2026-12-09)
+- [x] Todos os testes obrigatórios aprovados (ou desvio aceito acima): 36 PASS, 6 DESVIO ACEITO, 12 RETIRADO, 0 PENDENTE; auditoria `scripts/tests/fase-4-gate.ps1` consistente (54 IDs únicos, links de evidência existentes)
+- [x] RS-S.b PASS; RS-S.d com desvio aceito (Meet não testado; cadeia demonstrada na Câmera do Windows e no OBS)
+- [x] Documentação atualizada (README com apps testados e não testados; matriz)
+- [ ] RS-F antes da tag `v0.1.0` e reavaliação/remoção da tarefa E1: aguardam decisão e UAC do usuário
 
-**Resultado:** a definir no F4-GATE.
+Confirmação do cartão (passo 3): nenhuma simulação foi promovida a app real, outra conta, rede remota, suspensão, RDP ou latência física. IT-4.01, IT-4.02 e IT-4.06 usam o mock por aceite explícito do usuário (padrão sintético); os demais testes de câmera usam o Samsung real. Retirados (incl. PT-4.04, FT-4.05/06/09, ST-4.01/02) não contam como PASS.
+
+**Resultado:** APROVADA COM DESVIOS, sujeita à confirmação do usuário; tag `v0.1.0` não criada.
