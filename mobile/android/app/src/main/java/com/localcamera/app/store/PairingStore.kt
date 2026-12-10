@@ -97,6 +97,21 @@ class PairingStore(
         return reordered
     }
 
+    /**
+     * F5-T10: o "visto há…" ([KnownPc.lastAccessed]) também é atualizado
+     * **quando o mDNS acha o PC** (cartão F5-T10, passo 3 — além do sucesso
+     * de conexão, que já passa pelo `remember()`). No-op se o PC é
+     * desconhecido; persiste com [save] (escrita atômica). [nowMs] é
+     * injetado para os testes JVM.
+     */
+    @Synchronized
+    fun touchLastSeen(pcId: String, nowMs: Long) {
+        val pc = pcs[pcId] ?: return
+        if (pc.lastAccessed == nowMs) return
+        pcs[pcId] = pc.copy(lastAccessed = nowMs)
+        save()
+    }
+
     @Synchronized
     fun listPcs(): List<KnownPc> = pcs.values.toList()
 

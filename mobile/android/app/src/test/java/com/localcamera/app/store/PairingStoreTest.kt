@@ -228,4 +228,27 @@ class PairingStoreTest {
         assertEquals("IP em branco → inalterado", listOf("192.168.0.10"), s.promoteHost(PC1, "  "))
         assertEquals(listOf("192.168.0.10"), newStore().getPc(PC1)?.hosts)
     }
+
+    // ------------------------- F5-T10 (passo 3) -------------------------
+
+    @Test
+    fun touchLastSeenUpdatesAndPersists() {
+        val s = newStore()
+        s.upsertPc(pc().copy(lastAccessed = 1000L))
+
+        s.touchLastSeen(PC1, 5000L)
+        assertEquals(5000L, s.getPc(PC1)?.lastAccessed)
+        // Persistiu (atomicWrite): nova instância lê o valor novo.
+        assertEquals(5000L, newStore().getPc(PC1)?.lastAccessed)
+
+        // PC desconhecido → no-op, sem criar registro.
+        s.touchLastSeen("pc-que-nao-existe", 9000L)
+        assertNull(newStore().getPc("pc-que-nao-existe"))
+        assertEquals(5000L, newStore().getPc(PC1)?.lastAccessed)
+
+        // De `null` (nunca conectado) também vale.
+        s.upsertPc(pc(pcId = PC2))
+        s.touchLastSeen(PC2, 1234L)
+        assertEquals(1234L, newStore().getPc(PC2)?.lastAccessed)
+    }
 }

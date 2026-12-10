@@ -1,0 +1,98 @@
+{
+  "criterion": [
+    "AT-5.08"
+  ],
+  "task": "F5-T10",
+  "startedUtc": "2026-12-10T15:20:00.5871258Z",
+  "buildCommit": "45faf8b",
+  "stages": [
+    "preflight@1s",
+    "build-install@2s",
+    "desktop@11s",
+    "seed@54s",
+    "forget@62s",
+    "repaiir@65s",
+    "restored@69s"
+  ],
+  "checks": {
+    "serialShort": "A2HR",
+    "model": "SM-G781B",
+    "uiMechanism": "UI do celular via CDP (devtools do WebView, clique JS no botão real): uiautomator não expõe a árvore do WebView neste aparelho (accessibility_enabled=0, dump vazio) — mesmo desvio documentado do F5-T09 (DeepLinkDispatchTest usa o mesmo canal); critério equivalente identificado.",
+    "wifiIp": true,
+    "appInstalled": true,
+    "pcIdShort": "a3bfedd3",
+    "port": 48650,
+    "uriHostMasked": [
+      "100.97.x.x",
+      "192.168.x.x",
+      "172.25.x.x",
+      "172.26.x.x"
+    ]
+  },
+  "at508": {
+    "seed": {
+      "dialogShown": true,
+      "approvalAlwaysPresent": true,
+      "approved": true,
+      "framesMs": 1087,
+      "pcRemembered": true,
+      "hostsMasked": [
+        "192.168.x.x",
+        "100.97.x.x",
+        "172.25.x.x",
+        "172.26.x.x"
+      ],
+      "lastAccessedSeed": 1796916060369
+    },
+    "homeBeforeForget": {
+      "reconnectCardShown": true
+    },
+    "listBefore": {
+      "titleKeyMatched": true,
+      "pcNameShown": true,
+      "seenShown": true,
+      "connectButton": true,
+      "forgetButton": true
+    },
+    "forgetDialog": {
+      "confirmKeyMatched": true,
+      "cancelButton": true,
+      "forgetButton": true
+    },
+    "afterForget": {
+      "emptyKeyMatched": true,
+      "scanKeyMatched": true,
+      "entryGone": true
+    },
+    "homeAfterForget": {
+      "reconnectGone": true,
+      "scanPresent": true
+    },
+    "repair": {
+      "tokenRotated": true,
+      "dialogShownAgain": true,
+      "approvalAlwaysPresent": true,
+      "approved": true,
+      "framesMs": 1057,
+      "entryRestored": true,
+      "lastAccessedAdvanced": true
+    },
+    "restored": {
+      "homeReconnect": true,
+      "listShowsPc": true,
+      "seenShown": true
+    },
+    "result": "PASS"
+  },
+  "cleanup": {
+    "phoneAppStopped": true,
+    "cdpForwardRemoved": true,
+    "jobTerminated": true,
+    "desktopStopped": true,
+    "profileRemoved": true
+  },
+  "verdict": "PASS",
+  "desvio": "UI do celular lida/tocada via CDP do WebView (uiautomator cego ao WebView neste aparelho — accessibility_enabled=0); mesmo desvio documentado do F5-T09.",
+  "finishedUtc": "2026-12-10T15:21:11.9635492Z",
+  "elapsedSeconds": 71
+}

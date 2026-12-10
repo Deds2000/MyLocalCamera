@@ -12,6 +12,8 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -121,6 +123,49 @@ class ReconnectChainTest {
             listOf("192.168.15.7:$PORT", "192.168.15.8:$PORT"),
             resolved.targets.map { "${it.hostString}:${it.port}" },
         )
+    }
+
+    // ------------------------- F5-T10 (passo 3) -------------------------
+
+    @Test
+    fun mdnsDiscoveryTouchesLastSeen() = runTest {
+        // "visto há…" atualiza quando o mDNS acha o PC — persistido (lê-se
+        // com outra instância do store, como o app faz após restart).
+        newStore().upsertPc(
+            KnownPc(pcId = PC_ID, name = "PC-TESTE", hosts = listOf("192.168.15.7"), port = PORT, lastAccessed = 1000L),
+        )
+        val np = FakeNsdPort()
+        np.onResolve = { candidate, cb ->
+            cb(NsdResolution.Resolved(MDNS_HOST, PORT, candidate.attributes))
+        }
+        val chain = ReconnectChain(Discovery(np), newStore(), PC_ID, PORT)
+
+        val result = async { chain.resolve(0) }
+        np.awaitStarted()
+        np.deliver(NsdCandidate("PC-TESTE", mapOf("id" to PC_ID)))
+        result.await()
+
+        val seen = newStore().getPc(PC_ID)?.lastAccessed
+        assertNotNull("mDNS deve atualizar lastAccessed", seen)
+        assertTrue("lastAccessed deve ter avançado (seed 1000)", seen!! > 1000L)
+    }
+
+    @Test
+    fun mdnsDiscoveryWithoutSavedPcDoesNotCreateRecord() = runTest {
+        // PC desconhecido no store → o touch é no-op (não cria registro).
+        val np = FakeNsdPort()
+        np.onResolve = { candidate, cb ->
+            cb(NsdResolution.Resolved(MDNS_HOST, PORT, candidate.attributes))
+        }
+        val chain = ReconnectChain(Discovery(np), newStore(), PC_ID, PORT)
+
+        val result = async { chain.resolve(0) }
+        np.awaitStarted()
+        np.deliver(NsdCandidate("PC-TESTE", mapOf("id" to PC_ID)))
+        val resolved = result.await()
+
+        assertEquals(ReconnectStage.Discovery, resolved.stage)
+        assertNull("touch não pode criar registro", newStore().getPc(PC_ID))
     }
 
     /** [NsdPort] falso (mesmo contrato do `DiscoveryTest.FakeNsdPort`). */

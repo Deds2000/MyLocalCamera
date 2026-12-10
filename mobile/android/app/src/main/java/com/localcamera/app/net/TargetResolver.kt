@@ -68,6 +68,9 @@ class ReconnectChain(
         val discovered = discovery.find(pcId, discoveryTimeoutMs)
         if (discovered != null) {
             onStage(ReconnectStage.Discovery)
+            // F5-T10 (passo 3): o "visto há…" atualiza quando o mDNS acha o
+            // PC (Kotlin, persistido). PC desconhecido → no-op no store.
+            store.touchLastSeen(pcId, System.currentTimeMillis())
             val ordered = LinkedHashSet<InetSocketAddress>()
             ordered += InetSocketAddress(discovered.host, discovered.port)
             saved.forEach { ordered += InetSocketAddress(it, port) }
