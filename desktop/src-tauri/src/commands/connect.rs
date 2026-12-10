@@ -7,7 +7,9 @@
 //! códigos.
 
 use std::collections::HashMap;
+use std::sync::Arc;
 use std::sync::atomic::Ordering;
+use std::time::Duration;
 
 use serde::Serialize;
 use tauri::State;
@@ -15,9 +17,10 @@ use tauri::State;
 use super::network::pairing_uri;
 use crate::adb::AdbState;
 use crate::adb::connect::{
-    ConnectError, ConnectPlan, RealAdbRunner, run_connect_steps, valid_serial,
+    AdbRunner, ConnectError, ConnectPlan, HELLO_TIMEOUT, RealAdbRunner, STEP_TIMEOUT, StepResult,
+    run_connect_steps, valid_serial,
 };
-use crate::adb::devices::{SerialMatch, TrackerState};
+use crate::adb::devices::{SerialMatch, TrackerState, serial_short};
 use crate::adb::locate::{self, RealEnv, RealFs};
 use crate::server::{AppState, lock_server, take_server};
 
@@ -36,7 +39,7 @@ pub(crate) fn usb_pairing_uri(port: u16, token: &str, pc_id: &str, name: &str) -
 }
 
 /// Caminho do adb (config → PATH → SDK), como `adb_status`.
-fn adb_path(adb_state: &AdbState) -> Option<std::path::PathBuf> {
+pub(crate) fn adb_path(adb_state: &AdbState) -> Option<std::path::PathBuf> {
     let config = adb_state
         .config
         .lock()
@@ -57,6 +60,7 @@ fn error_code(error: &ConnectError) -> &'static str {
         ConnectError::AdbTimeout => "adb_timeout",
         ConnectError::DeviceNotFound => "device_not_found",
         ConnectError::InvalidSerial => "invalid_serial",
+        ConnectError::DeviceLockedOrAsleep => "device_locked_or_asleep",
     }
 }
 
@@ -68,11 +72,15 @@ pub(crate) async fn adb_connect(
     state: State<'_, AppState>,
     adb_state: State<'_, AdbState>,
     tracker: State<'_, TrackerState>,
+    auto: State<'_, std::sync::Arc<crate::adb::auto_connect::AutoConnectState>>,
     serial_short_id: String,
 ) -> Result<ConnectOutcome, ConnectError> {
     if state.shutting_down.load(Ordering::Acquire) {
         return Err(ConnectError::UsbWindowFailed);
     }
+    // F5-T05/FT-5.09: contador de sessões ANTES do `am start` — HELLO novo
+    // dentro de [`HELLO_TIMEOUT`] prova que o app abriu (tela desbloqueada).
+    let hello_before = state.session_activity.load(Ordering::Acquire);
     // 1. Serial: a UI só conhece os últimos 4 dígitos; ambiguidade é erro.
     let serial = match tracker.resolve_connectable(&serial_short_id) {
         SerialMatch::Found(serial) if valid_serial(&serial) => serial,
@@ -99,7 +107,7 @@ pub(crate) async fn adb_connect(
         )
     };
     let plan = ConnectPlan::new(
-        serial,
+        serial.clone(),
         port,
         usb_pairing_uri(port, &token, &pc_id, &state.pc_name),
     );
@@ -134,16 +142,66 @@ pub(crate) async fn adb_connect(
         tracing::warn!(code = "adb_absent", short = %serial_short_id, "adb_connect_failed");
         return Err(ConnectError::ReverseFailed);
     };
-    let runner = RealAdbRunner::new(adb, HashMap::new());
+    let runner = Arc::new(RealAdbRunner::new(adb, HashMap::new()));
+    // F5-T05 passo 3: conectar B com A ativo desconecta A antes (remove o
+    // reverse de A); nunca dois reverses na mesma porta em sessões diferentes.
+    let switch_targets = state.usb_lifecycle.take_others(&serial);
     let short = serial_short_id.clone();
-    let result = tokio::task::spawn_blocking(move || run_connect_steps(&runner, &plan))
-        .await
-        .unwrap_or_else(|_| {
-            tracing::error!(code = "connect_task_failed", "adb_connect_task");
-            Err(ConnectError::ReverseFailed)
-        });
+    // A primeira closure move `runner`; a limpeza de tela bloqueada/suspensa
+    // (abaixo) guarda seu próprio `Arc`.
+    let runner_locked = Arc::clone(&runner);
+    let result = tokio::task::spawn_blocking(move || {
+        for (other, other_port) in &switch_targets {
+            let cleanup = ConnectPlan::new(other.clone(), *other_port, String::new());
+            if !matches!(
+                runner.run(&cleanup.reverse_remove_args(), STEP_TIMEOUT),
+                StepResult::Ok
+            ) {
+                tracing::debug!(
+                    code = "reverse_remove_failed",
+                    short = %serial_short(other),
+                    "usb_switch_cleanup"
+                );
+            }
+        }
+        run_connect_steps(runner.as_ref(), &plan)
+    })
+    .await
+    .unwrap_or_else(|_| {
+        tracing::error!(code = "connect_task_failed", "adb_connect_task");
+        Err(ConnectError::ReverseFailed)
+    });
     match result {
         Ok(()) => {
+            // FT-5.09: `am start` ok mas nenhum HELLO na janela de 15 s → a
+            // tela pode estar bloqueada/suspensa: remove o reverse criado e
+            // devolve o código (a UI orienta desbloquear).
+            let mut hello = false;
+            let deadline = tokio::time::Instant::now() + HELLO_TIMEOUT;
+            while tokio::time::Instant::now() < deadline {
+                if state.session_activity.load(Ordering::Acquire) != hello_before {
+                    hello = true;
+                    break;
+                }
+                tokio::time::sleep(Duration::from_millis(200)).await;
+            }
+            if !hello {
+                let cleanup = ConnectPlan::new(serial.clone(), port, String::new());
+                let _ = tokio::task::spawn_blocking(move || {
+                    let _ = runner_locked.run(&cleanup.reverse_remove_args(), STEP_TIMEOUT);
+                })
+                .await;
+                tracing::warn!(
+                    code = "device_locked_or_asleep",
+                    short = %short,
+                    "adb_connect_failed"
+                );
+                return Err(ConnectError::DeviceLockedOrAsleep);
+            }
+            state.usb_lifecycle.add(&serial, port);
+            // F5-T11: Conectar bem-sucedido grava o aparelho como conhecido
+            // (só o hash do serial — privacidade do cartão).
+            auto.remember(&serial);
             tracing::debug!(code = "connected", short = %short, port = port, "adb_connect_ok");
             Ok(ConnectOutcome {
                 status: "connected",
@@ -158,6 +216,17 @@ pub(crate) async fn adb_connect(
             Err(error)
         }
     }
+}
+
+/// F5-T11: liga/desliga a preferência "Conectar automaticamente ao plugar"
+/// (padrão desligado). O frontend reenvia o valor salvo em localStorage na
+/// inicialização e a cada troca do interruptor.
+#[tauri::command]
+pub(crate) fn set_usb_auto_connect(
+    auto: State<'_, std::sync::Arc<crate::adb::auto_connect::AutoConnectState>>,
+    enabled: bool,
+) {
+    auto.set_enabled(enabled);
 }
 
 #[cfg(test)]

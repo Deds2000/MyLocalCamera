@@ -11,7 +11,7 @@ const DOT_COLOR: Record<string, string> = {
   unauthorized: "bg-warn",
 };
 
-/** Código de erro de `adb_connect` (F5-T03) → chave i18n em `desktop.usb.errors`. */
+/** Código de erro de `adb_connect` (F5-T03/F5-T05) → chave i18n em `desktop.usb.errors`. */
 const ERROR_KEY: Record<string, string> = {
   usb_window_failed: "usbWindowFailed",
   reverse_failed: "reverseFailed",
@@ -20,6 +20,7 @@ const ERROR_KEY: Record<string, string> = {
   adb_timeout: "adbTimeout",
   device_not_found: "deviceNotFound",
   invalid_serial: "invalidSerial",
+  device_locked_or_asleep: "deviceLockedOrAsleep",
 };
 
 interface UsbDeviceRowProps {
@@ -37,18 +38,24 @@ export function UsbDeviceRow({ device, store = appStore }: UsbDeviceRowProps) {
   const errorCode = useStore(store, (state) =>
     state.usb.connectError?.serialShort === device.serialShort ? state.usb.connectError.code : null,
   );
+  // F5-T05: aparelho que saiu do tracker fica "Reconectando" até voltar (ou
+  // "Aparelho removido" no prazo) — o evento do ciclo de vida prevalece.
+  const lifecycle = useStore(store, (state) => state.usb.lifecycle[device.serialShort] ?? null);
   const ready = device.state === "device";
   const name = device.model ?? device.product ?? t("desktop.usb.deviceName");
   const badge = connecting
     ? t("desktop.usb.connecting")
-    : ready
-      ? t("desktop.adb.ready")
-      : device.state === "unauthorized"
-        ? t("desktop.adb.unauthorized")
-        : device.state === "offline"
-          ? t("desktop.adb.offline")
-          : device.state; // estado fora da tabela: código cru do adb (ex.: no_permissions)
-  const dot = DOT_COLOR[device.state] ?? "bg-text-muted";
+    : lifecycle === "reconnecting"
+      ? t("desktop.usb.reconnecting")
+      : ready
+        ? t("desktop.adb.ready")
+        : device.state === "unauthorized"
+          ? t("desktop.adb.unauthorized")
+          : device.state === "offline"
+            ? t("desktop.adb.offline")
+            : device.state; // estado fora da tabela: código cru do adb (ex.: no_permissions)
+  const dot =
+    lifecycle === "reconnecting" ? "bg-warn" : (DOT_COLOR[device.state] ?? "bg-text-muted");
 
   return (
     <li data-testid="usb-device-row" data-state={device.state} className="rounded-lg border border-glass-border bg-glass p-3">

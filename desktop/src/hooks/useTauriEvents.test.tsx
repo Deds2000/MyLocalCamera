@@ -6,7 +6,7 @@ import { createAppStore } from "@/store";
 import { useTauriEvents } from "./useTauriEvents";
 
 describe("useTauriEvents health subscription", () => {
-  it("registers six listeners, applies health and removes all on unmount", async () => {
+  it("registers eight listeners, applies health and removes all on unmount", async () => {
     const callbacks = new Map<string, Set<(payload: unknown) => void>>();
     const calls: string[] = [];
     const adapter: TauriAdapter = {
@@ -36,11 +36,12 @@ describe("useTauriEvents health subscription", () => {
     try {
       unmount = render(createElement(Events)).unmount;
       await waitFor(() => {
-        expect(calls).toHaveLength(6);
-        expect(callbacks.size).toBe(6);
+        expect(calls).toHaveLength(8);
+        expect(callbacks.size).toBe(8);
         expect([...callbacks.values()].every((handlers) => handlers.size === 1)).toBe(true);
       });
       expect(calls[0]).toBe("health://changed");
+      expect(calls).toContain("usb-auto-connect");
       const changed: HealthInfo = {
         server: { state: "failed", port: 48650, effectivePort: 0 },
         discovery: { state: "unavailable", reason: "server_down" },
@@ -99,7 +100,7 @@ describe("useTauriEvents stats instrumentation", () => {
       }
       view = render(createElement(Events));
       await waitFor(() => {
-        expect(callbacks.size).toBe(6);
+        expect(callbacks.size).toBe(8);
         expect([...callbacks.values()].every((handlers) => handlers.size === 1)).toBe(true);
       });
       now = vi.spyOn(performance, "now").mockImplementation(() => times[nextTime++]!);
@@ -180,7 +181,7 @@ describe("useTauriEvents stats instrumentation", () => {
       }
       view = render(createElement(Events));
       await waitFor(() => {
-        expect(callbacks.size).toBe(6);
+        expect(callbacks.size).toBe(8);
         expect([...callbacks.values()].every((handlers) => handlers.size === 1)).toBe(true);
       });
       const payload: StatsEvent = {

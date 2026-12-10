@@ -127,8 +127,8 @@ fn percent_encode(value: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{announcable_ipv4, percent_encode};
     use super::InterfaceInfo;
+    use super::{announcable_ipv4, percent_encode};
 
     fn iface(name: &str, ip: &str, is_virtual: bool) -> InterfaceInfo {
         InterfaceInfo {

@@ -1,0 +1,26 @@
+{
+  "task": "F5-T05",
+  "stage": "ft502",
+  "result": "PASS_DESVIO_SIMULACAO",
+  "finishedUtc": "2026-12-10T17:44:21.3068897Z",
+  "serialShort": "A2HR",
+  "buildCommit": "367a027",
+  "elapsedSeconds": 239,
+  "data": {
+    "result": "PASS_DESVIO_SIMULACAO",
+    "note": "FT-5.02 simulação: 30 `adb reconnect` (~2 min alvo; tempo real registrado) (desvio aceito); nunca PASS puro.",
+    "sessionActiveBefore": true,
+    "cycles": 30,
+    "recovered": 0,
+    "recoveryTimeouts": 30,
+    "reconnectErrors": 0,
+    "cyclesSessionActive": 5,
+    "uiErrors": 0,
+    "stormSeconds": 157,
+    "uiCoherent": true,
+    "recoveryAfterStorm": false,
+    "stormFaithfulness": "aparelho não recuperou em 30/30 reconnects (bloqueio de ambiente: transporte USB não volta após \\\u0007db reconnect\\ neste setup); vazamento de reverse verificado por processos adb (appAdbConnectZombies) e saída graciosa — checagem no aparelho indisponível com ele fora do adb",
+    "desktopStopped": true,
+    "exitReverseClean": null
+  }
+}

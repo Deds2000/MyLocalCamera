@@ -80,7 +80,7 @@
       "usbTitle": "Aparelhos USB",
       "usbNone": "Nenhum aparelho detectado.",
       "usbAuto": "Conectar automaticamente ao plugar",
-      "usbAutoHelp": "A conexão USB estará disponível em uma atualização futura.",
+      "usbAutoHelp": "Conecta sozinho quando um aparelho que já foi conectado com sucesso for plugado de novo.",
       "connect": "Conectar"
     },
     "adb": {
@@ -94,6 +94,8 @@
       "deviceName": "Aparelho USB",
       "serial": "Série {{serial}}",
       "connecting": "Conectando…",
+      "reconnecting": "Reconectando…",
+      "deviceRemoved": "Aparelho removido",
       "driverHint": "Se o aparelho não aparecer, instale o driver USB do fabricante (ou o driver Microsoft WinUSB) e confirme a depuração USB.",
       "errors": {
         "usbWindowFailed": "Não foi possível iniciar a conexão USB neste PC. Tente de novo.",
@@ -103,6 +105,7 @@
         "adbTimeout": "O adb não respondeu a tempo. Confira o cabo e tente de novo.",
         "deviceNotFound": "Aparelho não encontrado. Reconecte o cabo USB e tente de novo.",
         "invalidSerial": "Não foi possível identificar o aparelho com segurança. Reconecte o cabo e tente de novo.",
+        "deviceLockedOrAsleep": "O celular não respondeu à conexão. Desbloqueie a tela do aparelho e tente de novo.",
         "generic": "Falha ao conectar pelo USB. Tente de novo."
       }
     },

@@ -1,8 +1,17 @@
-import type { AdbDevicesSnapshot, AdbStatus, TauriClient, UsbDeviceInfo } from "@/lib/tauri";
+import type {
+  AdbDevicesSnapshot,
+  AdbStatus,
+  TauriClient,
+  UsbDeviceInfo,
+  UsbLifecycleEvent,
+} from "@/lib/tauri";
 import type { AppGet, AppSet } from "./types";
 
 /** Aparelho USB visto pelo tracker (F5-T02); nunca traz o serial completo. */
 export type UsbDevice = UsbDeviceInfo;
+
+/** Estado de ciclo de vida mostrado na linha (F5-T05); `registered` não fica. */
+export type UsbLifecycleState = "reconnecting" | "removed";
 
 export interface UsbConnectError {
   serialShort: string;
@@ -20,6 +29,12 @@ export interface UsbSnapshot {
   /** Estado do ADB lido do backend (F5-T01); `null` até a primeira leitura. */
   adbStatus: AdbStatus | null;
   adbLoading: boolean;
+  /**
+   * Ciclo de vida por serial curto (F5-T05, evento `usb-lifecycle`):
+   * `reconnecting` (aparelho saiu/está offline) ou `removed` (não voltou no
+   * prazo). Aparelho de volta como `device` sai daqui.
+   */
+  lifecycle: Record<string, UsbLifecycleState>;
 }
 
 export interface UsbSlice {
@@ -32,11 +47,21 @@ export interface UsbSlice {
   loadUsbDevices: () => Promise<void>;
   /** Aplica o evento `adb-devices` (emitido só quando o snapshot muda). */
   applyUsbDevices: (devices: UsbDevice[]) => void;
+  /** Aplica o evento `usb-lifecycle` (F5-T05). */
+  applyUsbLifecycle: (event: UsbLifecycleEvent) => void;
   /** "Conectar" num aparelho `device`; erro fica na própria linha (F5-T04). */
   connectUsbDevice: (serialShort: string) => Promise<void>;
+  /** F5-T11: liga/desliga a preferência no store e avisa o backend. */
+  setUsbAutoConnectEnabled: (enabled: boolean) => Promise<void>;
+  /**
+   * Evento `usb-auto-connect` (F5-T11): o backend já filtrou (preferência
+   * ligada, aparelho conhecido, transição, trava) e a UI decide aqui — sem
+   * sessão ativa nem conexão em andamento, roda o fluxo `adb_connect`.
+   */
+  handleUsbAutoConnect: (serialShort: string) => Promise<void>;
 }
 
-/** Códigos aceitos de `adb_connect` (F5-T03); o resto vira `generic`. */
+/** Códigos aceitos de `adb_connect` (F5-T03/F5-T05); o resto vira `generic`. */
 const CONNECT_ERROR_CODES = [
   "usb_window_failed",
   "reverse_failed",
@@ -45,6 +70,7 @@ const CONNECT_ERROR_CODES = [
   "adb_timeout",
   "device_not_found",
   "invalid_serial",
+  "device_locked_or_asleep",
 ] as const;
 
 function connectErrorCode(error: unknown): string {
@@ -63,6 +89,7 @@ export function createUsbSlice(set: AppSet, get: AppGet, client: TauriClient): U
       connectError: null,
       adbStatus: null,
       adbLoading: false,
+      lifecycle: {},
     },
     loadAdbStatus: async () => {
       set((state) => ({ usb: { ...state.usb, adbLoading: true } }));
@@ -84,6 +111,8 @@ export function createUsbSlice(set: AppSet, get: AppGet, client: TauriClient): U
       initialized = true;
       try {
         await get().applyAdbPath(get().settings.adbPath);
+        // F5-T11: reenvia a preferência salva (padrão desligado) uma vez por store.
+        await client.setUsbAutoConnect(get().settings.usbAutoConnect);
       } catch {
         // Backend indisponível: a UI segue sem estado de ADB, sem inventar nada.
       }
@@ -98,7 +127,25 @@ export function createUsbSlice(set: AppSet, get: AppGet, client: TauriClient): U
       }
     },
     applyUsbDevices: (devices) => {
-      set((state) => ({ usb: { ...state.usb, devices, devicesLoaded: true } }));
+      set((state) => {
+        // Aparelho de volta como `device` limpa o ciclo de vida pendente
+        // (defensivo: o evento `registered` do backend já limpa).
+        const back = new Set(
+          devices.filter((device) => device.state === "device").map((device) => device.serialShort),
+        );
+        const lifecycle = Object.fromEntries(
+          Object.entries(state.usb.lifecycle).filter(([serial]) => !back.has(serial)),
+        );
+        return { usb: { ...state.usb, devices, devicesLoaded: true, lifecycle } };
+      });
+    },
+    applyUsbLifecycle: (event) => {
+      set((state) => {
+        const lifecycle = { ...state.usb.lifecycle };
+        if (event.state === "registered") delete lifecycle[event.serialShort];
+        else lifecycle[event.serialShort] = event.state;
+        return { usb: { ...state.usb, lifecycle } };
+      });
     },
     connectUsbDevice: async (serialShort) => {
       set((state) => ({ usb: { ...state.usb, connectingSerial: serialShort, connectError: null } }));
@@ -111,6 +158,23 @@ export function createUsbSlice(set: AppSet, get: AppGet, client: TauriClient): U
       } finally {
         set((state) => ({ usb: { ...state.usb, connectingSerial: null } }));
       }
+    },
+    setUsbAutoConnectEnabled: async (enabled) => {
+      get().setUsbAutoConnectPreference(enabled);
+      try {
+        await client.setUsbAutoConnect(enabled);
+      } catch {
+        // Backend indisponível: a preferência fica salva e é reenviada na inicialização.
+      }
+    },
+    handleUsbAutoConnect: async (serialShort) => {
+      const state = get();
+      const sessionActive =
+        state.connection.state === "connected" ||
+        state.connection.state === "connecting" ||
+        state.connection.state === "pending";
+      if (sessionActive || state.usb.connectingSerial !== null) return;
+      await state.connectUsbDevice(serialShort);
     },
   };
 }

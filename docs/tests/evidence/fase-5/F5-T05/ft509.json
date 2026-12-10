@@ -1,0 +1,16 @@
+{
+  "task": "F5-T05",
+  "stage": "ft509",
+  "result": "FAIL",
+  "finishedUtc": "2026-12-10T13:45:06.4079594Z",
+  "serialShort": "A2HR",
+  "buildCommit": "85cb931",
+  "elapsedSeconds": 413,
+  "data": {
+    "result": "FAIL",
+    "note": "FT-5.09 real: tela bloqueada (KEYCODE_SLEEP) + Conectar; nunca digitar PIN/senha.",
+    "reason": "FT509_ROW_TIMEOUT",
+    "desktopStopped": true,
+    "exitReverseClean": null
+  }
+}

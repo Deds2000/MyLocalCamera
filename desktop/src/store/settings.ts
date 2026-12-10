@@ -5,6 +5,7 @@ const LANGUAGE_KEY = "lang";
 const ACTIVE_TAB_KEY = "active-tab";
 const NETWORK_INTERFACE_KEY = "network-interface";
 const ADB_PATH_KEY = "adb-path";
+const USB_AUTO_CONNECT_KEY = "usb-auto-connect";
 
 export interface SettingsSnapshot {
   language: LanguageChoice;
@@ -12,6 +13,8 @@ export interface SettingsSnapshot {
   networkInterface: string | null;
   /** Caminho do adb escolhido pelo usuário (F5-T01); `null` = sem config. */
   adbPath: string | null;
+  /** "Conectar automaticamente ao plugar" (F5-T11); padrão desligado. */
+  usbAutoConnect: boolean;
 }
 
 export interface SettingsSlice {
@@ -20,6 +23,7 @@ export interface SettingsSlice {
   setActiveTabPreference: (activeTab: string) => void;
   setNetworkInterface: (networkInterface: string | null) => void;
   setAdbPathPreference: (adbPath: string | null) => void;
+  setUsbAutoConnectPreference: (enabled: boolean) => void;
 }
 
 function readPreference(key: string): string | null {
@@ -56,6 +60,7 @@ export function createSettingsSlice(set: AppSet): SettingsSlice {
       activeTab: readPreference(ACTIVE_TAB_KEY) ?? "connection",
       networkInterface: readPreference(NETWORK_INTERFACE_KEY),
       adbPath: readPathPreference(ADB_PATH_KEY),
+      usbAutoConnect: readPreference(USB_AUTO_CONNECT_KEY) === "true",
     },
     setLanguage: (language) => {
       set((state) => ({ settings: { ...state.settings, language } }));
@@ -72,6 +77,10 @@ export function createSettingsSlice(set: AppSet): SettingsSlice {
     setAdbPathPreference: (adbPath) => {
       set((state) => ({ settings: { ...state.settings, adbPath } }));
       persistPreference(ADB_PATH_KEY, adbPath);
+    },
+    setUsbAutoConnectPreference: (enabled) => {
+      set((state) => ({ settings: { ...state.settings, usbAutoConnect: enabled } }));
+      persistPreference(USB_AUTO_CONNECT_KEY, enabled ? "true" : "false");
     },
   };
 }

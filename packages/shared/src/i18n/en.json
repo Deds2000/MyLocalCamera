@@ -80,7 +80,7 @@
       "usbTitle": "USB devices",
       "usbNone": "No device detected.",
       "usbAuto": "Connect automatically when plugged in",
-      "usbAutoHelp": "USB connection will be available in a future update.",
+      "usbAutoHelp": "Connects on its own when a device you already connected successfully is plugged in again.",
       "connect": "Connect"
     },
     "adb": {
@@ -94,6 +94,8 @@
       "deviceName": "USB device",
       "serial": "Serial {{serial}}",
       "connecting": "Connecting…",
+      "reconnecting": "Reconnecting…",
+      "deviceRemoved": "Device removed",
       "driverHint": "If the device does not appear, install the manufacturer's USB driver (or the Microsoft WinUSB driver) and confirm USB debugging is on.",
       "errors": {
         "usbWindowFailed": "The USB connection could not start on this PC. Try again.",
@@ -103,6 +105,7 @@
         "adbTimeout": "adb did not respond in time. Check the cable and try again.",
         "deviceNotFound": "Device not found. Reconnect the USB cable and try again.",
         "invalidSerial": "The device could not be identified safely. Reconnect the cable and try again.",
+        "deviceLockedOrAsleep": "The phone did not respond to the connection. Unlock the phone screen and try again.",
         "generic": "Failed to connect over USB. Try again."
       }
     },

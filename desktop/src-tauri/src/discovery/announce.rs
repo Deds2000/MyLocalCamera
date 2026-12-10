@@ -137,7 +137,11 @@ fn instance_name(name: &str, pc_id: &str) -> String {
     let trimmed = name.trim();
     let base = if trimmed.is_empty() {
         // Fallback determinístico e único por PC quando o nome do PC está vazio.
-        if pc_id.is_empty() { "LocalCamera PC" } else { pc_id }
+        if pc_id.is_empty() {
+            "LocalCamera PC"
+        } else {
+            pc_id
+        }
     } else {
         trimmed
     };

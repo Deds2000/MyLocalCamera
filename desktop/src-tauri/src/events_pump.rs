@@ -6,6 +6,7 @@ use lc_server::stats::SessionStats;
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, Runtime};
 
+use crate::adb::AdbState;
 use crate::health::HealthInfo;
 use crate::server::{AppState, lock_server};
 
@@ -100,6 +101,32 @@ pub(crate) fn spawn<R: Runtime>(app: AppHandle<R>) {
 
             match next {
                 Ok(event) => {
+                    // F5-T05: rastreio de sessões fora do `dispatch` (genérico
+                    // sobre o sink para os testes): contador de HELLO e
+                    // limpeza de `reverse` no fim de sessão.
+                    match &event {
+                        ServerEvent::SessionStarted { session_id, .. } => {
+                            let state = app.state::<AppState>();
+                            state.session_activity.fetch_add(1, Ordering::Release);
+                            state.usb_lifecycle.note_session_started(session_id);
+                        }
+                        ServerEvent::SessionEnded { session_id, .. } => {
+                            let state = app.state::<AppState>();
+                            if let Some(targets) = state.usb_lifecycle.session_ended(session_id) {
+                                let registry = state.usb_lifecycle.clone();
+                                let handle = app.clone();
+                                let _ = std::thread::Builder::new()
+                                    .name("usb-reverse-cleanup".to_owned())
+                                    .spawn(move || {
+                                        let adb = crate::commands::connect::adb_path(
+                                            &handle.state::<AdbState>(),
+                                        );
+                                        registry.remove_session_reverses(&targets, adb.as_deref());
+                                    });
+                            }
+                        }
+                        _ => {}
+                    }
                     let state = app.state::<AppState>();
                     dispatch(
                         &app,

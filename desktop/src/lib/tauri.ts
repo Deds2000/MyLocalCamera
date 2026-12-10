@@ -66,6 +66,18 @@ export interface AdbDevicesEvent {
   devices: UsbDeviceInfo[];
 }
 
+/** Ciclo de vida do aparelho (F5-T05, evento `usb-lifecycle`); sem serial completo. */
+export interface UsbLifecycleEvent {
+  serialShort: string;
+  /** `registered` (conectado) | `reconnecting` (desconectado) | `removed` (prazo). */
+  state: "registered" | "reconnecting" | "removed";
+}
+
+/** Gatilho do auto-conectar (F5-T11, evento `usb-auto-connect`); sem serial completo. */
+export interface UsbAutoConnectEvent {
+  serialShort: string;
+}
+
 export interface VcamStateInfo {
   state: "not_registered" | "registered" | "in_use" | "error";
   errorCode: string | null;
@@ -147,11 +159,15 @@ export interface TauriClient {
   setAdbPath(path: string | null): Promise<AdbStatus>;
   getAdbDevices(): Promise<AdbDevicesSnapshot>;
   adbConnect(serialShortId: string): Promise<void>;
+  /** F5-T11: liga/desliga "Conectar automaticamente ao plugar" no backend. */
+  setUsbAutoConnect(enabled: boolean): Promise<void>;
   onConnection(handler: EventHandler<ConnectionEvent>): Promise<UnlistenFn>;
   onStats(handler: EventHandler<StatsEvent>): Promise<UnlistenFn>;
   onPendingApproval(handler: EventHandler<PendingApprovalEvent>): Promise<UnlistenFn>;
   onHealthChanged(handler: EventHandler<HealthInfo>): Promise<UnlistenFn>;
   onAdbDevices(handler: EventHandler<AdbDevicesEvent>): Promise<UnlistenFn>;
+  onUsbLifecycle(handler: EventHandler<UsbLifecycleEvent>): Promise<UnlistenFn>;
+  onUsbAutoConnect(handler: EventHandler<UsbAutoConnectEvent>): Promise<UnlistenFn>;
 }
 
 export function createTauriClient(adapter: TauriAdapter): TauriClient {
@@ -172,11 +188,14 @@ export function createTauriClient(adapter: TauriAdapter): TauriClient {
     setAdbPath: (path) => adapter.invoke("set_adb_path", { path }),
     getAdbDevices: () => adapter.invoke("adb_devices"),
     adbConnect: (serialShortId) => adapter.invoke("adb_connect", { serialShortId }),
+    setUsbAutoConnect: (enabled) => adapter.invoke("set_usb_auto_connect", { enabled }),
     onConnection: (handler) => adapter.listen("session://connection", handler),
     onStats: (handler) => adapter.listen("session://stats", handler),
     onPendingApproval: (handler) => adapter.listen("trust://pending", handler),
     onHealthChanged: (handler) => adapter.listen("health://changed", handler),
     onAdbDevices: (handler) => adapter.listen("adb-devices", handler),
+    onUsbLifecycle: (handler) => adapter.listen("usb-lifecycle", handler),
+    onUsbAutoConnect: (handler) => adapter.listen("usb-auto-connect", handler),
   };
 }
 
@@ -216,6 +235,7 @@ export function createMockTauriAdapter(): MockTauriAdapter {
         set_adb_path: { state: "absent" },
         adb_devices: { status: "tracking", restartCount: 0, lastOutcome: "", history: [], devices: [] },
         adb_connect: undefined,
+        set_usb_auto_connect: undefined,
       };
       if (!(command in responses)) {
         throw new Error("Unsupported LocalCamera mock command");

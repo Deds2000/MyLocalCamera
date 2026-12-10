@@ -1,7 +1,7 @@
 use std::net::{IpAddr, Ipv4Addr};
 use std::path::PathBuf;
-use std::sync::{Arc, Mutex};
 use std::sync::atomic::{AtomicBool, AtomicU64};
+use std::sync::{Arc, Mutex};
 
 use lc_server::config::{
     DEFAULT_APPROVAL_TIMEOUT, DEFAULT_AUDIO_BLOCK_MAX, DEFAULT_AUTH_BLOCK, DEFAULT_AUTH_FAIL_MAX,
@@ -21,6 +21,10 @@ pub struct AppState {
     pub(crate) pc_name: String,
     pub(crate) data_dir: PathBuf,
     pub(crate) lifecycle: tokio::sync::Mutex<()>,
+    /// F5-T05: registro de `reverse` por aparelho (serial completo em memória).
+    pub usb_lifecycle: Arc<crate::adb::lifecycle::ReverseRegistry>,
+    /// F5-T05/FT-5.09: sessões iniciadas desde o boot (detecção de HELLO).
+    pub(crate) session_activity: AtomicU64,
     /// F5-T06: anúncio mDNS (`_localcamera._tcp.local.`) e estado p/ o rodapé.
     pub discovery: Arc<crate::discovery::DiscoveryManager>,
 }
@@ -35,6 +39,8 @@ impl AppState {
             pc_name,
             data_dir,
             lifecycle: tokio::sync::Mutex::new(()),
+            usb_lifecycle: Arc::new(crate::adb::lifecycle::ReverseRegistry::new()),
+            session_activity: AtomicU64::new(0),
             discovery: Arc::new(crate::discovery::DiscoveryManager::new()),
         }
     }
@@ -83,6 +89,8 @@ impl AppState {
             pc_name,
             data_dir: PathBuf::new(),
             lifecycle: tokio::sync::Mutex::new(()),
+            usb_lifecycle: Arc::new(crate::adb::lifecycle::ReverseRegistry::new()),
+            session_activity: AtomicU64::new(0),
             discovery: Arc::new(crate::discovery::DiscoveryManager::new()),
         }
     }

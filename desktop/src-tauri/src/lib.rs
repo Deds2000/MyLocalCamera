@@ -63,6 +63,7 @@ pub fn run() {
             commands::set_adb_path,
             commands::adb_devices,
             commands::connect::adb_connect,
+            commands::connect::set_usb_auto_connect,
             preview::start_preview,
             preview::pause_preview,
             preview::resume_preview,
@@ -115,6 +116,32 @@ pub fn run() {
                     .unwrap_or_else(|| "LocalCamera PC".to_owned()),
             );
             app.manage(server);
+            // F5-T11: auto-conectar ao plugar (padrão desligado). O frontend
+            // reenvia a preferência salva e observa as transições do tracker.
+            let auto_connect = std::sync::Arc::new(adb::auto_connect::AutoConnectState::new());
+            auto_connect.set_sink(std::sync::Arc::new(adb::auto_connect::AppAutoConnectSink(
+                app.handle().clone(),
+            )));
+            app.manage(auto_connect.clone());
+            // F5-T05: o lifecycle observa o tracker (marca "Reconectando" /
+            // limpa o registro) e emite `usb-lifecycle` para a UI. F5-T11: o
+            // observer composto roda o lifecycle primeiro e o auto-conectar
+            // depois (mesmo snapshot, ordem determinística).
+            {
+                let lifecycle = app.state::<server::AppState>().usb_lifecycle.clone();
+                lifecycle.set_sink(std::sync::Arc::new(adb::lifecycle::AppLifecycleSink(
+                    app.handle().clone(),
+                )));
+                app.state::<adb::devices::TrackerState>()
+                    .set_observer(std::sync::Arc::new(
+                        adb::auto_connect::CompositeObserver::new(vec![
+                            std::sync::Arc::new(adb::lifecycle::LifecycleObserver(lifecycle)),
+                            std::sync::Arc::new(adb::auto_connect::AutoConnectObserver::new(
+                                auto_connect.clone(),
+                            )),
+                        ]),
+                    ));
+            }
             let started = {
                 let state = app.state::<server::AppState>();
                 match tauri::async_runtime::block_on(state.start_server()) {
@@ -169,6 +196,14 @@ pub fn run() {
                 app.state::<adb::devices::TrackerState>().stop();
                 // F5-T06 passo 6: para o anúncio (goodbye, prazo de 2 s) antes de sair.
                 state.discovery.stop();
+                // F5-T05 passo 4: remove os `reverse` antes de sair (prazo
+                // total de 5 s; nunca `kill-server` — o servidor é do usuário).
+                {
+                    let adb = crate::commands::connect::adb_path(&app.state::<adb::AdbState>());
+                    app.state::<server::AppState>()
+                        .usb_lifecycle
+                        .remove_all_at_exit(adb.as_deref());
+                }
                 vcam::stop_global();
                 tauri::async_runtime::block_on(async {
                     let _lifecycle = state.lifecycle.lock().await;

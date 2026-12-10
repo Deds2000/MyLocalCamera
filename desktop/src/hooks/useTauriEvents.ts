@@ -37,6 +37,10 @@ export function useTauriEvents(
         }),
         () => client.onPendingApproval((event) => store.getState().applyPendingApproval(event)),
         () => client.onAdbDevices((event) => store.getState().applyUsbDevices(event.devices)),
+        () => client.onUsbLifecycle((event) => store.getState().applyUsbLifecycle(event)),
+        () => client.onUsbAutoConnect((event) => {
+          void store.getState().handleUsbAutoConnect(event.serialShort);
+        }),
         () => client.listen<CameraStateEvent>("session://state", (event) => store.getState().applyCameraState(event)),
       ];
 

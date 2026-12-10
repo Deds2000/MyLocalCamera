@@ -119,7 +119,13 @@ impl DeviceSink for AppDeviceSink {
     }
 }
 
-fn serial_short(serial: &str) -> String {
+/// Observa as mudanças do snapshot do tracker (F5-T05): chamado pelo tracker
+/// após publicar, fora da seção crítica. Implementação: [`crate::adb::lifecycle`].
+pub trait DeviceObserver: Send + Sync {
+    fn on_devices(&self, devices: &[AdbDevice]);
+}
+
+pub(crate) fn serial_short(serial: &str) -> String {
     serial
         .chars()
         .rev()

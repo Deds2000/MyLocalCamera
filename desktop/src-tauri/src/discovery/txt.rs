@@ -76,7 +76,7 @@ mod tests {
     fn txt_somente_lista_branca_v_id_name_port() {
         let pairs = build_txt("pc-123", "Meu PC", 48_650);
         assert_eq!(keys(&pairs), vec!["v", "id", "name", "port"]);
-        assert!(pairs.contains(&(  "v".to_owned(), "1".to_owned())));
+        assert!(pairs.contains(&("v".to_owned(), "1".to_owned())));
         assert!(pairs.contains(&("id".to_owned(), "pc-123".to_owned())));
         assert!(pairs.contains(&("name".to_owned(), "Meu PC".to_owned())));
         assert!(pairs.contains(&("port".to_owned(), "48650".to_owned())));
@@ -131,7 +131,14 @@ mod tests {
     fn parse_rejeita_versao_errada_id_vazio_ou_porta_invalida() {
         assert!(parse_txt(&[("v".into(), "2".into()), ("id".into(), "x".into())]).is_none());
         assert!(parse_txt(&[("v".into(), "1".into()), ("id".into(), "".into())]).is_none());
-        assert!(parse_txt(&[("v".into(), "1".into()), ("id".into(), "x".into()), ("port".into(), "abc".into())]).is_none());
+        assert!(
+            parse_txt(&[
+                ("v".into(), "1".into()),
+                ("id".into(), "x".into()),
+                ("port".into(), "abc".into())
+            ])
+            .is_none()
+        );
         assert!(parse_txt(&[("id".into(), "x".into())]).is_none()); // sem v
     }
 }

@@ -31,6 +31,10 @@ pub const CONNECT_PACKAGE: &str = "com.localcamera.app";
 /// Prazo de cada passo adb (cartão F5-T03: reverse 5 s, am start 5 s).
 pub const STEP_TIMEOUT: Duration = Duration::from_secs(5);
 
+/// Janela para o primeiro `HELLO` depois do `am start` (cartão F5-T05,
+/// FT-5.09): `am start` ok sem nenhum `HELLO` = tela bloqueada/suspensa.
+pub const HELLO_TIMEOUT: Duration = Duration::from_secs(15);
+
 /// Comprimento máximo de um serial ADB válido.
 const MAX_SERIAL_LEN: usize = 255;
 
@@ -52,6 +56,9 @@ pub enum ConnectError {
     DeviceNotFound,
     /// Serial/identificador fora do charset de seriais ADB (ST-5.06).
     InvalidSerial,
+    /// `am start` voltou ok mas nenhum `HELLO` chegou na janela de 15 s
+    /// (FT-5.09): a tela do celular pode estar bloqueada ou suspensa.
+    DeviceLockedOrAsleep,
 }
 
 /// Charset de seriais ADB: alfanumérico, `.`, `:`, `-`, `_` (ST-5.06).

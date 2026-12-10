@@ -1,0 +1,213 @@
+{
+  "task": "F5-T05",
+  "stage": "at503",
+  "result": "FAIL",
+  "finishedUtc": "2026-12-10T17:39:31.7120082Z",
+  "serialShort": "A2HR",
+  "buildCommit": "367a027",
+  "elapsedSeconds": 154,
+  "data": {
+    "result": "FAIL",
+    "note": "AT-5.03 simulação: `adb reconnect` em sessão (desvio aceito 2026-12-09); nunca PASS puro.",
+    "sessionActive": true,
+    "reconnectingObserved": true,
+    "removedObserved": false,
+    "sessionEndedCleanly": false,
+    "deviceBackObserved": false,
+    "timeline": [
+      {
+        "t": 90,
+        "lc": "reconnecting",
+        "dev": "ausente",
+        "rows": "SM_G781BSérie A2HRReconectando…Conectar"
+      },
+      {
+        "t": 520,
+        "lc": "reconnecting",
+        "dev": "ausente",
+        "rows": "SM_G781BSérie A2HRReconectando…Conectar"
+      },
+      {
+        "t": 948,
+        "lc": "reconnecting",
+        "dev": "ausente",
+        "rows": "SM_G781BSérie A2HRReconectando…Conectar"
+      },
+      {
+        "t": 1735,
+        "lc": "reconnecting",
+        "dev": "ausente",
+        "rows": "SM_G781BSérie A2HRReconectando…Conectar"
+      },
+      {
+        "t": 3630,
+        "lc": "reconnecting",
+        "dev": "ausente",
+        "rows": "SM_G781BSérie A2HRReconectando…Conectar"
+      },
+      {
+        "t": 5578,
+        "lc": "reconnecting",
+        "dev": "ausente",
+        "rows": "SM_G781BSérie A2HRReconectando…Conectar"
+      },
+      {
+        "t": 7453,
+        "lc": "reconnecting",
+        "dev": "ausente",
+        "rows": "SM_G781BSérie A2HRReconectando…Conectar"
+      },
+      {
+        "t": 9392,
+        "lc": "reconnecting",
+        "dev": "ausente",
+        "rows": "SM_G781BSérie A2HRReconectando…Conectar"
+      },
+      {
+        "t": 11269,
+        "lc": null,
+        "dev": "ausente",
+        "rows": "SM_G781BSérie A2HROfflineConectar"
+      },
+      {
+        "t": 13217,
+        "lc": null,
+        "dev": "ausente",
+        "rows": "SM_G781BSérie A2HROfflineConectar"
+      },
+      {
+        "t": 15423,
+        "lc": null,
+        "dev": "ausente",
+        "rows": "SM_G781BSérie A2HROfflineConectar"
+      },
+      {
+        "t": 17814,
+        "lc": null,
+        "dev": "ausente",
+        "rows": "SM_G781BSérie A2HROfflineConectar"
+      },
+      {
+        "t": 19874,
+        "lc": null,
+        "dev": "ausente",
+        "rows": "SM_G781BSérie A2HROfflineConectar"
+      },
+      {
+        "t": 21935,
+        "lc": null,
+        "dev": "ausente",
+        "rows": "SM_G781BSérie A2HROfflineConectar"
+      },
+      {
+        "t": 23968,
+        "lc": null,
+        "dev": "ausente",
+        "rows": "SM_G781BSérie A2HROfflineConectar"
+      },
+      {
+        "t": 26110,
+        "lc": null,
+        "dev": "ausente",
+        "rows": "SM_G781BSérie A2HROfflineConectar"
+      },
+      {
+        "t": 28160,
+        "lc": null,
+        "dev": "ausente",
+        "rows": "SM_G781BSérie A2HROfflineConectar"
+      },
+      {
+        "t": 30239,
+        "lc": null,
+        "dev": "ausente",
+        "rows": "SM_G781BSérie A2HROfflineConectar"
+      },
+      {
+        "t": 32140,
+        "lc": null,
+        "dev": "ausente",
+        "rows": "SM_G781BSérie A2HROfflineConectar"
+      },
+      {
+        "t": 34097,
+        "lc": null,
+        "dev": "ausente",
+        "rows": "SM_G781BSérie A2HROfflineConectar"
+      },
+      {
+        "t": 35976,
+        "lc": null,
+        "dev": "ausente",
+        "rows": "SM_G781BSérie A2HROfflineConectar"
+      },
+      {
+        "t": 37913,
+        "lc": null,
+        "dev": "ausente",
+        "rows": "SM_G781BSérie A2HROfflineConectar"
+      },
+      {
+        "t": 39781,
+        "lc": null,
+        "dev": "ausente",
+        "rows": "SM_G781BSérie A2HROfflineConectar"
+      },
+      {
+        "t": 41743,
+        "lc": null,
+        "dev": "ausente",
+        "rows": "SM_G781BSérie A2HROfflineConectar"
+      },
+      {
+        "t": 43659,
+        "lc": null,
+        "dev": "ausente",
+        "rows": "SM_G781BSérie A2HROfflineConectar"
+      },
+      {
+        "t": 45599,
+        "lc": null,
+        "dev": "ausente",
+        "rows": "SM_G781BSérie A2HROfflineConectar"
+      },
+      {
+        "t": 47507,
+        "lc": null,
+        "dev": "ausente",
+        "rows": "SM_G781BSérie A2HROfflineConectar"
+      },
+      {
+        "t": 49466,
+        "lc": null,
+        "dev": "ausente",
+        "rows": "SM_G781BSérie A2HROfflineConectar"
+      },
+      {
+        "t": 51360,
+        "lc": null,
+        "dev": "ausente",
+        "rows": "SM_G781BSérie A2HROfflineConectar"
+      },
+      {
+        "t": 53300,
+        "lc": null,
+        "dev": "ausente",
+        "rows": "SM_G781BSérie A2HROfflineConectar"
+      },
+      {
+        "t": 55172,
+        "lc": null,
+        "dev": "ausente",
+        "rows": "SM_G781BSérie A2HROfflineConectar"
+      }
+    ],
+    "reconnectingMs": 20,
+    "deviceRecovered": false,
+    "uiRecovered": false,
+    "criterionBranch": "nenhum",
+    "reason": "UI não mostrou Reconectando nem Aparelho removido",
+    "desktopStopped": true,
+    "exitReverseClean": null
+  }
+}

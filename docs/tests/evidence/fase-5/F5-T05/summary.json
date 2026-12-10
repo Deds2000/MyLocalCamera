@@ -1,0 +1,29 @@
+{
+  "task": "F5-T05",
+  "mode": "short",
+  "startedUtc": "2026-12-10T17:40:22.3193512Z",
+  "buildCommit": "367a027",
+  "stages": [
+    "preflight@1s",
+    "ft502@9s"
+  ],
+  "checks": {
+    "samsungSelected": true,
+    "serialShort": "A2HR",
+    "appInstalled": true,
+    "appIdle": true,
+    "reverseBaselineClean": true,
+    "userServerPidBefore": 24812
+  },
+  "cleanup": {
+    "desktopStopped": true,
+    "phoneError": "LT302_ADB_FAILED",
+    "appAdbTrackDevices": 0,
+    "appAdbConnectZombies": 0,
+    "userServerIntact": true,
+    "workRemoved": true
+  },
+  "verdict": "PASS",
+  "finishedUtc": "2026-12-10T17:44:22.4409155Z",
+  "elapsedSeconds": 240
+}

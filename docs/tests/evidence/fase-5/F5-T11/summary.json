@@ -1,0 +1,50 @@
+{
+  "task": "F5-T11",
+  "criterion": "AT-5.14",
+  "label": "simulação: adb reconnect (desvio aceito 2026-12-09); nunca PASS puro",
+  "startedUtc": "2026-12-10T17:02:05.6078871Z",
+  "buildCommit": "367a027",
+  "stages": [
+    "preflight@1s",
+    "manual-connect@7s",
+    "end-session@58s",
+    "toggle-on@89s",
+    "auto-connect@89s"
+  ],
+  "checks": {
+    "samsungSelected": true,
+    "serialShort": "A2HR",
+    "appInstalled": true,
+    "appIdle": true,
+    "reverseBaselineClean": true,
+    "wakefulness": "Awake",
+    "userServerPidBefore": 15624
+  },
+  "cleanup": {
+    "switchOff": true,
+    "desktopStopped": true,
+    "phoneError": "LT302_ADB_FAILED",
+    "userServerIntact": true,
+    "workRemoved": true
+  },
+  "elapsedSeconds": 262,
+  "finishedUtc": "2026-12-10T17:06:28.0727174Z",
+  "verdict": "FAIL",
+  "stage": {
+    "result": "FAIL",
+    "note": "AT-5.14: auto-conectar ao plugar; simulação `adb reconnect`.",
+    "sessionManual": true,
+    "framesManual": true,
+    "sessionEnded": false,
+    "switchOn": true,
+    "deviceRecovered": false,
+    "sessionStarted": false,
+    "autoConnectMs": 120176,
+    "framesFlow": false,
+    "errorShown": false,
+    "sessionStillActive": false,
+    "switchStillOn": true,
+    "stableFrames": false,
+    "reason": "aparelho não voltou, sessão não started sozinha, vídeo não fluiu ou houve erro/laço"
+  }
+}

@@ -113,6 +113,8 @@ struct Inner {
     last_outcome: Mutex<String>,
     /// Ambiente extra dos filhos (injeção de `FAKE_ADB_SCRIPT` nos testes).
     env: HashMap<String, String>,
+    /// Observador do snapshot (F5-T05 lifecycle); `None` até ser ligado.
+    observer: Mutex<Option<Arc<dyn crate::adb::devices::DeviceObserver>>>,
 }
 
 impl Inner {
@@ -195,8 +197,19 @@ impl TrackerState {
                 epoch: std::sync::OnceLock::new(),
                 last_outcome: Mutex::new(String::new()),
                 env,
+                observer: Mutex::new(None),
             }),
         }
+    }
+
+    /// Liga o observador de snapshot (F5-T05): chamado em cada mudança do
+    /// snapshot, depois do evento para a UI.
+    pub fn set_observer(&self, observer: Arc<dyn crate::adb::devices::DeviceObserver>) {
+        *self
+            .inner
+            .observer
+            .lock()
+            .unwrap_or_else(|poison| poison.into_inner()) = Some(observer);
     }
 
     /// Inicia (ou reinicia) o tracker para o caminho de adb dado.
@@ -357,6 +370,15 @@ fn publish(inner: &Inner, devices: Vec<AdbDevice>) {
     }
     let views: Vec<DeviceView> = devices.iter().map(DeviceView::from).collect();
     inner.sink.emit_devices(&views);
+    // F5-T05: lifecycle observa a mudança (fora da seção crítica do snapshot).
+    if let Some(observer) = inner
+        .observer
+        .lock()
+        .unwrap_or_else(|poison| poison.into_inner())
+        .clone()
+    {
+        observer.on_devices(&devices);
+    }
     // Nenhum serial completo em log (privacidade do cartão).
     tracing::debug!(count = views.len(), "adb_devices_updated");
 }

@@ -1,0 +1,26 @@
+{
+  "task": "F5-T11",
+  "stage": "at514",
+  "result": "FAIL",
+  "finishedUtc": "2026-12-10T17:06:28.0785226Z",
+  "serialShort": "A2HR",
+  "buildCommit": "367a027",
+  "elapsedSeconds": 262,
+  "data": {
+    "result": "FAIL",
+    "note": "AT-5.14: auto-conectar ao plugar; simulação `adb reconnect`.",
+    "sessionManual": true,
+    "framesManual": true,
+    "sessionEnded": false,
+    "switchOn": true,
+    "deviceRecovered": false,
+    "sessionStarted": false,
+    "autoConnectMs": 120176,
+    "framesFlow": false,
+    "errorShown": false,
+    "sessionStillActive": false,
+    "switchStillOn": true,
+    "stableFrames": false,
+    "reason": "aparelho não voltou, sessão não started sozinha, vídeo não fluiu ou houve erro/laço"
+  }
+}

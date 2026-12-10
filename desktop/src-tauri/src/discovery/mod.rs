@@ -21,8 +21,8 @@ pub mod announce;
 pub mod txt;
 
 use std::net::IpAddr;
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 pub use announce::{AnnounceError, Announcer};
 
@@ -152,7 +152,9 @@ impl DiscoveryManager {
     }
 
     fn lock(&self) -> std::sync::MutexGuard<'_, ManagerInner> {
-        self.inner.lock().unwrap_or_else(|poison| poison.into_inner())
+        self.inner
+            .lock()
+            .unwrap_or_else(|poison| poison.into_inner())
     }
 }
 

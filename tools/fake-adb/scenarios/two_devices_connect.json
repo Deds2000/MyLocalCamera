@@ -1,0 +1,52 @@
+{
+  "rules": [
+    {
+      "args": [
+        "-s",
+        "SERIAL1",
+        "reverse"
+      ],
+      "responses": [
+        {
+          "echo_args": true
+        }
+      ]
+    },
+    {
+      "args": [
+        "-s",
+        "SERIAL1",
+        "shell"
+      ],
+      "responses": [
+        {
+          "echo_args": true
+        }
+      ]
+    },
+    {
+      "args": [
+        "-s",
+        "SERIAL2",
+        "reverse"
+      ],
+      "responses": [
+        {
+          "echo_args": true
+        }
+      ]
+    },
+    {
+      "args": [
+        "-s",
+        "SERIAL2",
+        "shell"
+      ],
+      "responses": [
+        {
+          "echo_args": true
+        }
+      ]
+    }
+  ]
+}
