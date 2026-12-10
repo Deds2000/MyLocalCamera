@@ -130,7 +130,7 @@ Decisões do usuário (2026-12-10, texto: "pode aceitar com os desvios, pode ret
 |---|---|---|
 | AT-5.03 | Cabo puxado de verdade não é automatizável; simulação = túnel derrubado + `adb reconnect` + reinício do servidor adb | DESVIO ACEITO (simulação) |
 | AT-5.11 | Segundo tipo de cabo (2.0 vs 3.0) é ação física | Desvio aceito (2026-12-10); 5 min no cabo conectado PASS |
-| RS-S.b, AT-4.14 | Câmera virtual exige re-registro elevado (E1 removida em 2026-12-09; UAC é clique do usuário) | Fora dos 56 IDs; registrado para o gate |
+| RS-S.b | Resolvido em 2026-12-10: câmera instalada com `dev-setup.ps1` (UAC aprovado pelo usuário) e cadeia **celular → cabo USB → desktop → LocalCamera** PASS ([resumo](evidence/fase-5/RS-S-usb/resumo.md)) | PASS (real) |
 
 ## Defeitos encontrados
 
@@ -151,7 +151,9 @@ Decisões do usuário (2026-12-10, texto: "pode aceitar com os desvios, pode ret
 ## Veredito
 
 - [x] Todos os testes obrigatórios aprovados ou com desvio/retirada decididos pelo usuário (2026-12-10) — 0 PENDENTE
-- [ ] RS-S executada — parcela real (QR→aprovação→vídeo Wi-Fi + sessão USB) PASS no run6 (2026-12-10); RS-S.b/AT-4.14 BLOQUEADO (E1 removida)
+- [x] RS-S executada — QR→aprovação→vídeo Wi-Fi + sessão USB PASS no run6; **RS-S.b PASS pelo cabo** (2026-12-10): `vcam-probe` leu 60 quadros vivos 1920x1080 a 29,99 fps da LocalCamera com `adb reverse tcp:48650` ativo, 0 lacunas ([usb-vcam.json](evidence/fase-5/RS-S-usb/usb-vcam.json))
 - [x] Documentação e ADRs atualizados — matriz + README
 
-**Resultado:** APROVADA COM DESVIOS (proposta para o F5-GATE) — decisões do usuário de 2026-12-10 aplicadas; RS-S.b/AT-4.14 segue registrado como bloqueio de elevação herdado da Fase 4.
+**Resultado:** **APROVADA COM DESVIOS** (F5-GATE, 2026-12-10) — decisão do usuário: "pode aceitar com os desvios, pode retirar isso que você sugeriu e que eu sugeri"; `fase-5-gate.ps1` exit 0 (56 IDs, 0 PENDENTE).
+
+**Revisão do próprio agente (diffs sensíveis da fase):** chamadas ao `adb` montadas como vetor de argumentos sem shell, serial validado e só 4 caracteres em log/evento (`ConnectPlan`, UT-5.03/5.04, IT-5.01–5.03); janela USB de 15 s só no `adb_connect` e fechada por prazo (IT-5.02, AT-5.11 sem diálogo); TXT do mDNS em lista fechada `v,id,name,port` sem segredos (UT-5.06, ST-5.01 PASS real); caminho (b) do F5-T07 não usado (sem regra de firewall nova). Câmera virtual instalada pelo `dev-setup.ps1` (SHA-256 `35a4a08a…`, manifesto `c69486e1…`), executado elevado com aprovação de UAC feita pelo usuário.

@@ -1,0 +1,13 @@
+{
+    "mode":  "install",
+    "ok":  true,
+    "code":  "OK",
+    "steps":  {
+                  "install-files":  "OK",
+                  "register-clsid":  "OK",
+                  "create-camera":  "OK",
+                  "firewall-add":  "OK"
+              },
+    "windowsBuild":  26300,
+    "allowedUserRid":  "1001"
+}

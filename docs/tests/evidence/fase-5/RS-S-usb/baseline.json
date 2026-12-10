@@ -1,0 +1,10 @@
+{
+  "utc": "2026-12-10T18:52:52.0228944Z",
+  "cameraCount": 1,
+  "cameras": [
+    "Iriun Webcam"
+  ],
+  "frameServer": "Running",
+  "frameServerStartType": "Manual",
+  "commit": "448bfbd"
+}
