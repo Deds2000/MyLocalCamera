@@ -7,6 +7,7 @@
 use std::path::PathBuf;
 use std::sync::Mutex;
 
+pub mod devices;
 pub mod locate;
 
 /// Caminho do ADB configurado pelo usuário (o frontend reenvia o valor salvo em

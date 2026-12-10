@@ -183,8 +183,14 @@ pub(crate) fn adb_status(state: State<'_, AdbState>) -> AdbStatusView {
 }
 
 #[tauri::command]
-pub(crate) fn set_adb_path(state: State<'_, AdbState>, path: Option<String>) -> AdbStatusView {
-    adb::set_path(state, path)
+pub(crate) fn set_adb_path(state: State<'_, AdbState>, tracker: State<'_, crate::adb::devices::TrackerState>, path: Option<String>) -> AdbStatusView {
+    adb::set_path(state, tracker, path)
+}
+
+/// Snapshot atual dos aparelhos + estado do tracker (F5-T02) para a UI.
+#[tauri::command]
+pub(crate) fn adb_devices(state: State<'_, crate::adb::devices::TrackerState>) -> crate::adb::devices::tracker::DevicesSnapshot {
+    state.snapshot_with_status()
 }
 
 /// Estado da camera virtual para o rodape (F4-T05): somente codigos.

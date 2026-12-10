@@ -60,6 +60,7 @@ pub fn run() {
             commands::restart_server,
             commands::adb_status,
             commands::set_adb_path,
+            commands::adb_devices,
             preview::start_preview,
             preview::pause_preview,
             preview::resume_preview,
@@ -74,6 +75,16 @@ pub fn run() {
             app.manage(preview::PreviewState::new());
             // ADB (F5-T01): o frontend reenvia o caminho salvo na inicialização.
             app.manage(adb::AdbState::default());
+            // Tracker de aparelhos (F5-T02): só inicia se o adb for encontrado;
+            // `set_adb_path` o sincroniza quando o usuário configura um caminho.
+            let tracker = adb::devices::TrackerState::new(std::sync::Arc::new(
+                adb::devices::AppDeviceSink(app.handle().clone()),
+            ));
+            if let Ok(located) = adb::locate::locate(None, &adb::locate::RealEnv, &adb::locate::RealFs) {
+                tracing::debug!(source = ?located.source, "adb_tracker_start");
+                tracker.start(located.path);
+            }
+            app.manage(tracker);
             // Restaura tamanho/posição/estado salvos (validando o monitor).
             let window = app
                 .get_webview_window("main")
@@ -141,6 +152,8 @@ pub fn run() {
                 let state = app.state::<server::AppState>();
                 state.shutting_down.store(true, Ordering::Release);
                 app.state::<preview::PreviewState>().stop();
+                // F5-T02: mata apenas o filho `track-devices` deste módulo.
+                app.state::<adb::devices::TrackerState>().stop();
                 vcam::stop_global();
                 tauri::async_runtime::block_on(async {
                     let _lifecycle = state.lifecycle.lock().await;

@@ -1,0 +1,186 @@
+{
+  "criterion": [
+    "FT-5.01",
+    "FT-5.04",
+    "PT-5.04"
+  ],
+  "task": "F5-T02",
+  "startedUtc": "2026-12-10T07:37:26.9977439Z",
+  "buildCommit": "163b2da",
+  "stages": [
+    "preflight@1s",
+    "launch@6s",
+    "ft501@59s",
+    "ft504@66s",
+    "pt504@132s"
+  ],
+  "sessions": [],
+  "checks": {
+    "adbFound": true,
+    "samsungSelected": true,
+    "serialShort": "A2HR",
+    "initialStatus": "tracking",
+    "initialAdbChildren": 1,
+    "ft501DetectionMs": 68,
+    "ft501RecoveryMs": 6604,
+    "ft501Within10s": true,
+    "ft501Detected": true,
+    "ft501Recovered": true,
+    "ft501RestartCount": 1,
+    "ft501LastOutcome": "track_block",
+    "ft501NewChild": true,
+    "ft504ServerPidBefore": 32600,
+    "ft504ServerPidAfter": 32600,
+    "ft504ServerPidStable": true,
+    "ft504ListConsistent": true,
+    "ft504Samples": 12,
+    "ft504SamplesDetail": [
+      {
+        "at": "04:38:35",
+        "hasSamsung": true,
+        "status": "tracking",
+        "restartCount": 1,
+        "lastOutcome": "track_block",
+        "serverPid": 32600,
+        "serverStarted": "04:38:29",
+        "history": "0:st:stopped 0:st:starting 0:thread_start_gen1 54:track_block 54:st:tracking 1102:eof_after_block 1103:st:restarting_server 1103:restart_server 7572:track_block 7572:st:tracking"
+      },
+      {
+        "at": "04:38:40",
+        "hasSamsung": true,
+        "status": "tracking",
+        "restartCount": 1,
+        "lastOutcome": "track_block",
+        "serverPid": 32600,
+        "serverStarted": "04:38:29",
+        "history": "0:st:stopped 0:st:starting 0:thread_start_gen1 54:track_block 54:st:tracking 1102:eof_after_block 1103:st:restarting_server 1103:restart_server 7572:track_block 7572:st:tracking"
+      },
+      {
+        "at": "04:38:46",
+        "hasSamsung": true,
+        "status": "tracking",
+        "restartCount": 1,
+        "lastOutcome": "track_block",
+        "serverPid": 32600,
+        "serverStarted": "04:38:29",
+        "history": "0:st:stopped 0:st:starting 0:thread_start_gen1 54:track_block 54:st:tracking 1102:eof_after_block 1103:st:restarting_server 1103:restart_server 7572:track_block 7572:st:tracking"
+      },
+      {
+        "at": "04:38:51",
+        "hasSamsung": true,
+        "status": "tracking",
+        "restartCount": 1,
+        "lastOutcome": "track_block",
+        "serverPid": 32600,
+        "serverStarted": "04:38:29",
+        "history": "0:st:stopped 0:st:starting 0:thread_start_gen1 54:track_block 54:st:tracking 1102:eof_after_block 1103:st:restarting_server 1103:restart_server 7572:track_block 7572:st:tracking"
+      },
+      {
+        "at": "04:38:56",
+        "hasSamsung": true,
+        "status": "tracking",
+        "restartCount": 1,
+        "lastOutcome": "track_block",
+        "serverPid": 32600,
+        "serverStarted": "04:38:29",
+        "history": "0:st:stopped 0:st:starting 0:thread_start_gen1 54:track_block 54:st:tracking 1102:eof_after_block 1103:st:restarting_server 1103:restart_server 7572:track_block 7572:st:tracking"
+      },
+      {
+        "at": "04:39:01",
+        "hasSamsung": true,
+        "status": "tracking",
+        "restartCount": 1,
+        "lastOutcome": "track_block",
+        "serverPid": 32600,
+        "serverStarted": "04:38:29",
+        "history": "0:st:stopped 0:st:starting 0:thread_start_gen1 54:track_block 54:st:tracking 1102:eof_after_block 1103:st:restarting_server 1103:restart_server 7572:track_block 7572:st:tracking"
+      },
+      {
+        "at": "04:39:06",
+        "hasSamsung": true,
+        "status": "tracking",
+        "restartCount": 1,
+        "lastOutcome": "track_block",
+        "serverPid": 32600,
+        "serverStarted": "04:38:29",
+        "history": "0:st:stopped 0:st:starting 0:thread_start_gen1 54:track_block 54:st:tracking 1102:eof_after_block 1103:st:restarting_server 1103:restart_server 7572:track_block 7572:st:tracking"
+      },
+      {
+        "at": "04:39:12",
+        "hasSamsung": true,
+        "status": "tracking",
+        "restartCount": 1,
+        "lastOutcome": "track_block",
+        "serverPid": 32600,
+        "serverStarted": "04:38:29",
+        "history": "0:st:stopped 0:st:starting 0:thread_start_gen1 54:track_block 54:st:tracking 1102:eof_after_block 1103:st:restarting_server 1103:restart_server 7572:track_block 7572:st:tracking"
+      },
+      {
+        "at": "04:39:17",
+        "hasSamsung": true,
+        "status": "tracking",
+        "restartCount": 1,
+        "lastOutcome": "track_block",
+        "serverPid": 32600,
+        "serverStarted": "04:38:29",
+        "history": "0:st:stopped 0:st:starting 0:thread_start_gen1 54:track_block 54:st:tracking 1102:eof_after_block 1103:st:restarting_server 1103:restart_server 7572:track_block 7572:st:tracking"
+      },
+      {
+        "at": "04:39:22",
+        "hasSamsung": true,
+        "status": "tracking",
+        "restartCount": 1,
+        "lastOutcome": "track_block",
+        "serverPid": 32600,
+        "serverStarted": "04:38:29",
+        "history": "0:st:stopped 0:st:starting 0:thread_start_gen1 54:track_block 54:st:tracking 1102:eof_after_block 1103:st:restarting_server 1103:restart_server 7572:track_block 7572:st:tracking"
+      },
+      {
+        "at": "04:39:27",
+        "hasSamsung": true,
+        "status": "tracking",
+        "restartCount": 1,
+        "lastOutcome": "track_block",
+        "serverPid": 32600,
+        "serverStarted": "04:38:29",
+        "history": "0:st:stopped 0:st:starting 0:thread_start_gen1 54:track_block 54:st:tracking 1102:eof_after_block 1103:st:restarting_server 1103:restart_server 7572:track_block 7572:st:tracking"
+      },
+      {
+        "at": "04:39:33",
+        "hasSamsung": true,
+        "status": "tracking",
+        "restartCount": 1,
+        "lastOutcome": "track_block",
+        "serverPid": 32600,
+        "serverStarted": "04:38:29",
+        "history": "0:st:stopped 0:st:starting 0:thread_start_gen1 54:track_block 54:st:tracking 1102:eof_after_block 1103:st:restarting_server 1103:restart_server 7572:track_block 7572:st:tracking"
+      }
+    ],
+    "pt504StatusAtStart": "tracking",
+    "pt504ChildCommandLine": "\"C:\\Users\\PC\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe\" track-devices -l",
+    "pt504DesktopAvgPct": 0.417,
+    "pt504DesktopPeakPct": 1.562,
+    "pt504TrackChildAvgPct": 0.0,
+    "pt504TrackChildPeakPct": 0.0,
+    "pt504Samples": 12
+  },
+  "ft501": {
+    "attempted": true,
+    "result": "PASS"
+  },
+  "ft504": {
+    "result": "PASS"
+  },
+  "pt504": {
+    "result": "MEASURED"
+  },
+  "cleanup": {
+    "jobTerminated": true,
+    "desktopStopped": true,
+    "trackChildGone": true,
+    "profileRemoved": true
+  },
+  "finishedUtc": "2026-12-10T07:40:39.3941750Z",
+  "elapsedSeconds": 192,
+  "verdict": "PASS"
+}

@@ -74,7 +74,11 @@ pub(crate) fn status(state: State<'_, AdbState>) -> AdbStatusView {
     status_of(result)
 }
 
-pub(crate) fn set_path(state: State<'_, AdbState>, path: Option<String>) -> AdbStatusView {
+pub(crate) fn set_path(
+    state: State<'_, AdbState>,
+    tracker: State<'_, crate::adb::devices::TrackerState>,
+    path: Option<String>,
+) -> AdbStatusView {
     let normalized = path
         .map(|value| value.trim().to_owned())
         .filter(|value| !value.is_empty())
@@ -88,5 +92,11 @@ pub(crate) fn set_path(state: State<'_, AdbState>, path: Option<String>) -> AdbS
     }
     let result = locate::locate(current_config(&state).as_deref(), &RealEnv, &RealFs);
     log_result(&result);
+    // Sincroniza o tracker (F5-T02): adb encontrado → reinicia com o caminho
+    // novo; ausente/inválido → para (sem `kill-server` em nenhum caminho).
+    match &result {
+        Ok(located) => tracker.start(located.path.clone()),
+        Err(_) => tracker.stop(),
+    }
     status_of(result)
 }
