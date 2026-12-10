@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { PairingQrCard } from "@/features/connection/PairingQrCard";
+import { UsbDeviceList } from "@/features/connection/usb/UsbDeviceList";
 
 export function EmptyState() {
   const { t } = useTranslation();
@@ -16,7 +17,9 @@ export function EmptyState() {
         <span>{t("desktop.empty.usbSeparator")}</span>
         <span className="h-px flex-1 bg-glass-border" />
       </div>
-      <p data-testid="preview-usb-hint" className="text-xs leading-4 text-text-muted">{t("desktop.empty.usbHint")}</p>
+      <div className="w-full max-w-sm px-4">
+        <UsbDeviceList />
+      </div>
     </div>
   );
 }

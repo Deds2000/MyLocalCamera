@@ -39,6 +39,28 @@ export type AdbStatus =
   | { state: "absent" }
   | { state: "adb_config_invalid" };
 
+/** Aparelho USB visto pelo tracker (F5-T02); nunca traz o serial completo. */
+export interface UsbDeviceInfo {
+  serialShort: string;
+  /** `device` | `unauthorized` | `offline` | `no_permissions` | estado cru do adb. */
+  state: string;
+  model: string | null;
+  product: string | null;
+  transportId: number | null;
+}
+
+export interface AdbDevicesSnapshot {
+  status: string;
+  restartCount: number;
+  lastOutcome: string;
+  history: { atMs: number; code: string }[];
+  devices: UsbDeviceInfo[];
+}
+
+export interface AdbDevicesEvent {
+  devices: UsbDeviceInfo[];
+}
+
 export interface VcamStateInfo {
   state: "not_registered" | "registered" | "in_use" | "error";
   errorCode: string | null;
@@ -118,10 +140,13 @@ export interface TauriClient {
   fixVcam(): Promise<VcamFixResult>;
   getAdbStatus(): Promise<AdbStatus>;
   setAdbPath(path: string | null): Promise<AdbStatus>;
+  getAdbDevices(): Promise<AdbDevicesSnapshot>;
+  adbConnect(serialShortId: string): Promise<void>;
   onConnection(handler: EventHandler<ConnectionEvent>): Promise<UnlistenFn>;
   onStats(handler: EventHandler<StatsEvent>): Promise<UnlistenFn>;
   onPendingApproval(handler: EventHandler<PendingApprovalEvent>): Promise<UnlistenFn>;
   onHealthChanged(handler: EventHandler<HealthInfo>): Promise<UnlistenFn>;
+  onAdbDevices(handler: EventHandler<AdbDevicesEvent>): Promise<UnlistenFn>;
 }
 
 export function createTauriClient(adapter: TauriAdapter): TauriClient {
@@ -140,10 +165,13 @@ export function createTauriClient(adapter: TauriAdapter): TauriClient {
     fixVcam: () => adapter.invoke("vcam_fix"),
     getAdbStatus: () => adapter.invoke("adb_status"),
     setAdbPath: (path) => adapter.invoke("set_adb_path", { path }),
+    getAdbDevices: () => adapter.invoke("adb_devices"),
+    adbConnect: (serialShortId) => adapter.invoke("adb_connect", { serialShortId }),
     onConnection: (handler) => adapter.listen("session://connection", handler),
     onStats: (handler) => adapter.listen("session://stats", handler),
     onPendingApproval: (handler) => adapter.listen("trust://pending", handler),
     onHealthChanged: (handler) => adapter.listen("health://changed", handler),
+    onAdbDevices: (handler) => adapter.listen("adb-devices", handler),
   };
 }
 
@@ -180,6 +208,8 @@ export function createMockTauriAdapter(): MockTauriAdapter {
         vcam_fix: { code: "failed", exitCode: null }, // mock: nunca abre UAC
         adb_status: { state: "absent" },
         set_adb_path: { state: "absent" },
+        adb_devices: { status: "tracking", restartCount: 0, lastOutcome: "", history: [], devices: [] },
+        adb_connect: undefined,
       };
       if (!(command in responses)) {
         throw new Error("Unsupported LocalCamera mock command");

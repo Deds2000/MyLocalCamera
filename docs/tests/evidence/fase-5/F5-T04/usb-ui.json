@@ -1,0 +1,77 @@
+{
+  "criterion": [
+    "AT-5.10",
+    "AT-5.02"
+  ],
+  "task": "F5-T04",
+  "startedUtc": "2026-12-10T09:09:18.5966475Z",
+  "buildCommit": "086b5d0",
+  "stages": [
+    "preflight@1s",
+    "at510a@5s",
+    "at510b@47s",
+    "at502@85s"
+  ],
+  "checks": {
+    "samsungSelected": true,
+    "serialShort": "A2HR",
+    "appInstalled": true,
+    "appIdle": true,
+    "footerAdb": "ADB v37.0.1",
+    "usbRow": {
+      "badge": "Pronto",
+      "hasSerial": true,
+      "connectEnabled": true
+    },
+    "emptyStateListA": true,
+    "i18nA": {
+      "footerKey": "desktop.health.adb.ok",
+      "footerValue": "ADB v37.0.1",
+      "badgeKey": "desktop.adb.ready",
+      "badgeValue": "Pronto",
+      "serialKey": "desktop.usb.serial"
+    },
+    "desktopStoppedA": true,
+    "footerAdbB": "ADB ausente",
+    "missingCardB": "O ADB (Android Debug Bridge) não foi encontrado. O app não instala o ADB: instale o platform-tools do Android por sua conta e indique o caminho em Ajustes → Caminho do ADB, ou adicione o adb ao PATH.A",
+    "noDownloadButtonB": true,
+    "i18nB": {
+      "footerKey": "desktop.health.adb.missing",
+      "footerValue": "ADB ausente",
+      "cardKey": "desktop.adb.missing",
+      "cardValue": "O ADB (Android Debug Bridge) não foi encontrado. O app não instala o ADB: instale o platform-tools do Android por sua conta e indique o caminho em Ajustes → Caminho do ADB, ou adicione o adb ao PATH.A"
+    },
+    "desktopStoppedB": true,
+    "userServerPidBefore": 21004,
+    "isoKeyGenerated": false,
+    "at502IsoRaw": "List of devices attached\r\n\r\n",
+    "userServerKeptDevice": true,
+    "at502Iso": {
+      "unauthorized": false,
+      "device": false
+    },
+    "at502Reason": "Dois bloqueios observados: (1) o adb do Windows não isola as chaves via USERPROFILE/HOME (0 arquivos no diretório isolado; ~/.android do usuário intocado), então não há chave nova que faça o Samsung reportar unauthorized; (2) o servidor isolado não enxergou O aparelho (lista vazia) enquanto o do usuário o mantinha — dois servidores adb disputam o USB no Windows. Sem caminho seguro que não toque ~/.android nem derrube o servidor do usuário.",
+    "isoServerGone": true,
+    "userServerPidAfter": 21004,
+    "userServerIntact": true,
+    "phoneStillDevice": true,
+    "reverseEmpty": true,
+    "appInstalledAfter": true,
+    "appIdleAfter": true
+  },
+  "at510": {
+    "found": "PASS",
+    "absent": "PASS"
+  },
+  "at502": {
+    "result": "PENDENTE_CHAVE_NAO_ISOLADA"
+  },
+  "at502Note": "O servidor isolado pode disparar o diálogo RSA no celular; ele cai junto com o encerramento do servidor.",
+  "cleanup": {
+    "desktopStopped": true,
+    "profileRemoved": true
+  },
+  "verdict": "PASS",
+  "finishedUtc": "2026-12-10T09:10:48.9756832Z",
+  "elapsedSeconds": 90
+}

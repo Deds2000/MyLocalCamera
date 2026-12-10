@@ -1,0 +1,136 @@
+import { screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { renderWithProviders } from "@localcamera/shared/test";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createMockTauriAdapter, createTauriClient } from "@/lib/tauri";
+import { createAppStore } from "@/store";
+import { UsbDeviceList } from "./UsbDeviceList";
+
+const PHONE = { serialShort: "A2HR", state: "device", model: "SM-F946B", product: null, transportId: 1 };
+
+/** Cliente falso só para a lista USB: adb encontrado por padrão, `adb_connect` espia. */
+function usbClient(options: {
+  adbStatus?: unknown;
+  devices?: unknown[];
+  connect?: (serialShortId: string) => Promise<unknown>;
+} = {}) {
+  const mock = createMockTauriAdapter();
+  const connect = vi.fn(options.connect ?? (() => Promise.resolve(undefined)));
+  const client = createTauriClient({
+    ...mock,
+    invoke: async <T,>(command: string, args?: Record<string, unknown>): Promise<T> => {
+      if (command === "adb_status" || command === "set_adb_path") {
+        return (options.adbStatus ?? { state: "found", source: "path", version: "37.0.1" }) as T;
+      }
+      if (command === "adb_devices") {
+        return { status: "tracking", restartCount: 0, lastOutcome: "", history: [], devices: options.devices ?? [] } as T;
+      }
+      if (command === "adb_connect") return connect(args?.serialShortId as string) as T;
+      return mock.invoke<T>(command, args);
+    },
+  });
+  return { store: createAppStore(client), connect };
+}
+
+describe("UsbDeviceList (F5-T04, UT-5.11)", () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it("estado device mostra Pronto + Conectar habilitado; clique chama adb_connect com o serial curto", async () => {
+    const user = userEvent.setup();
+    const fixture = usbClient({ devices: [PHONE] });
+    await renderWithProviders(<UsbDeviceList store={fixture.store} />);
+    const row = await screen.findByTestId("usb-device-row");
+    expect(row).toHaveTextContent("SM-F946B");
+    expect(row).toHaveTextContent("Série A2HR");
+    expect(screen.getByTestId("usb-device-badge")).toHaveTextContent("Pronto");
+    expect(screen.getByRole("switch")).toBeDisabled(); // automático só em F5-T11
+    const button = screen.getByRole("button", { name: "Conectar" });
+    expect(button).toBeEnabled();
+    await user.click(button);
+    await waitFor(() => expect(fixture.connect).toHaveBeenCalledWith("A2HR"));
+  });
+
+  it("unauthorized mostra a ajuda e desabilita Conectar", async () => {
+    const fixture = usbClient({ devices: [{ ...PHONE, state: "unauthorized" }] });
+    await renderWithProviders(<UsbDeviceList store={fixture.store} />);
+    const row = await screen.findByTestId("usb-device-row");
+    expect(screen.getByTestId("usb-device-badge")).toHaveTextContent("Autorize no celular");
+    expect(row).toHaveTextContent('Toque em "Permitir"');
+    expect(screen.getByRole("button", { name: "Conectar" })).toBeDisabled();
+  });
+
+  it("offline fica muted e desabilita Conectar", async () => {
+    const fixture = usbClient({ devices: [{ ...PHONE, state: "offline" }] });
+    await renderWithProviders(<UsbDeviceList store={fixture.store} />);
+    await screen.findByTestId("usb-device-row");
+    expect(screen.getByTestId("usb-device-badge")).toHaveTextContent("Offline");
+    expect(screen.getByRole("button", { name: "Conectar" })).toBeDisabled();
+  });
+
+  it("lista vazia mostra ajuda de depuração USB e a dica de driver do fabricante", async () => {
+    const fixture = usbClient({ devices: [] });
+    await renderWithProviders(<UsbDeviceList store={fixture.store} />);
+    const empty = await screen.findByTestId("usb-empty-card");
+    expect(empty).toHaveTextContent("Ative a depuração USB no celular");
+    expect(empty).toHaveTextContent("driver USB do fabricante");
+  });
+
+  it("ADB ausente mostra a mensagem explicativa, sem botão de download, e leva a Ajustes", async () => {
+    const user = userEvent.setup();
+    const fixture = usbClient({ adbStatus: { state: "absent" } });
+    await renderWithProviders(<UsbDeviceList store={fixture.store} />);
+    expect(await screen.findByTestId("adb-missing-card")).toHaveTextContent(
+      "O ADB (Android Debug Bridge) não foi encontrado.",
+    );
+    expect(screen.queryByRole("button", { name: /Baixar|platform-tools|download/i })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Abrir Ajustes" }));
+    expect(fixture.store.getState().ui.activeTab).toBe("settings");
+  });
+
+  it("enquanto adb_connect roda mostra Conectando… com spinner e volta ao normal", async () => {
+    const user = userEvent.setup();
+    let release: (() => void) | undefined;
+    const fixture = usbClient({
+      devices: [PHONE],
+      connect: () => new Promise<void>((resolve) => { release = resolve; }),
+    });
+    await renderWithProviders(<UsbDeviceList store={fixture.store} />);
+    await user.click(await screen.findByRole("button", { name: "Conectar" }));
+    expect(await screen.findByTestId("usb-device-badge")).toHaveTextContent("Conectando…");
+    expect(screen.getByRole("status")).toBeInTheDocument();
+    release?.();
+    await waitFor(() => expect(screen.getByTestId("usb-device-badge")).toHaveTextContent("Pronto"));
+  });
+
+  it.each([
+    ["reverse_port_busy", "já está em uso"],
+    ["adb_timeout", "não respondeu a tempo"],
+  ])("erro %s mostra a mensagem por chave na própria linha, com Conectar habilitado", async (code, expected) => {
+    const user = userEvent.setup();
+    const fixture = usbClient({ devices: [PHONE], connect: () => Promise.reject(code) });
+    await renderWithProviders(<UsbDeviceList store={fixture.store} />);
+    await user.click(await screen.findByRole("button", { name: "Conectar" }));
+    expect(await screen.findByTestId("usb-connect-error")).toHaveTextContent(expected);
+    expect(screen.getByRole("button", { name: "Conectar" })).toBeEnabled();
+  });
+
+  it("erro desconhecido cai na mensagem genérica", async () => {
+    const user = userEvent.setup();
+    const fixture = usbClient({ devices: [PHONE], connect: () => Promise.reject(new Error("boom")) });
+    await renderWithProviders(<UsbDeviceList store={fixture.store} />);
+    await user.click(await screen.findByRole("button", { name: "Conectar" }));
+    expect(await screen.findByTestId("usb-connect-error")).toHaveTextContent("Falha ao conectar pelo USB");
+  });
+
+  it("em inglês usa as mensagens equivalentes (badge, série e erro)", async () => {
+    const user = userEvent.setup();
+    const fixture = usbClient({ devices: [PHONE], connect: () => Promise.reject("reverse_port_busy") });
+    await renderWithProviders(<UsbDeviceList store={fixture.store} />, "en");
+    expect(await screen.findByTestId("usb-device-badge")).toHaveTextContent("Ready");
+    expect(screen.getByText("Serial A2HR")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Connect" }));
+    expect(await screen.findByTestId("usb-connect-error")).toHaveTextContent("already in use");
+  });
+});

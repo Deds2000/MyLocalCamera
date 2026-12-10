@@ -90,6 +90,22 @@
       "offline": "Offline",
       "missing": "ADB (Android Debug Bridge) was not found. The app does not install ADB for you: install the Android platform-tools yourself, then point to it in Settings → ADB path, or add adb to your PATH."
     },
+    "usb": {
+      "deviceName": "USB device",
+      "serial": "Serial {{serial}}",
+      "connecting": "Connecting…",
+      "driverHint": "If the device does not appear, install the manufacturer's USB driver (or the Microsoft WinUSB driver) and confirm USB debugging is on.",
+      "errors": {
+        "usbWindowFailed": "The USB connection could not start on this PC. Try again.",
+        "reverseFailed": "Failed to forward the USB port (adb reverse). Check the cable and try again.",
+        "reversePortBusy": "The USB port is already in use on this PC. Close the other connections and try again.",
+        "amStartFailed": "The phone did not accept the connect command. Unlock the screen and try again.",
+        "adbTimeout": "adb did not respond in time. Check the cable and try again.",
+        "deviceNotFound": "Device not found. Reconnect the USB cable and try again.",
+        "invalidSerial": "The device could not be identified safely. Reconnect the cable and try again.",
+        "generic": "Failed to connect over USB. Try again."
+      }
+    },
     "trusted": {
       "title": "Trusted devices",
       "empty": "No paired devices.",

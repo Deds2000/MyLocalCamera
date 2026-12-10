@@ -5,7 +5,7 @@ import type { StoreApi } from "zustand/vanilla";
 import { appStore, selectConnection, selectStats, type AppStore } from "@/store";
 import { DeviceCard } from "./DeviceCard";
 import { PairingQrCard } from "./PairingQrCard";
-import { UsbList } from "./UsbList";
+import { UsbDeviceList } from "./usb/UsbDeviceList";
 import { TrustedList } from "./TrustedList";
 
 interface ConnectionTabProps {
@@ -34,7 +34,7 @@ export function ConnectionTab({ store = appStore }: ConnectionTabProps) {
             <PairingQrCard store={store} />
           </section>
         )}
-        <UsbList store={store} />
+        <UsbDeviceList store={store} />
         <TrustedList store={store} />
       </div>
     </div>
