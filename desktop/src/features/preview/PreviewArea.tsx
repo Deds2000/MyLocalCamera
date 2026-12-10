@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { PreviewFrame } from "@/components/PreviewFrame";
 import { appStore, type AppStore } from "@/store";
 import { EmptyState } from "./EmptyState";
+import { UsbDeviceList } from "@/features/connection/usb/UsbDeviceList";
 import { PreviewCanvas } from "./PreviewCanvas";
 import { PreviewOverlays } from "./PreviewOverlays";
 import { Toolbar } from "./Toolbar";
@@ -129,7 +130,7 @@ export function PreviewArea({ width, store = appStore, client = tauri }: Preview
     <div
       data-testid="preview-error"
       role="alert"
-      className="flex h-full w-full flex-col items-center justify-center gap-3 bg-raised p-4 text-center"
+      className="m-auto flex w-full max-w-md flex-col items-center justify-center gap-3 p-4 text-center"
     >
       <TriangleAlert className="size-8 text-danger" aria-hidden="true" />
       <h2 className="text-base font-semibold">{t("common.state.error")}</h2>
@@ -149,11 +150,13 @@ export function PreviewArea({ width, store = appStore, client = tauri }: Preview
           {t("desktop.preview.pairAgain")}
         </Button>
       </div>
+      {/* Cabo USB recolocado: o Conectar fica aqui mesmo, sem ir ao painel. */}
+      <div className="mt-2 w-full text-left">
+        <UsbDeviceList store={store} />
+      </div>
     </div>
   ) : connection.state === "waiting" ? (
-    <div className="h-full w-full overflow-x-hidden overflow-y-auto px-3 py-1">
-      <EmptyState />
-    </div>
+    <EmptyState />
   ) : connection.state === "connecting" ? (
     <div
       data-testid="preview-connecting"
@@ -205,6 +208,20 @@ export function PreviewArea({ width, store = appStore, client = tauri }: Preview
   ) : (
     <div data-testid="preview-placeholder" className="h-full w-full bg-raised" />
   );
+
+  if ((connection.state === "waiting" || connection.state === "error") && !fullscreen) {
+    // Estado vazio e erro: conteúdo de altura variável (QR/USB) fora da moldura
+    // 16:9; rolagem só no nível da página quando a janela for baixa demais.
+    return (
+      <section
+        data-testid="preview"
+        className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto bg-raised"
+        style={{ padding: previewPadding(width) }}
+      >
+        {connection.state === "waiting" ? <EmptyState /> : content}
+      </section>
+    );
+  }
 
   return (
     <section

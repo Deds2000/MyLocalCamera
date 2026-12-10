@@ -111,10 +111,10 @@ export default function Titlebar() {
             aria-expanded={menuOpen}
             data-testid="language-trigger"
             onClick={() => setMenuOpen((open) => !open)}
-            className={windowButton}
+            className="flex h-10 items-center gap-1 px-2 text-text-muted transition-colors hover:bg-glass-strong hover:text-text"
           >
             <Globe className="size-4" aria-hidden />
-            <span className="max-w-24 truncate text-xs">{choiceLabel}</span>
+            <span className="whitespace-nowrap text-xs">{choiceLabel}</span>
             <ChevronDown className="size-3.5 opacity-70" aria-hidden />
           </button>
           {menuOpen && (
@@ -140,7 +140,12 @@ export default function Titlebar() {
           )}
         </div>
 
-        <button type="button" aria-label={t("desktop.window.minimize")} onClick={() => void win?.minimize()} className={windowButton}>
+        <button
+          type="button"
+          aria-label={t("desktop.window.minimize")}
+          onClick={() => void win?.minimize()}
+          className={windowButton}
+        >
           <Minus className="size-4" aria-hidden />
         </button>
         <button
@@ -149,7 +154,11 @@ export default function Titlebar() {
           onClick={() => void (maximized ? win?.unmaximize() : win?.maximize())}
           className={windowButton}
         >
-          {maximized ? <Copy className="size-4" aria-hidden /> : <Square className="size-4" aria-hidden />}
+          {maximized ? (
+            <Copy className="size-4" aria-hidden />
+          ) : (
+            <Square className="size-4" aria-hidden />
+          )}
         </button>
         <button
           type="button"

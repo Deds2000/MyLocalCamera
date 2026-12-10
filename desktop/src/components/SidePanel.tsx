@@ -11,7 +11,6 @@ import { SettingsTab } from "@/features/settings/SettingsTab";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { sectionVariants } from "@/lib/motion";
 import { appStore, type AppStore } from "@/store";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
@@ -45,22 +44,26 @@ export function SidePanel({
     if (!isTabValue(savedTab)) store.getState().setActiveTab("connection");
   }, [savedTab, store]);
 
-  const content = activeTab === "connection"
-    ? <ConnectionTab store={store} />
-    : activeTab === "camera"
-      ? <CameraTab store={store} />
-      : activeTab === "audio"
-        ? <AudioTab />
-        : <SettingsTab store={store} />;
+  const content =
+    activeTab === "connection" ? (
+      <ConnectionTab store={store} />
+    ) : activeTab === "camera" ? (
+      <CameraTab store={store} />
+    ) : activeTab === "audio" ? (
+      <AudioTab />
+    ) : (
+      <SettingsTab store={store} />
+    );
 
   return (
     <TooltipProvider>
       <div
         data-testid="side-panel"
         data-compact={compact}
-        className="flex h-full min-h-0 flex-col p-4"
+        className="flex h-full min-h-0 flex-col pt-4"
       >
         <Tabs
+          className="flex min-h-0 flex-1 flex-col"
           value={activeTab}
           onValueChange={(value) => {
             if (isTabValue(value)) store.getState().setActiveTab(value);
@@ -69,7 +72,7 @@ export function SidePanel({
           <TabsList
             aria-label={t("desktop.tabs.panel")}
             data-testid="side-panel-tabs"
-            className={`grid h-10 w-full shrink-0 ${compact ? "grid-cols-4" : "grid-cols-[repeat(4,minmax(max-content,1fr))]"}`}
+            className={`mx-4 grid h-10 shrink-0 ${compact ? "grid-cols-4" : "grid-cols-[repeat(4,minmax(max-content,1fr))]"}`}
           >
             {tabs.map(({ value, label, Icon }) => {
               const title = t(label);
@@ -90,7 +93,9 @@ export function SidePanel({
                   <TooltipTrigger asChild>{trigger}</TooltipTrigger>
                   <TooltipContent>{title}</TooltipContent>
                 </Tooltip>
-              ) : trigger;
+              ) : (
+                trigger
+              );
             })}
           </TabsList>
           <TabsContent
@@ -98,7 +103,10 @@ export function SidePanel({
             data-testid="active-tab-content"
             className="m-0 min-h-0 flex-1 overflow-hidden focus-visible:ring-0"
           >
-            <ScrollArea className="h-full w-full">
+            <div
+              data-testid="side-panel-scroll"
+              className="h-full overflow-y-auto overflow-x-hidden"
+            >
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={activeTab}
@@ -111,7 +119,7 @@ export function SidePanel({
                   {content}
                 </motion.div>
               </AnimatePresence>
-            </ScrollArea>
+            </div>
           </TabsContent>
         </Tabs>
       </div>

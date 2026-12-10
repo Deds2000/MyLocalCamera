@@ -38,7 +38,7 @@ export default function Shell() {
           <aside
             data-testid="panel"
             data-panel-width={panelWidth(width)}
-            className="h-full min-w-0 shrink-0 border-l border-glass-border bg-raised"
+            className="h-full min-w-0 shrink-0 overflow-hidden border-l border-glass-border bg-raised"
             style={{ width: panelWidth(width) }}
           >
             <SidePanel width={width} />

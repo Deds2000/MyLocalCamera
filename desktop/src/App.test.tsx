@@ -24,7 +24,9 @@ describe("App (desktop) — shell (F3-T01)", () => {
     expect(screen.getByTestId("titlebar")).toBeInTheDocument();
     expect(screen.getByTestId("status-pill")).toHaveTextContent("Desconectado");
     expect(screen.getByTestId("preview")).toBeInTheDocument();
-    expect(screen.getByTestId("preview-frame")).toHaveClass("aspect-video");
+    // Estado vazio: QR + USB fora da moldura 16:9 (a moldura é só para vídeo).
+    expect(screen.getByTestId("preview-empty-state")).toBeInTheDocument();
+    expect(screen.queryByTestId("preview-frame")).toBeNull();
     expect(screen.getByTestId("panel")).toBeInTheDocument();
     expect(screen.getByTestId("footer")).toBeInTheDocument();
 

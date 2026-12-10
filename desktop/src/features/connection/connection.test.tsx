@@ -33,6 +33,8 @@ describe("ConnectionTab (F3-T04)", () => {
     const user = userEvent.setup();
     const fixture = pairingClient();
     const store = createAppStore(fixture.client);
+    // Fora do estado vazio (ex.: erro) o QR fica no painel; no estado vazio ele fica só no preview.
+    store.getState().setConnectionError("connection_lost");
     const { container } = await renderWithProviders(<ConnectionTab store={store} />);
     const qr = () => container.querySelector('[data-testid="qr-card"] svg')?.outerHTML;
 
@@ -58,6 +60,7 @@ describe("ConnectionTab (F3-T04)", () => {
     const user = userEvent.setup();
     const fixture = pairingClient({ effectivePort: 50123 });
     const store = createAppStore(fixture.client);
+    store.getState().setConnectionError("connection_lost");
     const { container } = await renderWithProviders(<ConnectionTab store={store} />);
     const qr = () => container.querySelector('[data-testid="qr-card"] svg')?.outerHTML;
 
@@ -71,6 +74,15 @@ describe("ConnectionTab (F3-T04)", () => {
     expect(screen.getByTestId("network-caption")).toHaveTextContent("10.0.0.7");
     expect(screen.getByTestId("network-caption")).toHaveTextContent("50123");
     expect(store.getState().settings.networkInterface).toBe("10.0.0.7");
+  });
+
+  it("no estado vazio o painel não repete o QR (já visível no preview), mas mantém o código", async () => {
+    const fixture = pairingClient();
+    const store = createAppStore(fixture.client);
+    const { container } = await renderWithProviders(<ConnectionTab store={store} />);
+    await waitFor(() => expect(screen.getByTestId("pairing-code")).toBeInTheDocument());
+    expect(store.getState().connection.state).toBe("waiting");
+    expect(container.querySelector('[data-testid="qr-card"]')).toBeNull();
   });
 
   it("mantém o código mascarado até a ação e copia apenas após pedido explícito", async () => {
