@@ -2,16 +2,19 @@ import { renderWithProviders } from "@localcamera/shared/test";
 import userEvent from "@testing-library/user-event";
 import { act, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { createTauriClient } from "@/lib/tauri";
 import { createAppStore } from "@/store";
 import { SettingsTab } from "./SettingsTab";
 
-const { invokeMock, openPathMock } = vi.hoisted(() => ({
+const { invokeMock, openPathMock, openDialogMock } = vi.hoisted(() => ({
   invokeMock: vi.fn(),
   openPathMock: vi.fn(),
+  openDialogMock: vi.fn(),
 }));
 
 vi.mock("@tauri-apps/api/core", () => ({ invoke: invokeMock }));
 vi.mock("@tauri-apps/plugin-opener", () => ({ openPath: openPathMock }));
+vi.mock("@tauri-apps/plugin-dialog", () => ({ open: openDialogMock }));
 
 describe("SettingsTab (F3-T14a2)", () => {
   beforeEach(() => {
@@ -137,5 +140,91 @@ describe("SettingsTab (F3-T14a2)", () => {
 
     await user.click(screen.getByRole("button", { name: "Exportar diagnóstico" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível exportar");
+  });
+});
+
+describe("SettingsTab — caminho do ADB (F5-T01)", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    invokeMock.mockReset();
+    openDialogMock.mockReset();
+    openPathMock.mockReset();
+  });
+
+  function adbStore(status: (path: string | null) => unknown) {
+    invokeMock.mockImplementation((command: string, args?: { path?: string | null }) => {
+      if (command === "get_log_level") return Promise.resolve("info");
+      if (command === "set_adb_path") return Promise.resolve(status(args?.path ?? null));
+      return Promise.resolve(undefined);
+    });
+    const client = createTauriClient({
+      invoke: <T,>(command: string, args?: Record<string, unknown>) =>
+        invokeMock(command, args) as Promise<T>,
+      listen: async () => () => undefined,
+    });
+    return createAppStore(client);
+  }
+
+  const found = { state: "found", source: "config", version: "37.0.1" } as const;
+
+  it("valida o caminho digitado, persiste no localStorage e reenvia ao backend", async () => {
+    const user = userEvent.setup();
+    const store = adbStore(() => found);
+    await renderWithProviders(<SettingsTab store={store} />);
+    await act(async () => { await Promise.resolve(); });
+
+    const input = screen.getByRole("textbox", { name: "Caminho do ADB" });
+    expect(input).toBeEnabled();
+    await user.type(input, "C:\\sdk\\adb.exe");
+    await user.keyboard("{Enter}");
+
+    await waitFor(() =>
+      expect(invokeMock).toHaveBeenCalledWith("set_adb_path", { path: "C:\\sdk\\adb.exe" }),
+    );
+    expect(store.getState().settings.adbPath).toBe("C:\\sdk\\adb.exe");
+    expect(localStorage.getItem("adb-path")).toBe("C:\\sdk\\adb.exe");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("mostra erro por chave i18n quando o backend diz que o caminho é inválido", async () => {
+    const user = userEvent.setup();
+    const store = adbStore(() => ({ state: "adb_config_invalid" }));
+    await renderWithProviders(<SettingsTab store={store} />);
+    await act(async () => { await Promise.resolve(); });
+
+    await user.type(screen.getByRole("textbox", { name: "Caminho do ADB" }), "errado.exe");
+    await user.keyboard("{Enter}");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Caminho do ADB inválido: o arquivo não existe ou não respondeu.",
+    );
+  });
+
+  it("Limpar envia null ao backend e esvazia o campo", async () => {
+    const user = userEvent.setup();
+    const store = adbStore(() => found);
+    await renderWithProviders(<SettingsTab store={store} />);
+    await act(async () => { await Promise.resolve(); });
+
+    await user.click(screen.getByRole("button", { name: "Limpar" }));
+
+    await waitFor(() => expect(invokeMock).toHaveBeenCalledWith("set_adb_path", { path: null }));
+    expect(screen.getByRole("textbox", { name: "Caminho do ADB" })).toHaveValue("");
+    expect(store.getState().settings.adbPath).toBeNull();
+  });
+
+  it("Procurar usa o diálogo de arquivos e aplica o caminho escolhido", async () => {
+    const user = userEvent.setup();
+    const store = adbStore(() => found);
+    openDialogMock.mockResolvedValue("C:\\escolhido\\adb.exe");
+    await renderWithProviders(<SettingsTab store={store} />);
+    await act(async () => { await Promise.resolve(); });
+
+    await user.click(screen.getByRole("button", { name: "Procurar…" }));
+
+    await waitFor(() =>
+      expect(invokeMock).toHaveBeenCalledWith("set_adb_path", { path: "C:\\escolhido\\adb.exe" }),
+    );
+    expect(screen.getByRole("textbox", { name: "Caminho do ADB" })).toHaveValue("C:\\escolhido\\adb.exe");
   });
 });

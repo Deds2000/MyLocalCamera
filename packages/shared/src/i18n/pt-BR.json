@@ -88,9 +88,7 @@
       "unauthorized": "Autorize no celular",
       "unauthorizedHelp": "Toque em \"Permitir\" na caixa de diálogo exibida no celular.",
       "offline": "Offline",
-      "missing": "ADB não encontrado",
-      "download": "Baixar platform-tools",
-      "downloadConsent": "Vamos baixar o platform-tools oficial do Google para {{path}}. Continuar?"
+      "missing": "O ADB (Android Debug Bridge) não foi encontrado. O app não instala o ADB: instale o platform-tools do Android por sua conta e indique o caminho em Ajustes → Caminho do ADB, ou adicione o adb ao PATH."
     },
     "trusted": {
       "title": "Dispositivos confiáveis",
@@ -215,6 +213,8 @@
       "firewall": "Regra de firewall",
       "adbPath": "Caminho do ADB",
       "browse": "Procurar…",
+      "adbPathClear": "Limpar",
+      "adbPathInvalid": "Caminho do ADB inválido: o arquivo não existe ou não respondeu. Verifique e tente de novo.",
       "vcam": "Câmera virtual",
       "repair": "Reparar",
       "logLevel": "Nível de log",

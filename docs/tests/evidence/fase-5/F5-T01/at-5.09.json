@@ -1,0 +1,53 @@
+{
+  "criterion": "AT-5.09",
+  "task": "F5-T01",
+  "startedUtc": "2026-12-10T06:31:15.8884920Z",
+  "buildCommit": "2b42c6e",
+  "stages": [
+    "preflight@1s",
+    "launch@4s",
+    "check-absent@139s",
+    "wifi@144s",
+    "pairing-broker@147s",
+    "approve-one-time@150s",
+    "configure-adb@155s"
+  ],
+  "sessions": [
+    {
+      "paired": true,
+      "approved": true,
+      "previewDrawing": true,
+      "streamSeconds": 5,
+      "androidIdleAfter": false
+    }
+  ],
+  "checks": {
+    "adbStrippedFromPath": true,
+    "footerAfterInit": "ADB ausente",
+    "footerAbsent": true,
+    "footerText": "ADB ausente",
+    "missingCardExplains": true,
+    "noDownloadButton": true,
+    "qrVisible": true,
+    "serverListening": true,
+    "inputAccepted": true,
+    "footerVersion": "ADB v37.0.1",
+    "adbStateAfterConfig": "found",
+    "adbSourceAfterConfig": "config",
+    "usbListShowsSamsung": "deferred to F5-T02/F5-T04 (no tracker yet)"
+  },
+  "wifi": {
+    "attempted": true,
+    "result": "PASS"
+  },
+  "cleanup": {
+    "androidIdle": true,
+    "jobTerminated": true,
+    "desktopStopped": true,
+    "profileRemoved": true
+  },
+  "finishedUtc": "2026-12-10T06:33:52.3674566Z",
+  "elapsedSeconds": 157,
+  "exitCode": 0,
+  "verdict": "PASS"
+}

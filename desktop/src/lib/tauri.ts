@@ -34,6 +34,11 @@ export interface HealthInfo {
   stubs: string[];
 }
 
+export type AdbStatus =
+  | { state: "found"; source: "config" | "path" | "sdk"; version: string }
+  | { state: "absent" }
+  | { state: "adb_config_invalid" };
+
 export interface VcamStateInfo {
   state: "not_registered" | "registered" | "in_use" | "error";
   errorCode: string | null;
@@ -111,6 +116,8 @@ export interface TauriClient {
   restartServer(): Promise<void>;
   getVcamState(): Promise<VcamStateInfo>;
   fixVcam(): Promise<VcamFixResult>;
+  getAdbStatus(): Promise<AdbStatus>;
+  setAdbPath(path: string | null): Promise<AdbStatus>;
   onConnection(handler: EventHandler<ConnectionEvent>): Promise<UnlistenFn>;
   onStats(handler: EventHandler<StatsEvent>): Promise<UnlistenFn>;
   onPendingApproval(handler: EventHandler<PendingApprovalEvent>): Promise<UnlistenFn>;
@@ -131,6 +138,8 @@ export function createTauriClient(adapter: TauriAdapter): TauriClient {
     restartServer: () => adapter.invoke("restart_server"),
     getVcamState: () => adapter.invoke("vcam_state"),
     fixVcam: () => adapter.invoke("vcam_fix"),
+    getAdbStatus: () => adapter.invoke("adb_status"),
+    setAdbPath: (path) => adapter.invoke("set_adb_path", { path }),
     onConnection: (handler) => adapter.listen("session://connection", handler),
     onStats: (handler) => adapter.listen("session://stats", handler),
     onPendingApproval: (handler) => adapter.listen("trust://pending", handler),
@@ -169,6 +178,8 @@ export function createMockTauriAdapter(): MockTauriAdapter {
         restart_server: undefined,
         vcam_state: { state: "not_registered", errorCode: null, consumers: 0 },
         vcam_fix: { code: "failed", exitCode: null }, // mock: nunca abre UAC
+        adb_status: { state: "absent" },
+        set_adb_path: { state: "absent" },
       };
       if (!(command in responses)) {
         throw new Error("Unsupported LocalCamera mock command");

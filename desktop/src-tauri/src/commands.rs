@@ -5,15 +5,19 @@ use lc_server::events::Decision;
 use serde::Serialize;
 use tauri::{AppHandle, Manager, State};
 
+use crate::adb::AdbState;
 use crate::health::HealthInfo;
 use crate::server::{AppState, lock_server};
 
+#[path = "commands/adb.rs"]
+mod adb;
 #[path = "commands/network.rs"]
 mod network;
 #[path = "commands/vcam_fix.rs"]
 mod vcam_fix;
 #[path = "commands/vcam_state.rs"]
 mod vcam_state;
+use adb::AdbStatusView;
 use network::{InterfaceInfo, list_interfaces, mask_pair_token, pairing_hosts, pairing_uri};
 use vcam_fix::VcamFixResult;
 use vcam_state::VcamStateInfo;
@@ -170,6 +174,17 @@ pub(crate) fn revoke_trusted(
 pub(crate) fn get_health(state: State<'_, AppState>) -> Result<HealthInfo, CommandError> {
     ensure_available(&state)?;
     Ok(HealthInfo::from_state(&state))
+}
+
+/// Estado do ADB para a UI e rodape (F5-T01): somente codigos e versao.
+#[tauri::command]
+pub(crate) fn adb_status(state: State<'_, AdbState>) -> AdbStatusView {
+    adb::status(state)
+}
+
+#[tauri::command]
+pub(crate) fn set_adb_path(state: State<'_, AdbState>, path: Option<String>) -> AdbStatusView {
+    adb::set_path(state, path)
 }
 
 /// Estado da camera virtual para o rodape (F4-T05): somente codigos.

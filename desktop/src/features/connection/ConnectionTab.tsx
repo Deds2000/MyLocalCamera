@@ -34,7 +34,7 @@ export function ConnectionTab({ store = appStore }: ConnectionTabProps) {
             <PairingQrCard store={store} />
           </section>
         )}
-        <UsbList />
+        <UsbList store={store} />
         <TrustedList store={store} />
       </div>
     </div>

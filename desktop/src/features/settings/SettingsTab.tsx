@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import { open as openFileDialog } from "@tauri-apps/plugin-dialog";
 import { openPath } from "@tauri-apps/plugin-opener";
 import { useTranslation } from "react-i18next";
 import { useStore } from "zustand";
@@ -31,8 +32,11 @@ export function SettingsTab({ store = appStore }: { store?: StoreApi<AppStore> }
   const [exportingDiagnostics, setExportingDiagnostics] = useState(false);
   const [exportDiagnosticsError, setExportDiagnosticsError] = useState(false);
   const [exportedDiagnosticsPath, setExportedDiagnosticsPath] = useState<string | null>(null);
+  const adbPath = useStore(store, (state) => state.settings.adbPath);
+  const [adbInput, setAdbInput] = useState(adbPath ?? "");
+  const [adbBusy, setAdbBusy] = useState(false);
+  const [adbInvalid, setAdbInvalid] = useState(false);
   const phase4 = t("desktop.settings.disabled.phase4");
-  const phase5 = t("desktop.settings.disabled.phase5");
   const phase9 = t("desktop.settings.disabled.phase9");
 
   useEffect(() => {
@@ -82,6 +86,40 @@ export function SettingsTab({ store = appStore }: { store?: StoreApi<AppStore> }
       setOpenLogsError(true);
     } finally {
       setOpeningLogs(false);
+    }
+  };
+
+  // Caminho do ADB (F5-T01): persiste no localStorage e valida no backend.
+  const submitAdb = async (value: string | null) => {
+    setAdbBusy(true);
+    setAdbInvalid(false);
+    try {
+      const status = await store.getState().applyAdbPath(value);
+      setAdbInvalid(status?.state === "adb_config_invalid");
+    } catch {
+      // Falha de IPC não é erro de caminho; mantém o texto digitado.
+    } finally {
+      setAdbBusy(false);
+    }
+  };
+
+  const browseAdb = async () => {
+    setAdbBusy(true);
+    try {
+      const picked = await openFileDialog({
+        title: t("desktop.settings.adbPath"),
+        multiple: false,
+        directory: false,
+        filters: [{ name: "adb", extensions: ["exe"] }],
+      });
+      if (picked) {
+        setAdbInput(picked);
+        await submitAdb(picked);
+      }
+    } catch {
+      // Diálogo indisponível: o campo de texto continua funcionando.
+    } finally {
+      setAdbBusy(false);
     }
   };
 
@@ -208,15 +246,51 @@ export function SettingsTab({ store = appStore }: { store?: StoreApi<AppStore> }
         <SettingRow label={t("desktop.settings.firewall")} disabledReason={phase4}>
           <Switch aria-label={t("desktop.settings.firewall")} disabled checked={false} />
         </SettingRow>
-        <SettingRow label={t("desktop.settings.adbPath")} disabledReason={phase5}>
-          <input
-            aria-label={t("desktop.settings.adbPath")}
-            readOnly
-            disabled
-            value="—"
-            className="h-9 w-28 rounded-md border border-input bg-transparent px-2 text-xs"
-          />
+        <SettingRow label={t("desktop.settings.adbPath")}>
+          <div className="flex items-center gap-1">
+            <input
+              aria-label={t("desktop.settings.adbPath")}
+              data-testid="adb-path-input"
+              value={adbInput}
+              disabled={adbBusy}
+              placeholder="adb.exe"
+              onChange={(event) => setAdbInput(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") void submitAdb(adbInput.trim() || null);
+              }}
+              onBlur={() => {
+                if ((adbInput.trim() || null) !== adbPath) void submitAdb(adbInput.trim() || null);
+              }}
+              className="h-9 w-56 rounded-md border border-input bg-transparent px-2 text-xs"
+            />
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={adbBusy}
+              aria-label={t("desktop.settings.browse")}
+              onClick={() => void browseAdb()}
+            >
+              {t("desktop.settings.browse")}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={adbBusy}
+              aria-label={t("desktop.settings.adbPathClear")}
+              onClick={() => {
+                setAdbInput("");
+                void submitAdb(null);
+              }}
+            >
+              {t("desktop.settings.adbPathClear")}
+            </Button>
+          </div>
         </SettingRow>
+        {adbInvalid ? (
+          <p role="alert" className="text-xs text-danger">{t("desktop.settings.adbPathInvalid")}</p>
+        ) : null}
         <SettingRow label={t("desktop.settings.vcam")} disabledReason={phase9}>
           <Switch aria-label={t("desktop.settings.vcam")} disabled checked={false} />
         </SettingRow>

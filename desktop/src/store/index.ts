@@ -20,7 +20,7 @@ function appState(client: TauriClient): StateCreator<AppStore> {
       ...createCameraSlice(set),
       ...createStatsSlice(set),
       ...createTrustSlice(set, get, client),
-      ...createUsbSlice(),
+      ...createUsbSlice(set, get, client),
       ...createHealthSlice(set, client),
       ...settings,
       ...createUiSlice(set, get, settings.settings.activeTab),
@@ -51,5 +51,6 @@ export const selectActiveTab = (state: AppStore) => state.ui.activeTab;
 export const selectUi = (state: AppStore) => state.ui;
 
 export type { AppStore } from "./types";
+export type { UsbDevice, UsbSnapshot } from "./usb";
 export type { CameraStateEvent } from "./camera";
 export type { DesktopConnectionState } from "./connection";

@@ -60,11 +60,11 @@ const DESKTOP_SOURCE: Record<string, { pt: string; en: string }> = {
     en: 'Tap "Allow" in the dialog shown on your phone.',
   },
   "desktop.adb.offline": { pt: "Offline", en: "Offline" },
-  "desktop.adb.missing": { pt: "ADB não encontrado", en: "ADB not found" },
-  "desktop.adb.download": { pt: "Baixar platform-tools", en: "Download platform-tools" },
-  "desktop.adb.downloadConsent": {
-    pt: "Vamos baixar o platform-tools oficial do Google para {{path}}. Continuar?",
-    en: "We'll download Google's official platform-tools to {{path}}. Continue?",
+  // F5-T01 (decisão do usuário 2026-12-09): sem download do platform-tools;
+  // a mensagem explica que a instalação do ADB é por conta própria.
+  "desktop.adb.missing": {
+    pt: "O ADB (Android Debug Bridge) não foi encontrado. O app não instala o ADB: instale o platform-tools do Android por sua conta e indique o caminho em Ajustes → Caminho do ADB, ou adicione o adb ao PATH.",
+    en: "ADB (Android Debug Bridge) was not found. The app does not install ADB for you: install the Android platform-tools yourself, then point to it in Settings → ADB path, or add adb to your PATH.",
   },
   "desktop.trusted.title": { pt: "Dispositivos confiáveis", en: "Trusted devices" },
   "desktop.trusted.empty": { pt: "Nenhum aparelho pareado.", en: "No paired devices." },
@@ -180,6 +180,11 @@ const DESKTOP_SOURCE: Record<string, { pt: string; en: string }> = {
   "desktop.settings.firewall": { pt: "Regra de firewall", en: "Firewall rule" },
   "desktop.settings.adbPath": { pt: "Caminho do ADB", en: "ADB path" },
   "desktop.settings.browse": { pt: "Procurar…", en: "Browse…" },
+  "desktop.settings.adbPathClear": { pt: "Limpar", en: "Clear" },
+  "desktop.settings.adbPathInvalid": {
+    pt: "Caminho do ADB inválido: o arquivo não existe ou não respondeu. Verifique e tente de novo.",
+    en: "Invalid ADB path: the file does not exist or did not respond. Check it and try again.",
+  },
   "desktop.settings.vcam": { pt: "Câmera virtual", en: "Virtual camera" },
   "desktop.settings.repair": { pt: "Reparar", en: "Repair" },
   "desktop.settings.logLevel": { pt: "Nível de log", en: "Log level" },

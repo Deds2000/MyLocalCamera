@@ -4,11 +4,14 @@ import type { AppSet } from "./types";
 const LANGUAGE_KEY = "lang";
 const ACTIVE_TAB_KEY = "active-tab";
 const NETWORK_INTERFACE_KEY = "network-interface";
+const ADB_PATH_KEY = "adb-path";
 
 export interface SettingsSnapshot {
   language: LanguageChoice;
   activeTab: string;
   networkInterface: string | null;
+  /** Caminho do adb escolhido pelo usuário (F5-T01); `null` = sem config. */
+  adbPath: string | null;
 }
 
 export interface SettingsSlice {
@@ -16,6 +19,7 @@ export interface SettingsSlice {
   setLanguage: (language: LanguageChoice) => void;
   setActiveTabPreference: (activeTab: string) => void;
   setNetworkInterface: (networkInterface: string | null) => void;
+  setAdbPathPreference: (adbPath: string | null) => void;
 }
 
 function readPreference(key: string): string | null {
@@ -36,6 +40,11 @@ function persistPreference(key: string, value: string | null): void {
   }
 }
 
+function readPathPreference(key: string): string | null {
+  const saved = readPreference(key);
+  return saved !== null && saved.trim() !== "" ? saved : null;
+}
+
 export function createSettingsSlice(set: AppSet): SettingsSlice {
   const savedLanguage = readPreference(LANGUAGE_KEY);
   const language: LanguageChoice = savedLanguage === "pt-BR" || savedLanguage === "en"
@@ -46,6 +55,7 @@ export function createSettingsSlice(set: AppSet): SettingsSlice {
       language,
       activeTab: readPreference(ACTIVE_TAB_KEY) ?? "connection",
       networkInterface: readPreference(NETWORK_INTERFACE_KEY),
+      adbPath: readPathPreference(ADB_PATH_KEY),
     },
     setLanguage: (language) => {
       set((state) => ({ settings: { ...state.settings, language } }));
@@ -58,6 +68,10 @@ export function createSettingsSlice(set: AppSet): SettingsSlice {
     setNetworkInterface: (networkInterface) => {
       set((state) => ({ settings: { ...state.settings, networkInterface } }));
       persistPreference(NETWORK_INTERFACE_KEY, networkInterface);
+    },
+    setAdbPathPreference: (adbPath) => {
+      set((state) => ({ settings: { ...state.settings, adbPath } }));
+      persistPreference(ADB_PATH_KEY, adbPath);
     },
   };
 }

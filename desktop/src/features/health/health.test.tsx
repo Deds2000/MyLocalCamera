@@ -36,15 +36,36 @@ describe("HealthBar", () => {
     expect(screen.getByText(text)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: accessibleName })).toBeInTheDocument();
   });
-  it("exibe três itens em breve sem torná-los interativos", async () => {
+  it("exibe dois itens em breve sem torná-los interativos (adb ativo na F5-T01)", async () => {
     await renderHealth().render;
-    expect(screen.getAllByText(/Em breve/)).toHaveLength(3);
-    for (const kind of ["discovery", "mic", "adb"]) {
+    expect(screen.getAllByText(/Em breve/)).toHaveLength(2);
+    for (const kind of ["discovery", "mic"]) {
       expect(document.querySelector(`[data-kind="${kind}"]`)).not.toHaveProperty(
         "tagName",
         "BUTTON",
       );
     }
+    expect(document.querySelector('[data-kind="adb"]')).toHaveProperty("tagName", "BUTTON");
+  });
+  it("mostra o ADB ausente no rodapé e abre Ajustes ao clicar (mock sem adb)", async () => {
+    const user = userEvent.setup();
+    const { store } = renderHealth();
+    expect(await screen.findByText("ADB ausente")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "ADB" }));
+    expect(store.getState().ui.activeTab).toBe("settings");
+  });
+  it("mostra a versão do ADB encontrado no rodapé", async () => {
+    const adapter = createMockTauriAdapter();
+    const client = createTauriClient({
+      ...adapter,
+      invoke: async <T,>(command: string, args?: Record<string, unknown>) =>
+        (command === "set_adb_path" || command === "adb_status"
+          ? { state: "found", source: "config", version: "37.0.1" }
+          : adapter.invoke<T>(command, args)) as T,
+    });
+    const store = createAppStore(client);
+    await renderWithProviders(<HealthBar store={store} client={client} />);
+    expect(await screen.findByText("ADB v37.0.1")).toBeInTheDocument();
   });
   it("renderiza o indicador da câmera virtual com cliente injetado", async () => {
     const adapter = createMockTauriAdapter();

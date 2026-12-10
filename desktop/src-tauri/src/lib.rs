@@ -1,3 +1,4 @@
+mod adb;
 mod commands;
 pub mod compose;
 pub mod decode;
@@ -33,6 +34,8 @@ pub fn run() {
         }))
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_notification::init())
+        // Diálogo de arquivos para o campo "Caminho do ADB" (F5-T01).
+        .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![
             commands::get_connection_info,
             commands::regenerate_token,
@@ -55,6 +58,8 @@ pub fn run() {
             commands::get_log_level,
             commands::prepare_log_directory,
             commands::restart_server,
+            commands::adb_status,
+            commands::set_adb_path,
             preview::start_preview,
             preview::pause_preview,
             preview::resume_preview,
@@ -67,6 +72,8 @@ pub fn run() {
                 tracing::warn!(code = %code, "vcam_start_failed");
             }
             app.manage(preview::PreviewState::new());
+            // ADB (F5-T01): o frontend reenvia o caminho salvo na inicialização.
+            app.manage(adb::AdbState::default());
             // Restaura tamanho/posição/estado salvos (validando o monitor).
             let window = app
                 .get_webview_window("main")

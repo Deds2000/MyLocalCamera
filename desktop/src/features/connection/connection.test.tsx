@@ -4,7 +4,7 @@ import { renderWithProviders } from "@localcamera/shared/test";
 import { buildPairingUri } from "@localcamera/shared/protocol";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ConnectionInfo, TauriAdapter } from "@/lib/tauri";
-import { createTauriClient } from "@/lib/tauri";
+import { createMockTauriAdapter, createTauriClient } from "@/lib/tauri";
 import { createAppStore } from "@/store";
 import { ConnectionTab } from "./ConnectionTab";
 
@@ -90,6 +90,30 @@ describe("ConnectionTab (F3-T04)", () => {
     expect(screen.getByTestId("pairing-code")).toHaveTextContent("0123456789abcdef0123456789abcdef");
     await user.click(screen.getByRole("button", { name: "Copiar" }));
     await waitFor(() => expect(writeText).toHaveBeenCalledWith("0123456789abcdef0123456789abcdef"));
+  });
+
+  it("F5-T01: sem adb mostra o cartão explicativo e nenhum botão de download", async () => {
+    const store = createAppStore(); // mock adapter: adb ausente
+    await renderWithProviders(<ConnectionTab store={store} />);
+    expect(await screen.findByTestId("adb-missing-card")).toHaveTextContent(
+      "O ADB (Android Debug Bridge) não foi encontrado.",
+    );
+    expect(screen.queryByRole("button", { name: /Baixar|platform-tools/i })).toBeNull();
+  });
+
+  it("F5-T01: com adb encontrado a seção USB fica no estado vazio normal", async () => {
+    const mock = createMockTauriAdapter();
+    const client = createTauriClient({
+      ...mock,
+      invoke: async <T,>(command: string, args?: Record<string, unknown>) =>
+        (command === "set_adb_path" || command === "adb_status"
+          ? { state: "found", source: "path", version: "37.0.1" }
+          : mock.invoke<T>(command, args)) as T,
+    });
+    const store = createAppStore(client);
+    await renderWithProviders(<ConnectionTab store={store} />);
+    expect(await screen.findByTestId("usb-empty-card")).toBeInTheDocument();
+    expect(screen.queryByTestId("adb-missing-card")).toBeNull();
   });
 });
 

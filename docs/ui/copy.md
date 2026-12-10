@@ -78,9 +78,7 @@ Regras: nenhuma frase vem da rede (só **códigos**); textos em pt-BR podem ser 
 | `desktop.adb.unauthorized` | Autorize no celular | Authorize on your phone |
 | `desktop.adb.unauthorizedHelp` | Toque em "Permitir" na caixa de diálogo exibida no celular. | Tap "Allow" in the dialog shown on your phone. |
 | `desktop.adb.offline` | Offline | Offline |
-| `desktop.adb.missing` | ADB não encontrado | ADB not found |
-| `desktop.adb.download` | Baixar platform-tools | Download platform-tools |
-| `desktop.adb.downloadConsent` | Vamos baixar o platform-tools oficial do Google para {{path}}. Continuar? | We'll download Google's official platform-tools to {{path}}. Continue? |
+| `desktop.adb.missing` | O ADB (Android Debug Bridge) não foi encontrado. O app não instala o ADB: instale o platform-tools do Android por sua conta e indique o caminho em Ajustes → Caminho do ADB, ou adicione o adb ao PATH. | ADB (Android Debug Bridge) was not found. The app does not install ADB for you: install the Android platform-tools yourself, then point to it in Settings → ADB path, or add adb to your PATH. |
 | `desktop.trusted.title` | Dispositivos confiáveis | Trusted devices |
 | `desktop.trusted.empty` | Nenhum aparelho pareado. | No paired devices. |
 | `desktop.trusted.lastSeen` | Visto {{when}} | Last seen {{when}} |
@@ -183,6 +181,8 @@ Regras: nenhuma frase vem da rede (só **códigos**); textos em pt-BR podem ser 
 | `desktop.settings.firewall` | Regra de firewall | Firewall rule |
 | `desktop.settings.adbPath` | Caminho do ADB | ADB path |
 | `desktop.settings.browse` | Procurar… | Browse… |
+| `desktop.settings.adbPathClear` | Limpar | Clear |
+| `desktop.settings.adbPathInvalid` | Caminho do ADB inválido: o arquivo não existe ou não respondeu. Verifique e tente de novo. | Invalid ADB path: the file does not exist or did not respond. Check it and try again. |
 | `desktop.settings.vcam` | Câmera virtual | Virtual camera |
 | `desktop.settings.repair` | Reparar | Repair |
 | `desktop.settings.logLevel` | Nível de log | Log level |

@@ -1,0 +1,57 @@
+{
+  "task": "F5-T01",
+  "type": "unit/lint/typecheck summary",
+  "dateUtc": "2026-12-09",
+  "note": "Resultados observados na sessao de implementacao (saida resumida; o JSON do AT-5.09 esta em at-5.09.json). UT-5.02 classificado como unitario (FS/env falsos, exigido pelo cartao); nao aprova teste de aparelho.",
+  "verifications": [
+    {
+      "command": "cargo test -p desktop --lib adb::locate",
+      "result": "PASS",
+      "detail": "10 passed; 0 failed (ordem config>PATH>SDK, config invalida sem fallback, absent, parse_version)",
+      "timeoutMs": 600000,
+      "elapsedSeconds": 18
+    },
+    {
+      "command": "cargo clippy -p desktop --lib -- -D warnings",
+      "result": "PASS",
+      "detail": "sem warnings",
+      "timeoutMs": 600000
+    },
+    {
+      "command": "pnpm --filter desktop test -- settings health connection",
+      "result": "PASS",
+      "detail": "7 files, 45 tests passed (linha ADB: validar/limpar/procurar/invalido; rodape ADB ausente e versao; cartao explicativo sem botao de download)",
+      "timeoutMs": 600000
+    },
+    {
+      "command": "pnpm --filter desktop test",
+      "result": "PASS",
+      "detail": "161 tests passed (suite completa, sem regressao)",
+      "timeoutMs": 600000
+    },
+    {
+      "command": "pnpm --filter @localcamera/shared test",
+      "result": "PASS",
+      "detail": "10 files, 37 tests passed (paridade i18n 162 chaves, mirror de copy.md)",
+      "timeoutMs": 300000
+    },
+    {
+      "command": "pnpm --filter desktop typecheck",
+      "result": "PASS",
+      "detail": "tsc --noEmit sem erros",
+      "timeoutMs": 300000
+    },
+    {
+      "command": "pnpm --filter desktop lint",
+      "result": "PASS",
+      "detail": "eslint sem erros",
+      "timeoutMs": 300000
+    },
+    {
+      "command": "grep kill-server no modulo adb",
+      "result": "PASS",
+      "detail": "nenhuma ocorrencia de kill-server/kill_server em desktop/src-tauri/src/adb e commands/adb.rs"
+    }
+  ],
+  "review": "revisao do proprio agente (sem worker independente); diff completo inspecionado antes do commit"
+}
