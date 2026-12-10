@@ -6,8 +6,12 @@ import { createMockTauriAdapter, createTauriClient, type HealthInfo } from "@/li
 import { createAppStore } from "@/store";
 import { HealthBar } from "./HealthBar";
 
-const info = (state: HealthInfo["server"]["state"]): HealthInfo => ({
+const info = (
+  state: HealthInfo["server"]["state"],
+  discovery: HealthInfo["discovery"] = { state: "active", reason: null },
+): HealthInfo => ({
   server: { state, port: 48650, effectivePort: state === "altPort" ? 48651 : 48650 },
+  discovery,
   stubs: ["em breve"],
 });
 
@@ -36,16 +40,28 @@ describe("HealthBar", () => {
     expect(screen.getByText(text)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: accessibleName })).toBeInTheDocument();
   });
-  it("exibe dois itens em breve sem torná-los interativos (adb ativo na F5-T01)", async () => {
+  it("exibe um item em breve (mic) e o indicador Descoberta real (F5-T06)", async () => {
     await renderHealth().render;
-    expect(screen.getAllByText(/Em breve/)).toHaveLength(2);
-    for (const kind of ["discovery", "mic"]) {
-      expect(document.querySelector(`[data-kind="${kind}"]`)).not.toHaveProperty(
-        "tagName",
-        "BUTTON",
-      );
-    }
+    expect(screen.getAllByText(/Em breve/)).toHaveLength(1);
+    expect(screen.getByText("Visível na rede")).toBeInTheDocument();
+    expect(document.querySelector('[data-kind="discovery"]')).toBeInTheDocument();
+    expect(document.querySelector('[data-kind="mic"]')).not.toHaveProperty("tagName", "BUTTON");
     expect(document.querySelector('[data-kind="adb"]')).toHaveProperty("tagName", "BUTTON");
+  });
+  it("mostra Descoberta indisponível quando o anúncio está parado (F5-T06)", async () => {
+    const store = createAppStore(createTauriClient(createMockTauriAdapter()));
+    act(() =>
+      store.setState({
+        health: {
+          data: info("listening", { state: "unavailable", reason: "server_down" }),
+          loading: false,
+          errorCode: null,
+          restarting: false,
+        },
+      }),
+    );
+    await renderWithProviders(<HealthBar store={store} />);
+    expect(await screen.findByText("Descoberta indisponível")).toBeInTheDocument();
   });
   it("mostra o ADB ausente no rodapé e abre Ajustes ao clicar (mock sem adb)", async () => {
     const user = userEvent.setup();

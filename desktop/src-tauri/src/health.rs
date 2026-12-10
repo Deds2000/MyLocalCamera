@@ -10,10 +10,21 @@ pub struct ServerHealth {
     pub effective_port: u16,
 }
 
+/// F5-T06: disponibilidade do anúncio mDNS para o rodapé (indicador "Descoberta").
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DiscoveryHealth {
+    /// `"active"` (Visível na rede) ou `"unavailable"` (Descoberta indisponível).
+    pub state: &'static str,
+    /// Motivo sanitizado quando indisponível (código estável, sem segredos/IPs).
+    pub reason: Option<String>,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct HealthInfo {
     pub server: ServerHealth,
+    pub discovery: DiscoveryHealth,
     pub stubs: Vec<&'static str>,
 }
 
@@ -29,11 +40,20 @@ impl HealthInfo {
         } else {
             "altPort"
         };
+        let discovery_status = state.discovery.status();
         Self {
             server: ServerHealth {
                 state: state_name,
                 port: state.requested_port,
                 effective_port,
+            },
+            discovery: DiscoveryHealth {
+                state: if discovery_status.active {
+                    "active"
+                } else {
+                    "unavailable"
+                },
+                reason: discovery_status.reason,
             },
             stubs: vec!["em breve"],
         }

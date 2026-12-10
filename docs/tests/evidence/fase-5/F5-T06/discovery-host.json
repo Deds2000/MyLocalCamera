@@ -1,0 +1,120 @@
+{
+  "criterion": [
+    "ST-5.01",
+    "PT-5.04",
+    "AT-5.10",
+    "AT-5.13",
+    "EXIT-GOODBYE"
+  ],
+  "task": "F5-T06",
+  "startedUtc": "2026-12-10T10:34:46.8044238Z",
+  "buildCommit": "a7d2ec5",
+  "stages": [
+    "preflight@1s",
+    "stage-a@2s",
+    "stage-b@110s"
+  ],
+  "checks": {
+    "footerDiscoveryOn": "Visível na rede",
+    "footerServerOn": "Servidor :48650",
+    "connInfo": {
+      "effectivePort": 48650,
+      "pcId": "7f19d6cd-c2e0-438e-b0b7-e44c9c098649",
+      "name": "ANDRE",
+      "qrHostsMasked": [
+        "100.97.x.x",
+        "192.168.x.x",
+        "172.21.x.x",
+        "172.26.x.x"
+      ],
+      "interfaces": [
+        {
+          "name": "Tailscale",
+          "isVirtual": true,
+          "ipMasked": "100.97.x.x"
+        },
+        {
+          "name": "Ethernet",
+          "isVirtual": false,
+          "ipMasked": "192.168.x.x"
+        },
+        {
+          "name": "Loopback Pseudo-Interface 1",
+          "isVirtual": true,
+          "ipMasked": "127.0.x.x"
+        },
+        {
+          "name": "vEthernet (Default Switch)",
+          "isVirtual": true,
+          "ipMasked": "172.21.x.x"
+        },
+        {
+          "name": "vEthernet (WSL (Hyper-V firewall))",
+          "isVirtual": true,
+          "ipMasked": "172.26.x.x"
+        }
+      ]
+    },
+    "desktopStoppedA": true,
+    "exitProbeCount": 0,
+    "st501Service": {
+      "instance": "ANDRE",
+      "hostname": "7f19d6cd-c2e0-438e-b0b7-e44c9c098649.local.",
+      "port": 48650,
+      "addressesMasked": "192.168.x.x",
+      "txt": {
+        "v": "1",
+        "id": "7f19d6cd-c2e0-438e-b0b7-e44c9c098649",
+        "name": "ANDRE",
+        "port": "48650"
+      }
+    },
+    "at513": {
+      "virtualAdapters": [
+        {
+          "name": "Tailscale",
+          "ipMasked": "100.97.x.x"
+        },
+        {
+          "name": "Loopback Pseudo-Interface 1",
+          "ipMasked": "127.0.x.x"
+        },
+        {
+          "name": "vEthernet (Default Switch)",
+          "ipMasked": "172.21.x.x"
+        },
+        {
+          "name": "vEthernet (WSL (Hyper-V firewall))",
+          "ipMasked": "172.26.x.x"
+        }
+      ],
+      "announcedUsesVirtual": false
+    },
+    "footerDiscoveryOff": "Descoberta indisponível",
+    "footerServerOff": "Servidor parado",
+    "desktopStoppedB": true
+  },
+  "st501": "PASS",
+  "pt504": {
+    "cpuOnSeconds": 0.172,
+    "cpuOffSeconds": 0.203,
+    "diffPp": 0.052,
+    "result": "PASS"
+  },
+  "at510": {
+    "on": "PASS",
+    "off": "PASS"
+  },
+  "at513": {
+    "result": "PARCIAL_REGISTRADO",
+    "finding": "O anúncio não usa IPs virtuais; o QR (pairing_hosts) inclui 3 IP(s) virtual(is) — comportamento pré-existente preservado pela restrição do cartão (passo 3: 'não mudar o comportamento do QR'). Decisão sobre o QR é escopo futuro."
+  },
+  "exitGoodbye": "PASS",
+  "cleanup": {
+    "desktopStopped": true,
+    "profileRemoved": true
+  },
+  "verdict": "PASS",
+  "finishedUtc": "2026-12-10T10:38:16.8659209Z",
+  "elapsedSeconds": 210
+}

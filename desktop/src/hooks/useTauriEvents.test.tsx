@@ -43,6 +43,7 @@ describe("useTauriEvents health subscription", () => {
       expect(calls[0]).toBe("health://changed");
       const changed: HealthInfo = {
         server: { state: "failed", port: 48650, effectivePort: 0 },
+        discovery: { state: "unavailable", reason: "server_down" },
         stubs: [],
       };
       act(() => {

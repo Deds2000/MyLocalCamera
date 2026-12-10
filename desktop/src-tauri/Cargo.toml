@@ -27,6 +27,7 @@ image = { version = "0.25.10", default-features = false, features = ["jpeg"] }
 lc-server = { path = "../../crates/lc-server" }
 lc-protocol = { path = "../../crates/lc-protocol" }
 if-addrs = "0.15.0"
+mdns-sd = "0.22"
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", default-features = false, features = ["registry"] }
 tracing-log = "0.2"

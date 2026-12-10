@@ -31,6 +31,11 @@ export interface HealthInfo {
     port: number;
     effectivePort: number;
   };
+  /** F5-T06: disponibilidade do anúncio mDNS para o indicador Descoberta. */
+  discovery: {
+    state: "active" | "unavailable";
+    reason: string | null;
+  };
   stubs: string[];
 }
 
@@ -201,6 +206,7 @@ export function createMockTauriAdapter(): MockTauriAdapter {
         revoke_trusted: false,
         get_health: {
           server: { state: "listening", port: 48650, effectivePort: 48650 },
+          discovery: { state: "active", reason: null },
           stubs: ["em breve"],
         },
         restart_server: undefined,

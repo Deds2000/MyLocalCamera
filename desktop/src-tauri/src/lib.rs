@@ -2,6 +2,7 @@ pub mod adb;
 mod commands;
 pub mod compose;
 pub mod decode;
+pub mod discovery;
 mod error_counter;
 mod events_pump;
 pub mod health;
@@ -138,6 +139,15 @@ pub fn run() {
             }
             events_pump::spawn(app.handle().clone());
 
+            // F5-T06: anúncio mDNS — estado inicial (porta efetiva + IPs reais) e um
+            // poller que reavalia a cada 5 s (mudança de IP/porta reanuncia).
+            {
+                let state = app.state::<server::AppState>();
+                let desired = commands::desired_discovery_params(&state);
+                state.discovery.sync(desired);
+            }
+            spawn_discovery_poller(app.handle().clone());
+
             // Salva o estado em CloseRequested e em maximize/restore (Resized).
             let saved_window = window.clone();
             window.on_window_event(move |event| match event {
@@ -157,6 +167,8 @@ pub fn run() {
                 app.state::<preview::PreviewState>().stop();
                 // F5-T02: mata apenas o filho `track-devices` deste módulo.
                 app.state::<adb::devices::TrackerState>().stop();
+                // F5-T06 passo 6: para o anúncio (goodbye, prazo de 2 s) antes de sair.
+                state.discovery.stop();
                 vcam::stop_global();
                 tauri::async_runtime::block_on(async {
                     let _lifecycle = state.lifecycle.lock().await;
@@ -170,4 +182,27 @@ pub fn run() {
                 });
             }
         });
+}
+
+/// F5-T06 passo 5: reavalia IPs/porta a cada 5 s e reanuncia quando mudam (barato:
+/// `list_interfaces` + diff dos parâmetros; `sync` só re-registra se algo mudou).
+fn spawn_discovery_poller(handle: tauri::AppHandle) {
+    std::thread::Builder::new()
+        .name("discovery-poll".to_owned())
+        .spawn(move || {
+            let manager = {
+                let state = handle.state::<server::AppState>();
+                state.discovery.clone()
+            };
+            while !manager.is_stopping() {
+                std::thread::sleep(std::time::Duration::from_secs(5));
+                if manager.is_stopping() {
+                    break;
+                }
+                let state = handle.state::<server::AppState>();
+                let desired = commands::desired_discovery_params(&state);
+                manager.sync(desired);
+            }
+        })
+        .ok();
 }

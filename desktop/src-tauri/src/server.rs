@@ -1,6 +1,6 @@
 use std::net::{IpAddr, Ipv4Addr};
 use std::path::PathBuf;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 use std::sync::atomic::{AtomicBool, AtomicU64};
 
 use lc_server::config::{
@@ -21,6 +21,8 @@ pub struct AppState {
     pub(crate) pc_name: String,
     pub(crate) data_dir: PathBuf,
     pub(crate) lifecycle: tokio::sync::Mutex<()>,
+    /// F5-T06: anúncio mDNS (`_localcamera._tcp.local.`) e estado p/ o rodapé.
+    pub discovery: Arc<crate::discovery::DiscoveryManager>,
 }
 
 impl AppState {
@@ -33,6 +35,7 @@ impl AppState {
             pc_name,
             data_dir,
             lifecycle: tokio::sync::Mutex::new(()),
+            discovery: Arc::new(crate::discovery::DiscoveryManager::new()),
         }
     }
 
@@ -80,6 +83,7 @@ impl AppState {
             pc_name,
             data_dir: PathBuf::new(),
             lifecycle: tokio::sync::Mutex::new(()),
+            discovery: Arc::new(crate::discovery::DiscoveryManager::new()),
         }
     }
 }

@@ -9,7 +9,7 @@ import { VcamIndicator } from "@/features/vcam/VcamIndicator";
 import { appStore, selectHealth, type AppStore } from "@/store";
 import { HealthPopover } from "./HealthPopover";
 
-const futureKinds = ["discovery", "mic"] as const;
+const futureKinds = ["mic"] as const;
 type ServerState = "listening" | "altPort" | "failed";
 
 export function HealthBar({ store = appStore, client = tauri }: { store?: StoreApi<AppStore>; client?: TauriClient }) {
@@ -23,6 +23,17 @@ export function HealthBar({ store = appStore, client = tauri }: { store?: StoreA
   const port = server?.effectivePort ?? server?.port ?? 0;
   const detail = state === "listening" ? t("desktop.health.server.ok", { port }) : state === "altPort" ? t("desktop.health.server.altPort", { port }) : t("desktop.health.server.down");
   const serverLabel = state === "altPort" ? `${t("desktop.health.label.server")} ${detail}` : detail;
+  // F5-T06: indicador Descoberta. Ativa → ok "Visível na rede"; indisponível → warn
+  // "Descoberta indisponível" (o QR/IP continuam funcionando pelo indicador do servidor).
+  const discovery = health.data?.discovery;
+  const discoveryState =
+    discovery?.state === "active" ? "ok" : discovery?.state === "unavailable" ? "warn" : "muted";
+  const discoveryDetail =
+    discovery?.state === "active"
+      ? t("desktop.health.discovery.ok")
+      : discovery?.state === "unavailable"
+        ? t("desktop.health.discovery.off")
+        : t("desktop.health.label.discovery");
   const close = useCallback(() => {
     setOpen(false);
     triggerRef.current?.focus();
@@ -69,6 +80,13 @@ export function HealthBar({ store = appStore, client = tauri }: { store?: StoreA
         }
         onClick={() => store.getState().setActiveTab("settings")}
         aria-label={t("desktop.health.label.adb")}
+      />
+      {/* Descoberta (F5-T06): anúncio mDNS ativo/indisponível; QR/IP continuam. */}
+      <HealthIndicator
+        kind="discovery"
+        state={discoveryState}
+        detail={discoveryDetail}
+        className="min-w-0 flex-1 justify-center"
       />
       {futureKinds.map((kind) => (
         <HealthIndicator key={kind} kind={kind} state="muted"

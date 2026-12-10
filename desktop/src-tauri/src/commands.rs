@@ -20,7 +20,9 @@ mod vcam_fix;
 #[path = "commands/vcam_state.rs"]
 mod vcam_state;
 use adb::AdbStatusView;
-use network::{InterfaceInfo, list_interfaces, mask_pair_token, pairing_hosts, pairing_uri};
+use network::{
+    InterfaceInfo, announcable_ipv4, list_interfaces, mask_pair_token, pairing_hosts, pairing_uri,
+};
 use vcam_fix::VcamFixResult;
 use vcam_state::VcamStateInfo;
 
@@ -92,6 +94,31 @@ fn connection_info(state: &AppState) -> Result<ConnectionInfo, CommandError> {
         pair_code_masked: mask_pair_token(&token),
         pc_id,
         name,
+    })
+}
+
+/// F5-T06: calcula os parâmetros desejados do anúncio mDNS a partir do estado atual
+/// (porta efetiva, `pcId`, nome do PC e IPs reais). `None` quando não há servidor.
+pub(crate) fn desired_discovery_params(
+    state: &AppState,
+) -> Option<crate::discovery::AnnounceParams> {
+    let server_guard = lock_server(state);
+    let server = server_guard.as_ref()?;
+    let effective_port = server.local_port();
+    let trust = server.trust();
+    let store = trust.lock().unwrap_or_else(|poison| poison.into_inner());
+    let pc_id = store.pc_id().to_owned();
+    let name = state.pc_name.clone();
+    let interfaces = list_interfaces().ok()?;
+    let ips = announcable_ipv4(&interfaces)
+        .into_iter()
+        .map(std::net::IpAddr::V4)
+        .collect();
+    Some(crate::discovery::AnnounceParams {
+        pc_id,
+        name,
+        port: effective_port,
+        ips,
     })
 }
 
@@ -340,6 +367,9 @@ pub(crate) async fn restart_server(
             .ok_or(CommandError::ServerUnavailable)?;
         crate::decode::session::spawn(app, frames);
     }
+    // F5-T06 passo 5: reanuncia com a nova porta efetiva (meta ≤ 2 s após a mudança).
+    let desired = desired_discovery_params(&state);
+    state.discovery.sync(desired);
     Ok(())
 }
 

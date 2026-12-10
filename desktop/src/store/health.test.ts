@@ -4,10 +4,12 @@ import { createAppStore } from "./index";
 
 const listening: HealthInfo = {
   server: { state: "listening", port: 48650, effectivePort: 48650 },
+  discovery: { state: "active", reason: null },
   stubs: ["em breve"],
 };
 const failed: HealthInfo = {
   server: { state: "failed", port: 48650, effectivePort: 0 },
+  discovery: { state: "unavailable", reason: "server_down" },
   stubs: ["em breve"],
 };
 

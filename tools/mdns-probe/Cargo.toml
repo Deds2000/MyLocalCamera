@@ -1,0 +1,13 @@
+[package]
+name = "mdns-probe"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+
+# Ferramenta de teste da Fase 5 (F5-T06/T07/T08): procura o serviço
+# `_localcamera._tcp.local.` e imprime instância/TXT/IP/porta em JSON.
+# Usada por IT-5.04/IT-5.05, FT-5.07, ST-5.01 e pelo diagnóstico de firewall (F5-T07).
+
+[dependencies]
+mdns-sd = "0.22"
+serde_json = "1.0"
