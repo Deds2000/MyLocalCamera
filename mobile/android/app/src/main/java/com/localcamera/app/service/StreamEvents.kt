@@ -1,5 +1,6 @@
 package com.localcamera.app.service
 
+import com.localcamera.app.net.ReconnectStage
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -40,6 +41,13 @@ sealed interface StreamEvent {
 
     /** Conexão perdida; reconexão com backoff (1, 2, 4, 8 s — F2-T09). */
     data object Reconnecting : StreamEvent
+
+    /**
+     * F5-T09 — etapa da cadeia de reconexão (mDNS → últimos hosts → falhou).
+     * Só o código da etapa; a UI traduz (`mobile.reconnect.*`, §3.8). Não
+     * altera o estado da conexão (quem impõe `reconnecting` é [Reconnecting]).
+     */
+    data class ReconnectProgress(val stage: ReconnectStage) : StreamEvent
 
     /** Erro identificado por **código** (a UI mapeia para i18n). */
     data class Error(val code: String) : StreamEvent

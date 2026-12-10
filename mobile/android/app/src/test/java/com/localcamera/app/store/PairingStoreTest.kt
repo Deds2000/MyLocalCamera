@@ -186,4 +186,46 @@ class PairingStoreTest {
             s.saveDeviceKey(PC1, ByteArray(33))
         }
     }
+
+    // ------------------------- F5-T09 (UT-5.09) -------------------------
+
+    @Test
+    fun promoteHostMovesIpToTopWithoutDuplicatesAndCapsAtFour() {
+        val s = newStore()
+        s.upsertPc(pc().copy(hosts = listOf("192.168.0.10", "192.168.0.11", "192.168.0.12")))
+
+        // IP novo vai ao topo, mantendo a ordem dos demais.
+        assertEquals(
+            listOf("192.168.0.99", "192.168.0.10", "192.168.0.11", "192.168.0.12"),
+            s.promoteHost(PC1, "192.168.0.99"),
+        )
+        // Repetir o mesmo IP não duplica (nem muda a ordem).
+        assertEquals(
+            listOf("192.168.0.99", "192.168.0.10", "192.168.0.11", "192.168.0.12"),
+            s.promoteHost(PC1, "192.168.0.99"),
+        )
+        // Limite 4 (da URI): o 5º IP distinto derruba o último.
+        assertEquals(
+            listOf("192.168.0.50", "192.168.0.99", "192.168.0.10", "192.168.0.11"),
+            s.promoteHost(PC1, "192.168.0.50"),
+        )
+        // Persistiu (atomicWrite): nova instância lê a mesma ordem.
+        assertEquals(
+            listOf("192.168.0.50", "192.168.0.99", "192.168.0.10", "192.168.0.11"),
+            newStore().getPc(PC1)?.hosts,
+        )
+    }
+
+    @Test
+    fun promoteHostNoopsForUnknownPcOrBlankIp() {
+        val s = newStore()
+        s.upsertPc(pc())
+        assertEquals(
+            "PC desconhecido → lista vazia, nada gravado",
+            emptyList<String>(),
+            s.promoteHost("pc-que-nao-existe", "10.0.0.1"),
+        )
+        assertEquals("IP em branco → inalterado", listOf("192.168.0.10"), s.promoteHost(PC1, "  "))
+        assertEquals(listOf("192.168.0.10"), newStore().getPc(PC1)?.hosts)
+    }
 }

@@ -2,11 +2,13 @@
 //
 // Sem prévia de câmera nesta versão. Stats/avisos chegam pelo provider
 // (ação `STATS`, ≤ 2 Hz). `reduce-glass` ligado nesta tela (§3.2). A
-// sobreposição de reconexão por mDNS (Fase 5) fica fora; aqui é o painel
-// mínimo de etapas (§3.8).
+// sobreposição de reconexão (F5-T09) acompanha a etapa da cadeia
+// (mDNS → últimos hosts → falhou) vinda do evento nativo `reconnectStage`;
+// em "falhou" oferece Escanear QR / Manual (cartão F5-T09, passo 3).
 
 import { useTranslation } from "react-i18next";
 import {
+  Check,
   Circle,
   FlipHorizontal2,
   Loader2,
@@ -26,11 +28,27 @@ import { cn } from "@/lib/utils";
 
 function ReconnectingOverlay() {
   const { t } = useTranslation();
-  const { dispatch } = useApp();
-  const scan = () => {
+  const { state, dispatch } = useApp();
+  const conn = state.connection;
+  if (conn.kind !== "reconnecting") return null;
+  // Etapa da cadeia (F5-T09): sem evento ainda, a cadeia começa pelo
+  // mDNS — "Procurando o PC na rede." em andamento (§3.8).
+  const stage = conn.stage ?? "discovery";
+  const failed = stage === "failed";
+  const go = (route: "scan" | "manual") => {
     dispatch({ type: "GO_HOME" });
-    dispatch({ type: "ROUTE", route: "scan" });
+    dispatch({ type: "ROUTE", route });
   };
+  // §3.8: 3 etapas — concluído (✓) / em andamento (spinner) / pendente.
+  // Em "falhou", a 3ª etapa fica destacada e as ações viram Escanear/Manual.
+  const steps = [
+    { key: "mobile.reconnect.discovery", done: stage !== "discovery", active: stage === "discovery" },
+    { key: "mobile.reconnect.lastAddresses", done: failed, active: stage === "lastAddresses" },
+    { key: "mobile.reconnect.failed", done: false, active: failed },
+  ];
+  // A etapa ativa sempre existe (stage ∈ {discovery, lastAddresses,
+  // failed}); o fallback só satisfaz o `noUncheckedIndexedAccess`.
+  const activeKey = steps.find((s) => s.active)?.key ?? "mobile.reconnect.discovery";
   return (
     <div className="absolute inset-0 z-10 flex items-center justify-center bg-bg/85 p-5">
       <div
@@ -40,33 +58,51 @@ function ReconnectingOverlay() {
       >
         <h2 className="text-lg font-semibold">{t("mobile.reconnect.title")}</h2>
         <ul className="mt-4 flex flex-col gap-3 text-sm">
-          <li className="flex items-center gap-2">
-            <Loader2
-              className="h-4 w-4 animate-spin text-warn motion-reduce:animate-none"
-              aria-hidden="true"
-            />
-            <span>{t("mobile.reconnect.discovery")}</span>
-          </li>
-          <li className="flex items-center gap-2 text-text-muted">
-            <Circle className="h-4 w-4" aria-hidden="true" />
-            <span>{t("mobile.reconnect.lastAddresses")}</span>
-          </li>
-          <li className="flex items-center gap-2 text-text-muted">
-            <Circle className="h-4 w-4" aria-hidden="true" />
-            <span>{t("mobile.reconnect.failed")}</span>
-          </li>
+          {steps.map((step) => (
+            <li
+              key={step.key}
+              className={cn("flex items-center gap-2", !step.done && !step.active && "text-text-muted")}
+            >
+              {step.done ? (
+                <Check className="h-4 w-4 text-ok" aria-hidden="true" />
+              ) : step.active ? (
+                failed ? (
+                  <TriangleAlert className="h-4 w-4 text-warn" aria-hidden="true" />
+                ) : (
+                  <Loader2
+                    className="h-4 w-4 animate-spin text-warn motion-reduce:animate-none"
+                    aria-hidden="true"
+                  />
+                )
+              ) : (
+                <Circle className="h-4 w-4" aria-hidden="true" />
+              )}
+              <span>{t(step.key)}</span>
+            </li>
+          ))}
         </ul>
+        {/* A etapa atual é anunciada a leitores de tela (só texto; os
+            ícones são decorativos — `aria-hidden`). */}
+        <p role="status" className="sr-only">
+          {t(activeKey)}
+        </p>
         <div className="mt-5 flex flex-col gap-2">
-          <Button className="h-12 w-full" onClick={scan}>
+          <Button className="h-12 w-full" onClick={() => go("scan")}>
             {t("mobile.scan.title")}
           </Button>
-          <Button
-            variant="outline"
-            className="h-12 w-full"
-            onClick={() => dispatch({ type: "GO_HOME" })}
-          >
-            {t("common.actions.cancel")}
-          </Button>
+          {failed ? (
+            <Button variant="outline" className="h-12 w-full" onClick={() => go("manual")}>
+              {t("mobile.manual.title")}
+            </Button>
+          ) : (
+            <Button
+              variant="outline"
+              className="h-12 w-full"
+              onClick={() => dispatch({ type: "GO_HOME" })}
+            >
+              {t("common.actions.cancel")}
+            </Button>
+          )}
         </div>
       </div>
     </div>

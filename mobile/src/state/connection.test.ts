@@ -13,6 +13,7 @@ import {
   type AppState,
   type Connection,
   type ErrorCase,
+  type ReconnectStageCode,
   type Target,
 } from "./connection";
 
@@ -211,5 +212,56 @@ describe("PCs conhecidos — identidade persistente", () => {
 
     const forgotten = reducer(added, { type: "KPC_FORGET", pcId: pc.pcId });
     expect(forgotten.knownPcs).toEqual([second]);
+  });
+});
+
+// F5-T09 — etapa da cadeia de reconexão na sobreposição (§3.8).
+describe("RECONNECT_PROGRESS — etapa da cadeia de reconexão (F5-T09)", () => {
+  const reconnecting = (stage?: ReconnectStageCode): Connection =>
+    stage ? { kind: "reconnecting", target: TARGET, stage } : { kind: "reconnecting", target: TARGET };
+
+  it("atualiza a etapa só em reconexão e ignora repetição", () => {
+    const s0 = state(reconnecting());
+    const s1 = reducer(s0, { type: "RECONNECT_PROGRESS", stage: "discovery" });
+    expect(s1.connection).toEqual({ kind: "reconnecting", target: TARGET, stage: "discovery" });
+    // Mesma etapa de novo → estado equivalente (sem ruído).
+    expect(reducer(s1, { type: "RECONNECT_PROGRESS", stage: "discovery" }).connection).toEqual(
+      s1.connection,
+    );
+    const s2 = reducer(s1, { type: "RECONNECT_PROGRESS", stage: "lastAddresses" });
+    expect(s2.connection).toEqual({
+      kind: "reconnecting",
+      target: TARGET,
+      stage: "lastAddresses",
+    });
+    const s3 = reducer(s2, { type: "RECONNECT_PROGRESS", stage: "failed" });
+    expect(s3.connection).toEqual({ kind: "reconnecting", target: TARGET, stage: "failed" });
+  });
+
+  it("fora de reconexão não muda nada (connecting/streaming/idle/error)", () => {
+    const cases: Connection[] = [
+      { kind: "connecting", target: TARGET, at: 0 },
+      { kind: "streaming", target: TARGET },
+      { kind: "idle" },
+      { kind: "error", reason: "busy", target: TARGET },
+    ];
+    for (const conn of cases) {
+      const s = state(conn);
+      expect(reducer(s, { type: "RECONNECT_PROGRESS", stage: "failed" }).connection).toBe(conn);
+    }
+  });
+
+  it("código desconhecido (texto da rede) é ignorado — só os três códigos", () => {
+    const s = state(reconnecting("discovery"));
+    const bogus = reducer(s, {
+      type: "RECONNECT_PROGRESS",
+      stage: "falha-da-rede" as ReconnectStageCode,
+    });
+    expect(bogus.connection).toBe(s.connection);
+  });
+
+  it("RECONNECTING preserva a forma atual (sem etapa por padrão)", () => {
+    const s = reducer(state({ kind: "streaming", target: TARGET }), { type: "RECONNECTING" });
+    expect(s.connection).toStrictEqual({ kind: "reconnecting", target: TARGET });
   });
 });

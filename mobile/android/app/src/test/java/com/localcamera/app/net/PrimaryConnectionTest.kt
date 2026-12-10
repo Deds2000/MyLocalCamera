@@ -398,4 +398,97 @@ class PrimaryConnectionTest {
             rig.shutdown(job)
         }
     }
+
+    // ------------------------- F5-T09 (UT-5.08) -------------------------
+
+    // Resolver sem alvos em toda rodada: etapa por rodada, backoff
+    // 1-2-4-8 (30 passos de 500 ms), na 5ª rodada (MAX_FAILED_ROUNDS) vem
+    // Failed e start() retorna — ordem dos eventos verificada.
+    @Test
+    fun ut508_tudoFalhaBackoff1248EEtapaFailed() = runTest {
+        val rounds = mutableListOf<Int>()
+        val resolver = object : TargetResolver {
+            override suspend fun resolve(round: Int): ResolvedTargets {
+                rounds += round
+                return ResolvedTargets(emptyList(), ReconnectStage.LastAddresses)
+            }
+        }
+        val rig = makeRig(
+            listOf(addr1), // fixos NÃO podem ser usados: o resolver manda
+            script = { _, _ -> { } },
+            failConnect = true,
+            launchServer = { launch { it() } },
+            resolver = resolver,
+        )
+        val job = launch { rig.conn.start(hello) }
+        try {
+            awaitTrue("etapa Failed após 5 rodadas") {
+                rig.events.any { it is ConnectionEvent.Reconnect && it.stage == ReconnectStage.Failed }
+            }
+            awaitTrue("start() deveria retornar (limite de rodadas)") { job.isCompleted }
+
+            assertEquals("5 rodadas (0..4)", listOf(0, 1, 2, 3, 4), rounds)
+            assertEquals("alvos vazios: nenhum socket tentado", 0, rig.calls())
+            // Backoff 1+2+4+8 s em passos de 500 ms (a 5ª rodada para antes
+            // do próximo backoff — sem delay extra).
+            assertEquals(List(30) { 500L }, rig.clock.delays)
+            assertEquals(
+                List(5) { ConnectionEvent.Reconnect(ReconnectStage.LastAddresses) } +
+                    ConnectionEvent.Reconnect(ReconnectStage.Failed),
+                rig.events.toList(),
+            )
+        } finally {
+            rig.shutdown(job)
+        }
+    }
+
+    // Alvos vêm do resolver por rodada (targets fixos VAZIOS: só o resolver
+    // pode habilitar a conexão): rodada 0 sem alvos não tenta socket; a
+    // rodada 1 (etapa Discovery) conecta → Welcome. Sucesso zera o contador
+    // de falhas: nenhum evento Failed.
+    @Test
+    fun ut508_alvosDoResolverPorRodadaSucessoZeraFalhas() = runTest {
+        var lastRound = -1
+        val resolver = object : TargetResolver {
+            override suspend fun resolve(round: Int): ResolvedTargets {
+                lastRound = round
+                return if (round == 0) {
+                    ResolvedTargets(emptyList(), ReconnectStage.LastAddresses)
+                } else {
+                    ResolvedTargets(listOf(addr1), ReconnectStage.Discovery)
+                }
+            }
+        }
+        val rig = makeRig(
+            emptyList(),
+            { _, s ->
+                { frame: Frame ->
+                    if (frame.type == MessageType.HELLO) s.sendTestFrame(welcomeFrame("s-r", pc1))
+                }
+            },
+            launchServer = { launch { it() } },
+            resolver = resolver,
+        )
+        val job = launch { rig.conn.start(hello) }
+        try {
+            awaitEvent(rig.events) { it is ConnectionEvent.Welcome }
+
+            assertEquals("s-r", rig.events.filterIsInstance<ConnectionEvent.Welcome>().single().sessionId)
+            assertEquals("rodada 0 sem alvos; rodada 1 conectou", 1, rig.calls())
+            assertEquals(1, lastRound)
+            assertEquals(
+                listOf(
+                    ConnectionEvent.Reconnect(ReconnectStage.LastAddresses),
+                    ConnectionEvent.Reconnect(ReconnectStage.Discovery),
+                ),
+                rig.events.filterIsInstance<ConnectionEvent.Reconnect>().toList(),
+            )
+            assertTrue(
+                "sucesso zera falhas: nenhum Failed",
+                rig.events.none { it is ConnectionEvent.Reconnect && it.stage == ReconnectStage.Failed },
+            )
+        } finally {
+            rig.shutdown(job)
+        }
+    }
 }

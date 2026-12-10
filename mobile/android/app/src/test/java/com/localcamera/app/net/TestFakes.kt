@@ -220,6 +220,7 @@ class Rig(
  * Monta a [PrimaryConnection] com fábrica de [FakeSocket]: cada chamada do
  * `socketFactory` cria um par e lança um "servidor" de teste dirigido por
  * [script] (índice 1-based da chamada). [failConnect] faz a fábrica lançar.
+ * [resolver] (F5-T09) é a cadeia de reconexão opcional do laço.
  */
 fun makeRig(
     targets: List<InetSocketAddress>,
@@ -227,6 +228,7 @@ fun makeRig(
     failConnect: Boolean = false,
     failAttempts: Int = 0,
     launchServer: (suspend () -> Unit) -> Job,
+    resolver: TargetResolver? = null,
 ): Rig {
     val clock = FakeClock()
     val (store, _) = testPairingStore()
@@ -252,6 +254,7 @@ fun makeRig(
         pairingStore = store,
         onEvent = { events.add(it) },
         log = { },
+        resolver = resolver,
     )
     return Rig(clock, store, events, conn, clients, servers, serverJobs) { calls }
 }

@@ -1,12 +1,12 @@
 // F2-T13/F2-T14 — Wrapper tipado do plugin Capacitor `LocalCamera`.
 //
 // Ponte JS ⇄ Kotlin (lado Kotlin: `app/plugin/LocalCameraPlugin.kt`,
-// contrato auditado). Métodos de conexão/permissão + 4 eventos:
+// contrato auditado). Métodos de conexão/permissão + 5 eventos:
 // - métodos: `getCapabilities`, `connect`, `disconnect`, `getState`,
 //   `getKnownPcs`, `forgetPc`, `getPermissions`, `requestPermission`,
 //   `openPermissionSettings`;
-// - eventos: `connectionChanged`, `stateChanged`, `stats` (≤ 2 Hz) e
-//   `error` (**só códigos** — nunca texto da rede).
+// - eventos: `connectionChanged`, `reconnectStage` (F5-T09), `stateChanged`,
+//   `stats` (≤ 2 Hz) e `error` (**só códigos** — nunca texto da rede).
 //
 // `LocalCameraApi` é a interface injetável que o `AppProvider` consome via
 // a prop opcional `localCamera` (mesmo padrão do `qrScanner`): nos testes
@@ -18,7 +18,7 @@
 // nem guardado aqui.
 
 import { Capacitor, registerPlugin, type PluginListenerHandle } from "@capacitor/core";
-import type { PermissionKind } from "@/state/connection";
+import type { PermissionKind, ReconnectStageCode } from "@/state/connection";
 
 /* -------------------------------- eventos ------------------------------- */
 
@@ -54,6 +54,14 @@ export interface StatsEvent {
 export interface ErrorEvent {
   /** Código do erro (nunca texto da rede); a UI mapeia para i18n por código. */
   code: string;
+}
+
+/**
+ * F5-T09 — etapa da cadeia de reconexão (mDNS → últimos hosts → falhou).
+ * Só o código; a UI traduz por `mobile.reconnect.*` (§3.8).
+ */
+export interface ReconnectStageEvent {
+  stage: ReconnectStageCode;
 }
 
 /** Metadados não secretos de um PC autorizado a reconectar com `deviceKey`. */
@@ -112,6 +120,10 @@ export interface LocalCameraApi {
   addListener(
     eventName: "connectionChanged",
     listenerFunc: (event: ConnectionChangedEvent) => void,
+  ): Promise<PluginListenerHandle>;
+  addListener(
+    eventName: "reconnectStage", // F5-T09
+    listenerFunc: (event: ReconnectStageEvent) => void,
   ): Promise<PluginListenerHandle>;
   addListener(
     eventName: "stateChanged",

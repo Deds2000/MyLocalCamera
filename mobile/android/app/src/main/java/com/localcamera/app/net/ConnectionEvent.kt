@@ -35,6 +35,14 @@ sealed class ConnectionEvent {
      */
     data object Lost : ConnectionEvent()
 
+    /**
+     * F5-T09 — etapa da cadeia de reconexão ([ReconnectStage]): a UI mostra
+     * o progresso por código (`mobile.reconnect.*`, §3.8 do ui/mobile). Só
+     * o código da etapa — nenhum dado da rede. Não é um estado novo da
+     * máquina §12 (quem impõe `reconnecting` é [Lost]).
+     */
+    data class Reconnect(val stage: ReconnectStage) : ConnectionEvent()
+
     /** `REQUEST_KEYFRAME` do PC: o encoder deve responder em ≤300 ms (FT-2.13). */
     data object KeyframeRequested : ConnectionEvent()
 

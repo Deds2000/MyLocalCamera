@@ -79,6 +79,24 @@ class PairingStore(
         save()
     }
 
+    /**
+     * F5-T09: o IP que funcionou vai para o **topo** de [KnownPc.hosts] do
+     * `pcId` (mantendo os demais, sem duplicar [ip], no máximo [MAX_HOSTS] —
+     * limite da URI de pareamento) e persiste com [atomicWrite]. No-op se o PC
+     * não existe ou [ip] é em branco. Devolve a nova lista de hosts.
+     */
+    @Synchronized
+    fun promoteHost(pcId: String, ip: String): List<String> {
+        val pc = pcs[pcId] ?: return emptyList()
+        if (ip.isBlank()) return pc.hosts
+        val reordered = (listOf(ip) + pc.hosts.filter { it != ip }).take(MAX_HOSTS)
+        if (reordered != pc.hosts) {
+            pcs[pcId] = pc.copy(hosts = reordered)
+            save()
+        }
+        return reordered
+    }
+
     @Synchronized
     fun listPcs(): List<KnownPc> = pcs.values.toList()
 
@@ -187,5 +205,8 @@ class PairingStore(
         private const val FILE_V = 1
         private const val DEVICE_KEY_BYTES = 32
         private const val KEY_ID_PREFIX = "deviceKey:"
+
+        /** Limite de hosts da URI de pareamento (F5-T09; cf. `PairingUri.MAX_HOSTS`). */
+        private const val MAX_HOSTS = 4
     }
 }

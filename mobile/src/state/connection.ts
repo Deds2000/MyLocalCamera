@@ -56,6 +56,21 @@ export interface StreamWarnings {
 
 export type CameraMode = "back" | "front" | "dual";
 
+/**
+ * F5-T09 — etapas da cadeia de reconexão (mDNS → últimos hosts → falhou).
+ * Mesmo vocabulário do evento nativo `reconnectStage` e das chaves
+ * `mobile.reconnect.*`; a UI traduz por código, nunca texto da rede.
+ */
+export type ReconnectStageCode = "discovery" | "lastAddresses" | "failed";
+
+/** Códigos válidos de `RECONNECT_PROGRESS` (guarda em runtime: o evento
+ *  nativo é entrada não confiável — só estes três são aceitos). */
+export const RECONNECT_STAGES: readonly ReconnectStageCode[] = [
+  "discovery",
+  "lastAddresses",
+  "failed",
+];
+
 export interface StreamInfo {
   camera: CameraMode;
   mic: boolean;
@@ -71,7 +86,7 @@ export type Connection =
   | { kind: "connecting"; target: Target; at: number }
   | { kind: "pending"; target: Target; timeoutS: number }
   | { kind: "streaming"; target: Target }
-  | { kind: "reconnecting"; target: Target }
+  | { kind: "reconnecting"; target: Target; stage?: ReconnectStageCode }
   | {
       kind: "error";
       reason: string;
@@ -112,6 +127,7 @@ export type AppAction =
   | { type: "PENDING"; timeoutS: number }
   | { type: "STREAMING" }
   | { type: "RECONNECTING" }
+  | { type: "RECONNECT_PROGRESS"; stage: ReconnectStageCode }
   | {
       type: "ERROR";
       reason: string;
@@ -187,6 +203,16 @@ export function reducer(state: AppState, action: AppAction): AppState {
       return state.connection.kind === "streaming"
         ? { ...state, connection: { kind: "reconnecting", target: state.connection.target } }
         : state;
+    case "RECONNECT_PROGRESS": {
+      // F5-T09: etapa da cadeia de reconexão na sobreposição (§3.8). Só em
+      // reconexão e só códigos conhecidos — o evento nativo é entrada não
+      // confiável (nunca texto da rede).
+      const conn = state.connection;
+      if (conn.kind !== "reconnecting") return state;
+      if (!RECONNECT_STAGES.includes(action.stage)) return state;
+      if (conn.stage === action.stage) return state;
+      return { ...state, connection: { ...conn, stage: action.stage } };
+    }
     case "ERROR": {
       const conn = state.connection;
       const target = conn.kind === "idle" ? null : conn.target;

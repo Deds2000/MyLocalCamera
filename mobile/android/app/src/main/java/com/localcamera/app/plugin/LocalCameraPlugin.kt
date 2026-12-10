@@ -45,6 +45,8 @@ import java.net.URLEncoder
  * ## Eventos (Kotlin → JS)
  * - `connectionChanged {state, timeoutS?, pcName?}` — `idle|connecting|pending|
  *   streaming|reconnecting|error` (máquina §12);
+ * - `reconnectStage {stage}` — F5-T09: etapa da cadeia de reconexão
+ *   (`discovery|lastAddresses|failed`); só código, a UI traduz;
  * - `error {code}` — **só códigos** (`denied_<r>`, `bye_<r>`, `app_not_visible`,
  *   ...); nenhum texto da rede; a UI mapeia para i18n;
  * - `stats {fps, kbps, queueMs, rtt}` — o serviço já agrega a cada 500 ms
@@ -111,6 +113,12 @@ class LocalCameraPlugin : Plugin() {
                     )
                 StreamEvent.Reconnecting ->
                     notifyConnection(EVENT_RECONNECTING)
+                is StreamEvent.ReconnectProgress ->
+                    // F5-T09: etapa da cadeia de reconexão (só código).
+                    notifyListeners(
+                        EVENT_RECONNECT_STAGE,
+                        JSObject().put(KEY_STAGE, ev.stage.code),
+                    )
                 // `error` tem código próprio (evento `error` abaixo); o estado
                 // "error" da conexão chega junto com o evento de erro.
                 is StreamEvent.Error -> {
@@ -375,6 +383,7 @@ class LocalCameraPlugin : Plugin() {
         const val EVENT_STATE_CHANGED = "stateChanged"
         const val EVENT_STATS = "stats"
         const val EVENT_ERROR = "error"
+        const val EVENT_RECONNECT_STAGE = "reconnectStage" // F5-T09
 
         // Valores de `connectionChanged.state` (máquina §12 — mesmo vocabulário JS).
         const val EVENT_IDLE = "idle"
@@ -385,6 +394,7 @@ class LocalCameraPlugin : Plugin() {
 
         // Chaves do payload.
         const val KEY_STATE = "state"
+        const val KEY_STAGE = "stage" // F5-T09 (`reconnectStage`)
         const val KEY_TIMEOUT_S = "timeoutS"
         const val KEY_PC_NAME = "pcName"
         const val KEY_CODE = "code"

@@ -1,0 +1,177 @@
+{
+  "criterion": [
+    "PT-5.02",
+    "AT-5.05",
+    "PT-5.03",
+    "FT-5.05",
+    "FT-5.06"
+  ],
+  "task": "F5-T09",
+  "startedUtc": "2026-12-10T15:03:05.9680382Z",
+  "buildCommit": "4b42e53",
+  "stages": [
+    "preflight@1s",
+    "build-install@3s",
+    "desktop@16s",
+    "pt503@59s",
+    "seed@71s",
+    "pt502-at505@77s",
+    "ft505@108s"
+  ],
+  "checks": {
+    "serialShort": "A2HR",
+    "model": "SM-G781B",
+    "uiMechanism": "UI do celular via CDP (devtools do WebView, clique JS no botão real): uiautomator não expõe a árvore do WebView neste aparelho (accessibility_enabled=0, dump vazio) — mesmo padrão do DeepLinkDispatchTest; critério equivalente identificado. Fluxo: Continuar (permissões, permissionsDone não persiste) → Reconectar.",
+    "appInstalled": true,
+    "pcIdShort": "ae961f37",
+    "port": 48650,
+    "uriHostMasked": [
+      "100.97.x.x",
+      "192.168.x.x",
+      "172.25.x.x",
+      "172.26.x.x"
+    ],
+    "pt503": {
+      "instOk": true,
+      "ok": 20,
+      "of": 20,
+      "timesMs": [
+        118,
+        10,
+        12,
+        12,
+        10,
+        14,
+        22,
+        21,
+        22,
+        25,
+        28,
+        23,
+        24,
+        22,
+        15,
+        21,
+        22,
+        21,
+        23,
+        21
+      ],
+      "worstMs": 118.0
+    },
+    "seed": {
+      "approved": true,
+      "framesMs": 1074,
+      "pcRemembered": true,
+      "hostsMasked": [
+        "192.168.x.x",
+        "100.97.x.x",
+        "172.25.x.x",
+        "172.26.x.x"
+      ]
+    }
+  },
+  "simulation": {
+    "PT-5.02": "simulação (S)",
+    "AT-5.05": "simulação (S)",
+    "FT-5.05": "simulação (S)"
+  },
+  "pt503": "PASS",
+  "pt502": {
+    "result": "PASS",
+    "reps": [
+      {
+        "rep": 1,
+        "elapsedMs": 3695,
+        "dialogSeen": false,
+        "hostsTopReal": true,
+        "hostsAfterMasked": [
+          "192.168.x.x",
+          "203.0.x.x"
+        ]
+      },
+      {
+        "rep": 2,
+        "elapsedMs": 3706,
+        "dialogSeen": false,
+        "hostsTopReal": true,
+        "hostsAfterMasked": [
+          "192.168.x.x",
+          "203.0.x.x"
+        ]
+      },
+      {
+        "rep": 3,
+        "elapsedMs": 3927,
+        "dialogSeen": false,
+        "hostsTopReal": true,
+        "hostsAfterMasked": [
+          "192.168.x.x",
+          "203.0.x.x"
+        ]
+      },
+      {
+        "rep": 4,
+        "elapsedMs": 3684,
+        "dialogSeen": false,
+        "hostsTopReal": true,
+        "hostsAfterMasked": [
+          "192.168.x.x",
+          "203.0.x.x"
+        ]
+      },
+      {
+        "rep": 5,
+        "elapsedMs": 3927,
+        "dialogSeen": false,
+        "hostsTopReal": true,
+        "hostsAfterMasked": [
+          "192.168.x.x",
+          "203.0.x.x"
+        ]
+      }
+    ]
+  },
+  "at505": {
+    "result": "PASS",
+    "dialogNeverSeen": true,
+    "hostsTopReal": true
+  },
+  "ft505": {
+    "result": "PASS",
+    "stagesObserved": [
+      "discovery",
+      "lastAddresses"
+    ],
+    "recoveryMs": 9362,
+    "recoveryAfterEnableMs": 6498,
+    "enableAfterDropMs": 2103,
+    "wifiEnabled": true,
+    "ipDropped": true,
+    "ipRestored": true,
+    "wifiBackMs": 6237,
+    "dialogSeen": false,
+    "streamedWithPoisonedHosts": true
+  },
+  "ft506": {
+    "desktopAdapter": "Ethernet",
+    "desktopIfDescription": "Intel(R) I211 Gigabit Network Connection",
+    "desktopIpMasked": "192.168.x.x",
+    "phoneIface": "wlan0",
+    "phoneIpMasked": "192.168.x.x",
+    "sameSubnet": true,
+    "advertising": "Visível na rede"
+  },
+  "cleanup": {
+    "phoneAppStopped": true,
+    "cdpForwardRemoved": true,
+    "wifiOn": true,
+    "jobTerminated": true,
+    "desktopStopped": true,
+    "profileRemoved": true
+  },
+  "verdict": "PASS",
+  "desvio": "PT-5.02/AT-5.05/FT-5.05 verificados por simulação (S, rota de debug veneno de hosts) — desvio aceito; PT-5.03 e FT-5.06 em aparelho real",
+  "finishedUtc": "2026-12-10T15:05:09.7487529Z",
+  "elapsedSeconds": 124
+}

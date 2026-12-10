@@ -17,9 +17,12 @@ import com.localcamera.app.encoder.VideoEncoder
 import com.localcamera.app.net.ConnectionEvent
 import com.localcamera.app.net.Lane
 import com.localcamera.app.net.PrimaryConnection
+import com.localcamera.app.net.ReconnectChain
 import com.localcamera.app.net.SendQueue
 import com.localcamera.app.net.SystemClock
 import com.localcamera.app.net.WifiNetwork
+import com.localcamera.app.net.discovery.Discovery
+import com.localcamera.app.net.discovery.NsdManagerPort
 import com.localcamera.app.protocol.Frame
 import com.localcamera.app.protocol.MessageType
 import com.localcamera.app.protocol.StreamConfig
@@ -127,6 +130,19 @@ class StreamSession(
         this.wifi = wifi
         scope.launch(Dispatchers.IO) { wifi.acquire() }
 
+        // F5-T09: cadeia de reconexão quando há `pcId` — mDNS primeiro,
+        // depois os hosts salvos; os hosts da URI entram como fallback
+        // (primeira conexão: antes o `remember()` gravar o PC, eles são os
+        // hosts "salvos"). Sem `pcId` (ex. entrada manual), alvos fixos.
+        val resolver = target.pc?.takeIf { it.isNotBlank() }?.let { pc ->
+            ReconnectChain(
+                discovery = Discovery(NsdManagerPort(context), log),
+                store = store,
+                pcId = pc,
+                port = target.port,
+                fallbackHosts = target.hosts,
+            )
+        }
         val conn = PrimaryConnection(
             targets = target.hosts.map { InetSocketAddress(it, target.port) },
             pcId = target.pc.orEmpty(),
@@ -137,6 +153,7 @@ class StreamSession(
             pairingStore = store,
             onEvent = { ev -> onConnectionEvent(ev) },
             ctrlSink = { frame -> queue?.let { q -> q.enqueue(Lane.CTRL, frame); true } ?: false },
+            resolver = resolver,
         )
         connection = conn
 
@@ -236,6 +253,11 @@ class StreamSession(
             is ConnectionEvent.Pending -> onEvent(StreamEvent.Pending(ev.timeoutS))
             is ConnectionEvent.Welcome -> {
                 KnownPcPersistence.remember(store, target, ev.pc.id, ev.pc.name, log)
+                // F5-T09: o IP que funcionou vai para o topo dos hosts
+                // salvos — **depois** do `remember()`, que regrava `hosts`
+                // com os da URI (assim a promoção sobrevive).
+                val remote = connection?.socket?.remoteSocketAddress as? InetSocketAddress
+                remote?.address?.hostAddress?.let { ip -> store.promoteHost(ev.pc.id, ip) }
                 log("WELCOME: pc=${ev.pc.name}")
                 onEvent(StreamEvent.Streaming(ev.pc.name))
                 sendState()
@@ -252,6 +274,7 @@ class StreamSession(
                 swapQueue()
                 onEvent(StreamEvent.Reconnecting)
             }
+            is ConnectionEvent.Reconnect -> onEvent(StreamEvent.ReconnectProgress(ev.stage))
             ConnectionEvent.KeyframeRequested -> encoder?.requestKeyframe()
             is ConnectionEvent.Bye -> {
                 onEvent(StreamEvent.Error(StreamErrorCodes.bye(ev.reason)))

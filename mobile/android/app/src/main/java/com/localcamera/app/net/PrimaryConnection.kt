@@ -58,7 +58,9 @@ internal sealed class Outcome {
  * Socket principal do celular (F2-T09):
  *
  * - tenta [targets] **em paralelo** (2 s por host; o 1º sucesso vence,
- *   perdedores fechados);
+ *   perdedores fechados); com [resolver] (F5-T09), os alvos de cada rodada
+ *   vêm da cadeia de reconexão (mDNS → últimos hosts salvos) em vez da lista
+ *   fixa, e a etapa usada vira [ConnectionEvent.Reconnect];
  * - envia `HELLO` e trata `PENDING`/`WELCOME` (§6.5/6.6);
  * - `deviceKey` recebida vai para [pairingStore] — nunca para eventos/logs;
  * - mantém `PING` a cada 2 s e `PONG` para os `PING` do PC; 6 s sem `PONG`
@@ -86,6 +88,15 @@ class PrimaryConnection(
      * `null` (testes/padrão) → [sendFrame].
      */
     private val ctrlSink: ((Frame) -> Boolean)? = null,
+
+    /**
+     * F5-T09: cadeia de reconexão — quando presente, cada rodada pede os
+     * alvos a ele ([TargetResolver.resolve]; em produção, [ReconnectChain]:
+     * mDNS → últimos hosts salvos) e a etapa usada vira
+     * [ConnectionEvent.Reconnect]. `null` (padrão) → os [targets] fixos do
+     * construtor (comportamento anterior: resolver estático).
+     */
+    private val resolver: TargetResolver? = null,
 ) {
 
     private val phase = SessionPhase(clock, pcId, pairingStore, onEvent, log)
@@ -162,15 +173,28 @@ class PrimaryConnection(
     // ------------------------------------------------------------------
 
     private suspend fun CoroutineScope.loop(hello: Hello) {
+        var round = 0
+        var failedRounds = 0
         while (!closing) {
             currentCoroutineContext().ensureActive()
+            // F5-T09: com [resolver], cada rodada pede os alvos à cadeia de
+            // reconexão (mDNS → últimos hosts salvos) e emite a etapa usada;
+            // sem ele, os [targets] fixos do construtor (comportamento anterior).
+            val attemptTargets =
+                if (resolver != null) {
+                    val resolved = resolver.resolve(round)
+                    onEvent(ConnectionEvent.Reconnect(resolved.stage))
+                    resolved.targets
+                } else {
+                    targets
+                }
             val attemptHello = helloForAttempt(hello)
             val authMode = when (attemptHello.auth) {
                 is Auth.Pair -> "pair"
                 is Auth.Device -> "device"
             }
-            log("nova tentativa de conexão auth=$authMode")
-            when (val outcome = attemptOnce(attemptHello)) {
+            log("nova tentativa de conexão auth=$authMode rodada=$round")
+            when (val outcome = attemptOnce(attemptHello, attemptTargets)) {
                 is Outcome.Terminal -> {
                     log("definitivo: ${outcome.why}")
                     return
@@ -180,11 +204,28 @@ class PrimaryConnection(
                     log("sessão perdida; nova tentativa")
                     onEvent(ConnectionEvent.Lost)
                     backoff.reset() // sessão bem-sucedida → volta a 1 s
+                    failedRounds = 0
                 }
-                Outcome.Retry -> log("tentativa sem sessão; nova tentativa")
+                Outcome.Retry -> {
+                    log("tentativa sem sessão; nova tentativa")
+                    failedRounds++
+                    // F5-T09 / protocolo §12: "erros de rede levam a
+                    // Reconnecting com backoff até um limite configurável".
+                    // O código não tinha limite → escolha registrada:
+                    // [MAX_FAILED_ROUNDS] rodadas consecutivas sem sucesso
+                    // (escada completa 1-2-4-8-8) → etapa Failed e o laço
+                    // para; a UI pede QR/endereço manual. Sem resolver (alvos
+                    // fixos) o laço segue como antes, sem limite novo.
+                    if (resolver != null && failedRounds >= MAX_FAILED_ROUNDS) {
+                        log("limite de rodadas sem sucesso; etapa Failed")
+                        onEvent(ConnectionEvent.Reconnect(ReconnectStage.Failed))
+                        return
+                    }
+                }
             }
             currentCoroutineContext().ensureActive()
             delayBackoff(backoff.next())
+            round++
         }
     }
 
@@ -213,8 +254,11 @@ class PrimaryConnection(
         }
     }
 
-    private suspend fun CoroutineScope.attemptOnce(hello: Hello): Outcome {
-        val socket = connectPhase() ?: return Outcome.Retry
+    private suspend fun CoroutineScope.attemptOnce(
+        hello: Hello,
+        attemptTargets: List<InetSocketAddress>,
+    ): Outcome {
+        val socket = connectPhase(attemptTargets) ?: return Outcome.Retry
         activeSocket = socket
         try {
             socket.tcpNoDelay = true // §3: TCP_NODELAY nos dois sentidos
@@ -235,20 +279,20 @@ class PrimaryConnection(
     }
 
     /**
-     * Tenta [targets] em paralelo, 2 s cada; o 1º sucesso vence (perdedores
-     * fechados). `null` se todos falharem.
+     * Tenta [addrs] em paralelo, 2 s cada; o 1º sucesso vence (perdedores
+     * fechados). `null` se a lista for vazia ou todos falharem.
      *
      * O limite usa o [clock] (injetável): com `withTimeout` real, um relógio
      * virtual (testes) avançaria o prazo antes do factory — que roda em I/O
      * real — concluir, e todo host "falharia". Aqui cada passo é um
      * [CLOSE_POLL_MS] do clock.
      */
-    private suspend fun connectPhase(): Socket? {
-        if (targets.isEmpty()) return null
-        val winners = Channel<Socket>(targets.size)
+    private suspend fun connectPhase(addrs: List<InetSocketAddress>): Socket? {
+        if (addrs.isEmpty()) return null
+        val winners = Channel<Socket>(addrs.size)
         var connected: Socket? = null
         coroutineScope {
-            targets.forEach { addr ->
+            addrs.forEach { addr ->
                 launch(Dispatchers.IO) {
                     val s = tryConnect(addr)
                     if (s != null) winners.trySend(s)
@@ -314,6 +358,14 @@ class PrimaryConnection(
 
         /** `reason` que param a reconexão (F2-T09). */
         val TERMINAL_REASONS: Set<String> = setOf("revoked", "version_mismatch")
+
+        /**
+         * F5-T09: rodadas **consecutivas** sem sucesso até a etapa Failed
+         * (protocolo §12: "até um limite configurável" — o código não tinha
+         * valor; a escolha registrada cobre a escada de backoff completa
+         * 1-2-4-8-8 ≈ 23 s). Só vale com [resolver] (cadeia F5-T09).
+         */
+        const val MAX_FAILED_ROUNDS = 5
 
         private const val HEX = "0123456789abcdef"
     }

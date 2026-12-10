@@ -33,6 +33,7 @@ import {
   type ConnectionChangedEvent,
   type ErrorEvent,
   type LocalCameraApi,
+  type ReconnectStageEvent,
   type StoredKnownPc,
   type StatsEvent,
   type StateChangedEvent,
@@ -369,6 +370,12 @@ export function AppProvider({
       dispatch({ type: "ERROR", reason: errorReasonFromEventCode(e.code) });
     };
 
+    const onReconnectStage = (e: ReconnectStageEvent): void => {
+      // F5-T09: etapa da cadeia de reconexão na sobreposição (§3.8); o
+      // reducer só aplica em `reconnecting` e só códigos conhecidos.
+      dispatch({ type: "RECONNECT_PROGRESS", stage: e.stage });
+    };
+
     const onStateChanged = (e: StateChangedEvent): void => {
       // A UI usa o reducer local; guarda o último `STATE` (com `rev`) —
       // recuperação após recarregar o webview é via `getState()`.
@@ -392,6 +399,7 @@ export function AppProvider({
     let disposed = false;
     void Promise.allSettled([
       camera.addListener("connectionChanged", onConnectionChanged),
+      camera.addListener("reconnectStage", onReconnectStage),
       camera.addListener("stateChanged", onStateChanged),
       camera.addListener("stats", onStats),
       camera.addListener("error", onError),
