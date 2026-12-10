@@ -1,0 +1,217 @@
+{
+  "criterion": [
+    "AT-5.11",
+    "ST-5.02",
+    "PT-5.05 (auxiliar)",
+    "RS-S (fluxo real)"
+  ],
+  "task": "F5-T13",
+  "startedUtc": "2026-12-10T16:47:00.0569933Z",
+  "buildCommit": "367a027",
+  "stages": [
+    "preflight@1s",
+    "launch@6s",
+    "usb-session@52s",
+    "wifi-session@361s",
+    "st502-scan@429s"
+  ],
+  "checks": {
+    "serialShort": "A2HR",
+    "model": "SM-G781B",
+    "androidSdk": "33",
+    "appInstalled": true,
+    "appIdle": true,
+    "wakefulness": "Awake",
+    "wifiIp": true,
+    "stayOn": {
+      "before": "2",
+      "changedTo": null
+    },
+    "port": 48650,
+    "tokenMasked": "32d3••••"
+  },
+  "usb": {
+    "result": "PASS",
+    "noDialog": true,
+    "reverseCreated": true,
+    "firstFrameMs": 3850,
+    "connectError": null,
+    "measured": {
+      "streamSeconds": 302,
+      "framesDelta": 8899,
+      "fps": 29.5,
+      "chipNeverSeen": true,
+      "latencyMid": {
+        "receive_to_decode": {
+          "p50": 2115,
+          "p95": 3250
+        },
+        "decode_to_compose": {
+          "p50": 8559,
+          "p95": 40010
+        },
+        "receive_to_compose": {
+          "p50": 10776,
+          "p95": 42606
+        },
+        "compose_to_send": {
+          "p50": 9868,
+          "p95": 25276
+        },
+        "receive_to_send": {
+          "p50": 20715,
+          "p95": 66428
+        },
+        "fps": 29.587107088416403,
+        "drops": 5,
+        "samples": 4483
+      },
+      "latencyEnd": {
+        "receive_to_decode": {
+          "p50": 2141,
+          "p95": 3217
+        },
+        "decode_to_compose": {
+          "p50": 8550,
+          "p95": 17960
+        },
+        "receive_to_compose": {
+          "p50": 10755,
+          "p95": 20518
+        },
+        "compose_to_send": {
+          "p50": 9842,
+          "p95": 24631
+        },
+        "receive_to_send": {
+          "p50": 20674,
+          "p95": 45076
+        },
+        "fps": 29.56596339516229,
+        "drops": 5,
+        "samples": 8940
+      },
+      "resolution": "835x469"
+    },
+    "dropsNote": "quedas de transmissão (chip/decode)=0; fila de preview descartou 5 frame(s) (backpressure interna de render, informativo)",
+    "resolutionNote": "1080p30 por config do encoder (StreamSession falha fechado sem modo ≤1080p30); canvas medido: 835x469"
+  },
+  "wifi": {
+    "result": "PASS",
+    "path": "dialog",
+    "dialogSeen": true,
+    "approved": true,
+    "firstFrameMs": 5652,
+    "measured": {
+      "streamSeconds": 60,
+      "framesDelta": 1754,
+      "fps": 29.2,
+      "chipNeverSeen": true,
+      "latencyMid": {
+        "receive_to_decode": {
+          "p50": 7974,
+          "p95": 10785
+        },
+        "decode_to_compose": {
+          "p50": 9414,
+          "p95": 11442
+        },
+        "receive_to_compose": {
+          "p50": 17471,
+          "p95": 22010
+        },
+        "compose_to_send": {
+          "p50": 10276,
+          "p95": 12619
+        },
+        "receive_to_send": {
+          "p50": 27826,
+          "p95": 33803
+        },
+        "fps": 28.923978350872755,
+        "drops": 0,
+        "samples": 880
+      },
+      "latencyEnd": {
+        "receive_to_decode": {
+          "p50": 8061,
+          "p95": 10893
+        },
+        "decode_to_compose": {
+          "p50": 9504,
+          "p95": 14758
+        },
+        "receive_to_compose": {
+          "p50": 17694,
+          "p95": 25108
+        },
+        "compose_to_send": {
+          "p50": 10354,
+          "p95": 19062
+        },
+        "receive_to_send": {
+          "p50": 28202,
+          "p95": 43683
+        },
+        "fps": 29.233267966029473,
+        "drops": 0,
+        "samples": 1772
+      },
+      "resolution": "835x469"
+    },
+    "resolutionNote": "1080p30 por config do encoder (mesma fonte do USB); canvas medido: 835x469"
+  },
+  "st502": {
+    "result": "PASS",
+    "token1Full": {
+      "count": 1,
+      "tags": [
+        "adbd"
+      ]
+    },
+    "token1App": {
+      "count": 0,
+      "appRunning": true,
+      "appPid": "25234"
+    },
+    "token2Full": {
+      "count": 1,
+      "tags": [
+        "adbd"
+      ]
+    },
+    "token2App": {
+      "count": 0,
+      "appRunning": true,
+      "appPid": "6134"
+    },
+    "desktopLogLeaks": 0,
+    "excluded": "trust.json* (trust store do servidor — cofre de segredos, não é log)",
+    "method": "logcat -b all (completo, transparência por tag) + logcat --pid=<app> (filtrado pelo app — critério do cartão) + perfil/logs do desktop",
+    "appLeaks": 0,
+    "appScanVerified": true,
+    "fullScanTags": [
+      "adbd"
+    ]
+  },
+  "cleanup": {
+    "phoneAppIdle": true,
+    "reverseRemoved": true,
+    "stayOnRestored": "2",
+    "jobTerminated": true,
+    "desktopStopped": true,
+    "desktopAdbChildren": 0,
+    "tokenLeaksInLogs": 0,
+    "profileRemoved": true
+  },
+  "latencyComparison": {
+    "nota": "pipeline interno do desktop (receive→send), dado auxiliar; vidro a vidro segue sem método automatizado (PT-3.04)",
+    "usbP50Ms": 20.7,
+    "wifiP50Ms": 28.2,
+    "usbLower": true
+  },
+  "finishedUtc": "2026-12-10T16:54:10.8228790Z",
+  "elapsedSeconds": 431,
+  "verdict": "PASS",
+  "desvio": "AT-5.11 parcial: segundo tipo de cabo (2.0 vs 3.0) fica PENDENTE (ação física); PT-5.05 vidro a vidro sem método automatizado (dado auxiliar registrado); RS-S.b/AT-4.14 seguem BLOQUEADO (E1 removida)."
+}

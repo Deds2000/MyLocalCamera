@@ -53,6 +53,13 @@ O Windows enxerga o celular como uma webcam `LocalCamera` (1920×1080 NV12, 30 f
 - **Apps testados:** Câmera do Windows 2026.2610.4.0 e OBS Studio 33.0.3 (lista, placeholder e vídeo vivo do celular; 1080p30 no OBS). NVIDIA Broadcast, Google Meet e Discord **não foram testados** (pulados por decisão do usuário); Zoom e Teams fora do escopo. A latência vidro a vidro (PT-4.04) não foi medida.
 - **Status e matriz de compatibilidade:** [docs/tests/fase-4.md](docs/tests/fase-4.md) (evidências em `docs/tests/evidence/fase-4/`). Harnesses: `scripts/tests/fase-4*`.
 
+## USB e ADB
+
+- **Conectar por USB:** ligue o celular ao PC com cabo de dados e, no celular, toque em **"Permitir"** na caixa de diálogo de depuração USB. Enquanto a depuração não estiver autorizada, a UI do app mostra **"Autorize no celular"** — toque em "Permitir" no celular e a linha fica "Pronto". Depois, **Conectar** na seção _Aparelhos USB_ abre o app no celular sozinho e inicia a transmissão (janela USB de 15 s, uso único, só loopback).
+- **Driver USB do fabricante:** o Windows precisa enxergar a interface ADB do aparelho (no Samsung testado, a interface já veio com o driver padrão). Se o celular não aparecer na lista USB do app, instale o driver do fabricante (ex.: Samsung USB Driver) — o app **não** instala driver nenhum.
+- **ADB por conta própria:** o app **não baixa** o ADB (decisão do usuário 2026-12-09). Instale o platform-tools do Android (ex.: `winget install Google.PlatformTools`) e, se o `adb` não estiver no `PATH`, indique o executável em **Ajustes → Caminho do ADB**. Com o ADB ausente o app mostra a mensagem explicativa e o resto (Wi-Fi/QR) continua funcionando; após indicar o caminho, a lista USB aparece (AT-5.09).
+- **Conectar automaticamente ao plugar (opcional):** interruptor na seção _Aparelhos USB_, **padrão desligado** (F5-T11). Ligado, quando um aparelho já conectado com sucesso é plugado de novo, a conexão começa sozinha (uma tentativa por aparecimento; sem sessão ativa).
+
 ## Rede e descoberta
 
 O celular encontra o desktop por **USB** (conexão direta, sem depender de rede) ou pela **rede** (descoberta mDNS + conexão por IP). Esta seção cobre a parte de rede.
