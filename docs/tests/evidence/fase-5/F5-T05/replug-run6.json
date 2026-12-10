@@ -1,0 +1,18 @@
+{
+  "task": "F5-T05",
+  "stage": "replug",
+  "result": "FAIL",
+  "finishedUtc": "2026-12-10T18:27:42.1953333Z",
+  "serialShort": "A2HR",
+  "buildCommit": "447bc7b",
+  "elapsedSeconds": 86,
+  "data": {
+    "result": "FAIL",
+    "note": "Replug: `adb reconnect` + reinício do servidor adb no lugar de tirar/pôr o cabo (desvio); nunca PASS puro.",
+    "eventHook": "ok",
+    "firstSession": false,
+    "reason": "REPLUG_NO_SESSION",
+    "desktopStopped": true,
+    "exitReverseClean": true
+  }
+}

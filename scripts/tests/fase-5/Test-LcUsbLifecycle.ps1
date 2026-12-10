@@ -1,4 +1,4 @@
-# Test-LcUsbLifecycle.ps1 — F5-T05: ciclo de vida do reverse e vários aparelhos.
+﻿# Test-LcUsbLifecycle.ps1 — F5-T05: ciclo de vida do reverse e vários aparelhos.
 # Estágios: ft509 (real: tela bloqueada + Conectar), at503 (simulação: `adb reconnect`
 #   em sessão), ft502 (simulação: 30 reconnects em ~2 min), lt501 (30 ciclos
 #   Conectar→vídeo→reconnect, ISOLADO — teto de 10 min do teste; acima => INCOMPLETE).
@@ -15,6 +15,7 @@ param(
     [string]$Repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\..')),
     [switch]$OnlyLong,
     [switch]$OnlyAt503,
+    [switch]$OnlyReplug,
     [switch]$OnlyFt502,
     [switch]$SkipFt509,
     [int]$DeadlineSeconds = 660
@@ -154,6 +155,73 @@ function Invoke-At503 {
     }
     return $stage
 }
+$script:Diag = [Collections.Generic.List[string]]::new()
+# Diagnóstico por ~1 s até o chip AO VIVO: estado da UI, reverse e processo do app (fora do repo).
+function Watch-Session([string]$Label, [int]$Seconds) {
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    while ($sw.Elapsed.TotalSeconds -lt $Seconds) {
+        $ui = 'ERR'; try { $ui = Invoke-PageJs "(() => JSON.stringify({live: !!document.querySelector('[data-testid=preview-live-chip]'), canvas: !!document.querySelector('[data-testid=preview-canvas]'), st: [...document.querySelectorAll('[data-testid^=preview-]')].map(e=>e.dataset.testid).filter(x=>!x.includes('chip')).join(','), err: (document.querySelector('[data-testid=usb-connect-error]')||{}).textContent||null, spin: !!document.querySelector('[data-testid^=usb-connecting-]')}))()" 'diag' 1 } catch { }
+        $rev = 'ERR'; try { $rev = ((Invoke-PhoneAdb @('reverse', '--list') 5) -replace '\s+', ' ').Trim() } catch { }
+        $pidOk = $null; try { $pidOk = [bool]((Invoke-PhoneAdb @('shell', 'pidof', 'com.localcamera.app') 5) -match '\d') } catch { }
+        $script:Diag.Add(('{0} {1} ui={2} rev=[{3}] pid={4}' -f $Label, [int]$sw.Elapsed.TotalMilliseconds, $ui, $rev, $pidOk))
+        if ($ui -match '"live":true') { return $true }
+        Start-Sleep -Milliseconds 700
+    }
+    return $false
+}
+function Save-Diag([string]$Tag) {
+    if (!$env:LC_DIAG_DIR) { return }
+    try { (Invoke-PageJs "JSON.stringify(window.__lcEv || null)" 'evRead' 1) | Set-Content -LiteralPath (Join-Path $env:LC_DIAG_DIR "$Tag-events.txt") -Encoding utf8 } catch { }
+    $script:Diag | Set-Content -LiteralPath (Join-Path $env:LC_DIAG_DIR "$Tag-ui.txt") -Encoding utf8
+    # Só as tags do LocalCamera (filtro do próprio logcat): nada de outros apps.
+    try { ((Invoke-PhoneAdb @('logcat', '-d', '-s', 'StreamingService:V', 'StreamSession:V', 'StateReducer:V', 'PrimaryConn:V', 'LocalCameraPlugin:V', 'VideoEncoder:V', 'CameraXBackend:V') 20) -split "`r?`n") | Select-Object -Last 200 | ForEach-Object { $_ -replace 'token=[^&\s]+', 'token=<redacted>' } | Set-Content -LiteralPath (Join-Path $env:LC_DIAG_DIR "$Tag-logcat.txt") -Encoding utf8 } catch { }
+    try { Get-Content -LiteralPath (Join-Path $work "launcher-$Tag.log") -Tail 250 | ForEach-Object { $_ -replace 'token=[^&\s]+', 'token=<redacted>' } | Set-Content -LiteralPath (Join-Path $env:LC_DIAG_DIR "$Tag-desktop.txt") -Encoding utf8 } catch { }
+}
+function Invoke-Replug {
+    # Cenário do usuário: cabo em uso -> tira -> põe de novo -> clicar Conectar volta a funcionar.
+    # Simulação (desvio): `adb reconnect` derruba o transporte; "o cabo voltou" = servidor adb
+    # reiniciado (único meio de reenumerar o aparelho neste setup); o tracker do app precisa
+    # se recuperar sozinho, a linha voltar a Conectar e a nova sessão exibir vídeo.
+    $stage = [ordered]@{ result = 'FAIL'; note = 'Replug: `adb reconnect` + reinício do servidor adb no lugar de tirar/pôr o cabo (desvio); nunca PASS puro.' }
+    Add-Stage 'replug'
+    try {
+        Start-LcDesktop 'replug'
+        Wait-RowReady 90 'REPLUG_ROW_TIMEOUT'
+        # Diagnóstico: registra os eventos `session://connection` (estado + código; sem token).
+        try { $stage.eventHook = Invoke-PageJs "(async () => { const T = window.__TAURI_INTERNALS__; if (!T) return 'no-internals'; window.__lcEv = []; const t0 = performance.now(); const cb = T.transformCallback((e) => { const p = e.payload || {}; window.__lcEv.push(Math.round(performance.now()-t0) + ':' + p.state + ':' + (p.errorCode || '-')); }); await T.invoke('plugin:event|listen', { event: 'session://connection', target: { kind: 'Any' }, handler: cb }); return 'ok'; })()" 'evHook' 1 } catch { $stage.eventHook = 'ERR' }
+        Click-Connect 'replug1'
+        $stage.firstSession = Watch-Session 'first' 40
+        if (!$stage.firstSession) { throw 'REPLUG_NO_SESSION' }
+        # Cabo puxado derruba o túnel da sessão: force-stop do app derruba o túnel antes do reconnect.
+        [void](Invoke-PhoneAdb @('shell', 'am', 'force-stop', 'com.localcamera.app') 8)
+        [void](Invoke-AdbRoot @('-s', $phone.Serial, 'reconnect') 8)
+        $stage.sessionEnded = [bool](Wait-Soft { try { -not [bool](Invoke-PageJs "!!document.querySelector('[data-testid=preview-live-chip]')" 'rpEnd' 1) } catch { $false } } 40)
+        $stage.reconnectingObserved = [bool](Wait-Soft { try { (Invoke-PageJs $script:JsLifecycle 'rpLc' 1) -eq 'reconnecting' } catch { $false } } 10)
+        # "Cabo volta": reinício do servidor adb (sem outros clientes além do app, cujo tracker se reconecta).
+        try { [void](Invoke-AdbRoot @('kill-server') 10) } catch { }
+        Start-Sleep -Seconds 2
+        try { [void](Invoke-AdbRoot @('start-server') 15) } catch { }
+        $stage.deviceBack = [bool](Wait-Soft { try { Test-AdbState (Invoke-AdbRoot @('devices') 6) 'device' } catch { $false } } 30)
+        $sw = [Diagnostics.Stopwatch]::StartNew()
+        $stage.rowReadyAgain = [bool](Wait-Soft { try { [bool](Invoke-PageJs $script:JsRowReady 'rpRow' 1) } catch { $false } } 60)
+        $stage.rowReadyMs = [int]$sw.Elapsed.TotalMilliseconds
+        if ($stage.rowReadyAgain) {
+            Click-Connect 'replug2'
+            $stage.secondSession = Watch-Session 'second' 40
+            try { $stage.appPidAfter = [bool]((Invoke-PhoneAdb @('shell','pidof','com.localcamera.app') 8) -match '\d') } catch { $stage.appPidAfter = $null }
+            try { $stage.diagAfterClick = Invoke-PageJs "(() => JSON.stringify({canvas: !!document.querySelector('[data-testid=preview-canvas]'), empty: !!document.querySelector('[data-testid=preview-empty-state]'), err: (document.querySelector('[data-testid=usb-connect-error]')||{}).textContent||null, rows: [...document.querySelectorAll('[data-testid=usb-device-row],[data-testid=usb-lifecycle-row]')].map(r=>(r.textContent||'').slice(0,80)), body: (document.body.innerText||'').replace(/\\s+/g,' ').slice(0,300)}))()" 'rpDiag' 1 } catch { $stage.diagAfterClick = 'ERR' }
+        }
+        if ($stage.sessionEnded -and $stage.deviceBack -and $stage.rowReadyAgain -and $stage.secondSession -and $stage.appPidAfter) { $stage.result = 'PASS_DESVIO_SIMULACAO' }
+        else { $stage.reason = 'replug incompleto: ver deviceBack/rowReadyAgain/secondSession' }
+    } catch { $stage.reason = $_.Exception.Message }
+    finally {
+        Save-Diag 'replug'
+        $stage.desktopStopped = Stop-LcDesktop
+        try { $stage.exitReverseClean = -not ((Invoke-PhoneAdb @('reverse', '--list') 8) -match 'tcp:') } catch { $stage.exitReverseClean = $null }
+        Write-StageEvidence 'replug' $stage
+    }
+    return $stage
+}
 function Invoke-Ft502 {
     $stage = [ordered]@{ result = 'FAIL'; note = 'FT-5.02 simulação: 30 `adb reconnect` (~2 min alvo; tempo real registrado) (desvio aceito); nunca PASS puro.' }
     Add-Stage 'ft502'
@@ -284,6 +352,10 @@ try {
     Add-Type -Path (Join-Path $Repo 'docs\tests\evidence\fase-3\F3-T10\F3T10OwnedJob.cs')
     if ($OnlyLong) {
         $script:StageResults.lt501 = Invoke-Lt501
+    } elseif ($OnlyReplug) {
+        $script:StageResults.replug = Invoke-Replug
+        $script:StageResults.at503 = 'NOT_RUN'; $script:StageResults.ft502 = 'NOT_RUN'
+        $script:StageResults.ft509 = 'SKIPPED_REUSED_EVIDENCE'; $script:StageResults.lt501 = 'NOT_RUN_ISOLATED'
     } elseif ($OnlyAt503) {
         # Isolado: o `adb reconnect` derruba o transporte USB (bloqueio de
         # ambiente) e o ft502 exige aparelho vivo no início — estágios em
@@ -352,6 +424,8 @@ try {
     try {
         $lAfter = @(Get-NetTCPConnection -State Listen -LocalPort 5037 -ErrorAction SilentlyContinue)
         $cleanup.userServerIntact = [bool]$lAfter.Count -and ($lAfter[0].OwningProcess -eq $checks.userServerPidBefore)
+        # replug reinicia o servidor adb de propósito (simulação de "cabo volta").
+        if ($OnlyReplug) { $cleanup.userServerIntact = [bool]$lAfter.Count; $cleanup.userServerRestartedByReplug = $true }
     } catch { $cleanup.userServerError = $_.Exception.Message }
     try {
         $removeClock = [Diagnostics.Stopwatch]::StartNew()
@@ -369,7 +443,7 @@ try {
         $r = $script:StageResults[$name]
         if ($r -is [string]) { continue } # NOT_RUN_ISOLATED
         if ($name -eq 'ft509' -and $r.result -ne 'PASS') { $exitCode = 1 }
-        if ($name -in @('at503', 'ft502', 'lt501') -and $r.result -ne 'PASS_DESVIO_SIMULACAO') { $exitCode = 1 }
+        if ($name -in @('at503', 'ft502', 'lt501', 'replug') -and $r.result -ne 'PASS_DESVIO_SIMULACAO') { $exitCode = 1 }
         if (-not $r.desktopStopped) { $exitCode = 1 }
         if ($null -ne $r.exitReverseClean -and -not $r.exitReverseClean) { $exitCode = 1 }
     }

@@ -1,0 +1,8 @@
+first 173 ui={"live":false,"canvas":false,"st":"preview-empty-state","err":null,"spin":true} rev=[] pid=
+first 1072 ui={"live":false,"canvas":false,"st":"preview-empty-state","err":null,"spin":true} rev=[UsbFfs tcp:48650 tcp:48650] pid=True
+first 1929 ui={"live":false,"canvas":false,"st":"preview-frame,preview-connecting","err":null,"spin":true} rev=[UsbFfs tcp:48650 tcp:48650] pid=True
+first 2774 ui={"live":true,"canvas":true,"st":"preview-frame,preview-canvas,preview-image,preview-overlays,preview-toolbar","err":null,"spin":false} rev=[UsbFfs tcp:48650 tcp:48650] pid=True
+second 171 ui={"live":false,"canvas":false,"st":"preview-frame,preview-error","err":null,"spin":true} rev=[] pid=
+second 1056 ui={"live":false,"canvas":false,"st":"preview-frame,preview-error","err":null,"spin":true} rev=[UsbFfs tcp:48650 tcp:48650] pid=True
+second 1898 ui={"live":false,"canvas":false,"st":"preview-frame,preview-connecting","err":null,"spin":true} rev=[UsbFfs tcp:48650 tcp:48650] pid=True
+second 2740 ui={"live":true,"canvas":true,"st":"preview-frame,preview-canvas,preview-image,preview-overlays,preview-toolbar","err":null,"spin":false} rev=[UsbFfs tcp:48650 tcp:48650] pid=True

@@ -21,12 +21,13 @@ Decisões do usuário (2026-12-09/10) que afetam esta matriz: (1) **sem download
 | PASS (real) | 16 |
 | PASS (mock/unitário) | 18 |
 | PASS (integração no host) | 3 |
-| DESVIO ACEITO (simulação) | 4 |
-| PENDENTE | 10 |
-| RETIRADO | 5 |
+| DESVIO ACEITO (simulação) | 5 |
+| DESVIO ACEITO (usuário) | 2 |
+| PENDENTE | 0 |
+| RETIRADO | 12 |
 | **Total** | **56** |
 
-> **Atualização 2026-12-10:** T13 run6, at503 e ft502 executados. Dos 10 PENDENTE, 3 são bloqueio ambiental do `adb reconnect` (AT-5.03, AT-5.14, LT-5.01), PT-5.05 é vidro a vidro sem método; os demais são bloqueados/P por ação física ou elevação (ver "Pendentes e limitações exatas"). Nenhum resultado desta tabela muda sem evidência executada.
+> **Atualização 2026-12-10:** decisões do usuário aplicadas (ver "Pendentes e limitações exatas"); replug USB verificado no Samsung por simulação. Nenhum resultado desta tabela muda sem evidência executada.
 
 ## Matriz
 
@@ -62,19 +63,19 @@ Decisões do usuário (2026-12-09/10) que afetam esta matriz: (1) **sem download
 | ID | Critério (curto) | Cartão | Evidência | Estado |
 |---|---|---|---|---|
 | AT-5.01 | Plugar o cabo (depuração autorizada) e clicar "Conectar": app abre sozinho; vídeo flui **sem diálogo** | F5-T03 | [usb-connect.json](evidence/fase-5/F5-T03/usb-connect.json): primeiro quadro 2.799 ms, `noDialog=true`, reverse criado | PASS (real) |
-| AT-5.02 | Cabo com depuração **não** autorizada: UI mostra "autorize no celular" | F5-T04 | [usb-ui.json](evidence/fase-5/F5-T04/usb-ui.json): técnica de servidor ADB isolado inviável no Windows (adb não isola chaves via USERPROFILE/HOME; dois servidores disputam o USB; `~/.android` do usuário intocado) | PENDENTE (bloqueado) |
-| AT-5.03 | Puxar o cabo durante a transmissão: sessão cai de forma limpa; "aparelho removido" | F5-T05 | `adb reconnect` (simulação aceita 2026-12-09), run 17:39Z ([at503.json](evidence/fase-5/F5-T05/at503.json)): linha "Reconectando" em 20 ms e mantida ~10 s (`REMOVAL_DEADLINE`), depois o aparelho reaparece no adb como `offline` e a lista mostra "Offline"; o transporte não volta a `device` sozinho (bloqueio ambiental). Nem "volta" nem "removido" ocorreram → critério **não** cumprido | PENDENTE (bloqueio ambiental; PARCIAL) |
+| AT-5.02 | Cabo com depuração **não** autorizada: UI mostra "autorize no celular" | F5-T04 | **Decisão do usuário (2026-12-10):** retirado — não precisa do teste com servidor ADB isolado e chave nova (uso pessoal, um aparelho já autorizado) | RETIRADO |
+| AT-5.03 | Puxar o cabo durante a transmissão: sessão cai de forma limpa; "aparelho removido" | F5-T05 | Simulação aceita (2026-12-09) — o que importa ao usuário (2026-12-10) é voltar a funcionar ao recolocar o cabo e clicar Conectar: [replug.md](evidence/fase-5/F5-T05/replug.md) — sessão ao vivo → túnel derrubado + `adb reconnect` → aparelho volta → Conectar → vídeo de novo em 2,7 s (run3 e run5); at503 anterior: "Reconectando" em 20 ms ([at503.json](evidence/fase-5/F5-T05/at503.json)) | DESVIO ACEITO (simulação) |
 | AT-5.04 | Conexão em `127.0.0.1` **fora** da janela de 15 s: fluxo normal (aprovação) | F5-T03 | [usb-connect.json](evidence/fase-5/F5-T03/usb-connect.json): reverse listado, app iniciado, diálogo visto e rejeitado pelo CDP | PASS (real) |
 | AT-5.05 | Mudar o IP do PC e tocar em Reconectar no celular: reconecta via mDNS sem QR | F5-T09 | [reconnect-real.json](evidence/fase-5/F5-T09/reconnect-real.json): simulação (S) com `hosts` veneno; nenhum diálogo; IP real no topo | DESVIO ACEITO (simulação) |
-| AT-5.06 | Bloquear mDNS (desligar a regra): cai para os últimos IPs; se mudaram, pede QR | F5-T07 | [diagnostico.json](evidence/fase-5/F5-T07/diagnostico.json): 52 regras cobrem UDP 5353 (caminho (a), sem regra nova); desligar a regra de verdade exige admin; simulação não aceita | PENDENTE (P) |
-| AT-5.07 | Dois PCs na mesma rede com o app: conecta ao `pcId` correto | F5-T08 | [nsd-real.json](evidence/fase-5/F5-T08/nsd-real.json) + dado auxiliar (dois anunciantes no mesmo host, `pcId`s distintos); exige segundo PC real; simulação não aceita | PENDENTE (P) |
+| AT-5.06 | Bloquear mDNS (desligar a regra): cai para os últimos IPs; se mudaram, pede QR | F5-T07 | **Decisão do usuário (2026-12-10):** retirado — firewall real exige elevação; o diagnóstico F5-T07 já mostrou o mDNS liberado neste host | RETIRADO |
+| AT-5.07 | Dois PCs na mesma rede com o app: conecta ao `pcId` correto | F5-T08 | **Decisão do usuário (2026-12-10):** retirado — o usuário não vai usar dois PCs (dado auxiliar de dois anunciantes preservado em F5-T08) | RETIRADO |
 | AT-5.08 | Esquecer o PC no celular: próxima conexão exige novo pareamento e aprovação | F5-T10 | [forget-pc.json](evidence/fase-5/F5-T10/forget-pc.json): esquecer → vazio → só QR → re-pareamento com aprovação de novo → restaurado (71 s) | PASS (real) |
 | AT-5.09 | `adb` ausente: mensagem explica que é preciso instalar o ADB; resto do app (Wi-Fi/QR) funciona; após indicar o caminho, a lista USB aparece | F5-T01 | [at-5.09.json](evidence/fase-5/F5-T01/at-5.09.json): "ADB ausente" + cartão explicativo + sessão Wi-Fi + "ADB v37.0.1" (fonte `config`) | PASS (real) |
 | AT-5.10 | Rodapé: "Descoberta" e "ADB" corretos | F5-T04 + F5-T06 | [usb-ui.json](evidence/fase-5/F5-T04/usb-ui.json) ("ADB v37.0.1"/"ADB ausente") + [discovery-host.json](evidence/fase-5/F5-T06/discovery-host.json) ("Visível na rede"/"Descoberta indisponível") | PASS (real) |
 | AT-5.11 | Cabo USB 2.0 e 3.0: transmitir 1080p30 por 5 min; sem quedas; latência menor que no Wi-Fi (registrar) | F5-T13 | [remaining.json](evidence/fase-5/F5-T13/remaining.json) run6 (HEAD `367a027`, 2026-12-10): USB 1080p30, janela 302 s, 29,5 fps, chip nunca visto, sem diálogo, 1º frame 3850 ms; latência de pipeline USB p50 20,7 ms < Wi-Fi 28,2 ms. O segundo tipo de cabo (2.0 vs 3.0) segue P (ação física) | PASS (real; 2º cabo = P) |
-| AT-5.12 | Roteador com **isolamento de clientes** ligado: descoberta/IPs falham com mensagem clara; USB continua funcionando | F5-T07 | roteador com isolamento não disponível; documentação no README ("Rede e descoberta") | PENDENTE (P) |
-| AT-5.13 | PC com VPN e adaptadores virtuais: QR/mDNS usam o IP correto; seletor de interface permite corrigir | F5-T06 | [discovery-host.json](evidence/fase-5/F5-T06/discovery-host.json): anúncio **não** usa IPs virtuais (probe real; Tailscale/WSL/Default Switch/Loopback fora); QR mantém 3 IPs virtuais (comportamento pré-existente, preservado pela restrição do cartão); VPN não instalada | PENDENTE (P parcial) |
-| AT-5.14 | "Conectar automaticamente ao plugar" ligado: plugar o cabo inicia a conexão sozinha | F5-T11 | manual-connect, frames e interruptor LIGADO ✓; ramo auto-conectar não exercitável: o aparelho não volta a `device` após `adb reconnect` ([at514.json](evidence/fase-5/F5-T11/at514.json)); código + 7/7 unitários verdes | PENDENTE (bloqueio ambiental; PARCIAL) |
+| AT-5.12 | Roteador com **isolamento de clientes** ligado: descoberta/IPs falham com mensagem clara; USB continua funcionando | F5-T07 | **Decisão do usuário (2026-12-10):** retirado — não há uso de roteador com isolamento de clientes (README documenta) | RETIRADO |
+| AT-5.13 | PC com VPN e adaptadores virtuais: QR/mDNS usam o IP correto; seletor de interface permite corrigir | F5-T06 | **Decisão do usuário (2026-12-10):** retirado — o usuário não usa VPN | RETIRADO |
+| AT-5.14 | "Conectar automaticamente ao plugar" ligado: plugar o cabo inicia a conexão sozinha | F5-T11 | **Decisão do usuário (2026-12-10):** retirado — conectar automaticamente ao plugar não é necessário; o usuário clica em Conectar (código F5-T11 e 7/7 unitários preservados) | RETIRADO |
 | AT-5.15 | ~~App do celular não instalado~~ | — | Retirado (decisão do usuário 2026-12-09: app de uso pessoal, já instalado) | RETIRADO |
 
 ### Funcionais (9)
@@ -83,7 +84,7 @@ Decisões do usuário (2026-12-09/10) que afetam esta matriz: (1) **sem download
 |---|---|---|---|---|
 | FT-5.01 | Servidor ADB morre durante a sessão: sessão cai; `adb` reiniciado de forma limpa; UI se recupera | F5-T02 | [tracker.json](evidence/fase-5/F5-T02/tracker.json): detecta em 68 ms, recupera em 6.604 ms ≤10 s, sem processo órfão | PASS (real) |
 | FT-5.02 | Cabo "intermitente" (plugar/desplugar 30× em 2 min): sem travar nem vazar `reverse`; UI coerente | F5-T05 | 30 `adb reconnect` em 157 s ([ft502.json](evidence/fase-5/F5-T05/ft502.json)): sem travar, 0 erros de UI, 0 processos adb zumbis, saída graciosa; o aparelho não recuperou entre ciclos (ambiente), logo vazamento de `reverse` verificado só por processos adb, não no aparelho | DESVIO ACEITO (simulação; PASS_DESVIO_SIMULACAO) |
-| FT-5.03 | Depuração USB revogada com o cabo conectado: estado vai a `unauthorized`; sessão cai | F5-T05 | mesma técnica do AT-5.02 (servidor ADB isolado com chave nova) — inviável no Windows; "senão PENDENTE" conforme o cartão | PENDENTE (bloqueado) |
+| FT-5.03 | Depuração USB revogada com o cabo conectado: estado vai a `unauthorized`; sessão cai | F5-T05 | **Decisão do usuário (2026-12-10):** retirado junto com o AT-5.02 (mesma técnica de servidor ADB isolado) | RETIRADO |
 | FT-5.04 | `adb` ocupado por outra ferramenta (Android Studio): sem briga pelo servidor; mensagem se necessário | F5-T02 | [tracker.json](evidence/fase-5/F5-T02/tracker.json): servidor estável (mesmo PID antes/depois), 12 amostras consistentes | PASS (real) |
 | FT-5.05 | Rede troca de IP **durante** a transmissão por Wi-Fi: reconexão automática pela cadeia | F5-T09 | [reconnect-real.json](evidence/fase-5/F5-T09/reconnect-real.json): Wi-Fi off→on **real** com `hosts` veneno (S); stages `discovery→lastAddresses`; recuperação 9,4 s | DESVIO ACEITO (simulação) |
 | FT-5.06 | PC no cabo e celular no Wi-Fi (mesmo roteador): mDNS funciona ou cai para IPs; comportamento documentado | F5-T09 | [reconnect-real.json](evidence/fase-5/F5-T09/reconnect-real.json): Ethernet Intel I211 ↔ wlan0, mesma /24, "Visível na rede" | PASS (real) |
@@ -100,7 +101,7 @@ Decisões do usuário (2026-12-09/10) que afetam esta matriz: (1) **sem download
 | PT-5.02 | Tempo "Reconectar" → vídeo via mDNS ≤4 s | F5-T09 | [reconnect-real.json](evidence/fase-5/F5-T09/reconnect-real.json): 5/5, 3.684–3.927 ms (simulação S com `hosts` veneno) | DESVIO ACEITO (simulação) |
 | PT-5.03 | Taxa de sucesso do mDNS em 20 tentativas na rede doméstica ≥95% | F5-T09 | [reconnect-real.json](evidence/fase-5/F5-T09/reconnect-real.json): 20/20, pior 118 ms | PASS (real) |
 | PT-5.04 | CPU do `track-devices` e do anúncio em repouso ≈0% | F5-T02 + F5-T06 | [tracker.json](evidence/fase-5/F5-T02/tracker.json): track-devices 0,0%, desktop 0,42% médio; [discovery-host.json](evidence/fase-5/F5-T06/discovery-host.json): anúncio 0,052 p.p. vs. desligado | PASS (real) |
-| PT-5.05 | Latência vidro a vidro por USB ≤150 ms | F5-T13 | run6 registrou só o dado auxiliar de pipeline USB (p50 20,7 ms); vidro a vidro sem método automatizado (mesma situação do PT-3.04) | PENDENTE (P) |
+| PT-5.05 | Latência vidro a vidro por USB ≤150 ms | F5-T13 | **Decisão do usuário (2026-12-10):** aceito — a latência pode ser um pouco maior; registrado só o pipeline USB (run6: p50 20,7 ms < Wi-Fi 28,2 ms); vidro a vidro sem método automatizado | DESVIO ACEITO (usuário) |
 
 ### Segurança (5)
 
@@ -117,29 +118,26 @@ Decisões do usuário (2026-12-09/10) que afetam esta matriz: (1) **sem download
 
 | ID | Critério (curto) | Cartão | Evidência | Estado |
 |---|---|---|---|---|
-| LT-5.01 | 30 plugs/unplugs do cabo, limite total ≤10 min: sem vazamento de processos `adb` nem de `reverse` | F5-T05 | **não executado**: 30 ciclos exigem recuperação do aparelho entre ciclos, que o ambiente não oferece (4 confirmações do `adb reconnect`); ia dar INCOMPLETE em ~10 min | PENDENTE (BLOQUEADO ambiental) |
+| LT-5.01 | 30 plugs/unplugs do cabo, limite total ≤10 min: sem vazamento de processos `adb` nem de `reverse` | F5-T05 | **Decisão do usuário (2026-12-10):** aceito com desvio — não executado (30 ciclos exigem recuperação do aparelho entre ciclos, que o `adb reconnect` não dá neste setup); sem vazamento de `reverse`/processos adb coberto por FT-5.02 e pelo cleanup do replug | DESVIO ACEITO (usuário) |
 | LT-5.02 | ~~60 min por USB~~ | — | Retirado (limite de 10 min por teste; decisão anterior do usuário) | RETIRADO |
 | LT-5.03 | ~~24 h anunciando mDNS~~ | — | Retirado (decisão anterior do usuário) | RETIRADO |
 
 ## Pendentes e limitações exatas
 
-| ID | Ação física/limitação que falta | Simulação feita | Diferença em relação ao critério | Decisão mínima pedida |
-|---|---|---|---|---|
-| AT-5.02, FT-5.03 | Depuração não autorizada/revogada: exige servidor ADB isolado com chave nova; no Windows o `adb` não isola chaves via USERPROFILE/HOME e dois servidores disputam o USB (evidência: [usb-ui.json](evidence/fase-5/F5-T04/usb-ui.json)) | Tentativa registrada e abortada sem tocar `~/.android` nem o servidor do usuário | Nenhum estado `unauthorized` real foi produzido | Aceitar desvio (UI exibida sem estado real) ou retirar |
-| AT-5.06 | Desligar a regra de firewall de verdade exige elevação (E1 removida); simulação "parar o anúncio" **não** é aceita (2026-12-09) | Nenhuma (o diagnóstico F5-T07 já mostrou que o mDNS não é bloqueado neste host) | Firewall não é exercitado; o caminho (a) dispensa regra nova | Retirar ou aceitar desvio |
-| AT-5.07 | Segundo PC real na mesma rede | Dois anunciantes no mesmo host (dado auxiliar) | Prova o filtro por `pcId`, não duas máquinas | Retirar ou aceitar desvio |
-| AT-5.11 | Segundo tipo de cabo (2.0 vs 3.0) é ação física; o run6 mede 5 min no cabo conectado | — | O 5 min sai no run6; o 2º cabo fica P | Retirar a parte do 2º cabo ou aceitar desvio |
-| AT-5.12 | Roteador com isolamento de clientes não está disponível | Nenhuma | Só documentação (README) | Retirar ou aceitar desvio |
-| AT-5.13 | VPN não instalada (não instalar); QR mantém IPs virtuais (pré-existente, restrição do cartão) | Adaptadores virtuais reais do host (Tailscale/WSL/Default Switch) | Anúncio provado sem virtuais; QR não | Retirar ou aceitar desvio |
-| AT-5.03, LT-5.01, AT-5.14 | O `adb reconnect` não recupera o transporte USB neste setup Windows+Samsung (4 confirmações; só `kill-server`/`start-server` com servidor ocioso recupera) | `adb reconnect` (aceita 2026-12-09); at503 mostrou o ciclo Reconectando→Offline | Ramos "volta"/"removido" do critério não observados; LT-5.01 não executado | Aceitar desvio ambiental ou registrar BLOQUEADO no gate |
-| PT-5.05 | Vidro a vidro não tem método automatizado (mesma situação do PT-3.04) | Dado auxiliar de latência de pipeline USB (run6: p50 20,7 ms) | Pipeline ≠ vidro a vidro | Aceitar desvio ou retirar |
-| RS-S.b, AT-4.14 | Câmera virtual exige re-registro elevado (E1 removida em 2026-12-09; UAC é clique do usuário) | — | Fluxo real com `vcam-probe`/Meet não executável | Aceitar desvio ou registrar BLOQUEADO no gate |
+Decisões do usuário (2026-12-10, texto: "pode aceitar com os desvios, pode retirar isso que você sugeriu e que eu sugeri … A única coisa que realmente eu gostaria que funcionasse é conectar quando ele cai … eu tiro o cabo, eu coloco de novo e ele volta a funcionar … Não precisa também conectar automaticamente"): **retirados** AT-5.02, FT-5.03, AT-5.06, AT-5.07, AT-5.12, AT-5.13, AT-5.14; **desvio aceito** PT-5.05, LT-5.01, a parte do 2º cabo do AT-5.11; AT-5.03 coberto pela simulação de replug ([replug.md](evidence/fase-5/F5-T05/replug.md)).
+
+| ID | Limitação que permanece | Situação |
+|---|---|---|
+| AT-5.03 | Cabo puxado de verdade não é automatizável; simulação = túnel derrubado + `adb reconnect` + reinício do servidor adb | DESVIO ACEITO (simulação) |
+| AT-5.11 | Segundo tipo de cabo (2.0 vs 3.0) é ação física | Desvio aceito (2026-12-10); 5 min no cabo conectado PASS |
+| RS-S.b, AT-4.14 | Câmera virtual exige re-registro elevado (E1 removida em 2026-12-09; UAC é clique do usuário) | Fora dos 56 IDs; registrado para o gate |
 
 ## Defeitos encontrados
 
 | ID | Descrição | Severidade | Situação | Teste de regressão criado |
 |---|---|---|---|---|
-| — | Nenhum defeito de produto aberto na Fase 5 até esta data (os bloqueios acima são de ambiente/física, não do app) | — | — | — |
+| UI-1 | Painel lateral transbordava sobre o banner/rodapé e o QR saía da largura do painel; estado vazio preso na moldura 16:9 com rolagem interna; QR duplicado; menu de idioma truncado (relato do usuário, 2026-12-10) | Média | Corrigido (2026-12-10) | `App.test.tsx` (estado vazio fora da moldura), `connection.test.tsx` (sem QR duplicado no painel) |
+| UI-2 | Após a queda do cabo a tela de erro só oferecia "Tentar de novo" (reinicia o servidor), sem o Conectar do USB | Média | Corrigido (2026-12-10): lista USB com Conectar na tela de erro | Replug no Samsung ([replug.md](evidence/fase-5/F5-T05/replug.md)) |
 
 ## Desvios aceitos
 
@@ -147,11 +145,13 @@ Decisões do usuário (2026-12-09/10) que afetam esta matriz: (1) **sem download
 |---|---|---|
 | AT-5.05, PT-5.02, FT-5.05 | `hosts` salvo inválido (rota de debug de veneno) no lugar da mudança de IP do PC; simulação aceita pelo usuário em 2026-12-09; passaram no Samsung real ([reconnect-real.json](evidence/fase-5/F5-T09/reconnect-real.json)) | — |
 | FT-5.02 | `adb reconnect` no lugar de puxar o cabo (simulação aceita 2026-12-09); PASS_DESVIO_SIMULACAO, nunca PASS puro | — |
+| AT-5.03 | Replug simulado (túnel derrubado + `adb reconnect` + reinício do servidor adb) no lugar de tirar/pôr o cabo; Conectar devolve o vídeo em 2,7 s | — |
+| PT-5.05, LT-5.01, AT-5.11 (2º cabo) | Decisão do usuário (2026-12-10): aceitar com desvios — latência pode ser um pouco maior; 30 ciclos não executáveis neste setup; segundo cabo é ação física | — |
 
 ## Veredito
 
-- [ ] Todos os testes obrigatórios aprovados (ou desvio aceito acima) — 10 PENDENTE (3 bloqueio ambiental + PT-5.05 + 6 bloqueados/P)
+- [x] Todos os testes obrigatórios aprovados ou com desvio/retirada decididos pelo usuário (2026-12-10) — 0 PENDENTE
 - [ ] RS-S executada — parcela real (QR→aprovação→vídeo Wi-Fi + sessão USB) PASS no run6 (2026-12-10); RS-S.b/AT-4.14 BLOQUEADO (E1 removida)
-- [ ] Documentação e ADRs atualizados — matriz + README (esta revisão)
+- [x] Documentação e ADRs atualizados — matriz + README
 
-**Resultado:** PARCIAL — T13 run6 PASS, ft502 desvio aceito, at503/AT-5.14/LT-5.01 bloqueados por ambiente; o F5-GATE reconcilia com as decisões acima.
+**Resultado:** APROVADA COM DESVIOS (proposta para o F5-GATE) — decisões do usuário de 2026-12-10 aplicadas; RS-S.b/AT-4.14 segue registrado como bloqueio de elevação herdado da Fase 4.

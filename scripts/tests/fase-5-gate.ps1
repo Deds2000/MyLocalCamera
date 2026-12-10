@@ -1,8 +1,8 @@
 ﻿#Requires -Version 7
 <#
 F5-GATE: auditoria estática da matriz da Fase 5 (docs/tests/fase-5.md) e do PROGRESS.md.
-Não executa testes nem toca em aparelho/serviços. Verifica: 56 IDs únicos, estados válidos, os 5
-retirados como RETIRADO, DESVIO ACEITO só nas simulações aceitas em 2026-12-09, nenhum PENDENTE,
+Não executa testes nem toca em aparelho/serviços. Verifica: 56 IDs únicos, estados válidos, retirados
+(5 de 2026-12-09 + 7 de 2026-12-10) como RETIRADO, DESVIO ACEITO só nas simulações aceitas e nos desvios decididos, nenhum PENDENTE,
 evidência não vazia, links de evidência existentes, contagens do resumo iguais às da matriz,
 F5-T01–T13 marcadas [x]. Saída 0 = consistente (a aprovação da fase é decisão registrada à parte).
 #>
@@ -14,12 +14,15 @@ $errors = [Collections.Generic.List[string]]::new()
 function Fail([string]$m) { $script:errors.Add($m) }
 
 $matrixPart = $text.Substring(0, $text.IndexOf('## Pendentes e limitações exatas'))
-$retired = 'LT-5.02', 'LT-5.03', 'FT-5.10', 'ST-5.05', 'AT-5.15'
+# 5 retirados no planejamento (2026-12-09) + 7 por decisão do usuário (2026-12-10).
+$retired = 'LT-5.02', 'LT-5.03', 'FT-5.10', 'ST-5.05', 'AT-5.15', 'AT-5.02', 'FT-5.03', 'AT-5.06', 'AT-5.07', 'AT-5.12', 'AT-5.13', 'AT-5.14'
+$userDeviations = 'PT-5.05', 'LT-5.01'
 $simulations = 'AT-5.03', 'FT-5.02', 'LT-5.01', 'AT-5.14', 'AT-5.05', 'PT-5.02', 'FT-5.05'
 $labels = [ordered]@{
     'PASS (real)' = 'PASS (real)'; 'PASS (mock/unitário)' = 'PASS (mock/unitário)'
     'PASS (integração no host)' = 'PASS (integração no host)'
-    'DESVIO ACEITO (simulação)' = 'DESVIO ACEITO (simulação)'; 'PENDENTE' = 'PENDENTE'; 'RETIRADO' = 'RETIRADO'
+    'DESVIO ACEITO (simulação)' = 'DESVIO ACEITO (simulação)'; 'DESVIO ACEITO (usuário)' = 'DESVIO ACEITO (usuário)'
+    'PENDENTE' = 'PENDENTE'; 'RETIRADO' = 'RETIRADO'
 }
 $rows = foreach ($l in $matrixPart -split "`r?`n") {
     if ($l -match '^\| ((?:UT|IT|AT|FT|PT|ST|LT)-5\.\d+) \|(.*)\|\s*$') {
@@ -30,6 +33,7 @@ $rows = foreach ($l in $matrixPart -split "`r?`n") {
             '^PASS \((unitário|mock)' { 'PASS (mock/unitário)'; break }
             '^PASS \(integração no host' { 'PASS (integração no host)'; break }
             '^DESVIO ACEITO \(simulação' { 'DESVIO ACEITO (simulação)'; break }
+            '^DESVIO ACEITO \(usuário' { 'DESVIO ACEITO (usuário)'; break }
             '^PENDENTE' { 'PENDENTE'; break }
             '^RETIRADO' { 'RETIRADO'; break }
             default { $null }
@@ -44,7 +48,9 @@ foreach ($r in $rows) {
     if (-not $r.State) { Fail "$($r.Id): estado inválido '$($r.Raw)'"; continue }
     if ($r.State -eq 'PENDENTE') { Fail "$($r.Id): PENDENTE sem decisão" }
     if ([string]::IsNullOrWhiteSpace($r.Evidence) -or $r.Evidence -eq '—') { Fail "$($r.Id): sem evidência/justificativa" }
-    if (($r.Id -in $retired) -ne ($r.State -eq 'RETIRADO')) { Fail "$($r.Id): RETIRADO só para os 5 IDs retirados" }
+    if (($r.Id -in $retired) -ne ($r.State -eq 'RETIRADO')) { Fail "$($r.Id): RETIRADO só para os IDs retirados por decisão registrada" }
+    if ($r.State -eq 'DESVIO ACEITO (usuário)' -and $r.Id -notin $userDeviations) { Fail "$($r.Id): desvio do usuário fora da lista decidida" }
+    if ($r.State -in 'RETIRADO', 'DESVIO ACEITO (usuário)' -and $r.Evidence -notmatch '[Dd]ecis|[Rr]etirad|aceit') { Fail "$($r.Id): $($r.State) sem referência à decisão" }
     if ($r.State -eq 'DESVIO ACEITO (simulação)' -and $r.Id -notin $simulations) { Fail "$($r.Id): desvio fora das simulações aceitas" }
     foreach ($m in [regex]::Matches($r.Evidence, '\]\((evidence/[^)#\s]+)\)')) {
         $p = Join-Path (Split-Path $matrix) $m.Groups[1].Value
