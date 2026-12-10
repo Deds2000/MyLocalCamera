@@ -53,6 +53,16 @@ O Windows enxerga o celular como uma webcam `LocalCamera` (1920×1080 NV12, 30 f
 - **Apps testados:** Câmera do Windows 2026.2610.4.0 e OBS Studio 33.0.3 (lista, placeholder e vídeo vivo do celular; 1080p30 no OBS). NVIDIA Broadcast, Google Meet e Discord **não foram testados** (pulados por decisão do usuário); Zoom e Teams fora do escopo. A latência vidro a vidro (PT-4.04) não foi medida.
 - **Status e matriz de compatibilidade:** [docs/tests/fase-4.md](docs/tests/fase-4.md) (evidências em `docs/tests/evidence/fase-4/`). Harnesses: `scripts/tests/fase-4*`.
 
+## Rede e descoberta
+
+O celular encontra o desktop por **USB** (conexão direta, sem depender de rede) ou pela **rede** (descoberta mDNS + conexão por IP). Esta seção cobre a parte de rede.
+
+- **Como a descoberta funciona:** o desktop anuncia o serviço `_localcamera._tcp.local.` via mDNS (crate `mdns-sd`, hostname `<pcId>.local.`); o app Android resolve via `NsdManager`. O QR/link de pareamento usa sempre a **porta efetiva** do servidor, não uma constante fixa.
+- **mDNS não atravessa sub-redes:** multicast é link-local. Desktop e celular precisam estar na **mesma /24** (mesmo domínio de transmissão). Em sub-redes/VLANs diferentes a descoberta não funciona — use USB.
+- **Isolamento de clientes (AP isolation):** roteadores com essa opção ativada bloqueiam a descoberta por multicast mDNS **e** a conexão direta por IP. Nesse caso **use USB** (único caminho que não depende da rede local).
+- **VPN e adaptadores virtuais:** adaptadores como WSL, Hyper-V, VMware, VirtualBox, VPN/tunnel, Tailscale, WireGuard, ZeroTier e Docker são **filtrados** da lista de interfaces por padrão. O seletor do cartão de pareamento mostra só as interfaces físicas (uma virtual aparece apenas quando escolhida explicitamente). Se o desktop estiver numa VPN ou tiver várias interfaces, escolha a interface física correta no seletor.
+- **Firewall UDP 5353 (mDNS):** neste host **nenhuma regra nova é necessária** — as regras embutidas do Windows "mDNS (UDP-Entrada)" já permitem UDP 5353 de entrada nos perfis Private/Domain/Public. O diagnóstico `F5-T07` (read-only, sem elevação) registrou 5/5 resoluções pelo Samsung com o desktop anunciando, pior caso 96 ms ≤ 3 s (`docs/tests/evidence/fase-5/F5-T07/`). Uma regra dedicada (`LocalCamera-mDNS-dev`, UDP 5353 de entrada, só para o executável do desktop) só seria criada se o firewall do host bloqueasse o mDNS — e exigiria elevação (tarefa E1), portanto não faz parte do fluxo padrão.
+
 ## Estrutura
 
 - `crates/` — crates Rust do protocolo e servidor.

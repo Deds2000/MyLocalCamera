@@ -1,0 +1,320 @@
+{
+  "task": "F5-T07",
+  "criterion": [
+    "diagnóstico de firewall mDNS (sem regra nova)"
+  ],
+  "startedUtc": "2026-12-10T13:55:37.2339114Z",
+  "buildCommit": "85cb931",
+  "deadlineSeconds": 300,
+  "elevated": false,
+  "notes": "Read-only; sem elevação e sem regra nova (decisão 2026-12-09).",
+  "networkProfiles": [
+    {
+      "interfaceIndex": 23,
+      "interfaceAlias": "Ethernet",
+      "networkCategory": "Public",
+      "ipv4Connectivity": "Internet"
+    },
+    {
+      "interfaceIndex": 42,
+      "interfaceAlias": "Tailscale",
+      "networkCategory": "Private",
+      "ipv4Connectivity": "LocalNetwork"
+    }
+  ],
+  "firewall": {
+    "status": "OK",
+    "inboundEnabledCount": 518,
+    "udp5353InboundRules": [
+      {
+        "displayName": "mDNS (UDP-Entrada)",
+        "profile": "Private",
+        "action": "Allow"
+      },
+      {
+        "displayName": "mDNS (UDP-Entrada)",
+        "profile": "Domain",
+        "action": "Allow"
+      },
+      {
+        "displayName": "mDNS (UDP-Entrada)",
+        "profile": "Public",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Airhost service for Zoom Video Meetings",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge WebView2 mDNS [UDP]",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Microsoft Edge (mDNS-in)",
+        "profile": "Any",
+        "action": "Allow"
+      },
+      {
+        "displayName": "Google Chrome (mDNS-In)",
+        "profile": "Any",
+        "action": "Allow"
+      }
+    ],
+    "udp5353InboundRuleCount": 52
+  },
+  "reusedResolutionEvidence": {
+    "source": "docs/tests/evidence/fase-5/F5-T08/nsd-real.json",
+    "criterion": "IT-5.06",
+    "verdict": "PASS",
+    "it506": "PASS",
+    "finishedUtc": "12/10/2026 13:29:11",
+    "buildCommit": "191a06d",
+    "reps": 5,
+    "timesMs": [
+      96,
+      11,
+      6,
+      6,
+      15
+    ],
+    "worstMs": 96,
+    "desktopAnnouncing": true,
+    "sameSubnet": true,
+    "note": "Reusada (AGENTS.md): evidência aprovada que cobre exatamente o critério de alcance; não reexecutada."
+  },
+  "conclusion": {
+    "path": "a",
+    "result": "NO_NEW_RULE_NEEDED",
+    "text": "mDNS alcançável pelo Samsung com o firewall atual do host (IT-5.06: 5/5, pior 96 ms ≤ 3 s, desktop anunciando, mesma /24). Nenhuma regra nova UDP 5353 é necessária neste host; não alterar dev-setup.ps1 nem recriar a E1."
+  },
+  "verdict": "DIAGNOSED",
+  "finishedUtc": "2026-12-10T13:56:41.5941658Z",
+  "elapsedSeconds": 64
+}
