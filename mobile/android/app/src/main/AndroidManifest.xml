@@ -10,6 +10,11 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+    <!-- F5-T08: reception multicast p/ NSD/mDNS. Doc oficial NsdManager: antes das
+         T-extensions 7 (Android ≤ 12 e 13 sem o update de 2023) o app precisa de
+         WifiManager.MulticastLock, que exige esta permissão. Permissão *normal*
+         (install-time, sem prompt de runtime); inofensiva em T-extensions ≥ 7. -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <!-- F2-T12: FGS genérico + tipos (Android 14+ exige FOREGROUND_SERVICE_<TYPE>
          junto do android:foregroundServiceType no <service>). -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />

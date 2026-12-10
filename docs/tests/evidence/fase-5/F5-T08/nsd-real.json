@@ -1,0 +1,44 @@
+{
+  "criterion": [
+    "IT-5.06"
+  ],
+  "task": "F5-T08",
+  "startedUtc": "2026-12-10T13:27:41.7510803Z",
+  "buildCommit": "191a06d",
+  "stages": [
+    "preflight@1s",
+    "desktop@2s",
+    "nsd-test@59s"
+  ],
+  "checks": {
+    "preflight": {
+      "desktopIpMasked": "192.168.x.x",
+      "phoneIpMasked": "masked",
+      "sameSubnet": true
+    },
+    "footerDiscoveryOn": "Visível na rede",
+    "pcIdShort": "4dcd85fa",
+    "gradleExitCode": 0,
+    "it506": {
+      "gradleOk": true,
+      "timesMs": [
+        96,
+        11,
+        6,
+        6,
+        15
+      ],
+      "worstMs": 96,
+      "reps": 5
+    }
+  },
+  "it506": "PASS",
+  "cleanup": {
+    "jobTerminated": true,
+    "desktopStopped": true,
+    "profileRemoved": true
+  },
+  "verdict": "PASS",
+  "finishedUtc": "2026-12-10T13:29:11.4811169Z",
+  "elapsedSeconds": 90
+}
