@@ -263,7 +263,10 @@ mod tests {
 
     #[test]
     fn config_existe_mas_nao_responde_e_invalida() {
-        let fs = fs(&[("C:\\cfg\\adb.exe", None), ("C:\\bin\\adb.exe", Some(REAL_OUTPUT))]);
+        let fs = fs(&[
+            ("C:\\cfg\\adb.exe", None),
+            ("C:\\bin\\adb.exe", Some(REAL_OUTPUT)),
+        ]);
         let env = env(&[("PATH", "C:\\bin")]);
         assert_eq!(
             locate(Some(Path::new("C:\\cfg\\adb.exe")), &env, &fs),
@@ -327,8 +330,14 @@ mod tests {
     #[test]
     fn parse_version_prefere_linha_de_pacote_sem_build() {
         assert_eq!(parse_version(REAL_OUTPUT), "37.0.1");
-        assert_eq!(parse_version("Android Debug Bridge version 1.0.41\n"), "1.0.41");
-        assert_eq!(parse_version("linha solta qualquer"), "linha solta qualquer");
+        assert_eq!(
+            parse_version("Android Debug Bridge version 1.0.41\n"),
+            "1.0.41"
+        );
+        assert_eq!(
+            parse_version("linha solta qualquer"),
+            "linha solta qualquer"
+        );
         assert_eq!(parse_version(""), "");
     }
 }

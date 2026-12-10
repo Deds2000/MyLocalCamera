@@ -14,6 +14,8 @@ const STATS_EVENT: &str = "session://stats";
 const STATE_EVENT: &str = "session://state";
 const PENDING_EVENT: &str = "trust://pending";
 const HEALTH_EVENT: &str = "health://changed";
+/// Estado da janela de aprovação USB para a UI (F5-T03); sem segredos.
+const USB_WINDOW_EVENT: &str = "usb-window";
 const EMPTY_POLL_INTERVAL: Duration = Duration::from_millis(10);
 
 #[derive(Clone, Debug, Serialize)]
@@ -68,6 +70,15 @@ struct StatsPayload {
     rtt_ms: Option<f32>,
     /// Video frames dropped by the bounded desktop queue since the prior stats event.
     lost: u64,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct UsbWindowPayload {
+    /// Janela aberta agora (F5-T03).
+    open: bool,
+    /// Só no fechamento: `true` = consumida por um `HELLO` de loopback.
+    used: Option<bool>,
 }
 
 pub(crate) fn spawn<R: Runtime>(app: AppHandle<R>) {
@@ -232,10 +243,38 @@ fn dispatch<E: TauriEventSink>(
             payload.error_code = Some("auth_blocked".to_owned());
             emit(app, CONNECTION_EVENT, payload);
         }
-        ServerEvent::AudioOpened { .. }
-        | ServerEvent::AudioClosed { .. }
-        | ServerEvent::UsbWindowOpened
-        | ServerEvent::UsbWindowClosed { .. } => {}
+        ServerEvent::AudioOpened { .. } | ServerEvent::AudioClosed { .. } => {}
+        // Janela de aprovação USB (F5-T03): estado para a UI + log sem segredo.
+        ServerEvent::UsbWindowOpened => {
+            tracing::debug!(code = "usb_window_opened", "usb_window");
+            emit(
+                app,
+                USB_WINDOW_EVENT,
+                UsbWindowPayload {
+                    open: true,
+                    used: None,
+                },
+            );
+        }
+        ServerEvent::UsbWindowClosed { used } => {
+            tracing::debug!(
+                used,
+                code = if used {
+                    "usb_window_used"
+                } else {
+                    "usb_window_expired"
+                },
+                "usb_window"
+            );
+            emit(
+                app,
+                USB_WINDOW_EVENT,
+                UsbWindowPayload {
+                    open: false,
+                    used: Some(used),
+                },
+            );
+        }
     }
 }
 

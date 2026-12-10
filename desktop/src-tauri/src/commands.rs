@@ -11,6 +11,8 @@ use crate::server::{AppState, lock_server};
 
 #[path = "commands/adb.rs"]
 mod adb;
+#[path = "commands/connect.rs"]
+pub(crate) mod connect;
 #[path = "commands/network.rs"]
 mod network;
 #[path = "commands/vcam_fix.rs"]
@@ -183,13 +185,19 @@ pub(crate) fn adb_status(state: State<'_, AdbState>) -> AdbStatusView {
 }
 
 #[tauri::command]
-pub(crate) fn set_adb_path(state: State<'_, AdbState>, tracker: State<'_, crate::adb::devices::TrackerState>, path: Option<String>) -> AdbStatusView {
+pub(crate) fn set_adb_path(
+    state: State<'_, AdbState>,
+    tracker: State<'_, crate::adb::devices::TrackerState>,
+    path: Option<String>,
+) -> AdbStatusView {
     adb::set_path(state, tracker, path)
 }
 
 /// Snapshot atual dos aparelhos + estado do tracker (F5-T02) para a UI.
 #[tauri::command]
-pub(crate) fn adb_devices(state: State<'_, crate::adb::devices::TrackerState>) -> crate::adb::devices::tracker::DevicesSnapshot {
+pub(crate) fn adb_devices(
+    state: State<'_, crate::adb::devices::TrackerState>,
+) -> crate::adb::devices::tracker::DevicesSnapshot {
     state.snapshot_with_status()
 }
 

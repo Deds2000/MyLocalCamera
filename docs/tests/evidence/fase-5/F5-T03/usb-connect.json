@@ -1,0 +1,114 @@
+{
+  "criterion": [
+    "AT-5.04",
+    "AT-5.01",
+    "PT-5.01"
+  ],
+  "task": "F5-T03",
+  "startedUtc": "2026-12-10T08:34:52.4674807Z",
+  "buildCommit": "a4e0193",
+  "stages": [
+    "preflight@1s",
+    "launch@5s",
+    "at504@47s",
+    "at501@50s",
+    "pt501@54s"
+  ],
+  "checks": {
+    "samsungSelected": true,
+    "serialShort": "A2HR",
+    "appInstalled": true,
+    "appIdle": true,
+    "wakefulness": "Awake",
+    "port": 48650,
+    "tokenMasked": "0ce8••••",
+    "uriHostsLoopback": true,
+    "at504ReverseListed": true,
+    "at504AppStarted": true,
+    "at504ConnTimeline": "2:1",
+    "at504DialogSeen": true,
+    "at504RejectClicked": true,
+    "at504DialogClosed": true,
+    "at501FirstFrameMs": 2799,
+    "at501ConnectError": null,
+    "at501NoDialog": true,
+    "at501ReverseCreated": true,
+    "pt501Attempts": [
+      {
+        "n": 1,
+        "firstFrameMs": 442,
+        "error": null
+      },
+      {
+        "n": 2,
+        "firstFrameMs": 2362,
+        "error": null
+      },
+      {
+        "n": 3,
+        "firstFrameMs": 2513,
+        "error": null
+      },
+      {
+        "n": 4,
+        "firstFrameMs": 2500,
+        "error": null
+      },
+      {
+        "n": 5,
+        "firstFrameMs": 2325,
+        "error": null
+      },
+      {
+        "n": 6,
+        "firstFrameMs": 2543,
+        "error": null
+      },
+      {
+        "n": 7,
+        "firstFrameMs": 2500,
+        "error": null
+      },
+      {
+        "n": 8,
+        "firstFrameMs": 2572,
+        "error": null
+      },
+      {
+        "n": 9,
+        "firstFrameMs": 2541,
+        "error": null
+      },
+      {
+        "n": 10,
+        "firstFrameMs": 2341,
+        "error": null
+      }
+    ],
+    "pt501Completed": 10,
+    "pt501MedianMs": 2500,
+    "pt501MaxMs": 2572,
+    "pt501MedianWithin3s": true
+  },
+  "at504": {
+    "result": "PASS"
+  },
+  "at501": {
+    "result": "PASS"
+  },
+  "pt501": {
+    "result": "MEASURED"
+  },
+  "cleanup": {
+    "phoneAppIdle": true,
+    "reverseRemoved": true,
+    "jobTerminated": true,
+    "desktopStopped": true,
+    "desktopAdbChildren": 0,
+    "tokenLeaksInLogs": 0,
+    "profileRemoved": true
+  },
+  "finishedUtc": "2026-12-10T08:36:25.1348926Z",
+  "elapsedSeconds": 93,
+  "verdict": "PASS"
+}

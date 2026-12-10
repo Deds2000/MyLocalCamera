@@ -7,6 +7,7 @@
 use std::path::PathBuf;
 use std::sync::Mutex;
 
+pub mod connect;
 pub mod devices;
 pub mod locate;
 

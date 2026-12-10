@@ -1,4 +1,4 @@
-mod adb;
+pub mod adb;
 mod commands;
 pub mod compose;
 pub mod decode;
@@ -61,6 +61,7 @@ pub fn run() {
             commands::adb_status,
             commands::set_adb_path,
             commands::adb_devices,
+            commands::connect::adb_connect,
             preview::start_preview,
             preview::pause_preview,
             preview::resume_preview,
@@ -80,7 +81,9 @@ pub fn run() {
             let tracker = adb::devices::TrackerState::new(std::sync::Arc::new(
                 adb::devices::AppDeviceSink(app.handle().clone()),
             ));
-            if let Ok(located) = adb::locate::locate(None, &adb::locate::RealEnv, &adb::locate::RealFs) {
+            if let Ok(located) =
+                adb::locate::locate(None, &adb::locate::RealEnv, &adb::locate::RealFs)
+            {
                 tracing::debug!(source = ?located.source, "adb_tracker_start");
                 tracker.start(located.path);
             }

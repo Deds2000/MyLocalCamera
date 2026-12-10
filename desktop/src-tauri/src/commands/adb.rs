@@ -9,13 +9,16 @@ use std::path::PathBuf;
 use serde::Serialize;
 use tauri::State;
 
-use crate::adb::locate::{self, Located, LocateError, LocateSource, RealEnv, RealFs};
 use crate::adb::AdbState;
+use crate::adb::locate::{self, LocateError, LocateSource, Located, RealEnv, RealFs};
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(tag = "state", rename_all = "snake_case")]
 pub enum AdbStatusView {
-    Found { source: LocateSource, version: String },
+    Found {
+        source: LocateSource,
+        version: String,
+    },
     Absent,
     #[serde(rename = "adb_config_invalid")]
     ConfigInvalid,
@@ -56,7 +59,9 @@ fn log_result(result: &Result<Located, LocateError>) {
             "adb_located"
         ),
         Err(LocateError::Absent) => tracing::debug!(code = "absent", "adb_absent"),
-        Err(LocateError::ConfigInvalid) => tracing::debug!(code = "adb_config_invalid", "adb_config_invalid"),
+        Err(LocateError::ConfigInvalid) => {
+            tracing::debug!(code = "adb_config_invalid", "adb_config_invalid")
+        }
     }
 }
 

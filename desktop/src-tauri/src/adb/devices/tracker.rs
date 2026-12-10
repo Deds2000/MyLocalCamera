@@ -18,12 +18,12 @@ use std::collections::{HashMap, VecDeque};
 use std::io::Read;
 use std::path::Path;
 use std::process::{Child, Command, Stdio};
-use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, AtomicU8, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU32, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
-use super::{parse_devices_l, parse_track_block, AdbDevice, DeviceSink, DeviceView};
+use super::{AdbDevice, DeviceSink, DeviceState, DeviceView, parse_devices_l, parse_track_block};
 
 /// Intervalo do polling de reserva (cartão: "a cada 2 s").
 pub const POLL_INTERVAL: Duration = Duration::from_secs(2);
@@ -58,6 +58,17 @@ pub enum TrackerStatus {
 pub struct HistoryItem {
     pub at_ms: u64,
     pub code: String,
+}
+
+/// Resultado de [`TrackerState::resolve_connectable`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum SerialMatch {
+    /// Único aparelho `device` com esses 4 dígitos: serial completo.
+    Found(String),
+    /// Nenhum aparelho `device` com esses dígitos.
+    NotFound,
+    /// Mais de um aparelho `device` com os mesmos dígitos.
+    Ambiguous,
 }
 
 /// Resposta do comando `adb_devices`: estado + snapshot atual.
@@ -194,7 +205,11 @@ impl TrackerState {
     pub fn start(&self, adb: impl Into<std::path::PathBuf>) {
         let adb = adb.into();
         {
-            let current = self.inner.current_path.lock().unwrap_or_else(|p| p.into_inner());
+            let current = self
+                .inner
+                .current_path
+                .lock()
+                .unwrap_or_else(|p| p.into_inner());
             let thread = self.inner.thread.lock().unwrap_or_else(|p| p.into_inner());
             let alive = thread.as_ref().is_some_and(|handle| !handle.is_finished());
             if alive && current.as_deref() == Some(adb.as_path()) {
@@ -204,7 +219,11 @@ impl TrackerState {
         self.stop();
         let generation = self.inner.generation.fetch_add(1, Ordering::AcqRel) + 1;
         self.inner.stop.store(false, Ordering::Release);
-        *self.inner.current_path.lock().unwrap_or_else(|p| p.into_inner()) = Some(adb.clone());
+        *self
+            .inner
+            .current_path
+            .lock()
+            .unwrap_or_else(|p| p.into_inner()) = Some(adb.clone());
         self.inner.set_status(TrackerStatus::Starting);
         let inner = Arc::clone(&self.inner);
         let handle = thread::Builder::new()
@@ -216,8 +235,34 @@ impl TrackerState {
 
     /// Snapshot atual para a UI montar o estado inicial (comando `adb_devices`).
     pub fn snapshot(&self) -> Vec<DeviceView> {
-        let snapshot = self.inner.snapshot.lock().unwrap_or_else(|p| p.into_inner());
+        let snapshot = self
+            .inner
+            .snapshot
+            .lock()
+            .unwrap_or_else(|p| p.into_inner());
         snapshot.iter().map(DeviceView::from).collect()
+    }
+
+    /// Resolve o serial completo a partir dos últimos 4 dígitos, entre os
+    /// aparelhos em estado `device` (comando `adb_connect`, F5-T03). A UI
+    /// nunca vê o serial completo; ambiguidade é erro, não escolha.
+    pub fn resolve_connectable(&self, serial_short: &str) -> SerialMatch {
+        let snapshot = self
+            .inner
+            .snapshot
+            .lock()
+            .unwrap_or_else(|p| p.into_inner());
+        let matches: Vec<&AdbDevice> = snapshot
+            .iter()
+            .filter(|device| {
+                device.serial_short == serial_short && device.state == DeviceState::Device
+            })
+            .collect();
+        match matches.len() {
+            0 => SerialMatch::NotFound,
+            1 => SerialMatch::Found(matches[0].serial.clone()),
+            _ => SerialMatch::Ambiguous,
+        }
     }
 
     /// Estado + snapshot (comando `adb_devices`).
@@ -247,9 +292,18 @@ impl TrackerState {
     pub fn stop(&self) {
         self.inner.set_status(TrackerStatus::Stopped);
         self.inner.stop.store(true, Ordering::Release);
-        *self.inner.current_path.lock().unwrap_or_else(|p| p.into_inner()) = None;
+        *self
+            .inner
+            .current_path
+            .lock()
+            .unwrap_or_else(|p| p.into_inner()) = None;
         kill_child(&self.inner);
-        let handle = self.inner.thread.lock().unwrap_or_else(|p| p.into_inner()).take();
+        let handle = self
+            .inner
+            .thread
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .take();
         if let Some(handle) = handle {
             let deadline = Instant::now() + Duration::from_secs(3);
             while !handle.is_finished() && Instant::now() < deadline {
@@ -352,7 +406,10 @@ struct Stream<R: Read> {
 
 impl<R: Read> Stream<R> {
     fn new(inner: R) -> Self {
-        Self { inner, residual: None }
+        Self {
+            inner,
+            residual: None,
+        }
     }
 
     fn read_exact(&mut self, buf: &mut [u8]) -> std::io::Result<()> {
@@ -369,7 +426,7 @@ impl<R: Read> Stream<R> {
                         std::io::Error::from(std::io::ErrorKind::UnexpectedEof)
                     } else {
                         std::io::Error::new(std::io::ErrorKind::UnexpectedEof, "bloco parcial")
-                    })
+                    });
                 }
                 Ok(count) => filled += count,
                 Err(err) if err.kind() == std::io::ErrorKind::Interrupted => {}
@@ -407,7 +464,9 @@ fn read_block(stream: &mut Stream<impl Read>) -> std::io::Result<Option<Vec<u8>>
         return Err(std::io::Error::other("bloco track-devices sem prefixo hex"));
     };
     let Ok(size) = u32::from_str_radix(text, 16) else {
-        return Err(std::io::Error::other("prefixo track-devices não hexadecimal"));
+        return Err(std::io::Error::other(
+            "prefixo track-devices não hexadecimal",
+        ));
     };
     let mut payload = vec![0u8; size as usize];
     stream.read_exact(&mut payload)?;
@@ -445,7 +504,12 @@ enum TrackEvent {
 /// thread dedicada; a thread atual espera com prazo até o primeiro bloco e,
 /// depois, sem prazo (silêncio após o primeiro bloco é o estado normal do
 /// `track-devices`: só envia quando a lista muda).
-fn run_track(inner: &Inner, stdout: impl Read + Send + 'static, backoff: &mut u64, generation: u64) -> TrackOutcome {
+fn run_track(
+    inner: &Inner,
+    stdout: impl Read + Send + 'static,
+    backoff: &mut u64,
+    generation: u64,
+) -> TrackOutcome {
     let (tx, rx) = std::sync::mpsc::channel::<TrackEvent>();
     std::thread::Builder::new()
         .name("adb-track-read".to_owned())
@@ -481,9 +545,7 @@ fn run_track(inner: &Inner, stdout: impl Read + Send + 'static, backoff: &mut u6
                 let rest = deadline.saturating_duration_since(Instant::now());
                 match rx.recv_timeout(rest) {
                     Ok(event) => Ok(Some(event)),
-                    Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {
-                        Err("first_block_timeout")
-                    }
+                    Err(std::sync::mpsc::RecvTimeoutError::Timeout) => Err("first_block_timeout"),
                     Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => Ok(None),
                 }
             }

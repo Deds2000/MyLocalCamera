@@ -10,14 +10,15 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use super::{parse_devices_l, parse_track_block, DeviceSink, DeviceState, DeviceView};
 use super::tracker::TrackerState;
+use super::{DeviceSink, DeviceState, DeviceView, parse_devices_l, parse_track_block};
 
 /// Amostra real do Samsung (platform-tools 37.0.1), serial trocado por
 /// `REDACTED_SERIAL`; capturas em 2026-12-10.
 const REAL_DEVICES_L: &str = "List of devices attached\r\nREDACTED_SERIAL            device product:r8qxxx model:SM_G781B device:r8q transport_id:2\r\n";
 /// Payload real de bloco `track-devices -l` (prefixo `0056` já consumido), serial trocado.
-const REAL_TRACK_BLOCK: &str = "REDACTED_SERIAL            device product:r8qxxx model:SM_G781B device:r8q transport_id:2\r\n";
+const REAL_TRACK_BLOCK: &str =
+    "REDACTED_SERIAL            device product:r8qxxx model:SM_G781B device:r8q transport_id:2\r\n";
 
 #[test]
 fn ut_5_01_amostra_real_devices_l() {
@@ -56,7 +57,8 @@ fn ut_5_01_view_nunca_expoe_serial_completo() {
 #[test]
 fn ut_5_01_unauthorized_com_tab() {
     // Cenário fake-adb `unauthorized_then_device`, resposta 1.
-    let devices = parse_devices_l("List of devices attached\r\nSERIAL1\tunauthorized transport_id:1\r\n\r\n");
+    let devices =
+        parse_devices_l("List of devices attached\r\nSERIAL1\tunauthorized transport_id:1\r\n\r\n");
     assert_eq!(devices.len(), 1);
     assert_eq!(devices[0].state, DeviceState::Unauthorized);
     assert_eq!(devices[0].transport_id, Some(1));
@@ -65,13 +67,15 @@ fn ut_5_01_unauthorized_com_tab() {
 
 #[test]
 fn ut_5_01_offline() {
-    let devices = parse_devices_l("List of devices attached\r\nSERIAL1\toffline transport_id:1\r\n\r\n");
+    let devices =
+        parse_devices_l("List of devices attached\r\nSERIAL1\toffline transport_id:1\r\n\r\n");
     assert_eq!(devices[0].state, DeviceState::Offline);
 }
 
 #[test]
 fn ut_5_01_no_permissions_sao_duas_palavras() {
-    let devices = parse_devices_l("List of devices attached\r\nSERIAL1\tno permissions transport_id:3\r\n");
+    let devices =
+        parse_devices_l("List of devices attached\r\nSERIAL1\tno permissions transport_id:3\r\n");
     assert_eq!(devices.len(), 1);
     assert_eq!(devices[0].state, DeviceState::NoPermissions);
     assert_eq!(devices[0].serial, "SERIAL1");
@@ -109,7 +113,8 @@ fn ut_5_01_lista_vazia() {
 
 #[test]
 fn ut_5_01_lf_so_e_erro_adb() {
-    let devices = parse_devices_l("List of devices attached\nSERIAL1\tdevice model:SM_X transport_id:1\n");
+    let devices =
+        parse_devices_l("List of devices attached\nSERIAL1\tdevice model:SM_X transport_id:1\n");
     assert_eq!(devices.len(), 1);
     assert_eq!(devices[0].model.as_deref(), Some("SM_X"));
     // Mensagens de erro/aviso do adb não viram aparelho.
@@ -120,13 +125,19 @@ fn ut_5_01_lf_so_e_erro_adb() {
 #[test]
 fn ut_5_01_estado_desconhecido_mantem_texto_cru() {
     let devices = parse_devices_l("SERIAL1\tbootloader transport_id:1\n");
-    assert_eq!(devices[0].state, DeviceState::Other("bootloader".to_owned()));
+    assert_eq!(
+        devices[0].state,
+        DeviceState::Other("bootloader".to_owned())
+    );
     assert_eq!(devices[0].state.as_str(), "bootloader");
 }
 
 // --- IT-5.02 (mock): fake-adb unauthorized → device -----------------------
 
-struct CollectSink(Arc<Mutex<Vec<(Instant, Vec<DeviceView>)>>>);
+struct CollectSink(CollectedEvents);
+
+/// Eventos coletados pelo `CollectSink`: (instante, views do evento).
+type CollectedEvents = Arc<Mutex<Vec<(Instant, Vec<DeviceView>)>>>;
 
 impl DeviceSink for CollectSink {
     fn emit_devices(&self, devices: &[DeviceView]) {
@@ -171,7 +182,9 @@ fn temp_scenario(name: &str) -> PathBuf {
 #[test]
 fn it_5_02_fake_adb_unauthorized_vira_device_no_ciclo_de_polling() {
     let Some(adb) = fake_adb_path() else {
-        panic!("IT-5.02 requer `cargo build -p fake-adb` antes (fake-adb não encontrado em target/debug)");
+        panic!(
+            "IT-5.02 requer `cargo build -p fake-adb` antes (fake-adb não encontrado em target/debug)"
+        );
     };
     let script = temp_scenario("unauthorized_then_device");
     let mut env = HashMap::new();
@@ -180,10 +193,7 @@ fn it_5_02_fake_adb_unauthorized_vira_device_no_ciclo_de_polling() {
         script.to_string_lossy().into_owned(),
     );
     let events = Arc::new(Mutex::new(Vec::new()));
-    let tracker = TrackerState::with_env(
-        Arc::new(CollectSink(Arc::clone(&events))),
-        env,
-    );
+    let tracker = TrackerState::with_env(Arc::new(CollectSink(Arc::clone(&events))), env);
     tracker.start(&adb);
 
     // Primeiro evento: unauthorized (polling 1, imediato). track-devices do
@@ -195,7 +205,10 @@ fn it_5_02_fake_adb_unauthorized_vira_device_no_ciclo_de_polling() {
     let delta = second.0.duration_since(first.0);
     tracker.stop();
     let _ = std::fs::remove_dir_all(script.parent().expect("dir do cenário"));
-    println!("IT-5.02 unauthorized→device delta = {} ms", delta.as_millis());
+    println!(
+        "IT-5.02 unauthorized→device delta = {} ms",
+        delta.as_millis()
+    );
     assert!(
         delta <= Duration::from_millis(2600),
         "evento device tardio: {} ms (período de polling 2 s + overhead)",
@@ -204,7 +217,7 @@ fn it_5_02_fake_adb_unauthorized_vira_device_no_ciclo_de_polling() {
 }
 
 fn wait_for_state(
-    events: &Arc<Mutex<Vec<(Instant, Vec<DeviceView>)>>>,
+    events: &CollectedEvents,
     state: &str,
     timeout: Duration,
 ) -> (Instant, Vec<DeviceView>) {
@@ -219,7 +232,10 @@ fn wait_for_state(
         if let Some(event) = found {
             return event;
         }
-        assert!(Instant::now() < deadline, "estado {state} não chegou em {timeout:?}");
+        assert!(
+            Instant::now() < deadline,
+            "estado {state} não chegou em {timeout:?}"
+        );
         std::thread::sleep(Duration::from_millis(50));
     }
 }

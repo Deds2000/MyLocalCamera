@@ -155,7 +155,9 @@ fn parse_device_lines(text: &str) -> Vec<AdbDevice> {
             continue;
         }
         let mut tokens = line.split_whitespace().peekable();
-        let Some(serial) = tokens.next() else { continue };
+        let Some(serial) = tokens.next() else {
+            continue;
+        };
         // `no permissions` tem duas palavras; os demais estados, uma.
         let state = match (tokens.next(), tokens.peek()) {
             (Some("no"), Some(&"permissions")) => {
@@ -192,7 +194,7 @@ fn parse_device_lines(text: &str) -> Vec<AdbDevice> {
 
 pub mod tracker;
 
-pub use tracker::TrackerState;
+pub use tracker::{SerialMatch, TrackerState};
 
 #[cfg(test)]
 #[path = "tests.rs"]
