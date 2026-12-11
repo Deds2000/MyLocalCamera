@@ -3,6 +3,8 @@ package com.localcamera.app.state
 import com.localcamera.app.protocol.AudioState
 import com.localcamera.app.protocol.CameraState
 import com.localcamera.app.protocol.Presentation
+import com.localcamera.app.protocol.SetItem
+import com.localcamera.app.protocol.SetValue
 import com.localcamera.app.protocol.Sides
 import com.localcamera.app.protocol.VideoState
 import org.json.JSONObject
@@ -14,9 +16,12 @@ import org.junit.Test
 import java.io.File
 
 /**
- * UT-2.06 — `StateReducer`: estado mínimo da Fase 2, `rev` incrementa a cada
- * mudança, `STATE` no formato exato do vetor `state_basic` e aplicação de
- * `SET` (vetores `set_single`/`set_list` de `docs/protocol-vectors.json`).
+ * UT-2.06 — `StateReducer`: estado, `rev`, `STATE` no formato canônico 1.1 e
+ * aplicação de `SET` (vetores `set_single`/`set_list` de
+ * `docs/protocol-vectors.json`). O F6-T01b acrescenta a validação por caps
+ * (UT-6.02–6.04), valores extremos (ST-6.01) e injeção inerte (ST-6.03); os
+ * testes anteriores ao cartão foram ajustados só onde a regra mudou de
+ * propósito (comentário em cada um).
  */
 class StateReducerTest {
 
@@ -28,6 +33,24 @@ class StateReducerTest {
         /** Canônico 1.1: a projeção 1.0 + `"bitrateAuto":true` no vídeo. */
         private const val EXACT_STATE_11 =
             """{"rev":1,"camera":{"mode":"single","active":"back"},"video":{"width":1920,"height":1080,"fps":30,"bitrateKbps":8000,"bitrateAuto":true},"presentation":{"mirror":{"back":false,"front":false},"rotation":{"back":0,"front":0}},"audio":{"enabled":true,"gain":1.0}}"""
+
+        /**
+         * Caps falsas (F6-T01b): back 1080p (24/30 fps), 1280x1080 (o vetor
+         * `set_list` muda o width sozinho — D4 valida a combinação final),
+         * 720p e 480p; front 1080p/720p a 30 fps.
+         */
+        private val caps = listOf(
+            CameraCaps("back", listOf(
+                CameraCaps.Mode(1920, 1080, listOf(24, 30)),
+                CameraCaps.Mode(1280, 1080, listOf(30)),
+                CameraCaps.Mode(1280, 720, listOf(30)),
+                CameraCaps.Mode(640, 480, listOf(30)),
+            )),
+            CameraCaps("front", listOf(
+                CameraCaps.Mode(1920, 1080, listOf(30)),
+                CameraCaps.Mode(1280, 720, listOf(30)),
+            )),
+        )
 
         private val vectorsFile = File("../../../docs/protocol-vectors.json")
         private val vectorsText: String = run {
@@ -95,11 +118,15 @@ class StateReducerTest {
     // UT-2.06: set_single aplica camera.active, incrementa rev e reflete no STATE.
     @Test
     fun ut206_setSingleIncrementsRev() {
-        val r = StateReducer()
-        val after = r.applySet(rawJson("set_single")) // {"key":"camera.active","value":"front"}
+        // F6-T01b: a troca de câmera precisa do facing nas caps (D4).
+        val r = StateReducer(caps = caps)
+        val res = r.applySet(rawJson("set_single")) // {"key":"camera.active","value":"front"}
+        val after = res.state
         assertEquals("front", after.camera.active)
         assertEquals(2L, after.rev)
         assertEquals(after, r.state)
+        // F6-T01b: a troca de câmera emite captureChange (o F6-T02 consome).
+        assertEquals(CaptureChange("front", 1920, 1080, 30), res.captureChange)
 
         val o = JSONObject(r.stateJson())
         assertEquals(2, o.getLong("rev"))
@@ -111,7 +138,9 @@ class StateReducerTest {
     // UT-2.06: set_list (fps sem mudança + width muda) → um único incremento.
     @Test
     fun ut206_setListSingleIncrement() {
-        val r = StateReducer()
+        // F6-T01b: as caps falsas incluem 1280x1080 porque o vetor muda o
+        // width sozinho (D4 valida a combinação final (1280, 1080, 30)).
+        val r = StateReducer(caps = caps)
         r.applySet(rawJson("set_list")) // [{"video.fps":30},{"video.width":1280}]
         assertEquals(30, r.state.video.fps)
         assertEquals(1280, r.state.video.width)
@@ -119,14 +148,15 @@ class StateReducerTest {
         assertEquals(2L, r.state.rev)
     }
 
-    // UT-2.06: chaves fora da Fase 2, valores inválidos e JSON malformado
-    // não mudam estado nem rev (e logam).
+    // UT-2.06: chaves fora do escopo, valores inválidos e JSON malformado
+    // não mudam estado nem rev (e logam). F6-T01b: cada uma tem um reason
+    // próprio (unsupported/out_of_range), mas o estado continua intocado.
     @Test
     fun ut206_unknownAndInvalidIgnored() {
         val logs = mutableListOf<String>()
-        val r = StateReducer { logs += it }
-        r.applySet("""{"key":"audio.gain","value":1.5}""")      // Fase 8
-        r.applySet("""{"key":"camera.mode","value":"dual"}""")  // Fase 7
+        val r = StateReducer(caps = caps) { logs += it }
+        r.applySet("""{"key":"audio.gain","value":1.5}""")      // Fase 8 → unsupported
+        r.applySet("""{"key":"camera.mode","value":"dual"}""")  // Fase 7 → unsupported
         r.applySet("""{"key":"presentation.rotation.back","value":45}""") // fora de 0/90/180/270
         r.applySet("""{"key":"video.fps","value":"fast"}""")    // tipo errado
         r.applySet("isto não é json")
@@ -136,14 +166,16 @@ class StateReducerTest {
     }
 
     // FT-6.04 (protocolo 1.1 §9): chave totalmente desconhecida é ignorada
-    // sem exceção — estado (mesma referência) e `rev` inalterados.
+    // sem exceção — estado (mesma referência), `rev` e `rejected` inalterados.
     @Test
     fun ft604_unknownKeyIgnored() {
-        val r = StateReducer { } // logger injetado: `Log.d` não existe na JVM
+        val r = StateReducer(caps = caps) { } // logger injetado: `Log.d` não existe na JVM
         val before = r.state
-        val after = r.applySet("""{"key":"future.thing","value":1}""")
-        assertSame(before, after)
-        assertEquals(before, after)
+        val res = r.applySet("""{"key":"future.thing","value":1}""")
+        assertSame(before, res.state)
+        assertEquals(before, res.state)
+        assertFalse(res.changed)
+        assertTrue("chave desconhecida não pode gerar rejected", res.rejected.isEmpty())
         assertEquals(1L, r.state.rev)
     }
 
@@ -161,7 +193,7 @@ class StateReducerTest {
     @Test
     fun ut206_rotationCallback() {
         val events = mutableListOf<Int>()
-        val r = StateReducer()
+        val r = StateReducer(caps = caps) // F6-T01b: o set_single exige front nas caps
         r.onRotation = { events += it }
 
         r.applySet("""{"key":"presentation.rotation.back","value":90}""") // ativa = back
@@ -197,39 +229,163 @@ class StateReducerTest {
         assertEquals(270, p.getJSONObject("rotation").getInt("front"))
     }
 
-    // F2-T14 (decisão 2026-11-03): sessão sem reconfiguração a quente — o
-    // modo do vídeo não muda por SET; bitrate continua aplicável.
+    // F2-T14 → F6-T01b (regra mudou de propósito, com comentário): o
+    // `videoModeLocked` geral saiu; resolução/fps agora são validados contra
+    // as caps — modo fora das caps é rejeitado (out_of_range, atômico) e o
+    // bitrate continua aplicável direto (D5).
     @Test
     fun f214_sessionLocksVideoModeButAllowsBitrate() {
         val logs = mutableListOf<String>()
-        val r = StateReducer(videoModeLocked = true, log = { logs += it })
+        val r = StateReducer(caps = caps, log = { logs += it })
 
-        r.applySet("""[{"key":"video.width","value":1280},{"key":"video.height","value":720},{"key":"video.fps","value":24}]""")
+        val res = r.applySet(
+            """[{"key":"video.width","value":1280},{"key":"video.height","value":720},{"key":"video.fps","value":24}]""",
+        )
+        assertFalse(res.changed)
         assertEquals(1920, r.state.video.width)
         assertEquals(1080, r.state.video.height)
         assertEquals(30, r.state.video.fps)
         assertEquals(1L, r.state.rev)
+        // 1280x720 existe mas 24 fps não é anunciado naquele modo → atômico:
+        // nada aplicado e só a culpada em rejected (D3).
+        assertEquals(listOf("video.fps"), res.rejected.map { it.key })
+        assertEquals("out_of_range", res.rejected.single().reason)
 
         r.applySet("""{"key":"video.bitrateKbps","value":6000}""")
         assertEquals(6000, r.state.video.bitrateKbps)
         assertEquals(2L, r.state.rev)
-        assertTrue(logs.any { "video.width" in it })
+        assertTrue(logs.any { "video.fps" in it })
     }
 
-    // F2-T14: câmera de destino sem o modo atual → SET recusado, câmera/modo
-    // atuais continuam anunciados; quando o destino suporta, a troca aplica.
+    // F2-T14 → F6-T01b (ajustado, com comentário): a troca de câmera é vetada
+    // por canChangeCamera (reason `busy`); com o destino anunciado e o modo
+    // atual suportado, a troca aplica no mesmo ciclo e emite captureChange.
     @Test
     fun f214_cameraChangeRequiresSupportedMode() {
-        val r = StateReducer(videoModeLocked = true, log = {}) // JVM: sem android.util.Log
+        val r = StateReducer(caps = caps) { } // logger injetado: Log.d não existe na JVM
         r.canChangeCamera = { false }
 
-        r.applySet("""{"key":"camera.active","value":"front"}""")
+        val blocked = r.applySet("""{"key":"camera.active","value":"front"}""")
+        assertFalse(blocked.changed)
         assertEquals("back", r.state.camera.active)
         assertEquals(1L, r.state.rev)
+        assertEquals(listOf("camera.active"), blocked.rejected.map { it.key })
+        assertEquals("busy", blocked.rejected.single().reason)
 
         r.canChangeCamera = { true }
-        r.applySet("""{"key":"camera.active","value":"front"}""")
+        val ok = r.applySet("""{"key":"camera.active","value":"front"}""")
+        assertTrue(ok.changed)
         assertEquals("front", r.state.camera.active)
         assertEquals(2L, r.state.rev)
+        assertEquals(CaptureChange("front", 1920, 1080, 30), ok.captureChange)
+    }
+
+    // UT-6.02 (F6-T01b): SET igual ao estado → no-op: changed=false, mesma
+    // referência, rev igual e rejected vazio.
+    @Test
+    fun ut602_sameValueIsNoop() {
+        val r = StateReducer(caps = caps)
+        val before = r.state
+        val res = r.applySet("""{"key":"video.bitrateKbps","value":8000}""")
+        assertFalse(res.changed)
+        assertTrue(res.rejected.isEmpty())
+        assertSame(before, res.state)
+        assertEquals(1L, r.state.rev)
+        // no-op em lista: nada muda, rev continua.
+        val res2 = r.applySet("""[{"key":"camera.active","value":"back"},{"key":"video.fps","value":30}]""")
+        assertFalse(res2.changed)
+        assertTrue(res2.rejected.isEmpty())
+        assertEquals(1L, r.state.rev)
+    }
+
+    // UT-6.03 (F6-T01b, D3): lista com uma chave inválida → atômico: nada
+    // aplicado, rejected só com a culpada e rev igual.
+    @Test
+    fun ut603_listWithOneInvalidIsAtomic() {
+        val r = StateReducer(caps = caps) { } // logger injetado: Log.d não existe na JVM
+        val before = r.state
+        val res = r.applySet(
+            """[{"key":"video.bitrateKbps","value":5000},{"key":"video.fps","value":999}]""",
+        )
+        assertFalse(res.changed)
+        assertSame(before, res.state)
+        assertEquals(1L, r.state.rev)
+        assertEquals(listOf("video.fps"), res.rejected.map { it.key })
+        assertEquals("out_of_range", res.rejected.single().reason)
+        assertEquals(8000, r.state.video.bitrateKbps) // a válida NÃO foi aplicada
+    }
+
+    // UT-6.04 (F6-T01b): sequência intercalada applySet/applyLocal na mesma
+    // chave → estado final = último aplicado (caminho único serializado).
+    @Test
+    fun ut604_lastArrivalWins() {
+        val r = StateReducer(caps = caps)
+        r.applySet("""{"key":"presentation.rotation.back","value":90}""")
+        r.applyLocal(listOf(SetItem("presentation.rotation.back", SetValue.IntNum(180))))
+        assertEquals(180, r.state.presentation.rotation.back)
+        assertEquals(3L, r.state.rev)
+        r.applySet("""{"key":"presentation.rotation.back","value":270}""")
+        r.applyLocal(listOf(SetItem("presentation.rotation.back", SetValue.IntNum(0))))
+        assertEquals(0, r.state.presentation.rotation.back)
+        assertEquals(5L, r.state.rev)
+    }
+
+    // ST-6.01 (F6-T01b): valores extremos são rejeitados (out_of_range) ou
+    // viram BadJson no decoder — sem exceção não tratada; estado e rev
+    // intocados.
+    @Test
+    fun st601_extremeValues() {
+        val r = StateReducer(caps = caps) { }
+        val before = r.state
+        val bigString = "x".repeat(1024 * 1024) // 1 MiB
+        val payloads = listOf(
+            """{"key":"video.bitrateKbps","value":9223372036854775808}""", // 2^63
+            "{\"key\":\"camera.active\",\"value\":\"$bigString\"}",
+            """{"key":"camera.active","value":3}""", // número onde se espera string
+            """{"key":"video.bitrateKbps","value":null}""", // null → BadJson
+            """{"key":"camera.active","value":{"deep":{"x":1}}}""", // objeto aninhado → BadJson
+            """{"key":"presentation.mirror.back","value":[true]}""", // lista → BadJson
+            """{"key":"video.fps"}""", // value ausente → BadJson
+        )
+        for (p in payloads) {
+            val res = r.applySet(p) // não pode lançar
+            assertFalse("valor extremo mudou o estado: ${p.take(60)}", res.changed)
+            assertEquals(before, r.state)
+            assertTrue(
+                "reason inesperada: ${res.rejected}",
+                res.rejected.all { it.reason in setOf("out_of_range", "unsupported") },
+            )
+        }
+        assertEquals(1L, r.state.rev)
+    }
+
+    // ST-6.03 (F6-T01b): payloads de injeção são inertes — todas as chaves
+    // rejeitam (ou ignoram, no caso da desconhecida); estado e rev intactos.
+    // A revisão do grep (Runtime.exec/ProcessBuilder/File em state/ e
+    // service/) está registrada no PROGRESS.md.
+    @Test
+    fun st603_injectionPayloadsAreInert() {
+        val r = StateReducer(caps = caps) { }
+        val before = r.state
+        val payloads = listOf("\"; rm -rf /\"", "\"\$(reboot)\"", "\"../../x\"")
+        val keys = listOf(
+            "camera.active", "camera.mode", "video.width", "video.height", "video.fps",
+            "video.bitrateKbps", "video.bitrateAuto", "presentation.mirror.back",
+            "presentation.mirror.front", "presentation.rotation.back", "presentation.rotation.front",
+            "audio.enabled", "audio.gain", "future.thing",
+        )
+        for (key in keys) {
+            for (p in payloads) {
+                val res = r.applySet("""{"key":"$key","value":$p}""")
+                assertFalse("payload mudou o estado em $key", res.changed)
+                if (key == "future.thing") {
+                    assertTrue("chave desconhecida não pode gerar rejected", res.rejected.isEmpty())
+                } else {
+                    assertTrue("faltou rejeição em $key", res.rejected.isNotEmpty())
+                }
+            }
+        }
+        assertEquals(before, r.state)
+        assertEquals(1L, r.state.rev)
     }
 }

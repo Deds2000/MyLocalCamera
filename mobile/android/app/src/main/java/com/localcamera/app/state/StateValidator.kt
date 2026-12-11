@@ -1,0 +1,147 @@
+package com.localcamera.app.state
+
+import com.localcamera.app.protocol.SetValue
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * Caps do aparelho (HELLO `caps`, F6-T01b/D4): câmeras com facing e modos de
+ * vídeo (par w×h × lista de fps). Kotlin puro (org.json roda na JVM).
+ */
+data class CameraCaps(val facing: String, val modes: List<Mode>) {
+
+    /** Modo de vídeo: par w×h e fps suportados. */
+    data class Mode(val w: Int, val h: Int, val fps: List<Int>)
+
+    companion object {
+        /**
+         * Faz o parse do JSON `caps` do HELLO (formato de
+         * `CapabilitiesProbe.probe`) em lista pura. JSON malformado ou campo
+         * inválido → lista vazia (falha fechada: sem caps o validador rejeita
+         * chaves de modo).
+         */
+        fun parse(capsJson: String): List<CameraCaps> = try {
+            val cameras = JSONObject(capsJson).optJSONArray("cameras") ?: JSONArray()
+            (0 until cameras.length()).mapNotNull { i ->
+                val c = cameras.optJSONObject(i) ?: return@mapNotNull null
+                val modesJson = c.optJSONArray("modes") ?: JSONArray()
+                CameraCaps(
+                    facing = c.optString("facing", ""),
+                    modes = (0 until modesJson.length()).mapNotNull { j ->
+                        val m = modesJson.optJSONObject(j) ?: return@mapNotNull null
+                        val w = m.optInt("w", 0)
+                        val h = m.optInt("h", 0)
+                        if (w <= 0 || h <= 0) return@mapNotNull null
+                        val fpsJson = m.optJSONArray("fps") ?: JSONArray()
+                        val fps = (0 until fpsJson.length()).map { fpsJson.optInt(it, 0) }.filter { it > 0 }
+                        Mode(w, h, fps)
+                    },
+                )
+            }
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+}
+
+/** Modo escolhido por [StateValidator.pickNearest]: w×h com um fps concreto. */
+data class NearestMode(val w: Int, val h: Int, val fps: Int)
+
+/**
+ * Valida chaves de `SET` contra as caps do aparelho (F6-T01b, decisões
+ * D3/D4). Os reasons seguem o protocolo 1.1 §9: `unsupported` |
+ * `out_of_range` | `busy`. Puro (JVM): nenhum tipo Android. Chave
+ * desconhecida devolve `null` (ignorada sem `rejected` — FT-6.04); no-op
+ * também devolve `null` (o reducer detecta a igualdade ao aplicar).
+ */
+class StateValidator(private val caps: List<CameraCaps>) {
+
+    /**
+     * Checa um item contra o estado atual. `null` = válido (incluindo no-op
+     * e chave desconhecida); senão o reason da rejeição. [canChangeCamera]
+     * veta troca de `camera.active` (`false` → `busy`).
+     */
+    fun check(cur: AppState, key: String, value: SetValue, canChangeCamera: (String) -> Boolean): String? =
+        when (key) {
+            "camera.active" -> checkCameraActive(cur, value, canChangeCamera)
+            "camera.mode" -> checkCameraMode(cur, value)
+            "video.width", "video.height", "video.fps" -> checkVideoMode(cur, key, value)
+            "video.bitrateKbps" -> checkBitrate(value)
+            "video.bitrateAuto" -> if (value is SetValue.Bool) null else "out_of_range"
+            "presentation.mirror.back", "presentation.mirror.front" ->
+                if (value is SetValue.Bool) null else "out_of_range"
+            "presentation.rotation.back", "presentation.rotation.front" -> checkRotation(value)
+            "audio.enabled", "audio.gain" -> "unsupported" // Fase 8
+            else -> null // chave desconhecida: ignorada sem rejected (FT-6.04)
+        }
+
+    /** (facing, w, h, fps) é um modo anunciado pela câmera de destino? */
+    fun modeExists(facing: String, w: Int, h: Int, fps: Int): Boolean =
+        camera(facing)?.modes?.any { it.w == w && it.h == h && fps in it.fps } == true
+
+    /**
+     * Modo mais próximo da câmera de destino quando o modo atual não existe
+     * nela (F6-T01b): mesma proporção (produto cruzado inteiro), maior área
+     * ≤ atual; se nenhum, o primeiro da mesma proporção; se nenhum modo tem
+     * a proporção, o primeiro da câmera. fps: o atual quando suportado,
+     * senão o maior da lista.
+     */
+    fun pickNearest(facing: String, curW: Int, curH: Int, curFps: Int): NearestMode? {
+        val modes = camera(facing)?.modes?.takeIf { it.isNotEmpty() } ?: return null
+        val sameAspect = modes.filter { it.w.toLong() * curH == curW.toLong() * it.h }
+        val pool = sameAspect.ifEmpty { modes }
+        val curArea = curW.toLong() * curH
+        val best = pool.filter { it.w.toLong() * it.h <= curArea }
+            .maxByOrNull { it.w.toLong() * it.h }
+            ?: pool.first()
+        val fps = if (curFps in best.fps) curFps else best.fps.maxOrNull() ?: curFps
+        return NearestMode(best.w, best.h, fps)
+    }
+
+    private fun camera(facing: String): CameraCaps? = caps.firstOrNull { it.facing == facing }
+
+    private fun checkCameraActive(
+        cur: AppState,
+        value: SetValue,
+        canChangeCamera: (String) -> Boolean,
+    ): String? {
+        val v = (value as? SetValue.Str)?.value ?: return "out_of_range" // tipo errado
+        if (v == cur.camera.active) return null // no-op
+        if (v != "back" && v != "front") return "out_of_range" // valor de facing inválido
+        if (!caps.any { it.facing == v }) return "unsupported" // facing não anunciado
+        if (!canChangeCamera(v)) return "busy" // veto da sessão (StreamSession)
+        return null
+    }
+
+    private fun checkCameraMode(cur: AppState, value: SetValue): String? {
+        val v = (value as? SetValue.Str)?.value ?: return "out_of_range"
+        if (v == cur.camera.mode || v == "single") return null // no-op
+        return "unsupported" // dual → Fase 7; qualquer outro que não single
+    }
+
+    private fun checkVideoMode(cur: AppState, key: String, value: SetValue): String? {
+        val n = (value as? SetValue.IntNum)?.value ?: return "out_of_range" // tipo errado
+        if (n !in 1..Int.MAX_VALUE.toLong()) return "out_of_range"
+        val v = cur.video
+        val w = if (key == "video.width") n.toInt() else v.width
+        val h = if (key == "video.height") n.toInt() else v.height
+        val f = if (key == "video.fps") n.toInt() else v.fps
+        if (w == v.width && h == v.height && f == v.fps) return null // no-op
+        // D4: mudança de uma só chave é validada com as outras atuais.
+        return if (modeExists(cur.camera.active, w, h, f)) null else "out_of_range"
+    }
+
+    private fun checkBitrate(value: SetValue): String? {
+        val n = (value as? SetValue.IntNum)?.value ?: return "out_of_range"
+        return if (n in 2000..20000) null else "out_of_range" // limites inclusivos (UT-6.01)
+    }
+
+    private fun checkRotation(value: SetValue): String? {
+        val n = (value as? SetValue.IntNum)?.value ?: return "out_of_range"
+        return if (n in ROTATIONS) null else "out_of_range"
+    }
+
+    private companion object {
+        val ROTATIONS = setOf(0L, 90L, 180L, 270L)
+    }
+}

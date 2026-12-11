@@ -25,9 +25,14 @@ import com.localcamera.app.net.discovery.Discovery
 import com.localcamera.app.net.discovery.NsdManagerPort
 import com.localcamera.app.protocol.Frame
 import com.localcamera.app.protocol.MessageType
+import com.localcamera.app.protocol.Rejected
+import com.localcamera.app.protocol.SetItem
+import com.localcamera.app.protocol.SetValue
 import com.localcamera.app.protocol.StreamConfig
 import com.localcamera.app.protocol.VideoState
 import com.localcamera.app.protocol.encodeStreamConfig
+import com.localcamera.app.state.CameraCaps
+import com.localcamera.app.state.ReducerResult
 import com.localcamera.app.state.StateReducer
 import com.localcamera.app.store.PairingStore
 import com.localcamera.app.uri.PairingUri
@@ -114,7 +119,9 @@ class StreamSession(
 
         val red = StateReducer(
             initialVideo = VideoState(mode.width, mode.height, mode.fps, bitrateKbps = 8000),
-            videoModeLocked = true, // sem reconfiguração a quente: STATE = modo aplicado
+            // F6-T01b: valida câmera/resolução contra as caps anunciadas no
+            // HELLO; a reconfiguração com debounce (300 ms) é do F6-T02 (D5).
+            caps = CameraCaps.parse(CapabilitiesProbe.probe(context)),
         )
         // STREAM_CONFIG describes the sensor; the PC applies user rotation from STATE.
         red.canChangeCamera = { code -> canSwitchTo(Facing.fromCode(code)) }
@@ -299,45 +306,65 @@ class StreamSession(
     @Synchronized
     private fun onSet(json: String) {
         val red = reducer ?: return
-        val st = red.applySet(json)
-        if (st.video.bitrateKbps != lastBitrate) {
-            lastBitrate = st.video.bitrateKbps
+        handleResult(red.applySet(json))
+    }
+
+    /**
+     * Saída única do `SET` do PC e da UI local (F6-T01b): bitrate vai direto
+     * ao encoder (D5); mudança de captura → `switchTo` na câmera (a
+     * reconfiguração de resolução é do F6-T02, com debounce — até lá mantém
+     * o modo aplicado); `STATE` é enviado quando houve mudança ou rejeição
+     * (D2), levando o `rejected`.
+     */
+    @Synchronized
+    private fun handleResult(res: ReducerResult) {
+        if (res.state.video.bitrateKbps != lastBitrate) {
+            lastBitrate = res.state.video.bitrateKbps
             encoder?.setBitrate(lastBitrate)
         }
-        val facing = Facing.fromCode(st.camera.active) ?: return
-        if (facing != activeFacing) {
-            activeFacing = facing
-            camera?.switchTo(facing)
-            sendStreamConfig()
+        val cc = res.captureChange
+        if (cc != null) {
+            val facing = Facing.fromCode(cc.facing)
+            if (facing != null && facing != activeFacing) {
+                activeFacing = facing
+                camera?.switchTo(facing)
+                sendStreamConfig()
+            }
         }
-        if (established && running.get()) sendState()
+        if ((res.changed || res.rejected.isNotEmpty()) && established && running.get()) {
+            sendState(res.rejected)
+        }
     }
 
-    /** UI local usa o mesmo reducer e as mesmas validações do SET remoto. */
+    /**
+     * UI local usa o mesmo reducer e as mesmas validações do SET remoto
+     * (F6-T01b: monta o `SetItem` e passa pelo `applyLocal`).
+     */
+    @Synchronized
     fun setLocalCamera(facing: String) {
         if (facing != "back" && facing != "front") return
-        onSet("""{"key":"camera.active","value":"$facing"}""")
+        val red = reducer ?: return
+        handleResult(red.applyLocal(listOf(SetItem("camera.active", SetValue.Str(facing)))))
     }
 
-    /** Atualiza somente a face ativa no reducer; encoder e câmera permanecem inalterados. */
+    /**
+     * Atualiza somente a face ativa no reducer; encoder e câmera permanecem
+     * inalterados. F6-T01b: monta o `SetItem` e passa pelo `applyLocal`.
+     */
     @Synchronized
     fun toggleLocalPresentation(control: String) {
-        val current = reducer?.state ?: return
+        val red = reducer ?: return
+        val current = red.state
         val face = current.camera.active
-        val key: String
-        val value: String
-        when (control) {
-            "mirror" -> {
-                key = "presentation.mirror.$face"
-                value = (!current.presentation.mirror.of(face)).toString()
-            }
-            "rotate" -> {
-                key = "presentation.rotation.$face"
-                value = ((current.presentation.rotation.of(face) + 90) % 360).toString()
-            }
+        val item: SetItem = when (control) {
+            "mirror" -> SetItem("presentation.mirror.$face", SetValue.Bool(!current.presentation.mirror.of(face)))
+            "rotate" -> SetItem(
+                "presentation.rotation.$face",
+                SetValue.IntNum(((current.presentation.rotation.of(face) + 90) % 360).toLong()),
+            )
             else -> return
         }
-        onSet("""{"key":"$key","value":$value}""")
+        handleResult(red.applyLocal(listOf(item)))
     }
 
     /** Rotação do aparelho / SET → novo `rotationHint` no STREAM_CONFIG (AT-2.14). */
@@ -347,8 +374,10 @@ class StreamSession(
         if (established && running.get()) sendStreamConfig()
     }
 
-    private fun sendState() {
-        val json = reducer?.stateJson() ?: return
+    /** `STATE` 1.1: leva o `rejected` quando o último resultado foi rejeição
+     *  (D2 — rejeição pura repete o `rev`). */
+    private fun sendState(rejected: List<Rejected> = emptyList()) {
+        val json = reducer?.stateJson(rejected) ?: return
         queue?.enqueue(Lane.CTRL, Frame(MessageType.STATE.code, 0, 0, 0, json.toByteArray(Charsets.UTF_8)))
         onEvent(StreamEvent.StateChanged(json))
     }

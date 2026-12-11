@@ -43,14 +43,13 @@ data class AppState(
 }
 
 /**
- * Reducer único de mudanças de estado (protocolo §9): mudanças da UI do
- * celular e `SET`s do PC passam pelo mesmo caminho. Puro (sem I/O): aplica
- * as chaves da Fase 2 na ordem de chegada e devolve o novo estado; quem
- * chama (F2-T09) envia `STATE` com [stateJson] depois de cada mudança.
- *
- * Chaves da Fase 2: `camera.active`, `video.{width,height,fps,bitrateKbps}`,
- * `presentation.*`. `camera.mode` (dual, Fase 7) e `audio.*` (Fase 8) ainda
- * não se aplicam, assim como chaves desconhecidas: são ignoradas com log.
+ * Reducer único de mudanças de estado (protocolo §9 + F6-T01b): mudanças da
+ * UI do celular e `SET`s do PC passam pelo mesmo caminho ([applyLocal]). A
+ * validação contra as caps do aparelho é do [StateValidator]; a lista é
+ * atômica (D3): qualquer chave inválida descarta tudo e [ReducerResult.rejected]
+ * lista só as culpadas; rejeição pura NÃO incrementa `rev` (D2). Chave
+ * desconhecida é ignorada sem `rejected` (FT-6.04). Puro (sem I/O): quem
+ * chama (StreamSession) envia `STATE` com [stateJson] após mudança ou rejeição.
  */
 class StateReducer(
     /**
@@ -60,22 +59,24 @@ class StateReducer(
      */
     initialVideo: VideoState = VideoState(width = 1920, height = 1080, fps = 30, bitrateKbps = 8000),
     /**
-     * Sessão de streaming: largura/altura/fps ficam travados no modo aplicado
-     * (não há reconfiguração a quente — decisão do usuário 2026-11-03). O
-     * `STATE` nunca anuncia um modo diferente do que câmera/encoder usam.
-     * Default `false` preserva o comportamento do reducer puro nos testes.
+     * Caps do aparelho (HELLO `caps`): validam `camera.active` e os modos de
+     * vídeo (F6-T01b, D4). Vazia → chaves de modo são rejeitadas (falha
+     * fechada). O `videoModeLocked` antigo saiu: a trava agora é a validação
+     * por caps + o [CaptureChange] que o F6-T02 consome (D5).
      */
-    private val videoModeLocked: Boolean = false,
+    caps: List<CameraCaps> = emptyList(),
     private val log: (String) -> Unit = { msg -> Log.d(TAG, msg) },
 ) {
     /** Estado atual; cada mudança devolve uma cópia (nunca muta no lugar). */
     var state: AppState = AppState.initial().copy(video = initialVideo)
         private set
 
+    private val validator = StateValidator(caps)
+
     /**
-     * Valida uma troca de `camera.active` (StreamSession: o modo atual precisa
-     * existir na câmera de destino). `false` mantém a câmera/modo atuais e o
-     * `SET` não é aplicado.
+     * Veto de troca de `camera.active` (StreamSession: a câmera de destino
+     * precisa suportar o modo atual). `null` (testes puros) permite.
+     * `false` → reason `busy` (F6-T01b).
      */
     var canChangeCamera: ((String) -> Boolean)? = null
 
@@ -87,13 +88,11 @@ class StateReducer(
 
     /**
      * Aplica um `SET` (PC→celular): `{key,value}` ou lista de pares
-     * (decodificação via `Messages` do F2-T04). Incrementa [rev] no máximo
-     * uma vez por chamada (uma `SET` = uma mudança = um `STATE`).
-     * Chave desconhecida, valor inválido ou JSON malformado → estado igual,
-     * sem exceção. Devolve o novo estado (mesma referência se não mudou).
+     * (decodificação via `Messages` do F2-T04). Delega a [applyLocal] com os
+     * itens decodificados; JSON malformado → mesmo estado, sem exceção.
      */
     @Synchronized
-    fun applySet(json: String): AppState {
+    fun applySet(json: String): ReducerResult {
         val items: List<SetItem> = try {
             when (val p = decodeSet(json.toByteArray(Charsets.UTF_8))) {
                 is SetPayload.One -> listOf(p.item)
@@ -101,30 +100,48 @@ class StateReducer(
             }
         } catch (e: CodecError) {
             log("SET inválido ignorado (${e.kind})")
-            return state
+            return ReducerResult(state, false, emptyList(), null)
         }
-        if (items.isEmpty()) return state
+        return applyLocal(items)
+    }
 
+    /**
+     * Caminho único (PC via [applySet] e UI do celular): avalia TODOS os itens
+     * sobre uma cópia de trabalho; se qualquer um for inválido, a cópia é
+     * descartada e [ReducerResult.rejected] lista só as culpadas (D3 —
+     * atômico). Se todos forem válidos e algo mudou, `rev` incrementa uma
+     * única vez. Chave desconhecida é ignorada sem `rejected` (FT-6.04).
+     */
+    @Synchronized
+    fun applyLocal(items: List<SetItem>): ReducerResult {
+        if (items.isEmpty()) return ReducerResult(state, false, emptyList(), null)
+        val veto: (String) -> Boolean = { target -> canChangeCamera?.invoke(target) ?: true }
         var next = state
-        var changed = false
+        var capture: CaptureChange? = null
+        val rejected = mutableListOf<Rejected>()
         for (item in items) {
-            val (st, outcome) = applyOne(next, item.key, item.value)
-            when (outcome) {
-                Outcome.Applied -> { next = st; changed = true }
-                Outcome.NoChange -> Unit
-                Outcome.Invalid -> log("SET ignorado: valor inválido para '${item.key}'")
-                Outcome.Rejected -> log("SET ignorado: '${item.key}' não pode mudar durante a sessão")
-                Outcome.Unknown -> log("SET ignorado (fora da Fase 2): '${item.key}'")
+            val reason = validator.check(next, item.key, item.value, veto)
+            if (reason != null) {
+                rejected += Rejected(item.key, reason)
+                log("SET rejeitado '${item.key}': $reason")
+                continue
             }
+            val applied = applyOne(next, item.key, item.value) ?: continue // no-op
+            next = applied.first
+            if (applied.second != null) capture = applied.second
         }
-        if (!changed) return state
+        if (rejected.isNotEmpty()) {
+            return ReducerResult(state, false, rejected, null) // atômico: descarta a cópia (D3)
+        }
+        val changed = next !== state
+        if (!changed) return ReducerResult(state, false, emptyList(), null)
 
         next = next.copy(rev = next.rev + 1)
         val oldRot = state.presentation.rotation.of(state.camera.active)
         val newRot = next.presentation.rotation.of(next.camera.active)
         if (newRot != oldRot) onRotation?.invoke(newRot)
         state = next
-        return next
+        return ReducerResult(next, true, emptyList(), capture)
     }
 
     /**
@@ -163,71 +180,78 @@ class StateReducer(
 
     // ------------------------------ aplicação ------------------------------
 
-    private enum class Outcome { Applied, NoChange, Invalid, Rejected, Unknown }
-
-    private fun applyOne(cur: AppState, key: String, value: SetValue): Pair<AppState, Outcome> =
+    /**
+     * Aplica um item já validado pelo [StateValidator.check]. `null` = no-op
+     * (valor igual ao atual). Em `camera.active`, se o modo atual não existir
+     * na câmera de destino, escolhe o modo mais próximo (F6-T01b) **no mesmo
+     * rev**; [CaptureChange] sai não nulo quando câmera/resolução/fps mudam
+     * (o F6-T02 consome com debounce — D5).
+     */
+    private fun applyOne(
+        cur: AppState,
+        key: String,
+        value: SetValue,
+    ): Pair<AppState, CaptureChange?>? =
         when (key) {
-            "camera.active" -> when (value) {
-                is SetValue.Str ->
-                    if (value.value == "back" || value.value == "front") {
-                        when {
-                            value.value == cur.camera.active -> cur to Outcome.NoChange
-                            canChangeCamera?.invoke(value.value) == false -> cur to Outcome.Rejected
-                            else -> cur.copy(camera = cur.camera.copy(active = value.value)) to Outcome.Applied
+            "camera.active" -> {
+                val target = (value as SetValue.Str).value
+                if (target == cur.camera.active) null
+                else {
+                    var video = cur.video
+                    if (!validator.modeExists(target, video.width, video.height, video.fps)) {
+                        validator.pickNearest(target, video.width, video.height, video.fps)?.let { m ->
+                            video = VideoState(m.w, m.h, m.fps, video.bitrateKbps, video.bitrateAuto)
                         }
-                    } else {
-                        cur to Outcome.Invalid
                     }
-                else -> cur to Outcome.Invalid
+                    cur.copy(camera = cur.camera.copy(active = target), video = video) to
+                        CaptureChange(target, video.width, video.height, video.fps)
+                }
             }
-            "video.width" -> videoMode(cur, value) { v, n -> v.copy(width = n) }
-            "video.height" -> videoMode(cur, value) { v, n -> v.copy(height = n) }
-            "video.fps" -> videoMode(cur, value) { v, n -> v.copy(fps = n) }
-            "video.bitrateKbps" -> videoNum(cur, value) { v, n -> v.copy(bitrateKbps = n) }
+            "video.width", "video.height", "video.fps" -> {
+                val n = (value as SetValue.IntNum).value.toInt()
+                val nv = when (key) {
+                    "video.width" -> cur.video.copy(width = n)
+                    "video.height" -> cur.video.copy(height = n)
+                    else -> cur.video.copy(fps = n)
+                }
+                if (nv == cur.video) null
+                else cur.copy(video = nv) to CaptureChange(cur.camera.active, nv.width, nv.height, nv.fps)
+            }
+            "video.bitrateKbps" -> {
+                val n = (value as SetValue.IntNum).value.toInt()
+                val nv = cur.video.copy(bitrateKbps = n)
+                if (nv == cur.video) null else cur.copy(video = nv) to null
+            }
+            "video.bitrateAuto" -> {
+                val b = (value as SetValue.Bool).value
+                val nv = cur.video.copy(bitrateAuto = b)
+                if (nv == cur.video) null else cur.copy(video = nv) to null
+            }
             "presentation.mirror.back" -> mirror(cur, value, back = true)
             "presentation.mirror.front" -> mirror(cur, value, back = false)
             "presentation.rotation.back" -> rotation(cur, value, back = true)
             "presentation.rotation.front" -> rotation(cur, value, back = false)
-            // Fora da Fase 2: camera.mode (dual, Fase 7) e audio.* (Fase 8).
-            else -> cur to Outcome.Unknown
+            // `camera.mode` "single" (no-op) e chaves desconhecidas: o
+            // validador já decidiu; aqui não há nada a aplicar.
+            else -> null
         }
 
-    private fun videoMode(
-        cur: AppState,
-        value: SetValue,
-        update: (VideoState, Int) -> VideoState,
-    ): Pair<AppState, Outcome> =
-        if (videoModeLocked) cur to Outcome.Rejected else videoNum(cur, value, update)
-
-    private fun videoNum(
-        cur: AppState,
-        value: SetValue,
-        update: (VideoState, Int) -> VideoState,
-    ): Pair<AppState, Outcome> {
-        val n = (value as? SetValue.IntNum)?.value?.toInt() ?: return cur to Outcome.Invalid
-        if (n <= 0) return cur to Outcome.Invalid
-        val nv = update(cur.video, n)
-        return if (nv == cur.video) cur to Outcome.NoChange
-        else cur.copy(video = nv) to Outcome.Applied
-    }
-
-    private fun mirror(cur: AppState, value: SetValue, back: Boolean): Pair<AppState, Outcome> {
-        val b = (value as? SetValue.Bool)?.value ?: return cur to Outcome.Invalid
+    private fun mirror(cur: AppState, value: SetValue, back: Boolean): Pair<AppState, CaptureChange?>? {
+        val b = (value as SetValue.Bool).value
         val m = cur.presentation.mirror
-        if (b == (if (back) m.back else m.front)) return cur to Outcome.NoChange
+        if (b == (if (back) m.back else m.front)) return null
         val nm = Sides(if (back) b else m.back, if (back) m.front else b)
-        return cur.copy(presentation = cur.presentation.copy(mirror = nm)) to Outcome.Applied
+        return cur.copy(presentation = cur.presentation.copy(mirror = nm)) to null
     }
 
-    private fun rotation(cur: AppState, value: SetValue, back: Boolean): Pair<AppState, Outcome> {
-        val n = (value as? SetValue.IntNum)?.value?.toInt() ?: return cur to Outcome.Invalid
-        if (n !in ROTATIONS) return cur to Outcome.Invalid
+    private fun rotation(cur: AppState, value: SetValue, back: Boolean): Pair<AppState, CaptureChange?>? {
+        val n = (value as SetValue.IntNum).value.toInt()
+        if (n !in ROTATIONS) return null
         val r = cur.presentation.rotation
-        if (n == (if (back) r.back else r.front)) return cur to Outcome.NoChange
+        if (n == (if (back) r.back else r.front)) return null
         val nr = Sides(if (back) n else r.back, if (back) r.front else n)
-        return cur.copy(presentation = cur.presentation.copy(rotation = nr)) to Outcome.Applied
+        return cur.copy(presentation = cur.presentation.copy(rotation = nr)) to null
     }
-
 
     private companion object {
         private const val TAG = "StateReducer"
