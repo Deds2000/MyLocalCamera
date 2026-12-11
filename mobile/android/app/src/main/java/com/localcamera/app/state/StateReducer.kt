@@ -5,6 +5,7 @@ import com.localcamera.app.protocol.AudioState
 import com.localcamera.app.protocol.CameraState
 import com.localcamera.app.protocol.CodecError
 import com.localcamera.app.protocol.Presentation
+import com.localcamera.app.protocol.Rejected
 import com.localcamera.app.protocol.SetItem
 import com.localcamera.app.protocol.SetPayload
 import com.localcamera.app.protocol.SetValue
@@ -27,7 +28,7 @@ data class AppState(
     val audio: AudioState,
 ) {
     companion object {
-        /** Estado mínimo da Fase 2 (exatamente o vetor `state_basic`). */
+        /** Estado canônico 1.1: vetor `state_basic` (1.0) + `video.bitrateAuto`. */
         fun initial(): AppState = AppState(
             rev = 1,
             camera = CameraState(mode = "single", active = "back"),
@@ -127,24 +128,36 @@ class StateReducer(
     }
 
     /**
-     * `STATE` no formato exato do vetor `state_basic` (mesmos campos, mesma
-     * ordem, `gain` sempre com decimal). Construído por mão porque o
-     * `JSONObject` do org.json não preserva ordem de inserção.
+     * `STATE` no formato canônico 1.1: o vetor `state_basic` (1.0) +
+     * `video.bitrateAuto` (sempre anunciado) + `rejected` **só** quando a
+     * lista não estiver vazia (protocolo 1.1 §9). `gain` sempre com decimal.
+     * Construído por mão porque o `JSONObject` do org.json não preserva
+     * ordem de inserção.
      */
-    fun stateJson(): String = buildString {
+    fun stateJson(rejected: List<Rejected> = emptyList()): String = buildString {
         append("{\"rev\":").append(state.rev)
         append(",\"camera\":{\"mode\":").append(JSONObject.quote(state.camera.mode))
         append(",\"active\":").append(JSONObject.quote(state.camera.active)).append('}')
         append(",\"video\":{\"width\":").append(state.video.width)
         append(",\"height\":").append(state.video.height)
         append(",\"fps\":").append(state.video.fps)
-        append(",\"bitrateKbps\":").append(state.video.bitrateKbps).append('}')
+        append(",\"bitrateKbps\":").append(state.video.bitrateKbps)
+        append(",\"bitrateAuto\":").append(state.video.bitrateAuto).append('}')
         append(",\"presentation\":{\"mirror\":{\"back\":").append(state.presentation.mirror.back)
         append(",\"front\":").append(state.presentation.mirror.front)
         append("},\"rotation\":{\"back\":").append(state.presentation.rotation.back)
         append(",\"front\":").append(state.presentation.rotation.front).append("}}")
         append(",\"audio\":{\"enabled\":").append(state.audio.enabled)
-        append(",\"gain\":").append(state.audio.gain.toString()).append("}")
+        append(",\"gain\":").append(state.audio.gain.toString()).append('}')
+        if (rejected.isNotEmpty()) {
+            append(",\"rejected\":[")
+            rejected.forEachIndexed { i, r ->
+                if (i > 0) append(',')
+                append("{\"key\":").append(JSONObject.quote(r.key))
+                append(",\"reason\":").append(JSONObject.quote(r.reason)).append('}')
+            }
+            append(']')
+        }
         append('}')
     }
 

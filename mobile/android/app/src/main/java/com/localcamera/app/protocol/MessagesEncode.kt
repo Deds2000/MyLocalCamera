@@ -102,6 +102,7 @@ fun encodeState(st: State): ByteArray = JSONObject().apply {
         put("video", JSONObject().apply {
             put("width", it.width); put("height", it.height)
             put("fps", it.fps); put("bitrateKbps", it.bitrateKbps)
+            put("bitrateAuto", it.bitrateAuto)
         })
     }
     st.presentation?.let { p ->
@@ -116,6 +117,12 @@ fun encodeState(st: State): ByteArray = JSONObject().apply {
     }
     st.audio?.let {
         put("audio", JSONObject().apply { put("enabled", it.enabled); put("gain", it.gain) })
+    }
+    // Protocolo 1.1 §9: `rejected` só quando não vazio (omitir = nada rejeitado).
+    if (st.rejected.isNotEmpty()) {
+        put("rejected", JSONArray().apply {
+            st.rejected.forEach { put(JSONObject().apply { put("key", it.key); put("reason", it.reason) }) }
+        })
     }
 }.toUtf8()
 

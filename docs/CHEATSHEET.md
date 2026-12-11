@@ -13,7 +13,7 @@ Se este arquivo e `docs/protocol.md` divergirem, **vale `docs/protocol.md`** e v
 | Porta padrão | `48650` (TCP) |
 | mDNS | `_localcamera._tcp.local.` · TXT: `v`, `id`(pcId), `name`, `port` (sem segredos) |
 | Câmeras virtuais | `LocalCamera` · `LocalCamera Back` · `LocalCamera Front` · microfone: `LocalCamera Microphone` |
-| Protocolo | `{major:1, minor:0}` (passa a 1.1 na Fase 6) |
+| Protocolo | `{major:1, minor:1}` (1.1 = `STATE.rejected` + `video.bitrateAuto`) |
 
 ## Estrutura do repositório (resumo)
 ```
@@ -55,7 +55,7 @@ fixtures/           (fora do Git) arquivos de teste gerados
 | 11 | AUDIO | cel→PC | áudio | PCM s16le 48 kHz mono, 10–20 ms |
 | 12 | STREAM_CONFIG | cel→PC | principal | JSON |
 | 20 | SET | PC→cel | principal | JSON `{key,value}` ou lista |
-| 21 | STATE | cel→PC | principal | JSON com `rev` |
+| 21 | STATE | cel→PC | principal | JSON com `rev` + `rejected` opcional (1.1) |
 | 30 / 31 | PING / PONG | ambos | ambos | u64 timestamp |
 | 32 | STATS | PC→cel | principal | JSON |
 | 40 | REQUEST_KEYFRAME | PC→cel | principal | vazio |
@@ -93,8 +93,9 @@ comandos por sessão (capacidade 16), serializados pelo único escritor da sess�
 - `auth` no HELLO: `{kind:"pair", token}` ou `{kind:"device", deviceId, key}`.
 
 ## Estado compartilhado (o celular é o dono; `rev` incrementa)
-`camera.mode` (single|dual) · `camera.active` (back|front) · `video.{width,height,fps,bitrateKbps}` · `presentation.mirror.{back,front}` · `presentation.rotation.{back,front}` (0/90/180/270) · `audio.enabled` · `audio.gain`
+`camera.mode` (single|dual) · `camera.active` (back|front) · `video.{width,height,fps,bitrateKbps,bitrateAuto}` · `presentation.mirror.{back,front}` · `presentation.rotation.{back,front}` (0/90/180/270) · `audio.enabled` · `audio.gain`
 Mapa de streams: single → câmera ativa = stream 1. dual → traseira = 1, frontal = 2.
+STATE 1.1 pode trazer `rejected: [{key, reason}]` — rejeição pura repete o `rev`; o PC aceita `rev == último` só com `rejected` não vazio (protocolo §9).
 
 ## Padrões
 1080p · 30 fps · 8 Mbps (dual: 720p30 ~4 Mbps cada) · keyframe a cada 1 s · H.264 sem B-frames · PCM 48 kHz mono 16 bits · canvas de saída 1920×1080 NV12.

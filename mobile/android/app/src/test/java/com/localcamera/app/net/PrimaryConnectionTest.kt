@@ -283,6 +283,43 @@ class PrimaryConnectionTest {
         }
     }
 
+    // ST-6.02 (protocolo 1.1 §9): SET antes do WELCOME é violação de
+    // sequência — o celular responde BYE(protocol_error), emite o evento
+    // e encerra sem reconectar.
+    @Test
+    fun st602_setBeforeWelcomeSendsByeAndEnds() = runTest {
+        val received = java.util.Collections.synchronizedList(mutableListOf<Frame>())
+        val rig = makeRig(listOf(addr1), { idx, s ->
+            if (idx != 1) return@makeRig { }
+            { frame ->
+                received.add(frame)
+                if (frame.type == MessageType.HELLO) {
+                    s.sendTestFrame(
+                        Frame(
+                            MessageType.SET.code, 0, 0, 0,
+                            """{"key":"camera.active","value":"front"}""".toByteArray(Charsets.UTF_8),
+                        ),
+                    )
+                }
+            }
+        }, launchServer = { launch { it() } })
+        val job = launch { rig.conn.start(hello) }
+        try {
+            awaitTrue("o celular deveria enviar BYE(protocol_error)") {
+                received.any { it.type == MessageType.BYE }
+            }
+            awaitTrue("start() deveria retornar (SET antes do WELCOME é definitivo)") { job.isCompleted }
+            assertEquals(
+                "protocol_error",
+                decodeBye(received.single { it.type == MessageType.BYE }.payload).reason,
+            )
+            assertEquals(listOf(ConnectionEvent.Bye("protocol_error")), rig.events.toList())
+            assertEquals(1, rig.calls()) // sem reconexão
+        } finally {
+            rig.shutdown(job)
+        }
+    }
+
     // Dois hosts em paralelo: o 1º sucesso vence; o perdedor é fechado e
     // recebe `HELLO` de ninguém.
     @Test

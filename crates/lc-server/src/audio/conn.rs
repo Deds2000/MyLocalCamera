@@ -14,6 +14,9 @@
 //!   `liveness_timeout` → fecha com `ConnectionLost` (mesma regra da
 //!   sessão principal; **só** o `PONG` mantém vivo);
 //! - `BYE` → fecha;
+//! - `SET` → violação de direção (protocolo 1.1 §9: SET só trafega
+//!   PC→celular no socket principal): `BYE(protocol_error)` e fecha com
+//!   `ProtocolError`;
 //! - qualquer outro tipo → ignorado com log.
 //!
 //! O leitor do laço é criado com `audio_block_max` (16 KiB): um bloco
@@ -37,7 +40,7 @@ use std::net::SocketAddr;
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 
-use lc_protocol::json::{AudioHello, Reason, Welcome};
+use lc_protocol::json::{AudioHello, Bye, Reason, Welcome};
 use lc_protocol::{type_name, FrameReader, Message};
 use tokio::io::AsyncReadExt;
 use tokio::net::TcpStream;
@@ -210,6 +213,17 @@ pub(crate) async fn run_audio(
                             }
                             Ok(Message::Bye(_)) => {
                                 reason = CloseReason::PeerClosed;
+                                break 'audio;
+                            }
+                            // Protocolo 1.1 §9 (ST-6.02): `SET` só trafega
+                            // PC→celular no socket principal; recebê-lo no
+                            // áudio é violação de direção.
+                            Ok(Message::Set(_)) => {
+                                let bye = Message::Bye(Bye { reason: "protocol_error".to_owned() });
+                                if let Err(e) = write_msg(stream, &bye).await {
+                                    tracing::warn!(conn_id, error = %e, "falha ao enviar BYE(protocol_error) no áudio");
+                                }
+                                reason = CloseReason::ProtocolError;
                                 break 'audio;
                             }
                             Ok(_) => tracing::debug!(

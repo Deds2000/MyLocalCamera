@@ -63,7 +63,14 @@ data class Sides<T>(val back: T, val front: T) {
     fun of(active: String): T = if (active == "front") front else back
 }
 data class CameraState(val mode: String, val active: String)
-data class VideoState(val width: Int, val height: Int, val fps: Int, val bitrateKbps: Int)
+data class VideoState(
+    val width: Int,
+    val height: Int,
+    val fps: Int,
+    val bitrateKbps: Int,
+    /** Ajuste automático de bitrate (ABR no celular); ausente = `true` (compat. 1.0). */
+    val bitrateAuto: Boolean = true,
+)
 data class Presentation(val mirror: Sides<Boolean>, val rotation: Sides<Int>)
 data class AudioState(val enabled: Boolean, val gain: Double)
 data class State(
@@ -72,7 +79,15 @@ data class State(
     val video: VideoState? = null,
     val presentation: Presentation? = null,
     val audio: AudioState? = null,
+    /** Chaves rejeitadas neste STATE (protocolo 1.1 §9); vazio = nada rejeitado. */
+    val rejected: List<Rejected> = emptyList(),
 )
+
+/** Chave rejeitada no STATE (protocolo 1.1 §9); `reason` desconhecido vira "other". */
+data class Rejected(val key: String, val reason: String)
+
+/** Códigos `reason` válidos em `STATE.rejected` (protocolo 1.1 §9). */
+private val REJECT_REASONS = setOf("unsupported", "out_of_range", "busy", "failed")
 data class Stats(val recvFps: Double, val dropped: Long, val queueMs: Long)
 data class Bye(val reason: String)
 
@@ -249,6 +264,7 @@ fun decodeState(payload: ByteArray): State {
                 it.reqInt("height"),
                 it.reqInt("fps"),
                 it.reqInt("bitrateKbps"),
+                bitrateAuto = it.optT<Boolean>("bitrateAuto") ?: true,
             )
         },
         presentation = o.optT<JSONObject>("presentation")?.let { p ->
@@ -264,6 +280,11 @@ fun decodeState(payload: ByteArray): State {
         audio = o.optT<JSONObject>("audio")?.let {
             AudioState(it.req<Boolean>("enabled"), it.reqDouble("gain"))
         },
+        rejected = o.optT<JSONArray>("rejected")?.list()?.map { el ->
+            val r = el as? JSONObject ?: throw CodecError.BadJson("item de 'rejected' não é objeto")
+            val reason = r.req<String>("reason")
+            Rejected(r.req<String>("key"), if (reason in REJECT_REASONS) reason else "other")
+        } ?: emptyList(),
     )
 }
 

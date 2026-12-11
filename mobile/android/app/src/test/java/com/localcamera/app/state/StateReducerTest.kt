@@ -8,6 +8,7 @@ import com.localcamera.app.protocol.VideoState
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -20,9 +21,13 @@ import java.io.File
 class StateReducerTest {
 
     companion object {
-        /** Formato canônico compacto do STATE (mínimo da Fase 2; vetor `state_basic`). */
-        private const val EXACT_STATE_BASIC =
+        /** Projeção 1.0: exatamente o vetor `state_basic` (sem `bitrateAuto`). */
+        private const val EXACT_STATE_10 =
             """{"rev":1,"camera":{"mode":"single","active":"back"},"video":{"width":1920,"height":1080,"fps":30,"bitrateKbps":8000},"presentation":{"mirror":{"back":false,"front":false},"rotation":{"back":0,"front":0}},"audio":{"enabled":true,"gain":1.0}}"""
+
+        /** Canônico 1.1: a projeção 1.0 + `"bitrateAuto":true` no vídeo. */
+        private const val EXACT_STATE_11 =
+            """{"rev":1,"camera":{"mode":"single","active":"back"},"video":{"width":1920,"height":1080,"fps":30,"bitrateKbps":8000,"bitrateAuto":true},"presentation":{"mirror":{"back":false,"front":false},"rotation":{"back":0,"front":0}},"audio":{"enabled":true,"gain":1.0}}"""
 
         private val vectorsFile = File("../../../docs/protocol-vectors.json")
         private val vectorsText: String = run {
@@ -71,17 +76,20 @@ class StateReducerTest {
         assertEquals(AudioState(true, 1.0), r.state.audio)
     }
 
-    // UT-2.06: stateJson() no formato exato do vetor state_basic.
+    // UT-2.06 (protocolo 1.1): stateJson() é o formato canônico — o vetor
+    // `state_basic` (1.0) + `video.bitrateAuto` (sempre anunciado); sem
+    // `rejected` quando a lista está vazia.
     @Test
     fun ut206_stateJsonExactVectorFormat() {
-        // O vetor no arquivo vem formatado (espaços); o formato canônico do
-        // STATE é compacto — confere byte a byte e, semântica, contra o vetor
-        // (via toString normalizado: o equals do org.json 20260814 é bugado).
-        assertEquals(EXACT_STATE_BASIC, StateReducer().stateJson())
+        // O canônico difere da projeção 1.0 só pelo `"bitrateAuto":true`.
         assertEquals(
-            JSONObject(EXACT_STATE_BASIC).toString(),
-            JSONObject(rawJson("state_basic")).toString(),
+            EXACT_STATE_10.replace("\"bitrateKbps\":8000", "\"bitrateKbps\":8000,\"bitrateAuto\":true"),
+            EXACT_STATE_11,
         )
+        assertEquals(EXACT_STATE_11, StateReducer().stateJson())
+        // A projeção 1.0 continua sendo o vetor `state_basic` (org.json não
+        // preserva ordem: compara o toString normalizado).
+        assertEquals(JSONObject(EXACT_STATE_10).toString(), JSONObject(rawJson("state_basic")).toString())
     }
 
     // UT-2.06: set_single aplica camera.active, incrementa rev e reflete no STATE.
@@ -127,6 +135,18 @@ class StateReducerTest {
         assertTrue("deveria logar os SETs ignorados", logs.isNotEmpty())
     }
 
+    // FT-6.04 (protocolo 1.1 §9): chave totalmente desconhecida é ignorada
+    // sem exceção — estado (mesma referência) e `rev` inalterados.
+    @Test
+    fun ft604_unknownKeyIgnored() {
+        val r = StateReducer { } // logger injetado: `Log.d` não existe na JVM
+        val before = r.state
+        val after = r.applySet("""{"key":"future.thing","value":1}""")
+        assertSame(before, after)
+        assertEquals(before, after)
+        assertEquals(1L, r.state.rev)
+    }
+
     // UT-2.06: SET com o mesmo valor → sem incremento de rev.
     @Test
     fun ut206_noOpSetKeepsRev() {
@@ -134,7 +154,7 @@ class StateReducerTest {
         r.applySet("""{"key":"video.fps","value":30}""")
         r.applySet("""[{"key":"camera.active","value":"back"},{"key":"presentation.mirror.front","value":false}]""")
         assertEquals(1L, r.state.rev)
-        assertEquals(EXACT_STATE_BASIC, r.stateJson())
+        assertEquals(EXACT_STATE_11, r.stateJson())
     }
 
     // UT-2.06: rotação → onRotation só quando a rotação da câmera ativa muda.

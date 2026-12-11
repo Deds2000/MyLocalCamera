@@ -16,7 +16,7 @@ import com.localcamera.app.uri.PairingUri
 import org.json.JSONObject
 
 /**
- * Montagem do HELLO (F2-T12): protocolo 1.0 + app + device + `auth`
+ * Montagem do HELLO (F2-T12): protocolo 1.1 + app + device + `auth`
  * (`deviceKey` se já pareado com "Permitir sempre", senão token do QR) +
  * `caps` da sonda (F2-T06). Extraído da `StreamSession` para mantê-la
  * ≤ 300 linhas (regra do cartão).
@@ -32,7 +32,7 @@ internal object HelloBuilder {
             Auth.Device(store.deviceId(), key.toHex())
         } ?: Auth.Pair(target.token)
         return Hello(
-            protocol = ProtocolVersion(1, 0),
+            protocol = ProtocolVersion(1, 1),
             app = AppInfo(appVersion(context), "android"),
             device = DeviceInfo(store.deviceId(), Build.MODEL, Build.MODEL, Build.VERSION.SDK_INT),
             auth = auth,

@@ -1,4 +1,4 @@
-# Protocolo LocalCamera — v1.0
+# Protocolo LocalCamera — v1.1
 
 Esta é a **fonte da verdade** do protocolo. Toda mudança aqui exige atualizar `docs/protocol-vectors.json` e os três lados (Rust, TypeScript, Kotlin) **no mesmo commit**.
 
@@ -11,7 +11,7 @@ Esta é a **fonte da verdade** do protocolo. Toda mudança aqui exige atualizar 
 
 ## 2. Versionamento e compatibilidade
 
-- `protocol = { major, minor }`. Versão atual: **1.0**.
+- `protocol = { major, minor }`. Versão atual: **1.1** (1.1 = `STATE.rejected` + `video.bitrateAuto`; compatível com 1.0: ambos opcionais, com padrão).
 - **Major diferente** → recusa: `WELCOME { accepted:false, reason:"version_mismatch", minSupported }`. As duas UIs mostram "Atualize o app do celular" ou "Atualize o app do PC", conforme o caso, com as versões dos dois lados.
 - **Minor diferente** → funciona. Regras de compatibilidade:
   - Campos JSON desconhecidos são **ignorados** (serde `#[serde(default)]`, sem `deny_unknown_fields`).
@@ -178,6 +178,7 @@ O celular guarda o estado e o altera por um único **reducer**, sempre na ordem 
 | `camera.active` | `back` \| `front` (modo `single`) | celular |
 | `video.width/height/fps` | dentro das `modes` anunciadas | celular |
 | `video.bitrateKbps` | número (padrão 8000 em 1080p30) | celular |
+| `video.bitrateAuto` | boolean (padrão `true`) | celular |
 | `presentation.mirror.back/front` | boolean | **PC** |
 | `presentation.rotation.back/front` | 0, 90, 180, 270 | **PC** (somada ao `rotationHint`) |
 | `audio.enabled` | boolean | celular |
@@ -186,6 +187,20 @@ O celular guarda o estado e o altera por um único **reducer**, sempre na ordem 
 Mapa de streams: `single` → câmera ativa no stream 1. `dual` → traseira = stream 1, frontal = stream 2.
 Mudanças que reiniciam a captura geram novo `STREAM_CONFIG` + keyframe. Espelho e rotação **não** reiniciam nada.
 Só locais do celular (não trafegam): idioma e comportamento em segundo plano.
+
+**Rejeição de `SET` (1.1):** quando o celular rejeita um `SET`, envia um `STATE` com o **mesmo `rev`** e o campo opcional `rejected` — lista apenas com as chaves culpadas (`reason` ∈ `unsupported` | `out_of_range` | `busy` | `failed`; valor desconhecido é mapeado para `other` e não derruba a mensagem):
+
+{ "rev": 7,
+  "camera": { "mode": "single", "active": "back" },
+  "video": { "width": 1920, "height": 1080, "fps": 30, "bitrateKbps": 8000, "bitrateAuto": true },
+  "presentation": { "mirror": { "back": false, "front": true }, "rotation": { "back": 0, "front": 0 } },
+  "audio": { "enabled": true, "gain": 1.0 },
+  "rejected": [ { "key": "video.fps", "reason": "out_of_range" } ] }
+
+- **`rev`:** rejeição pura não muda o estado → não incrementa `rev`. O PC aceita um `STATE` com `rev == último` **somente** se `rejected` não for vazio; `rev < último` é sempre ignorado. `rejected` vale só para aquele `STATE` (o próximo não o repete).
+- **Atômico:** `SET` em lista com uma chave inválida não aplica nada; só a chave inválida aparece em `rejected`. As outras chaves do lote voltam ao valor do celular no PC pelo timeout de 2 s do `pending`.
+- **Validação no celular:** `camera.active` ∈ facings anunciados em `caps.cameras`; `video.width/height/fps` precisam formar um modo de `caps.cameras[ativa].modes` (par w×h existente e fps na lista — mudança de uma só chave é validada com as outras atuais); `video.bitrateKbps` ∈ [2000, 20000]; `video.bitrateAuto` boolean; `presentation.rotation.*` ∈ {0,90,180,270}; `presentation.mirror.*` boolean. Tipo errado → `out_of_range`. `camera.mode = dual` → `unsupported` (Fase 7). `audio.*` → `unsupported` (Fase 8). Chave desconhecida → ignorada sem `rejected` e sem derrubar a conexão.
+- **`SET` fora de sequência:** `SET` antes do `WELCOME` (celular) ou `SET` recebido pelo PC em sessão ativa/no socket de áudio (direção errada) encerram a conexão com `BYE { reason: "protocol_error" }`.
 
 ## 10. Vídeo, áudio e sincronia
 
@@ -211,4 +226,4 @@ Erros definitivos (`revoked`, `version_mismatch`, `not_approved`) levam a `Idle`
 
 ## 13. Vetores de teste
 
-`docs/protocol-vectors.json` contém: cabeçalhos válidos e inválidos, quadros fragmentados em vários `read`, tipos desconhecidos (devem ser pulados), JSON com campos extras (devem ser aceitos), `HELLO`/`WELCOME` de cada `reason`, e `STATE` com `rev` fora de ordem. Os três lados rodam os **mesmos** vetores.
+`docs/protocol-vectors.json` contém: cabeçalhos válidos e inválidos, quadros fragmentados em vários `read`, tipos desconhecidos (devem ser pulados), JSON com campos extras (devem ser aceitos), `HELLO`/`WELCOME` de cada `reason`, e `STATE` com `rev` fora de ordem, `STATE` 1.1 com `rejected` (incluindo `reason` desconhecido → `other`) e `STATE` 1.0 sem `bitrateAuto`. Os três lados rodam os **mesmos** vetores.

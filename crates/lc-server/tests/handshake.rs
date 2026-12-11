@@ -11,7 +11,7 @@ mod common;
 use std::time::Duration;
 
 use common::TestClient;
-use lc_protocol::json::{AudioHello, ProtocolVersion, Reason, SetItem, SetPayload, Welcome};
+use lc_protocol::json::{AudioHello, Bye, ProtocolVersion, Reason, SetItem, SetPayload, Welcome};
 use lc_protocol::{encode_frame, msg, Message};
 use lc_server::config::ServerConfig;
 use lc_server::events::{CloseReason, ServerEvent};
@@ -85,7 +85,7 @@ async fn pair_ok_returns_device_key_and_rotates_token() {
     let w = take_welcome(&mut c).await;
 
     assert!(w.accepted, "pair deve ser aprovado (auto_approve)");
-    assert_eq!(w.protocol, Some(ProtocolVersion { major: 1, minor: 0 }));
+    assert_eq!(w.protocol, Some(ProtocolVersion { major: 1, minor: 1 }));
     assert!(w.reason.is_none());
     let sid = w.session_id.expect("sessionId");
     assert_eq!(sid.len(), 32, "sessionId = 16 bytes em hex");
@@ -254,20 +254,20 @@ async fn device_bad_key_is_bad_token() {
     handle.shutdown().await;
 }
 
-// UT-1.23 — matriz de negociação (servidor é o `SERVER_PROTOCOL` = 1.0;
-// a linha "1.0×1.3" usa a mesma regra: `major` do cliente × `major` do
-// servidor — ambos 1).
+// UT-1.23 — matriz de negociação (servidor é o `SERVER_PROTOCOL` = 1.1;
+// a regra compara o `major` do cliente × o `major` do servidor — ambos 1;
+// `minor` diferente é tolerado nos dois sentidos).
 #[test]
 fn negotiate_matrix() {
     let v = |major: u16, minor: u16| ProtocolVersion { major, minor };
-    assert!(negotiate(&v(1, 0)).is_ok(), "1.0×1.0");
-    assert!(negotiate(&v(1, 3)).is_ok(), "1.3×1.0 (minor tolerado)");
-    assert!(negotiate(&v(1, 0)).is_ok(), "1.0×1.3 (major igual)");
-    assert_eq!(negotiate(&v(2, 0)), Err(v(1, 0)), "1.0×2.0 → mismatch");
-    assert_eq!(negotiate(&v(0, 9)), Err(v(1, 0)), "0.9×1.0 → mismatch");
+    assert!(negotiate(&v(1, 1)).is_ok(), "1.1×1.1");
+    assert!(negotiate(&v(1, 0)).is_ok(), "1.0×1.1 (minor tolerado)");
+    assert!(negotiate(&v(1, 3)).is_ok(), "1.3×1.1 (minor tolerado)");
+    assert_eq!(negotiate(&v(2, 0)), Err(v(1, 1)), "2.0×1.1 → mismatch");
+    assert_eq!(negotiate(&v(0, 9)), Err(v(1, 1)), "0.9×1.1 → mismatch");
 }
 
-// AT-1.07 — `major` 2: `version_mismatch` + `minSupported {1,0}`.
+// AT-1.07 — `major` 2: `version_mismatch` + `minSupported {1,1}`.
 #[tokio::test]
 async fn version_mismatch_has_min_supported() {
     let (mut handle, port, _dir) = boot(true).await;
@@ -286,8 +286,8 @@ async fn version_mismatch_has_min_supported() {
     assert_eq!(w.reason, Some(Reason::VersionMismatch));
     assert_eq!(
         w.min_supported,
-        Some(ProtocolVersion { major: 1, minor: 0 }),
-        "minSupported deve ser {{1,0}}"
+        Some(ProtocolVersion { major: 1, minor: 1 }),
+        "minSupported deve ser {{1,1}}"
     );
     assert!(c.recv(TIMEOUT).await.is_none(), "socket deve fechar");
 
@@ -489,6 +489,35 @@ async fn second_hello_is_protocol_error() {
         .await
         .expect("send");
     assert!(c.recv(TIMEOUT).await.is_none(), "2º HELLO fecha a conexão");
+
+    handle.shutdown().await;
+}
+
+// ST-6.02 (protocolo 1.1 §9) — `SET` em sessão ativa: direção errada (SET é
+// PC→celular); o servidor avisa `BYE(protocol_error)` e fecha com
+// `ProtocolError`. O caso "SET como 1º quadro" já é coberto por
+// `message_before_welcome_closes` (ST-1.04).
+#[tokio::test]
+async fn set_in_session_is_protocol_error() {
+    let (mut handle, port, _dir) = boot(true).await;
+    let mut c = TestClient::connect(port).await.expect("connect");
+    c.send(&TestClient::hello_pair(&pair_token(&handle), "dev-1"))
+        .await
+        .expect("send");
+    assert!(take_welcome(&mut c).await.accepted);
+
+    c.send(&Message::Set(SetPayload::One(SetItem {
+        key: "camera.active".to_owned(),
+        value: serde_json::json!("front"),
+    })))
+    .await
+    .expect("send");
+    assert_eq!(
+        c.recv(TIMEOUT).await,
+        Some(Message::Bye(Bye { reason: "protocol_error".to_owned() })),
+        "SET em sessão deve receber BYE(protocol_error)",
+    );
+    assert!(c.recv(TIMEOUT).await.is_none(), "conexão fecha após o BYE");
 
     handle.shutdown().await;
 }

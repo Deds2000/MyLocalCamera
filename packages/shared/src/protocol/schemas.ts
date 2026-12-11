@@ -5,7 +5,7 @@
  * - `reason` desconhecido vira `"other"`.
  */
 import { z } from "zod";
-import { REASONS } from "./constants";
+import { REASONS, REJECT_REASONS } from "./constants";
 
 const u16 = z.number().int().min(0).max(65535);
 const u32 = z.number().int().min(0).max(4294967295);
@@ -16,6 +16,20 @@ export const reasonSchema = z.string().transform((v) =>
 );
 
 export type Reason = (typeof REASONS)[number] | "other";
+
+/** Motivo de rejeição em `STATE.rejected` (1.1); valor desconhecido vira `"other"`. */
+export const rejectReasonSchema = z.string().transform((v) =>
+  (REJECT_REASONS as readonly string[]).includes(v)
+    ? (v as (typeof REJECT_REASONS)[number])
+    : "other",
+);
+
+export type RejectReason = (typeof REJECT_REASONS)[number] | "other";
+
+export const rejectedSchema = z.object({
+  key: z.string(),
+  reason: rejectReasonSchema,
+});
 
 export const protocolVersionSchema = z.object({
   major: u16,
@@ -135,6 +149,7 @@ export const videoStateSchema = z.object({
   height: u32,
   fps: u32,
   bitrateKbps: u32,
+  bitrateAuto: z.boolean().default(true),
 });
 
 export const presentationSchema = z.object({
@@ -150,12 +165,19 @@ export const audioStateSchema = z.object({
 export const stateSchema = z.object({
   rev: z.number().int().min(0),
   camera: cameraStateSchema.default({ mode: "single", active: "back" }),
-  video: videoStateSchema.default({ width: 0, height: 0, fps: 0, bitrateKbps: 0 }),
+  video: videoStateSchema.default({
+    width: 0,
+    height: 0,
+    fps: 0,
+    bitrateKbps: 0,
+    bitrateAuto: true,
+  }),
   presentation: presentationSchema.default({
     mirror: { back: false, front: false },
     rotation: { back: 0, front: 0 },
   }),
   audio: audioStateSchema.default({ enabled: false, gain: 1 }),
+  rejected: z.array(rejectedSchema).default([]),
 });
 
 export const statsSchema = z.object({
@@ -190,5 +212,6 @@ export type VideoState = z.infer<typeof videoStateSchema>;
 export type Presentation = z.infer<typeof presentationSchema>;
 export type AudioState = z.infer<typeof audioStateSchema>;
 export type State = z.infer<typeof stateSchema>;
+export type Rejected = z.infer<typeof rejectedSchema>;
 export type Stats = z.infer<typeof statsSchema>;
 export type Bye = z.infer<typeof byeSchema>;

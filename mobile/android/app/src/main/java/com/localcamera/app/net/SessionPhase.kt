@@ -1,5 +1,6 @@
 package com.localcamera.app.net
 
+import com.localcamera.app.protocol.Bye
 import com.localcamera.app.protocol.Frame
 import com.localcamera.app.protocol.FrameReader
 import com.localcamera.app.protocol.Hello
@@ -9,6 +10,7 @@ import com.localcamera.app.protocol.Welcome
 import com.localcamera.app.protocol.decodeBye
 import com.localcamera.app.protocol.decodePending
 import com.localcamera.app.protocol.decodeWelcome
+import com.localcamera.app.protocol.encodeBye
 import com.localcamera.app.protocol.encodeHello
 import com.localcamera.app.store.PairingStore
 import kotlinx.coroutines.channels.Channel
@@ -77,7 +79,17 @@ internal class SessionPhase(
                             MessageType.WELCOME ->
                                 return onWelcome(send, f, reader, data, r.frames.drop(i + 1))
                             MessageType.BYE -> return byeOutcome(f)
-                            else -> Unit // fora do escopo F2-T09 antes do WELCOME
+                            // Protocolo 1.1 §9 (ST-6.02): SET antes do
+                            // WELCOME é violação de sequência (SET só vale em
+                            // sessão ativa): avisa com BYE(protocol_error) e
+                            // encerra de forma definitiva (sem reconectar).
+                            MessageType.SET -> {
+                                log("SET antes do WELCOME; encerrando")
+                                send(Frame(MessageType.BYE.code, 0, 0, 0, encodeBye(Bye("protocol_error"))))
+                                onEvent(ConnectionEvent.Bye("protocol_error"))
+                                return Outcome.Terminal("bye:protocol_error")
+                            }
+                            else -> Unit // outros frames fora do escopo antes do WELCOME
                         }
                     }
                 }

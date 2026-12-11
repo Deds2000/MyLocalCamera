@@ -37,8 +37,10 @@ pub(super) struct SessionData {
 
 /// Laço de sessão (`Active`): `PING`→`PONG` (mesmo `u64`),
 /// `AUDIO_TICKET_REQUEST`→`AUDIO_TICKET` (F1-T09b), `BYE`→encerra,
-/// `HELLO` de novo→`ProtocolError`; o resto é logado e ignorado
-/// (Fase 3). Keepalive (F1-T10): envia `PING` a cada `ping_interval`,
+/// `HELLO` de novo→`ProtocolError`; `SET` recebido é violação de direção
+/// (SET só trafega PC→celular, protocolo 1.1 §9): `BYE(protocol_error)` e
+/// fecha com `ProtocolError`; o resto é logado e ignorado (Fase 3).
+/// Keepalive (F1-T10): envia `PING` a cada `ping_interval`,
 /// mede o RTT nos `PONG` e fecha com `ConnectionLost` sem `PONG` por
 /// `liveness_timeout` (nenhum outro tráfego substitui o `PONG`).
 /// `kick_rx` disparado = substituição pelo mesmo dispositivo: envia
@@ -137,6 +139,15 @@ pub(super) async fn session_loop(
                                 }
                             }
                             Message::Bye(_) => return CloseReason::PeerClosed,
+                            // Protocolo 1.1 §9 (ST-6.02): `SET` só trafega
+                            // PC→celular; recebê-lo é violação de direção.
+                            Message::Set(_) => {
+                                let bye = Message::Bye(Bye { reason: "protocol_error".to_owned() });
+                                if let Err(e) = write_msg(stream, &bye).await {
+                                    tracing::warn!(conn_id, error = %e, "falha ao enviar BYE(protocol_error)");
+                                }
+                                return CloseReason::ProtocolError;
+                            }
                             Message::Hello(_) => return CloseReason::ProtocolError,
                             _ => tracing::debug!(
                                 conn_id,

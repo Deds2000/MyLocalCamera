@@ -102,6 +102,31 @@ pub enum Reason {
     Other,
 }
 
+/// Motivo de rejeição de uma chave em `STATE.rejected` (protocolo 1.1 §9);
+/// valor desconhecido vira `Other` (não derruba a mensagem).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RejectReason {
+    Unsupported,
+    OutOfRange,
+    Busy,
+    Failed,
+    #[serde(other)]
+    Other,
+}
+
+/// Chave rejeitada no `STATE` (protocolo 1.1 §9): só as culpadas aparecem.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Rejected {
+    pub key: String,
+    pub reason: RejectReason,
+}
+
+fn default_true() -> bool {
+    true
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PcInfo {
@@ -199,6 +224,10 @@ pub struct VideoState {
     pub height: u32,
     pub fps: u32,
     pub bitrate_kbps: u32,
+    /// Ajuste automático de bitrate (ABR roda no celular); ausente = `true`
+    /// (compatível com 1.0).
+    #[serde(default = "default_true")]
+    pub bitrate_auto: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
@@ -227,6 +256,10 @@ pub struct State {
     pub presentation: Presentation,
     #[serde(default)]
     pub audio: AudioState,
+    /// Chaves rejeitadas neste `STATE` (protocolo 1.1 §9); vazio = nada
+    /// rejeitado (omitido da serialização). Rejeição pura repete o `rev`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub rejected: Vec<Rejected>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

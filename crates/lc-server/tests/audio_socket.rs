@@ -12,7 +12,7 @@ use std::time::Duration;
 
 use bytes::Bytes;
 use common::TestClient;
-use lc_protocol::json::{AudioHello, Reason, Welcome};
+use lc_protocol::json::{AudioHello, Bye, Reason, SetItem, SetPayload, Welcome};
 use lc_protocol::{encode_frame, msg, Message};
 use lc_server::config::ServerConfig;
 use lc_server::events::{CloseReason, ServerEvent};
@@ -285,6 +285,51 @@ async fn audio_oversize_closes_only_audio() {
         .await
         .is_some(),
         "esperava AudioClosed com ProtocolError"
+    );
+
+    // Principal segue viva.
+    primary.send(&Message::Ping(3)).await.expect("send");
+    assert_eq!(
+        primary.recv(TIMEOUT).await,
+        Some(Message::Pong(3)),
+        "principal viva"
+    );
+
+    handle.shutdown().await;
+}
+
+// ST-6.02 (protocolo 1.1 §9) — `SET` no socket de áudio: direção errada (SET
+// é PC→celular, socket principal); o áudio fecha com `ProtocolError` (antes,
+// recebe `BYE(protocol_error)`); a principal segue viva.
+#[tokio::test]
+async fn set_on_audio_socket_closes_only_audio() {
+    let (mut handle, port, _dir) = boot().await;
+    let (mut primary, sid, ticket) = pair(&handle, port, "dev-1").await;
+
+    let (mut a, w) = open_audio(port, &sid, &ticket).await;
+    assert!(w.accepted);
+    a.send(&Message::Set(SetPayload::One(SetItem {
+        key: "camera.active".to_owned(),
+        value: serde_json::json!("front"),
+    })))
+    .await
+    .expect("send");
+    assert_eq!(
+        a.recv(TIMEOUT).await,
+        Some(Message::Bye(Bye { reason: "protocol_error".to_owned() })),
+        "áudio deve receber BYE(protocol_error)",
+    );
+    assert!(a.recv(TIMEOUT).await.is_none(), "áudio fecha após o BYE");
+
+    assert!(
+        find_event(handle.events(), 10, |e| matches!(
+            e,
+            ServerEvent::AudioClosed { reason, .. }
+                if *reason == CloseReason::ProtocolError
+        ))
+        .await
+        .is_some(),
+        "esperava AudioClosed com ProtocolError",
     );
 
     // Principal segue viva.

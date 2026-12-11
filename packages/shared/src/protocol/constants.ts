@@ -47,6 +47,9 @@ export const REASONS = [
   "protocol_error",
 ] as const;
 
+/** Códigos `reason` válidos em `STATE.rejected` (protocolo 1.1 §9). */
+export const REJECT_REASONS = ["unsupported", "out_of_range", "busy", "failed"] as const;
+
 /** Índices do campo `stream` do cabeçalho. */
 export const STREAM = {
   control: 0,
