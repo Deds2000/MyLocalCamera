@@ -75,9 +75,25 @@ Tomadas a partir do plano da fase e do protocolo; valem para todos os cartões. 
 | D13 | **Celular:** a tela Transmitindo continua sem seletores de resolução/fps/bitrate (`ui/mobile.md` §3.8 não os tem). "Dupla" fica desabilitada com motivo (Fase 7). O microfone segue só local (Fase 8). |
 | D14 | **Testes de convergência:** UT-6.05 em Kotlin com o reducer real e um modelo simples do PC (regras de `rev`/`pending`), 10 000 casos com `kotlin.random.Random(seed)` fixo — **sem dependência nova**. A slice real do PC é coberta por UT-6.06/07 (vitest). |
 
-## Decisões pendentes do usuário (com recomendação)
+## Decisões do usuário (2026-12-11)
 
-Até a resposta, o cartão segue com a recomendação marcada com ★ **para o código**, mas o critério fica **PENDENTE** na matriz (nunca PASS presumido).
+**Respondidas em 2026-12-11:** o usuário aceitou todas as recomendações ★ ("Accept the ★ answers"). P10 não tinha recomendação: fica a regra vigente do `AGENTS.md` (Qwen edita; agente principal roda comandos, testes, ADB e commits). Simulações aceitas viram **DESVIO ACEITO (simulação)** na matriz quando passarem; nunca PASS puro.
+
+| # | Resposta |
+|---|---|
+| P1 | (a) F6-T11 sem mock: caos real com semente; IT-6.03 = simulação aceita |
+| P2 | (a) gancho SLOW_LINK (AT-6.06, PT-6.04, FT-6.06 = simulação aceita) |
+| P3 | (a) gancho de descarte de quadro (AT-6.07 = simulação aceita) |
+| P4 | (b) gancho CAMERA_BUSY_ONCE (FT-6.01 = simulação aceita) |
+| P5 | (a) **FT-6.05 RETIRADO** (superaquecimento) |
+| P6 | (a) gancho FAIL_NEXT_RECONFIG (FT-6.02 = simulação aceita) |
+| P7 | (a) Câmera do Windows/`vcam-probe` no lugar de Meet/Zoom (AT-6.11 = simulação aceita) |
+| P8 | (a) 20 trocas cobrem PT-6.01 e FT-6.08 (FT-6.08 = DESVIO ACEITO (usuário)) |
+| P9 | (a) mover a tag local `v0.2.0` para o commit do F6-GATE, sem push |
+| P10 | (a) manter: Qwen só edita |
+| P11 | (a) implementar troca de resolução/fps (F6-T02 Bloco B liberado) |
+
+Tabela original das perguntas (histórico):
 
 | # | Pergunta | Opções | Recomendação |
 |---|---|---|---|
@@ -95,7 +111,7 @@ Até a resposta, o cartão segue com a recomendação marcada com ★ **para o c
 
 Ganchos de debug (P2, P3, P4, P6) só existem em build de debug/teste. **Celular:** source set novo `mobile/android/app/src/debug/` (o Gradle o inclui só no `assembleDebug`/`installDebug`; hoje só existem `main`, `test`, `androidTest`), com `src/debug/AndroidManifest.xml` declarando um `BroadcastReceiver` `android:exported="true"` **protegido por `android:permission="android.permission.DUMP"`** (só o `adb shell` tem essa permissão; confirmar antes com `adb shell dumpsys package com.android.shell` filtrando `DUMP`) e package `com.localcamera.app.debug`. Não use o padrão `androidTest` + `am instrument` da F5-T09 aqui: `am instrument` reinicia o processo do app e derruba a sessão. Os harnesses usam o APK de debug (`installDebug`). **PC:** Rust atrás de `cfg(debug_assertions)` **e** variável de ambiente `LOCALCAMERA_TEST_*`. Nunca no release (o F6-T12 confere).
 
-## Cobertura dos 53 IDs (51 ativos + 2 retirados)
+## Cobertura dos 53 IDs (50 ativos + 3 retirados)
 
 Classes: **U** = unitário (lógica isolada, relógio virtual; nunca aprova critério de aparelho) · **R** = Samsung real via ADB + desktop real via CDP · **S** = simulação (vale só com aceite do usuário, vira DESVIO ACEITO) · **P** = pendente físico.
 
@@ -113,10 +129,10 @@ Classes: **U** = unitário (lógica isolada, relógio virtual; nunca aprova crit
 | F6-T09 | (apoio de AT-6.13 e PT-6.05: fps recebido nos indicadores; diagnóstico exportado) |
 | F6-T10 | UT-6.13 (U); AT-6.08 (R) |
 | F6-T11 | IT-6.03 (P1: S real ou mock) |
-| F6-T12 | FT-6.05 (P5); FT-6.06 (S, P2); consolidação de todos os IDs; regressão RS-S + RS-F + smoke AT-3/4/5 |
-| retirados | LT-6.01, LT-6.02 (decisão do usuário 2026-12-02) |
+| F6-T12 | FT-6.06 (S, P2); consolidação de todos os IDs; regressão RS-S + RS-F + smoke AT-3/4/5 |
+| retirados | LT-6.01, LT-6.02 (decisão do usuário 2026-12-02); FT-6.05 (P5, decisão do usuário 2026-12-11) |
 
-Contagem: UT 15, IT 6, AT 13, FT 9, PT 5, ST 3 ativos = 51; LT 2 retirados.
+Contagem: UT 15, IT 6, AT 13, FT 8, PT 5, ST 3 ativos = 50; LT-6.01, LT-6.02 e FT-6.05 retirados.
 
 ## Convenções da fase
 
