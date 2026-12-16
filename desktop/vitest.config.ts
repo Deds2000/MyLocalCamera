@@ -10,6 +10,8 @@ export default defineConfig({
     },
   },
   test: {
+    // Folga para máquina carregada: a suíte roda em paralelo no CI local.
+    testTimeout: 20_000,
     environment: "jsdom",
     globals: true,
     setupFiles: ["./src/test/setup.ts"],

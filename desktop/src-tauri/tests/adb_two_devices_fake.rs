@@ -109,9 +109,7 @@ fn it_5_03_troca_de_aparelho_limpa_o_anterior() {
     );
     assert_eq!(
         calls[2],
-        vec![
-            "-s", "SERIAL1", "reverse", "--remove", "tcp:48650",
-        ],
+        vec!["-s", "SERIAL1", "reverse", "--remove", "tcp:48650",],
         "removal do reverse do aparelho anterior"
     );
 }

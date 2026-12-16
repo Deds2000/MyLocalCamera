@@ -120,8 +120,8 @@ pub(crate) fn export(
         Err(error) => return Err(error),
     };
     // A seção de câmera fica dentro dos marcadores: reexportar substitui em vez de acumular.
-    let snapshot = render_snapshot(latency, draw)
-        .replace(SNAPSHOT_END, &format!("{camera}{SNAPSHOT_END}"));
+    let snapshot =
+        render_snapshot(latency, draw).replace(SNAPSHOT_END, &format!("{camera}{SNAPSHOT_END}"));
     let updated = replace_snapshot(&existing, &snapshot)?;
     let temporary = target.with_extension(format!("md.tmp-{}", std::process::id()));
     let write_result = (|| {

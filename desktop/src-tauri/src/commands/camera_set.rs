@@ -7,7 +7,7 @@ use lc_protocol::json::{SetItem, SetPayload};
 use serde::Deserialize;
 use tauri::State;
 
-use crate::server::{lock_server, AppState};
+use crate::server::{AppState, lock_server};
 
 const MAX_ITEMS: usize = 16;
 const MAX_KEY_BYTES: usize = 64;
@@ -26,15 +26,23 @@ fn build_payload(items: Vec<SetItemDto>) -> Result<SetPayload, &'static str> {
     for item in items {
         let key_ok = !item.key.is_empty()
             && item.key.len() <= MAX_KEY_BYTES
-            && item.key.bytes().all(|b| b.is_ascii_alphabetic() || b == b'.');
+            && item
+                .key
+                .bytes()
+                .all(|b| b.is_ascii_alphabetic() || b == b'.');
         let value_ok = matches!(
             item.value,
-            serde_json::Value::Bool(_) | serde_json::Value::Number(_) | serde_json::Value::String(_)
+            serde_json::Value::Bool(_)
+                | serde_json::Value::Number(_)
+                | serde_json::Value::String(_)
         );
         if !key_ok || !value_ok {
             return Err("invalid");
         }
-        out.push(SetItem { key: item.key, value: item.value });
+        out.push(SetItem {
+            key: item.key,
+            value: item.value,
+        });
     }
     Ok(SetPayload::Many(out))
 }
@@ -47,7 +55,9 @@ pub(crate) fn send_camera_set(
 ) -> Result<(), String> {
     let payload = build_payload(items).map_err(str::to_owned)?;
     let guard = lock_server(&state);
-    let server = guard.as_ref().ok_or_else(|| "no_active_session".to_owned())?;
+    let server = guard
+        .as_ref()
+        .ok_or_else(|| "no_active_session".to_owned())?;
     let session_id = server
         .sessions()
         .active_session_id()
@@ -69,7 +79,10 @@ mod tests {
     use serde_json::json;
 
     fn dto(key: &str, value: serde_json::Value) -> SetItemDto {
-        SetItemDto { key: key.to_owned(), value }
+        SetItemDto {
+            key: key.to_owned(),
+            value,
+        }
     }
 
     #[test]

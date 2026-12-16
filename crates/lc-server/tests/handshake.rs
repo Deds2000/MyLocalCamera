@@ -510,7 +510,9 @@ async fn set_in_session_is_protocol_error() {
     .expect("send");
     assert_eq!(
         c.recv(TIMEOUT).await,
-        Some(Message::Bye(Bye { reason: "protocol_error".to_owned() })),
+        Some(Message::Bye(Bye {
+            reason: "protocol_error".to_owned()
+        })),
         "SET em sessão deve receber BYE(protocol_error)",
     );
     assert!(c.recv(TIMEOUT).await.is_none(), "conexão fecha após o BYE");
@@ -530,7 +532,10 @@ async fn ping_gets_pong() {
 
     c.send(&Message::Ping(42)).await.expect("send");
     // F6-T07: pula `STATS` (1 Hz); o PONG deve carregar o mesmo u64.
-    assert!(c.recv_pong(42, TIMEOUT).await, "PONG deve carregar o mesmo u64");
+    assert!(
+        c.recv_pong(42, TIMEOUT).await,
+        "PONG deve carregar o mesmo u64"
+    );
 
     handle.shutdown().await;
 }

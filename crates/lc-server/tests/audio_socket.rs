@@ -308,7 +308,9 @@ async fn set_on_audio_socket_closes_only_audio() {
     .expect("send");
     assert_eq!(
         a.recv(TIMEOUT).await,
-        Some(Message::Bye(Bye { reason: "protocol_error".to_owned() })),
+        Some(Message::Bye(Bye {
+            reason: "protocol_error".to_owned()
+        })),
         "áudio deve receber BYE(protocol_error)",
     );
     assert!(a.recv(TIMEOUT).await.is_none(), "áudio fecha após o BYE");

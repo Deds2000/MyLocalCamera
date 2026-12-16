@@ -98,7 +98,7 @@ impl TestClient {
             }
             match self.recv(left).await {
                 Some(Message::Pong(x)) if x == v => return true,
-                Some(_) => {} // STATS (F6-T07) etc.: não é o que esperamos
+                Some(_) => {}         // STATS (F6-T07) etc.: não é o que esperamos
                 None => return false, // EOF: a sessão caiu
             }
         }

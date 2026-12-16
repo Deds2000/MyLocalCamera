@@ -76,7 +76,11 @@ pub(crate) fn render_camera(camera: &CameraDiagnostics, keyframes: (u64, u64)) -
         history.len(),
         history.join(", ")
     );
-    let _ = writeln!(out, "- rejeições recentes: {}", camera.rejections.len().min(20));
+    let _ = writeln!(
+        out,
+        "- rejeições recentes: {}",
+        camera.rejections.len().min(20)
+    );
     for item in camera.rejections.iter().take(20) {
         let _ = writeln!(
             out,

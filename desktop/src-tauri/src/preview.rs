@@ -113,15 +113,21 @@ impl PreviewState {
         }
         let _gate = lock_gate(&self.control);
         self.control.mirror.store(mirror, Ordering::Release);
-        self.control.user_rotation.store(u64::from(rotation), Ordering::Release);
-        self.control.presentation_override.store(true, Ordering::Release);
+        self.control
+            .user_rotation
+            .store(u64::from(rotation), Ordering::Release);
+        self.control
+            .presentation_override
+            .store(true, Ordering::Release);
         true
     }
 
     /// Volta a usar o espelho/rotação que vêm no quadro (valores do `STATE`).
     pub fn clear_presentation(&self) {
         let _gate = lock_gate(&self.control);
-        self.control.presentation_override.store(false, Ordering::Release);
+        self.control
+            .presentation_override
+            .store(false, Ordering::Release);
     }
 
     /// F6-T05: ajuste da saída (Preencher/cover vs Conter/contain); só PC, sem STATE.
@@ -229,7 +235,11 @@ fn preview_loop(
         let frame = &queued.frame;
         // F6-T05: o ajuste da saída (Conter/Preencher) é local do PC; lê o
         // valor mais recente a cada quadro para aplicar na hora.
-        processor.set_fit(if control.cover.load(Ordering::Acquire) { Fit::Cover } else { Fit::Contain });
+        processor.set_fit(if control.cover.load(Ordering::Acquire) {
+            Fit::Cover
+        } else {
+            Fit::Contain
+        });
         let (mut bytes, composed) = match processor.encode_frame_timed(frame, queued.timing) {
             Ok((bytes, composed)) => (bytes.to_vec(), composed),
             Err(error) => {

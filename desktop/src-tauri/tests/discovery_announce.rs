@@ -30,9 +30,9 @@ use mdns_sd::{ResolvedService, ServiceDaemon, ServiceEvent};
 /// **Diferentes por teste:** em execução paralela (padrão do `cargo test`), daemons que
 /// compartilham porta fazem balanceamento de unicast via SO_REUSEPORT e os eventos cruzam
 /// os testes (falha observada no IT-5.05 em run paralela; serial com porta única passava).
-const PORT_IT_504: u16 = 53553;
-const PORT_IT_505: u16 = 53554;
-const PORT_FT_507: u16 = 53555;
+const PORT_IT_504: u16 = 35353;
+const PORT_IT_505: u16 = 35354;
+const PORT_FT_507: u16 = 35355;
 /// Prazo generoso para descoberta no mesmo host (probe + announce + resolve).
 const DISCOVER_TIMEOUT: Duration = Duration::from_secs(10);
 /// Pausa para o browser entrar no grupo antes do anúncio.
@@ -143,8 +143,7 @@ fn it_5_04_real_announcer_is_discoverable_with_pcid_ip_and_port() {
 
     let browser = Browser::new(PORT_IT_504); // entra no grupo primeiro
     std::thread::sleep(LISTEN_LEAD);
-    let announcer =
-        Announcer::start_with_port(base, Some(PORT_IT_504)).expect("announcer start");
+    let announcer = Announcer::start_with_port(base, Some(PORT_IT_504)).expect("announcer start");
 
     let seen = browser.collect_for(pc_id, DISCOVER_TIMEOUT, |s| {
         s.get_port() == 48650 && !s.get_addresses_v4().is_empty()
@@ -166,7 +165,11 @@ fn it_5_04_real_announcer_is_discoverable_with_pcid_ip_and_port() {
     );
     assert_eq!(svc.get_property_val_str("v"), Some("1"), "TXT v=1");
     assert_eq!(svc.get_property_val_str("port"), Some("48650"), "TXT port");
-    assert_eq!(svc.get_property_val_str("name"), Some("PC Teste"), "TXT name");
+    assert_eq!(
+        svc.get_property_val_str("name"),
+        Some("PC Teste"),
+        "TXT name"
+    );
     assert_eq!(svc.get_property_val_str("id"), Some(pc_id), "TXT id");
 }
 
