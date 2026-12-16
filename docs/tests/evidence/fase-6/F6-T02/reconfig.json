@@ -1,0 +1,43 @@
+{
+  "task": "F6-T02",
+  "status": "PASS",
+  "failure": "NONE",
+  "startedUtc": "2026-12-16T07:11:05.2773794Z",
+  "buildCommit": "c57d8ef",
+  "cases": {
+    "A": {
+      "status": "PASS",
+      "framesBefore": 59,
+      "framesAfter": 125,
+      "delta": 66,
+      "faceFrontSeen": true,
+      "returnTap": "CLICKED",
+      "faceBackSeen": true,
+      "framesReturn": 178,
+      "deltaBack": 53
+    }
+  },
+  "checks": {
+    "permissionsScreen": "CLICKED",
+    "sendCameraSetAvailable": false,
+    "session": {
+      "serialShort": "A2HR",
+      "wakefulness": "Awake",
+      "port": 48650,
+      "connectError": null,
+      "reverseList": "tcp:48650 tcp:48650",
+      "usbReverseTcp48650": true,
+      "noDialog": true,
+      "transportUsb": true,
+      "previewFrames": 30
+    }
+  },
+  "cleanup": {
+    "desktopGone": true,
+    "appIdle": true,
+    "reverseEmpty": true,
+    "portsFree": true
+  },
+  "finishedUtc": "2026-12-16T07:12:56.5102028Z",
+  "elapsedSeconds": 111
+}

@@ -107,6 +107,37 @@ class SendQueueTest {
     }
 
     /**
+     * F6-T02 (passo 2): [SendQueue.clearVideo] esvazia a faixa de vídeo
+     * (inclusive keyframe) sem contar em [dropped] e sem chamar
+     * [onDropStale]; o quadro `CTRL` enfileirado sobrevive e é escrito.
+     */
+    @Test
+    fun clearVideoDropsVideoButKeepsCtrl() {
+        var now = 0L
+        val q = SendQueue { now }
+        var dropStaleCalls = 0
+        q.onDropStale = { dropStaleCalls++ }
+        q.enqueue(Lane.VIDEO, videoFrame(1, keyframe = true))
+        now = 10
+        q.enqueue(Lane.VIDEO, videoFrame(2))
+        now = 20
+        q.enqueue(Lane.CTRL, pingFrame())
+        q.clearVideo()
+        assertEquals("fila de vídeo esvaziada", 0L, q.queueAgeMs())
+        assertEquals("clearVideo não é congestionamento", 0, q.dropped)
+        assertEquals("sem callback de descarte", 0, dropStaleCalls)
+        val out = RecordingOut()
+        val t = startWriter(q, out)
+        try {
+            runBlocking { awaitTrue("CTRL escrito") { out.frames.size >= 1 } }
+        } finally {
+            q.stop()
+            t.join(5000)
+        }
+        assertEquals("só o CTRL sobreviveu", listOf("PING"), out.frames.map { label(it) })
+    }
+
+    /**
      * Descarte por idade com relógio virtual: não-chaves >150 ms saem da
      * cabeça; keyframe nunca é descartado (mesmo com 200+ ms de idade);
      * `onDropStale` dispara 1× por rajada (rajada de 2 → 1 chamada);

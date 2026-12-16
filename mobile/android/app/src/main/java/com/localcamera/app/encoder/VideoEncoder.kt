@@ -82,7 +82,7 @@ class VideoEncoder(private val clock: () -> Long = System::nanoTime) {
     private var paramSets: ByteArray? = null
     private var t0Ns = 0L
     @Volatile private var firstKeyframeMs: Int? = null
-    private val assembler = AnnexBAssembler()
+    private var assembler = AnnexBAssembler() // F6-T02: [reconfigure] troca a instância
     private val info = MediaCodec.BufferInfo()
     private val lock = Any()
     private val firstPtsLogged = AtomicBoolean()
@@ -104,57 +104,108 @@ class VideoEncoder(private val clock: () -> Long = System::nanoTime) {
             if (codec != null) {
                 throw IllegalStateException("configure() já foi chamado (crie um novo VideoEncoder)")
             }
-            val (candidates, capsMap) = scanEncoders(cfg)
-            val ranked = rankEncoders(candidates)
-            if (ranked.isEmpty()) {
-                throw IllegalStateException("nenhum encoder H.264 para ${cfg.width}x${cfg.height}@${cfg.fps}")
-            }
-            var lastError: Throwable? = null
-            for ((i, pick) in ranked.withIndex()) {
-                val c = try {
-                    MediaCodec.createByCodecName(pick.name)
-                } catch (e: IOException) {
-                    Log.w(LOG_TAG, "encoder ${pick.name} não criado: ${e.message} — tenta o próximo")
-                    continue
-                }
-                try {
-                    // 1) configure (o formato já traz COLOR_FormatSurface) e
-                    // 2) a surface **depois** — `createInputSurface()` antes do
-                    // configure lança IllegalStateException no estado Unconfigured
-                    // (err=-38, confirmado no SM-G781B e no Moto G).
-                    val configuration = configureCodec(c, cfg, profileAttempts(pick.supportedProfiles))
-                    val s = c.createInputSurface()
-                    this.profile = configuration.profile?.let { H264Profile.name(it) } ?: "unspecified"
-                    bFramesDisabled = configuration.bFramesDisabled
-                    encoderName = pick.name
-                    surface = s
-                    codec = c
-                    Log.i(
-                        LOG_TAG,
-                        "encoder=${pick.name} profile=${this.profile} " +
-                            "levels=${levelsFor(capsMap[pick.name], configuration.profile)} " +
-                            "CBR=${cfg.bitrateKbps * 1000}bps " +
-                            "${cfg.width}x${cfg.height}@${cfg.fps} kf=${cfg.keyframeIntervalS}s " +
-                            "lowLatency=${configuration.lowLatency} " +
-                            "bFramesDisabled=${configuration.bFramesDisabled} " +
-                            "(tentativa ${i + 1}/${ranked.size})",
-                    )
-                    val cbrSupported = capsMap[pick.name]?.encoderCapabilities
-                        ?.isBitrateModeSupported(MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CBR)
-                    Log.i(LOG_TAG, "capacidade CBR anunciada=$cbrSupported")
-                    return
-                } catch (e: Throwable) {
-                    lastError = e
-                    Log.w(
-                        LOG_TAG,
-                        "encoder ${pick.name} falhou: ${e.javaClass.simpleName}: ${e.message} — tenta o próximo",
-                    )
-                    // `c.release()` libera a superfície junto, se já criada.
-                    runCatching { c.release() }
-                }
-            }
-            throw lastError ?: IllegalStateException("nenhum encoder H.264 utilizável para ${cfg.width}x${cfg.height}@${cfg.fps}")
+            setupCodecLocked(cfg)
         }
+    }
+
+    /**
+     * F6-T02 (P11): reconfigura para um novo w×h×fps **sem recriar a
+     * instância** — [stop] libera o codec e fecha [output] (terminal) e
+     * [configure] recusa segunda chamada, então este método para a drenagem,
+     * libera o codec velho, cria um **codec novo** com [cfg] (nova
+     * [inputSurface]) e reinicia o estado do stream (SPS/PPS, assembler, 1º
+     * keyframe). [output] PERMANECE aberto: o `videoTask` da sessão continua
+     * coletando. Chame [start] depois disto. Se a criação do codec novo
+     * falhar, o estado interno fica coerente (codec=null) e o próximo
+     * [reconfigure] tenta de novo (caminho de rollback do
+     * `CaptureReconfigurator`). A câmera deve estar parada (ela produz na
+     * surface velha, que [releaseInternal] libera).
+     */
+    fun reconfigure(cfg: EncoderConfig) {
+        synchronized(lock) {
+            if (codec != null) {
+                stopped = true // a thread de drenagem sai do laço
+                running = false
+            }
+        }
+        drainThread?.let { t ->
+            try {
+                t.join(STOP_JOIN_MS)
+            } catch (e: InterruptedException) {
+                Thread.currentThread().interrupt()
+            }
+        }
+        drainThread = null
+        synchronized(lock) {
+            releaseInternal() // no-op se o codec já é null (tentativa anterior falhou)
+            try {
+                setupCodecLocked(cfg)
+            } finally {
+                stopped = false // o drain pode rodar de novo após [start]
+            }
+            paramSets = null // SPS/PPS novos vêm do codec novo
+            firstKeyframeMs = null
+            assembler = AnnexBAssembler() // descarta AU parcial do stream velho
+        }
+        Log.i(LOG_TAG, "reconfigurado → ${cfg.width}x${cfg.height}@${cfg.fps} (codec novo)")
+    }
+
+    /**
+     * Laço de criação/configuração do codec (corpo do antigo [configure]):
+     * ordena candidatos, tenta cada um com fallback e loga diagnóstico.
+     * Quem chama detém [lock]. O `return` de sucesso sai deste método.
+     */
+    private fun setupCodecLocked(cfg: EncoderConfig) {
+        val (candidates, capsMap) = scanEncoders(cfg)
+        val ranked = rankEncoders(candidates)
+        if (ranked.isEmpty()) {
+            throw IllegalStateException("nenhum encoder H.264 para ${cfg.width}x${cfg.height}@${cfg.fps}")
+        }
+        var lastError: Throwable? = null
+        for ((i, pick) in ranked.withIndex()) {
+            val c = try {
+                MediaCodec.createByCodecName(pick.name)
+            } catch (e: IOException) {
+                Log.w(LOG_TAG, "encoder ${pick.name} não criado: ${e.message} — tenta o próximo")
+                continue
+            }
+            try {
+                // 1) configure (o formato já traz COLOR_FormatSurface) e
+                // 2) a surface **depois** — `createInputSurface()` antes do
+                // configure lança IllegalStateException no estado Unconfigured
+                // (err=-38, confirmado no SM-G781B e no Moto G).
+                val configuration = configureCodec(c, cfg, profileAttempts(pick.supportedProfiles))
+                val s = c.createInputSurface()
+                this.profile = configuration.profile?.let { H264Profile.name(it) } ?: "unspecified"
+                bFramesDisabled = configuration.bFramesDisabled
+                encoderName = pick.name
+                surface = s
+                codec = c
+                Log.i(
+                    LOG_TAG,
+                    "encoder=${pick.name} profile=${this.profile} " +
+                        "levels=${levelsFor(capsMap[pick.name], configuration.profile)} " +
+                        "CBR=${cfg.bitrateKbps * 1000}bps " +
+                        "${cfg.width}x${cfg.height}@${cfg.fps} kf=${cfg.keyframeIntervalS}s " +
+                        "lowLatency=${configuration.lowLatency} " +
+                        "bFramesDisabled=${configuration.bFramesDisabled} " +
+                        "(tentativa ${i + 1}/${ranked.size})",
+                )
+                val cbrSupported = capsMap[pick.name]?.encoderCapabilities
+                    ?.isBitrateModeSupported(MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CBR)
+                Log.i(LOG_TAG, "capacidade CBR anunciada=$cbrSupported")
+                return
+            } catch (e: Throwable) {
+                lastError = e
+                Log.w(
+                    LOG_TAG,
+                    "encoder ${pick.name} falhou: ${e.javaClass.simpleName}: ${e.message} — tenta o próximo",
+                )
+                // `c.release()` libera a superfície junto, se já criada.
+                runCatching { c.release() }
+            }
+        }
+        throw lastError ?: IllegalStateException("nenhum encoder H.264 utilizável para ${cfg.width}x${cfg.height}@${cfg.fps}")
     }
 
     // ------------------------------ ciclo de vida ------------------------------

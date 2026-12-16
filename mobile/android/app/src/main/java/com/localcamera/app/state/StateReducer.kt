@@ -145,6 +145,30 @@ class StateReducer(
     }
 
     /**
+     * F6-T02 (D5): a reconfiguração de captura **falhou** — restaura a
+     * configuração anterior (`prev`: facing/w/h/fps que o hardware rodava),
+     * incrementa `rev` uma única vez e devolve resultado com
+     * `rejected = [{key, "failed"}]` (quem chama envia o `STATE` com ele).
+     * [captureChange] é `null`: o hardware já foi restaurado pelo
+     * `CaptureReconfigurator` (não re-dispara). Ignora o [StateValidator] e
+     * o veto `canChangeCamera` — restaurar config anterior válida não é
+     * pedido novo. Apresentação e bitrate não mudam.
+     */
+    @Synchronized
+    fun revertCapture(prev: CaptureChange, key: String): ReducerResult {
+        var next = state.copy(
+            camera = state.camera.copy(active = prev.facing),
+            video = state.video.copy(width = prev.width, height = prev.height, fps = prev.fps),
+        )
+        val oldRot = state.presentation.rotation.of(state.camera.active)
+        val newRot = next.presentation.rotation.of(next.camera.active)
+        if (newRot != oldRot) onRotation?.invoke(newRot)
+        next = next.copy(rev = next.rev + 1)
+        state = next
+        return ReducerResult(next, true, listOf(Rejected(key, "failed")), null)
+    }
+
+    /**
      * `STATE` no formato canônico 1.1: o vetor `state_basic` (1.0) +
      * `video.bitrateAuto` (sempre anunciado) + `rejected` **só** quando a
      * lista não estiver vazia (protocolo 1.1 §9). `gain` sempre com decimal.

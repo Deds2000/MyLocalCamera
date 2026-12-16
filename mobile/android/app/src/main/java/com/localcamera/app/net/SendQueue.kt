@@ -153,6 +153,20 @@ class SendQueue(private val clock: () -> Long = System::currentTimeMillis) {
     }
 
     /**
+     * Descarta todo o vídeo ainda não escrito (inclusive keyframes). Usado antes de um
+     * `STREAM_CONFIG` de configuração nova: os quadros do stream antigo não servem mais.
+     * Não conta em [dropped] (não é congestionamento) e não chama [onDropStale].
+     */
+    fun clearVideo() {
+        lock.lock()
+        try {
+            videoQueue.clear()
+        } finally {
+            lock.unlock()
+        }
+    }
+
+    /**
      * Encerra o escritor: [run] volta em breve (mesmo ocioso) e os [enqueue]
      * seguintes viram no-op. Não drena o restante — o socket está sendo
      * fechado pelo chamador (F2-T12).

@@ -32,6 +32,7 @@ import com.localcamera.app.protocol.StreamConfig
 import com.localcamera.app.protocol.VideoState
 import com.localcamera.app.protocol.encodeStreamConfig
 import com.localcamera.app.state.CameraCaps
+import com.localcamera.app.state.CaptureChange
 import com.localcamera.app.state.ReducerResult
 import com.localcamera.app.state.StateReducer
 import com.localcamera.app.store.PairingStore
@@ -82,6 +83,9 @@ class StreamSession(
     @Volatile private var rotationHint = 0
     @Volatile private var activeFacing = Facing.BACK
     @Volatile private var sessionMode: SessionMode? = null
+    @Volatile private var reconfigurator: CaptureReconfigurator? = null
+    /** `true` entre o início de uma reconfiguração e o sucesso dela: o hardware pode estar pela metade. */
+    @Volatile private var captureDirty = false
     @Volatile private var lastBitrate = 0
     private val bytesSent = AtomicLong(0)
 
@@ -128,6 +132,34 @@ class StreamSession(
         reducer = red
         activeFacing = Facing.fromCode(red.state.camera.active) ?: Facing.BACK
         lastBitrate = red.state.video.bitrateKbps
+
+        // F6-T02 (D5): mudança de captura vai pelo reconfigurador — debounce
+        // de 300 ms colapsando para o último pedido; falha → rollback com
+        // `rejected: [{key, failed}]` (gancho P6 só no source set debug).
+        reconfigurator = CaptureReconfigurator(
+            schedule = { delayMs, block ->
+                val job = scope.launch { delay(delayMs); block() }
+                Cancellable { job.cancel() }
+            },
+            apply = ::applyCaptureChange,
+            onApplied = {
+                // F6-T02 passo 2: esvazia a faixa de vídeo ANTES de anunciar a
+                // configuração nova — os quadros 1080p já enfileirados saíam
+                // DEPOIS do STREAM_CONFIG 720p (CTRL tem prioridade) e o PC
+                // recebia P-frames do stream antigo (imagem verde/travada).
+                queue?.clearVideo()
+                // STREAM_CONFIG antes do 1º quadro do encoder novo (a classe
+                // CTRL passa na frente do vídeo — §11) + keyframe imediato.
+                sendStreamConfig()
+                encoder?.requestKeyframe()
+            },
+            onFailed = { failed, previous ->
+                reducer?.let { red0 ->
+                    val res = red0.revertCapture(previous, captureKeyOf(failed, previous))
+                    if (res.changed) sendState(res.rejected)
+                }
+            },
+        )
 
         queue = newQueue(enc)
 
@@ -190,8 +222,11 @@ class StreamSession(
         val e = encoder
         val m = camera
         val q = queue
+        reconfigurator?.cancel() // F6-T02: cancela o debounce pendente
+        reconfigurator = null
         connection = null; encoder = null; camera = null; queue = null
         sessionMode = null
+        captureDirty = false
         wifi?.release(); wifi = null // F2-T16: libera o requestNetwork
         connJob = null; writerJob = null; videoJob = null; statsJob = null
         scope.launch(Dispatchers.IO) {
@@ -311,10 +346,9 @@ class StreamSession(
 
     /**
      * Saída única do `SET` do PC e da UI local (F6-T01b): bitrate vai direto
-     * ao encoder (D5); mudança de captura → `switchTo` na câmera (a
-     * reconfiguração de resolução é do F6-T02, com debounce — até lá mantém
-     * o modo aplicado); `STATE` é enviado quando houve mudança ou rejeição
-     * (D2), levando o `rejected`.
+     * ao encoder (D5); mudança de captura → [CaptureReconfigurator] (F6-T02:
+     * debounce 300 ms, rollback com `rejected: [{key, failed}]`); `STATE` é
+     * enviado quando houve mudança ou rejeição (D2), levando o `rejected`.
      */
     @Synchronized
     private fun handleResult(res: ReducerResult) {
@@ -324,16 +358,75 @@ class StreamSession(
         }
         val cc = res.captureChange
         if (cc != null) {
-            val facing = Facing.fromCode(cc.facing)
-            if (facing != null && facing != activeFacing) {
-                activeFacing = facing
-                camera?.switchTo(facing)
-                sendStreamConfig()
-            }
+            // F6-T02 (D5): o hardware não muda na hora — o pedido vai para o
+            // reconfigurador (300 ms; falha → rollback + rejected).
+            reconfigurator?.request(cc, currentCapture())
         }
         if ((res.changed || res.rejected.isNotEmpty()) && established && running.get()) {
             sendState(res.rejected)
         }
+    }
+
+    /**
+     * F6-T02: aplica a mudança de captura no hardware (chamado pelo
+     * [CaptureReconfigurator] após o debounce e como rollback). `true` =
+     * sucesso. Só o facing mudou → reusa `switchTo` (mesma surface/codec);
+     * w×h×fps mudou → para a câmera, **reconfigura o encoder com codec novo**
+     * ([VideoEncoder.reconfigure]: o `configure()` não pode ser chamado
+     * duas vezes) e reinicia a câmera na nova [VideoEncoder.inputSurface].
+     * Exceção → `false` (o reconfigurador reverte com
+     * [StateReducer.revertCapture]).
+     */
+    @Synchronized
+    private fun applyCaptureChange(cc: CaptureChange): Boolean {
+        if (!running.get()) return true // sessão já parada: nada a fazer (e não dispara rollback)
+        val cam = camera ?: return false
+        val enc = encoder ?: return false
+        val facing = Facing.fromCode(cc.facing) ?: return false
+        val m = sessionMode
+        val modeChanged = m == null || m.width != cc.width || m.height != cc.height || m.fps != cc.fps
+        if (!captureDirty && !modeChanged && facing == activeFacing) return true // no-op
+        val fullRestart = modeChanged || captureDirty
+        return try {
+            captureDirty = true
+            if (fullRestart) {
+                // Ordem do cartão: câmera para primeiro (ela produz na
+                // inputSurface — VENC Qualcomm bloqueia no stop se a
+                // superfície ainda recebe frames); o encoder reconfigurado
+                // cria a surface nova que a câmera recebe no start.
+                cam.stop()
+                enc.reconfigure(EncoderConfig(cc.width, cc.height, cc.fps, bitrateKbps = lastBitrate))
+                enc.start()
+                cam.start(CameraConfig(facing, cc.width, cc.height, cc.fps), enc.inputSurface)
+            } else {
+                cam.switchTo(facing)
+            }
+            sessionMode = SessionMode(cc.width, cc.height, cc.fps)
+            activeFacing = facing
+            captureDirty = false
+            true
+        } catch (t: Throwable) {
+            log("reconfiguração de captura falhou (${t.javaClass.simpleName}: ${t.message})")
+            false
+        }
+    }
+
+    /** Config de hardware "antes" (origem do `previous` da rajada/rollback). */
+    private fun currentCapture(): CaptureChange {
+        val m = sessionMode
+        return CaptureChange(activeFacing.code, m?.width ?: 1920, m?.height ?: 1080, m?.fps ?: 30)
+    }
+
+    /**
+     * Key do `rejected` quando a reconfiguração falha (D5 mostra uma key
+     * só): facing prevalece; depois width, height e fps.
+     */
+    private fun captureKeyOf(failed: CaptureChange, previous: CaptureChange): String = when {
+        failed.facing != previous.facing -> "camera.active"
+        failed.width != previous.width -> "video.width"
+        failed.height != previous.height -> "video.height"
+        failed.fps != previous.fps -> "video.fps"
+        else -> "camera.active"
     }
 
     /**

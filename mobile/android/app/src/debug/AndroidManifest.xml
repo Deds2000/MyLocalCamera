@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- F6-T02 (P6): gancho de falha de reconfiguração — SÓ no source set debug
+     (o Gradle mescla este manifest apenas na variante debug; o release não
+     vê nada). Receiver protegido por android.permission.DUMP (só o adb
+     shell tem a permissão — convenção "Ganchos de debug" do F6-CARDS). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <receiver
+            android:name="com.localcamera.app.debug.ReconfigFaultHook"
+            android:exported="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="com.localcamera.app.debug.FAIL_NEXT_RECONFIG" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
