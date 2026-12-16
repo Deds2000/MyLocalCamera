@@ -302,6 +302,18 @@ function Invoke-PartQuality {
     # Diagnostico do run 1 (chip 0.0 por 10 s): amostrar o contador do preview junto com o chip
     # separa "stream parado" (contador congela — colateral do burst do IT-6.02 ou da troca de
     # resolucao do IT-6.01) de "pump de stats travado" (contador sobe, chip fica em 0.0).
+    # Pre-condicao do cartao (cena com textura): com o aparelho deitado uma das cameras ve preto e o
+    # encoder produz ~50 kbps com qualquer alvo. Mede as duas a 12 Mbps e usa a que tem cena.
+    $sceneMbps = [ordered]@{}
+    foreach ($face in @('back', 'front')) {
+        [void](Send-LcSet "[{ key: 'camera.active', value: '$face' }, { key: 'video.bitrateKbps', value: 12000 }]")
+        Start-Sleep -Seconds 4
+        $t = Invoke-Pc "document.querySelector('[data-testid=preview-bitrate-chip]')?.textContent || ''"
+        $sceneMbps[$face] = if ($t -match '([\d]+[.,]\d+)') { [double]($Matches[1] -replace ',', '.') } else { 0.0 }
+    }
+    $sceneFace = if ($sceneMbps.front -gt $sceneMbps.back) { 'front' } else { 'back' }
+    [void](Send-LcSet "[{ key: 'camera.active', value: '$sceneFace' }]")
+    Start-Sleep -Seconds 2
     $rev613 = & $rev
     $s4000 = Send-LcSet "[{ key: 'video.bitrateKbps', value: 4000 }]"
     $applied613 = Wait-StateValue $rev613 'video.bitrateKbps' 4000 3
@@ -323,6 +335,7 @@ function Invoke-PartQuality {
     $frames613End = try { Get-Frames } catch { -1 }
     $report.cases.AT613 = [ordered]@{
         status = $(if ($chipOk) { 'PASS' } else { 'FAIL' })
+        camera = $sceneFace; sceneMbpsAt12000 = $sceneMbps
         inRange = $chipOk; firstInRangeMs = $chipFirstMs; windowMs = 10000; min = 3.0; max = 5.0
         set4000Sent = $s4000; set4000Applied = $applied613.ok; set4000NewRev = $applied613.newRev
         framesStart = $frames613Start; framesEnd = $frames613End; framesRose = ($frames613End -gt $frames613Start)
