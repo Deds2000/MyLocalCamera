@@ -57,7 +57,8 @@ function Wait-Until([scriptblock]$Block, [int]$Seconds, [string]$Code) { Wait-Lc
 
 # Sobe o desktop release isolado (perfil temporário), seleciona o Samsung por USB, conecta via
 # adb reverse e espera o primeiro quadro no preview. Retorna $script:LcF6. Códigos RS_* = originais.
-function Start-LcF6Session([string]$Repo = $script:LcF6Root, [int]$CdpPort = 9239) {
+# -TauriFeatures: features cargo opcionais do `tauri dev` (F6-T08: 'test-hooks'); vazio = build normal.
+function Start-LcF6Session([string]$Repo = $script:LcF6Root, [int]$CdpPort = 9239, [string]$TauriFeatures = '') {
     $script:CdpPort = $CdpPort
     $script:LcF6 = $null
     $work = Join-Path ([IO.Path]::GetTempPath()) ('F6RE-' + [guid]::NewGuid().ToString('N'))
@@ -84,11 +85,13 @@ function Start-LcF6Session([string]$Repo = $script:LcF6Root, [int]$CdpPort = 923
         $configPath = Join-Path $work 'tauri-config.json'
         (@{ app = @{ appDirectoriesOverride = (Join-Path $profileRoot 'app-data') } } | ConvertTo-Json -Depth 4) | Set-Content -LiteralPath $configPath -Encoding utf8
         $launcherPath = Join-Path $work 'launch.ps1'; $launcherLog = Join-Path $work 'launcher.log'
+        # F6-T08: feature cargo opcional para o `tauri dev`, expandida na geração do launch.ps1.
+        $featuresArg = if ($TauriFeatures) { "--features=$TauriFeatures" } else { '' }
         @"
 param([string]`$Gate,[string]`$Repo,[string]`$Config,[string]`$Log)
 while (!(Test-Path -LiteralPath `$Gate)) { Start-Sleep -Milliseconds 25 }
 Set-Location -LiteralPath `$Repo
-& pnpm --filter desktop tauri dev --release --no-watch --config `$Config 2>&1 | Out-File -FilePath `$Log -Encoding utf8
+& pnpm --filter desktop tauri dev --release --no-watch $featuresArg --config `$Config 2>&1 | Out-File -FilePath `$Log -Encoding utf8
 exit `$LASTEXITCODE
 "@ | Set-Content -LiteralPath $launcherPath -Encoding utf8
         Add-Type -Path (Join-Path $Repo 'docs\tests\evidence\fase-3\F3-T10\F3T10OwnedJob.cs')
