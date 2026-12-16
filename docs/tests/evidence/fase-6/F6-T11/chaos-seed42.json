@@ -1,0 +1,2429 @@
+{
+  "task": "F6-T11",
+  "test": "IT-6.03",
+  "status": "PASS",
+  "failure": "NONE",
+  "seed": 42,
+  "seconds": 300,
+  "startedUtc": "2026-12-16T16:09:03.3153903Z",
+  "buildCommit": "9fcab65",
+  "planSha256": "5c38d56fec8da94daca5d8050af0f0b0c2d0eff19f86cd3ffcfa142a0b3e09c7",
+  "cleanup": {
+    "phonePrefsCleared": true,
+    "wifiRestored": true,
+    "desktopGone": true,
+    "appIdle": true,
+    "reverseEmpty": true,
+    "portsFree": true
+  },
+  "session": {
+    "serialShort": "A2HR",
+    "wakefulness": "Awake",
+    "port": 48650,
+    "wifiDisabled": true,
+    "connectError": null,
+    "reverseList": "tcp:48650 tcp:48650",
+    "usbReverseTcp48650": true,
+    "noDialog": true,
+    "transportUsb": true,
+    "previewFrames": 35
+  },
+  "pidStart": 28558,
+  "pidEnd": 28558,
+  "actionCount": 261,
+  "sequenceSha256": "70ab2c675f8c7a031205eb8c391c32aece13a49bfa49e570e5ffdd1c03508401",
+  "checksList": [
+    {
+      "at": "2026-12-16T16:11:56.7174458Z",
+      "actionsDone": 29,
+      "converged": true,
+      "rev": 30,
+      "pc": {
+        "camera": "back",
+        "mirror": false
+      },
+      "phone": {
+        "camera": "back",
+        "mirror": false
+      }
+    },
+    {
+      "at": "2026-12-16T16:12:31.6051566Z",
+      "actionsDone": 58,
+      "converged": true,
+      "rev": 54,
+      "pc": {
+        "camera": "front",
+        "mirror": true
+      },
+      "phone": {
+        "camera": "front",
+        "mirror": true
+      }
+    },
+    {
+      "at": "2026-12-16T16:13:06.7388653Z",
+      "actionsDone": 90,
+      "converged": true,
+      "rev": 81,
+      "pc": {
+        "camera": "back",
+        "mirror": true
+      },
+      "phone": {
+        "camera": "back",
+        "mirror": true
+      }
+    },
+    {
+      "at": "2026-12-16T16:13:42.1868965Z",
+      "actionsDone": 116,
+      "converged": true,
+      "rev": 133,
+      "pc": {
+        "camera": "back",
+        "mirror": false
+      },
+      "phone": {
+        "camera": "back",
+        "mirror": false
+      }
+    },
+    {
+      "at": "2026-12-16T16:14:16.9916163Z",
+      "actionsDone": 148,
+      "converged": true,
+      "rev": 177,
+      "pc": {
+        "camera": "front",
+        "mirror": true
+      },
+      "phone": {
+        "camera": "front",
+        "mirror": true
+      }
+    },
+    {
+      "at": "2026-12-16T16:14:52.2115810Z",
+      "actionsDone": 179,
+      "converged": true,
+      "rev": 212,
+      "pc": {
+        "camera": "back",
+        "mirror": false
+      },
+      "phone": {
+        "camera": "back",
+        "mirror": false
+      }
+    },
+    {
+      "at": "2026-12-16T16:15:26.8997836Z",
+      "actionsDone": 209,
+      "converged": true,
+      "rev": 241,
+      "pc": {
+        "camera": "back",
+        "mirror": false
+      },
+      "phone": {
+        "camera": "back",
+        "mirror": false
+      }
+    },
+    {
+      "at": "2026-12-16T16:16:02.1825588Z",
+      "actionsDone": 239,
+      "converged": true,
+      "rev": 284,
+      "pc": {
+        "camera": "front",
+        "mirror": true
+      },
+      "phone": {
+        "camera": "front",
+        "mirror": true
+      }
+    },
+    {
+      "at": "2026-12-16T16:16:26.4788673Z",
+      "actionsDone": 261,
+      "converged": true,
+      "rev": 309,
+      "pc": {
+        "camera": "back",
+        "mirror": false
+      },
+      "phone": {
+        "camera": "back",
+        "mirror": false
+      }
+    }
+  ],
+  "actions": [
+    {
+      "i": 0,
+      "kind": "pc-bitrate-burst",
+      "key": "video.bitrateKbps",
+      "value": [
+        4536,
+        4259,
+        11410,
+        5031,
+        6726
+      ],
+      "waitMs": 1196,
+      "result": "SENT"
+    },
+    {
+      "i": 1,
+      "kind": "pc-camera",
+      "key": "camera.active",
+      "value": "back",
+      "waitMs": 1237,
+      "result": "SENT"
+    },
+    {
+      "i": 2,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.back",
+      "value": true,
+      "waitMs": 752,
+      "result": "SENT"
+    },
+    {
+      "i": 3,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.back",
+      "value": 180,
+      "waitMs": 438,
+      "result": "SENT"
+    },
+    {
+      "i": 4,
+      "kind": "phone-mirror",
+      "key": "",
+      "value": null,
+      "waitMs": 1034,
+      "result": "CLICKED"
+    },
+    {
+      "i": 5,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.back",
+      "value": 0,
+      "waitMs": 1175,
+      "result": "SENT"
+    },
+    {
+      "i": 6,
+      "kind": "phone-mirror",
+      "key": "",
+      "value": null,
+      "waitMs": 993,
+      "result": "CLICKED"
+    },
+    {
+      "i": 7,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.front",
+      "value": false,
+      "waitMs": 1396,
+      "result": "SENT"
+    },
+    {
+      "i": 8,
+      "kind": "pc-bitrate-burst",
+      "key": "video.bitrateKbps",
+      "value": [
+        11295,
+        5354,
+        2747,
+        7547,
+        12497
+      ],
+      "waitMs": 1303,
+      "result": "SENT"
+    },
+    {
+      "i": 9,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.front",
+      "value": true,
+      "waitMs": 1223,
+      "result": "SENT"
+    },
+    {
+      "i": 10,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.back",
+      "value": 0,
+      "waitMs": 456,
+      "result": "SENT"
+    },
+    {
+      "i": 11,
+      "kind": "pc-invalid",
+      "key": "video.fps",
+      "value": 7,
+      "waitMs": 1089,
+      "result": "SENT"
+    },
+    {
+      "i": 12,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.back",
+      "value": true,
+      "waitMs": 718,
+      "result": "SENT"
+    },
+    {
+      "i": 13,
+      "kind": "pc-bitrate-burst",
+      "key": "video.bitrateKbps",
+      "value": [
+        4585,
+        2801,
+        12882,
+        11286,
+        2914
+      ],
+      "waitMs": 862,
+      "result": "SENT"
+    },
+    {
+      "i": 14,
+      "kind": "pc-invalid",
+      "key": "video.fps",
+      "value": 7,
+      "waitMs": 1091,
+      "result": "SENT"
+    },
+    {
+      "i": 15,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.back",
+      "value": false,
+      "waitMs": 694,
+      "result": "SENT"
+    },
+    {
+      "i": 16,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.front",
+      "value": false,
+      "waitMs": 910,
+      "result": "SENT"
+    },
+    {
+      "i": 17,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.front",
+      "value": false,
+      "waitMs": 964,
+      "result": "SENT"
+    },
+    {
+      "i": 18,
+      "kind": "pc-camera",
+      "key": "camera.active",
+      "value": "back",
+      "waitMs": 1311,
+      "result": "SENT"
+    },
+    {
+      "i": 19,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.back",
+      "value": false,
+      "waitMs": 1119,
+      "result": "SENT"
+    },
+    {
+      "i": 20,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.front",
+      "value": true,
+      "waitMs": 907,
+      "result": "SENT"
+    },
+    {
+      "i": 21,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.front",
+      "value": 0,
+      "waitMs": 810,
+      "result": "SENT"
+    },
+    {
+      "i": 22,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.back",
+      "value": true,
+      "waitMs": 985,
+      "result": "SENT"
+    },
+    {
+      "i": 23,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.back",
+      "value": 270,
+      "waitMs": 1045,
+      "result": "SENT"
+    },
+    {
+      "i": 24,
+      "kind": "pc-invalid",
+      "key": "video.fps",
+      "value": 7,
+      "waitMs": 421,
+      "result": "SENT"
+    },
+    {
+      "i": 25,
+      "kind": "phone-mirror",
+      "key": "",
+      "value": null,
+      "waitMs": 1453,
+      "result": "CLICKED"
+    },
+    {
+      "i": 26,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.front",
+      "value": 0,
+      "waitMs": 513,
+      "result": "SENT"
+    },
+    {
+      "i": 27,
+      "kind": "pc-camera",
+      "key": "camera.active",
+      "value": "back",
+      "waitMs": 1253,
+      "result": "SENT"
+    },
+    {
+      "i": 28,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.back",
+      "value": false,
+      "waitMs": 1050,
+      "result": "SENT"
+    },
+    {
+      "i": 29,
+      "kind": "pc-camera",
+      "key": "camera.active",
+      "value": "front",
+      "waitMs": 1242,
+      "result": "SENT"
+    },
+    {
+      "i": 30,
+      "kind": "pc-bitrate-burst",
+      "key": "video.bitrateKbps",
+      "value": [
+        14869,
+        7210,
+        11937,
+        19817,
+        13715
+      ],
+      "waitMs": 426,
+      "result": "SENT"
+    },
+    {
+      "i": 31,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.front",
+      "value": 0,
+      "waitMs": 641,
+      "result": "SENT"
+    },
+    {
+      "i": 32,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.back",
+      "value": 0,
+      "waitMs": 1051,
+      "result": "SENT"
+    },
+    {
+      "i": 33,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.back",
+      "value": 270,
+      "waitMs": 533,
+      "result": "SENT"
+    },
+    {
+      "i": 34,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.back",
+      "value": false,
+      "waitMs": 1226,
+      "result": "SENT"
+    },
+    {
+      "i": 35,
+      "kind": "phone-mirror",
+      "key": "",
+      "value": null,
+      "waitMs": 409,
+      "result": "CLICKED"
+    },
+    {
+      "i": 36,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.front",
+      "value": true,
+      "waitMs": 661,
+      "result": "SENT"
+    },
+    {
+      "i": 37,
+      "kind": "phone-rotate",
+      "key": "",
+      "value": null,
+      "waitMs": 1329,
+      "result": "CLICKED"
+    },
+    {
+      "i": 38,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.front",
+      "value": 180,
+      "waitMs": 1087,
+      "result": "SENT"
+    },
+    {
+      "i": 39,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.back",
+      "value": false,
+      "waitMs": 432,
+      "result": "SENT"
+    },
+    {
+      "i": 40,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.front",
+      "value": true,
+      "waitMs": 1259,
+      "result": "SENT"
+    },
+    {
+      "i": 41,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.front",
+      "value": false,
+      "waitMs": 724,
+      "result": "SENT"
+    },
+    {
+      "i": 42,
+      "kind": "pc-camera",
+      "key": "camera.active",
+      "value": "front",
+      "waitMs": 1183,
+      "result": "SENT"
+    },
+    {
+      "i": 43,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.front",
+      "value": false,
+      "waitMs": 1369,
+      "result": "SENT"
+    },
+    {
+      "i": 44,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.back",
+      "value": 270,
+      "waitMs": 910,
+      "result": "SENT"
+    },
+    {
+      "i": 45,
+      "kind": "pc-camera",
+      "key": "camera.active",
+      "value": "front",
+      "waitMs": 1291,
+      "result": "SENT"
+    },
+    {
+      "i": 46,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.back",
+      "value": false,
+      "waitMs": 600,
+      "result": "SENT"
+    },
+    {
+      "i": 47,
+      "kind": "phone-rotate",
+      "key": "",
+      "value": null,
+      "waitMs": 1192,
+      "result": "CLICKED"
+    },
+    {
+      "i": 48,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.front",
+      "value": 90,
+      "waitMs": 537,
+      "result": "SENT"
+    },
+    {
+      "i": 49,
+      "kind": "phone-rotate",
+      "key": "",
+      "value": null,
+      "waitMs": 1460,
+      "result": "CLICKED"
+    },
+    {
+      "i": 50,
+      "kind": "phone-mirror",
+      "key": "",
+      "value": null,
+      "waitMs": 589,
+      "result": "CLICKED"
+    },
+    {
+      "i": 51,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.front",
+      "value": 180,
+      "waitMs": 1436,
+      "result": "SENT"
+    },
+    {
+      "i": 52,
+      "kind": "phone-mirror",
+      "key": "",
+      "value": null,
+      "waitMs": 1222,
+      "result": "CLICKED"
+    },
+    {
+      "i": 53,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.back",
+      "value": 180,
+      "waitMs": 1284,
+      "result": "SENT"
+    },
+    {
+      "i": 54,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.front",
+      "value": true,
+      "waitMs": 608,
+      "result": "SENT"
+    },
+    {
+      "i": 55,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.back",
+      "value": 270,
+      "waitMs": 1104,
+      "result": "SENT"
+    },
+    {
+      "i": 56,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.back",
+      "value": true,
+      "waitMs": 1368,
+      "result": "SENT"
+    },
+    {
+      "i": 57,
+      "kind": "pc-invalid",
+      "key": "video.fps",
+      "value": 7,
+      "waitMs": 1448,
+      "result": "SENT"
+    },
+    {
+      "i": 58,
+      "kind": "phone-rotate",
+      "key": "",
+      "value": null,
+      "waitMs": 913,
+      "result": "CLICKED"
+    },
+    {
+      "i": 59,
+      "kind": "phone-mirror",
+      "key": "",
+      "value": null,
+      "waitMs": 1466,
+      "result": "CLICKED"
+    },
+    {
+      "i": 60,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.front",
+      "value": false,
+      "waitMs": 1097,
+      "result": "SENT"
+    },
+    {
+      "i": 61,
+      "kind": "pc-camera",
+      "key": "camera.active",
+      "value": "front",
+      "waitMs": 522,
+      "result": "SENT"
+    },
+    {
+      "i": 62,
+      "kind": "phone-mirror",
+      "key": "",
+      "value": null,
+      "waitMs": 782,
+      "result": "CLICKED"
+    },
+    {
+      "i": 63,
+      "kind": "pc-camera",
+      "key": "camera.active",
+      "value": "front",
+      "waitMs": 620,
+      "result": "SENT"
+    },
+    {
+      "i": 64,
+      "kind": "pc-camera",
+      "key": "camera.active",
+      "value": "front",
+      "waitMs": 1039,
+      "result": "SENT"
+    },
+    {
+      "i": 65,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.front",
+      "value": false,
+      "waitMs": 461,
+      "result": "SENT"
+    },
+    {
+      "i": 66,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.back",
+      "value": false,
+      "waitMs": 720,
+      "result": "SENT"
+    },
+    {
+      "i": 67,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.front",
+      "value": 90,
+      "waitMs": 804,
+      "result": "SENT"
+    },
+    {
+      "i": 68,
+      "kind": "pc-camera",
+      "key": "camera.active",
+      "value": "front",
+      "waitMs": 1128,
+      "result": "SENT"
+    },
+    {
+      "i": 69,
+      "kind": "phone-rotate",
+      "key": "",
+      "value": null,
+      "waitMs": 791,
+      "result": "CLICKED"
+    },
+    {
+      "i": 70,
+      "kind": "phone-mirror",
+      "key": "",
+      "value": null,
+      "waitMs": 742,
+      "result": "CLICKED"
+    },
+    {
+      "i": 71,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.front",
+      "value": true,
+      "waitMs": 1074,
+      "result": "SENT"
+    },
+    {
+      "i": 72,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.front",
+      "value": 0,
+      "waitMs": 918,
+      "result": "SENT"
+    },
+    {
+      "i": 73,
+      "kind": "phone-mirror",
+      "key": "",
+      "value": null,
+      "waitMs": 743,
+      "result": "CLICKED"
+    },
+    {
+      "i": 74,
+      "kind": "phone-rotate",
+      "key": "",
+      "value": null,
+      "waitMs": 1369,
+      "result": "CLICKED"
+    },
+    {
+      "i": 75,
+      "kind": "phone-mirror",
+      "key": "",
+      "value": null,
+      "waitMs": 418,
+      "result": "CLICKED"
+    },
+    {
+      "i": 76,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.front",
+      "value": 0,
+      "waitMs": 1379,
+      "result": "SENT"
+    },
+    {
+      "i": 77,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.front",
+      "value": 180,
+      "waitMs": 1483,
+      "result": "SENT"
+    },
+    {
+      "i": 78,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.front",
+      "value": 270,
+      "waitMs": 433,
+      "result": "SENT"
+    },
+    {
+      "i": 79,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.front",
+      "value": 0,
+      "waitMs": 1153,
+      "result": "SENT"
+    },
+    {
+      "i": 80,
+      "kind": "pc-camera",
+      "key": "camera.active",
+      "value": "back",
+      "waitMs": 778,
+      "result": "SENT"
+    },
+    {
+      "i": 81,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.front",
+      "value": true,
+      "waitMs": 1066,
+      "result": "SENT"
+    },
+    {
+      "i": 82,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.front",
+      "value": 0,
+      "waitMs": 549,
+      "result": "SENT"
+    },
+    {
+      "i": 83,
+      "kind": "phone-mirror",
+      "key": "",
+      "value": null,
+      "waitMs": 719,
+      "result": "CLICKED"
+    },
+    {
+      "i": 84,
+      "kind": "phone-rotate",
+      "key": "",
+      "value": null,
+      "waitMs": 786,
+      "result": "CLICKED"
+    },
+    {
+      "i": 85,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.front",
+      "value": false,
+      "waitMs": 570,
+      "result": "SENT"
+    },
+    {
+      "i": 86,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.front",
+      "value": false,
+      "waitMs": 1439,
+      "result": "SENT"
+    },
+    {
+      "i": 87,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.front",
+      "value": false,
+      "waitMs": 1106,
+      "result": "SENT"
+    },
+    {
+      "i": 88,
+      "kind": "pc-bitrate-burst",
+      "key": "video.bitrateKbps",
+      "value": [
+        17492,
+        8412,
+        13076,
+        9583,
+        9713
+      ],
+      "waitMs": 614,
+      "result": "SENT"
+    },
+    {
+      "i": 89,
+      "kind": "pc-invalid",
+      "key": "video.fps",
+      "value": 7,
+      "waitMs": 1009,
+      "result": "SENT"
+    },
+    {
+      "i": 90,
+      "kind": "pc-camera",
+      "key": "camera.active",
+      "value": "front",
+      "waitMs": 852,
+      "result": "SENT"
+    },
+    {
+      "i": 91,
+      "kind": "pc-bitrate-burst",
+      "key": "video.bitrateKbps",
+      "value": [
+        19546,
+        14541,
+        6060,
+        7604,
+        11727
+      ],
+      "waitMs": 1294,
+      "result": "SENT"
+    },
+    {
+      "i": 92,
+      "kind": "pc-bitrate-burst",
+      "key": "video.bitrateKbps",
+      "value": [
+        7711,
+        12607,
+        15528,
+        10127,
+        19817
+      ],
+      "waitMs": 951,
+      "result": "SENT"
+    },
+    {
+      "i": 93,
+      "kind": "phone-mirror",
+      "key": "",
+      "value": null,
+      "waitMs": 445,
+      "result": "CLICKED"
+    },
+    {
+      "i": 94,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.back",
+      "value": 0,
+      "waitMs": 1018,
+      "result": "SENT"
+    },
+    {
+      "i": 95,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.back",
+      "value": 270,
+      "waitMs": 907,
+      "result": "SENT"
+    },
+    {
+      "i": 96,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.back",
+      "value": 180,
+      "waitMs": 855,
+      "result": "SENT"
+    },
+    {
+      "i": 97,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.back",
+      "value": true,
+      "waitMs": 909,
+      "result": "SENT"
+    },
+    {
+      "i": 98,
+      "kind": "phone-rotate",
+      "key": "",
+      "value": null,
+      "waitMs": 1433,
+      "result": "CLICKED"
+    },
+    {
+      "i": 99,
+      "kind": "pc-camera",
+      "key": "camera.active",
+      "value": "back",
+      "waitMs": 1441,
+      "result": "SENT"
+    },
+    {
+      "i": 100,
+      "kind": "phone-mirror",
+      "key": "",
+      "value": null,
+      "waitMs": 1096,
+      "result": "CLICKED"
+    },
+    {
+      "i": 101,
+      "kind": "pc-bitrate-burst",
+      "key": "video.bitrateKbps",
+      "value": [
+        17171,
+        11091,
+        7843,
+        3137,
+        3963
+      ],
+      "waitMs": 1395,
+      "result": "SENT"
+    },
+    {
+      "i": 102,
+      "kind": "pc-bitrate-burst",
+      "key": "video.bitrateKbps",
+      "value": [
+        18551,
+        12244,
+        4771,
+        8789,
+        4416
+      ],
+      "waitMs": 811,
+      "result": "SENT"
+    },
+    {
+      "i": 103,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.back",
+      "value": true,
+      "waitMs": 423,
+      "result": "SENT"
+    },
+    {
+      "i": 104,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.front",
+      "value": true,
+      "waitMs": 1308,
+      "result": "SENT"
+    },
+    {
+      "i": 105,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.front",
+      "value": 0,
+      "waitMs": 1271,
+      "result": "SENT"
+    },
+    {
+      "i": 106,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.front",
+      "value": 0,
+      "waitMs": 401,
+      "result": "SENT"
+    },
+    {
+      "i": 107,
+      "kind": "pc-bitrate-burst",
+      "key": "video.bitrateKbps",
+      "value": [
+        3694,
+        11547,
+        16161,
+        11429,
+        14958
+      ],
+      "waitMs": 1391,
+      "result": "SENT"
+    },
+    {
+      "i": 108,
+      "kind": "pc-bitrate-burst",
+      "key": "video.bitrateKbps",
+      "value": [
+        18017,
+        8340,
+        9276,
+        17457,
+        16313
+      ],
+      "waitMs": 1329,
+      "result": "SENT"
+    },
+    {
+      "i": 109,
+      "kind": "phone-rotate",
+      "key": "",
+      "value": null,
+      "waitMs": 1292,
+      "result": "CLICKED"
+    },
+    {
+      "i": 110,
+      "kind": "pc-bitrate-burst",
+      "key": "video.bitrateKbps",
+      "value": [
+        3606,
+        16359,
+        18822,
+        17262,
+        5360
+      ],
+      "waitMs": 1182,
+      "result": "SENT"
+    },
+    {
+      "i": 111,
+      "kind": "phone-rotate",
+      "key": "",
+      "value": null,
+      "waitMs": 1286,
+      "result": "CLICKED"
+    },
+    {
+      "i": 112,
+      "kind": "phone-mirror",
+      "key": "",
+      "value": null,
+      "waitMs": 888,
+      "result": "CLICKED"
+    },
+    {
+      "i": 113,
+      "kind": "phone-rotate",
+      "key": "",
+      "value": null,
+      "waitMs": 615,
+      "result": "CLICKED"
+    },
+    {
+      "i": 114,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.front",
+      "value": 90,
+      "waitMs": 1032,
+      "result": "SENT"
+    },
+    {
+      "i": 115,
+      "kind": "phone-rotate",
+      "key": "",
+      "value": null,
+      "waitMs": 1409,
+      "result": "CLICKED"
+    },
+    {
+      "i": 116,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.front",
+      "value": false,
+      "waitMs": 1335,
+      "result": "SENT"
+    },
+    {
+      "i": 117,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.back",
+      "value": 270,
+      "waitMs": 545,
+      "result": "SENT"
+    },
+    {
+      "i": 118,
+      "kind": "phone-mirror",
+      "key": "",
+      "value": null,
+      "waitMs": 963,
+      "result": "CLICKED"
+    },
+    {
+      "i": 119,
+      "kind": "phone-rotate",
+      "key": "",
+      "value": null,
+      "waitMs": 433,
+      "result": "CLICKED"
+    },
+    {
+      "i": 120,
+      "kind": "pc-camera",
+      "key": "camera.active",
+      "value": "front",
+      "waitMs": 749,
+      "result": "SENT"
+    },
+    {
+      "i": 121,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.back",
+      "value": true,
+      "waitMs": 527,
+      "result": "SENT"
+    },
+    {
+      "i": 122,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.back",
+      "value": false,
+      "waitMs": 1020,
+      "result": "SENT"
+    },
+    {
+      "i": 123,
+      "kind": "phone-rotate",
+      "key": "",
+      "value": null,
+      "waitMs": 1180,
+      "result": "CLICKED"
+    },
+    {
+      "i": 124,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.front",
+      "value": 90,
+      "waitMs": 1080,
+      "result": "SENT"
+    },
+    {
+      "i": 125,
+      "kind": "pc-camera",
+      "key": "camera.active",
+      "value": "back",
+      "waitMs": 711,
+      "result": "SENT"
+    },
+    {
+      "i": 126,
+      "kind": "phone-mirror",
+      "key": "",
+      "value": null,
+      "waitMs": 1419,
+      "result": "CLICKED"
+    },
+    {
+      "i": 127,
+      "kind": "phone-mirror",
+      "key": "",
+      "value": null,
+      "waitMs": 1460,
+      "result": "CLICKED"
+    },
+    {
+      "i": 128,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.back",
+      "value": 90,
+      "waitMs": 1313,
+      "result": "SENT"
+    },
+    {
+      "i": 129,
+      "kind": "phone-mirror",
+      "key": "",
+      "value": null,
+      "waitMs": 460,
+      "result": "CLICKED"
+    },
+    {
+      "i": 130,
+      "kind": "phone-mirror",
+      "key": "",
+      "value": null,
+      "waitMs": 899,
+      "result": "CLICKED"
+    },
+    {
+      "i": 131,
+      "kind": "phone-mirror",
+      "key": "",
+      "value": null,
+      "waitMs": 1261,
+      "result": "CLICKED"
+    },
+    {
+      "i": 132,
+      "kind": "phone-mirror",
+      "key": "",
+      "value": null,
+      "waitMs": 675,
+      "result": "CLICKED"
+    },
+    {
+      "i": 133,
+      "kind": "phone-mirror",
+      "key": "",
+      "value": null,
+      "waitMs": 555,
+      "result": "CLICKED"
+    },
+    {
+      "i": 134,
+      "kind": "pc-bitrate-burst",
+      "key": "video.bitrateKbps",
+      "value": [
+        13048,
+        10275,
+        15775,
+        10168,
+        14196
+      ],
+      "waitMs": 710,
+      "result": "SENT"
+    },
+    {
+      "i": 135,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.back",
+      "value": 0,
+      "waitMs": 520,
+      "result": "SENT"
+    },
+    {
+      "i": 136,
+      "kind": "pc-camera",
+      "key": "camera.active",
+      "value": "front",
+      "waitMs": 786,
+      "result": "SENT"
+    },
+    {
+      "i": 137,
+      "kind": "pc-camera",
+      "key": "camera.active",
+      "value": "front",
+      "waitMs": 569,
+      "result": "SENT"
+    },
+    {
+      "i": 138,
+      "kind": "pc-bitrate-burst",
+      "key": "video.bitrateKbps",
+      "value": [
+        15951,
+        8358,
+        16660,
+        19281,
+        8092
+      ],
+      "waitMs": 713,
+      "result": "SENT"
+    },
+    {
+      "i": 139,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.back",
+      "value": 180,
+      "waitMs": 521,
+      "result": "SENT"
+    },
+    {
+      "i": 140,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.front",
+      "value": false,
+      "waitMs": 1218,
+      "result": "SENT"
+    },
+    {
+      "i": 141,
+      "kind": "pc-bitrate-burst",
+      "key": "video.bitrateKbps",
+      "value": [
+        10599,
+        18385,
+        9742,
+        16827,
+        4006
+      ],
+      "waitMs": 920,
+      "result": "SENT"
+    },
+    {
+      "i": 142,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.front",
+      "value": true,
+      "waitMs": 508,
+      "result": "SENT"
+    },
+    {
+      "i": 143,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.front",
+      "value": 90,
+      "waitMs": 996,
+      "result": "SENT"
+    },
+    {
+      "i": 144,
+      "kind": "pc-camera",
+      "key": "camera.active",
+      "value": "front",
+      "waitMs": 568,
+      "result": "SENT"
+    },
+    {
+      "i": 145,
+      "kind": "pc-bitrate-burst",
+      "key": "video.bitrateKbps",
+      "value": [
+        6727,
+        10551,
+        11447,
+        7882,
+        13904
+      ],
+      "waitMs": 702,
+      "result": "SENT"
+    },
+    {
+      "i": 146,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.back",
+      "value": false,
+      "waitMs": 536,
+      "result": "SENT"
+    },
+    {
+      "i": 147,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.back",
+      "value": false,
+      "waitMs": 1200,
+      "result": "SENT"
+    },
+    {
+      "i": 148,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.front",
+      "value": 0,
+      "waitMs": 885,
+      "result": "SENT"
+    },
+    {
+      "i": 149,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.front",
+      "value": false,
+      "waitMs": 569,
+      "result": "SENT"
+    },
+    {
+      "i": 150,
+      "kind": "pc-camera",
+      "key": "camera.active",
+      "value": "front",
+      "waitMs": 1353,
+      "result": "SENT"
+    },
+    {
+      "i": 151,
+      "kind": "phone-mirror",
+      "key": "",
+      "value": null,
+      "waitMs": 448,
+      "result": "CLICKED"
+    },
+    {
+      "i": 152,
+      "kind": "pc-camera",
+      "key": "camera.active",
+      "value": "front",
+      "waitMs": 1354,
+      "result": "SENT"
+    },
+    {
+      "i": 153,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.back",
+      "value": true,
+      "waitMs": 726,
+      "result": "SENT"
+    },
+    {
+      "i": 154,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.back",
+      "value": false,
+      "waitMs": 566,
+      "result": "SENT"
+    },
+    {
+      "i": 155,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.back",
+      "value": true,
+      "waitMs": 1089,
+      "result": "SENT"
+    },
+    {
+      "i": 156,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.back",
+      "value": 180,
+      "waitMs": 1195,
+      "result": "SENT"
+    },
+    {
+      "i": 157,
+      "kind": "phone-mirror",
+      "key": "",
+      "value": null,
+      "waitMs": 1024,
+      "result": "CLICKED"
+    },
+    {
+      "i": 158,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.back",
+      "value": 180,
+      "waitMs": 439,
+      "result": "SENT"
+    },
+    {
+      "i": 159,
+      "kind": "phone-rotate",
+      "key": "",
+      "value": null,
+      "waitMs": 720,
+      "result": "CLICKED"
+    },
+    {
+      "i": 160,
+      "kind": "pc-camera",
+      "key": "camera.active",
+      "value": "back",
+      "waitMs": 1394,
+      "result": "SENT"
+    },
+    {
+      "i": 161,
+      "kind": "phone-mirror",
+      "key": "",
+      "value": null,
+      "waitMs": 906,
+      "result": "CLICKED"
+    },
+    {
+      "i": 162,
+      "kind": "phone-mirror",
+      "key": "",
+      "value": null,
+      "waitMs": 654,
+      "result": "CLICKED"
+    },
+    {
+      "i": 163,
+      "kind": "pc-bitrate-burst",
+      "key": "video.bitrateKbps",
+      "value": [
+        12466,
+        5179,
+        2851,
+        2862,
+        6230
+      ],
+      "waitMs": 1408,
+      "result": "SENT"
+    },
+    {
+      "i": 164,
+      "kind": "pc-bitrate-burst",
+      "key": "video.bitrateKbps",
+      "value": [
+        3722,
+        16621,
+        17918,
+        5464,
+        17904
+      ],
+      "waitMs": 633,
+      "result": "SENT"
+    },
+    {
+      "i": 165,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.front",
+      "value": 90,
+      "waitMs": 578,
+      "result": "SENT"
+    },
+    {
+      "i": 166,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.front",
+      "value": false,
+      "waitMs": 627,
+      "result": "SENT"
+    },
+    {
+      "i": 167,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.back",
+      "value": 0,
+      "waitMs": 595,
+      "result": "SENT"
+    },
+    {
+      "i": 168,
+      "kind": "pc-bitrate-burst",
+      "key": "video.bitrateKbps",
+      "value": [
+        14778,
+        2273,
+        8574,
+        6053,
+        14429
+      ],
+      "waitMs": 893,
+      "result": "SENT"
+    },
+    {
+      "i": 169,
+      "kind": "phone-rotate",
+      "key": "",
+      "value": null,
+      "waitMs": 441,
+      "result": "CLICKED"
+    },
+    {
+      "i": 170,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.back",
+      "value": false,
+      "waitMs": 907,
+      "result": "SENT"
+    },
+    {
+      "i": 171,
+      "kind": "pc-camera",
+      "key": "camera.active",
+      "value": "front",
+      "waitMs": 1460,
+      "result": "SENT"
+    },
+    {
+      "i": 172,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.front",
+      "value": 180,
+      "waitMs": 1327,
+      "result": "SENT"
+    },
+    {
+      "i": 173,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.back",
+      "value": false,
+      "waitMs": 821,
+      "result": "SENT"
+    },
+    {
+      "i": 174,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.front",
+      "value": 90,
+      "waitMs": 1306,
+      "result": "SENT"
+    },
+    {
+      "i": 175,
+      "kind": "pc-invalid",
+      "key": "video.fps",
+      "value": 7,
+      "waitMs": 844,
+      "result": "SENT"
+    },
+    {
+      "i": 176,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.front",
+      "value": false,
+      "waitMs": 1357,
+      "result": "SENT"
+    },
+    {
+      "i": 177,
+      "kind": "pc-camera",
+      "key": "camera.active",
+      "value": "back",
+      "waitMs": 1047,
+      "result": "SENT"
+    },
+    {
+      "i": 178,
+      "kind": "pc-invalid",
+      "key": "video.fps",
+      "value": 7,
+      "waitMs": 1045,
+      "result": "SENT"
+    },
+    {
+      "i": 179,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.front",
+      "value": true,
+      "waitMs": 592,
+      "result": "SENT"
+    },
+    {
+      "i": 180,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.back",
+      "value": 90,
+      "waitMs": 1171,
+      "result": "SENT"
+    },
+    {
+      "i": 181,
+      "kind": "pc-bitrate-burst",
+      "key": "video.bitrateKbps",
+      "value": [
+        2148,
+        11230,
+        19038,
+        15333,
+        15298
+      ],
+      "waitMs": 617,
+      "result": "SENT"
+    },
+    {
+      "i": 182,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.front",
+      "value": true,
+      "waitMs": 1095,
+      "result": "SENT"
+    },
+    {
+      "i": 183,
+      "kind": "phone-rotate",
+      "key": "",
+      "value": null,
+      "waitMs": 987,
+      "result": "CLICKED"
+    },
+    {
+      "i": 184,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.front",
+      "value": 0,
+      "waitMs": 1096,
+      "result": "SENT"
+    },
+    {
+      "i": 185,
+      "kind": "phone-mirror",
+      "key": "",
+      "value": null,
+      "waitMs": 880,
+      "result": "CLICKED"
+    },
+    {
+      "i": 186,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.front",
+      "value": true,
+      "waitMs": 1236,
+      "result": "SENT"
+    },
+    {
+      "i": 187,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.front",
+      "value": 0,
+      "waitMs": 871,
+      "result": "SENT"
+    },
+    {
+      "i": 188,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.back",
+      "value": true,
+      "waitMs": 1282,
+      "result": "SENT"
+    },
+    {
+      "i": 189,
+      "kind": "phone-rotate",
+      "key": "",
+      "value": null,
+      "waitMs": 1451,
+      "result": "CLICKED"
+    },
+    {
+      "i": 190,
+      "kind": "phone-rotate",
+      "key": "",
+      "value": null,
+      "waitMs": 1129,
+      "result": "CLICKED"
+    },
+    {
+      "i": 191,
+      "kind": "phone-mirror",
+      "key": "",
+      "value": null,
+      "waitMs": 666,
+      "result": "CLICKED"
+    },
+    {
+      "i": 192,
+      "kind": "pc-camera",
+      "key": "camera.active",
+      "value": "back",
+      "waitMs": 484,
+      "result": "SENT"
+    },
+    {
+      "i": 193,
+      "kind": "phone-mirror",
+      "key": "",
+      "value": null,
+      "waitMs": 1231,
+      "result": "CLICKED"
+    },
+    {
+      "i": 194,
+      "kind": "phone-rotate",
+      "key": "",
+      "value": null,
+      "waitMs": 1135,
+      "result": "CLICKED"
+    },
+    {
+      "i": 195,
+      "kind": "phone-rotate",
+      "key": "",
+      "value": null,
+      "waitMs": 1256,
+      "result": "CLICKED"
+    },
+    {
+      "i": 196,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.front",
+      "value": false,
+      "waitMs": 1271,
+      "result": "SENT"
+    },
+    {
+      "i": 197,
+      "kind": "pc-camera",
+      "key": "camera.active",
+      "value": "back",
+      "waitMs": 440,
+      "result": "SENT"
+    },
+    {
+      "i": 198,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.back",
+      "value": 180,
+      "waitMs": 672,
+      "result": "SENT"
+    },
+    {
+      "i": 199,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.back",
+      "value": true,
+      "waitMs": 741,
+      "result": "SENT"
+    },
+    {
+      "i": 200,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.back",
+      "value": true,
+      "waitMs": 1210,
+      "result": "SENT"
+    },
+    {
+      "i": 201,
+      "kind": "pc-invalid",
+      "key": "video.fps",
+      "value": 7,
+      "waitMs": 1495,
+      "result": "SENT"
+    },
+    {
+      "i": 202,
+      "kind": "pc-camera",
+      "key": "camera.active",
+      "value": "front",
+      "waitMs": 1289,
+      "result": "SENT"
+    },
+    {
+      "i": 203,
+      "kind": "phone-rotate",
+      "key": "",
+      "value": null,
+      "waitMs": 593,
+      "result": "CLICKED"
+    },
+    {
+      "i": 204,
+      "kind": "pc-camera",
+      "key": "camera.active",
+      "value": "back",
+      "waitMs": 639,
+      "result": "SENT"
+    },
+    {
+      "i": 205,
+      "kind": "phone-mirror",
+      "key": "",
+      "value": null,
+      "waitMs": 436,
+      "result": "CLICKED"
+    },
+    {
+      "i": 206,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.back",
+      "value": true,
+      "waitMs": 438,
+      "result": "SENT"
+    },
+    {
+      "i": 207,
+      "kind": "pc-bitrate-burst",
+      "key": "video.bitrateKbps",
+      "value": [
+        19650,
+        7606,
+        8535,
+        7615,
+        17712
+      ],
+      "waitMs": 976,
+      "result": "SENT"
+    },
+    {
+      "i": 208,
+      "kind": "phone-mirror",
+      "key": "",
+      "value": null,
+      "waitMs": 1456,
+      "result": "CLICKED"
+    },
+    {
+      "i": 209,
+      "kind": "pc-camera",
+      "key": "camera.active",
+      "value": "back",
+      "waitMs": 445,
+      "result": "SENT"
+    },
+    {
+      "i": 210,
+      "kind": "pc-invalid",
+      "key": "video.fps",
+      "value": 7,
+      "waitMs": 1243,
+      "result": "SENT"
+    },
+    {
+      "i": 211,
+      "kind": "pc-invalid",
+      "key": "video.fps",
+      "value": 7,
+      "waitMs": 1220,
+      "result": "SENT"
+    },
+    {
+      "i": 212,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.front",
+      "value": false,
+      "waitMs": 1260,
+      "result": "SENT"
+    },
+    {
+      "i": 213,
+      "kind": "pc-camera",
+      "key": "camera.active",
+      "value": "back",
+      "waitMs": 741,
+      "result": "SENT"
+    },
+    {
+      "i": 214,
+      "kind": "phone-mirror",
+      "key": "",
+      "value": null,
+      "waitMs": 801,
+      "result": "CLICKED"
+    },
+    {
+      "i": 215,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.front",
+      "value": false,
+      "waitMs": 703,
+      "result": "SENT"
+    },
+    {
+      "i": 216,
+      "kind": "pc-bitrate-burst",
+      "key": "video.bitrateKbps",
+      "value": [
+        4797,
+        14940,
+        13962,
+        13118,
+        14646
+      ],
+      "waitMs": 529,
+      "result": "SENT"
+    },
+    {
+      "i": 217,
+      "kind": "pc-bitrate-burst",
+      "key": "video.bitrateKbps",
+      "value": [
+        8326,
+        9640,
+        17294,
+        10497,
+        13976
+      ],
+      "waitMs": 1224,
+      "result": "SENT"
+    },
+    {
+      "i": 218,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.front",
+      "value": false,
+      "waitMs": 1150,
+      "result": "SENT"
+    },
+    {
+      "i": 219,
+      "kind": "pc-camera",
+      "key": "camera.active",
+      "value": "front",
+      "waitMs": 498,
+      "result": "SENT"
+    },
+    {
+      "i": 220,
+      "kind": "phone-mirror",
+      "key": "",
+      "value": null,
+      "waitMs": 575,
+      "result": "CLICKED"
+    },
+    {
+      "i": 221,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.front",
+      "value": true,
+      "waitMs": 946,
+      "result": "SENT"
+    },
+    {
+      "i": 222,
+      "kind": "pc-bitrate-burst",
+      "key": "video.bitrateKbps",
+      "value": [
+        10020,
+        19960,
+        6981,
+        5521,
+        7588
+      ],
+      "waitMs": 1064,
+      "result": "SENT"
+    },
+    {
+      "i": 223,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.back",
+      "value": 90,
+      "waitMs": 814,
+      "result": "SENT"
+    },
+    {
+      "i": 224,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.back",
+      "value": true,
+      "waitMs": 450,
+      "result": "SENT"
+    },
+    {
+      "i": 225,
+      "kind": "phone-mirror",
+      "key": "",
+      "value": null,
+      "waitMs": 958,
+      "result": "CLICKED"
+    },
+    {
+      "i": 226,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.back",
+      "value": 270,
+      "waitMs": 797,
+      "result": "SENT"
+    },
+    {
+      "i": 227,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.back",
+      "value": false,
+      "waitMs": 788,
+      "result": "SENT"
+    },
+    {
+      "i": 228,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.front",
+      "value": false,
+      "waitMs": 1324,
+      "result": "SENT"
+    },
+    {
+      "i": 229,
+      "kind": "phone-rotate",
+      "key": "",
+      "value": null,
+      "waitMs": 987,
+      "result": "CLICKED"
+    },
+    {
+      "i": 230,
+      "kind": "pc-bitrate-burst",
+      "key": "video.bitrateKbps",
+      "value": [
+        3631,
+        5703,
+        10046,
+        6567,
+        8367
+      ],
+      "waitMs": 562,
+      "result": "SENT"
+    },
+    {
+      "i": 231,
+      "kind": "pc-bitrate-burst",
+      "key": "video.bitrateKbps",
+      "value": [
+        4909,
+        3109,
+        10274,
+        16897,
+        9844
+      ],
+      "waitMs": 1233,
+      "result": "SENT"
+    },
+    {
+      "i": 232,
+      "kind": "pc-camera",
+      "key": "camera.active",
+      "value": "front",
+      "waitMs": 1404,
+      "result": "SENT"
+    },
+    {
+      "i": 233,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.front",
+      "value": true,
+      "waitMs": 1280,
+      "result": "SENT"
+    },
+    {
+      "i": 234,
+      "kind": "pc-bitrate-burst",
+      "key": "video.bitrateKbps",
+      "value": [
+        14317,
+        4446,
+        12817,
+        9221,
+        15808
+      ],
+      "waitMs": 1416,
+      "result": "SENT"
+    },
+    {
+      "i": 235,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.front",
+      "value": false,
+      "waitMs": 895,
+      "result": "SENT"
+    },
+    {
+      "i": 236,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.front",
+      "value": 180,
+      "waitMs": 470,
+      "result": "SENT"
+    },
+    {
+      "i": 237,
+      "kind": "phone-mirror",
+      "key": "",
+      "value": null,
+      "waitMs": 561,
+      "result": "CLICKED"
+    },
+    {
+      "i": 238,
+      "kind": "pc-invalid",
+      "key": "video.fps",
+      "value": 7,
+      "waitMs": 948,
+      "result": "SENT"
+    },
+    {
+      "i": 239,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.front",
+      "value": 0,
+      "waitMs": 1259,
+      "result": "SENT"
+    },
+    {
+      "i": 240,
+      "kind": "phone-rotate",
+      "key": "",
+      "value": null,
+      "waitMs": 666,
+      "result": "CLICKED"
+    },
+    {
+      "i": 241,
+      "kind": "pc-bitrate-burst",
+      "key": "video.bitrateKbps",
+      "value": [
+        10509,
+        16852,
+        11994,
+        16291,
+        4581
+      ],
+      "waitMs": 1349,
+      "result": "SENT"
+    },
+    {
+      "i": 242,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.front",
+      "value": 0,
+      "waitMs": 846,
+      "result": "SENT"
+    },
+    {
+      "i": 243,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.front",
+      "value": true,
+      "waitMs": 1045,
+      "result": "SENT"
+    },
+    {
+      "i": 244,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.front",
+      "value": true,
+      "waitMs": 1108,
+      "result": "SENT"
+    },
+    {
+      "i": 245,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.back",
+      "value": true,
+      "waitMs": 483,
+      "result": "SENT"
+    },
+    {
+      "i": 246,
+      "kind": "pc-camera",
+      "key": "camera.active",
+      "value": "front",
+      "waitMs": 1243,
+      "result": "SENT"
+    },
+    {
+      "i": 247,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.back",
+      "value": 90,
+      "waitMs": 477,
+      "result": "SENT"
+    },
+    {
+      "i": 248,
+      "kind": "pc-camera",
+      "key": "camera.active",
+      "value": "front",
+      "waitMs": 658,
+      "result": "SENT"
+    },
+    {
+      "i": 249,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.front",
+      "value": 90,
+      "waitMs": 508,
+      "result": "SENT"
+    },
+    {
+      "i": 250,
+      "kind": "pc-camera",
+      "key": "camera.active",
+      "value": "front",
+      "waitMs": 701,
+      "result": "SENT"
+    },
+    {
+      "i": 251,
+      "kind": "pc-camera",
+      "key": "camera.active",
+      "value": "back",
+      "waitMs": 530,
+      "result": "SENT"
+    },
+    {
+      "i": 252,
+      "kind": "pc-bitrate-burst",
+      "key": "video.bitrateKbps",
+      "value": [
+        13838,
+        16194,
+        7406,
+        18919,
+        18414
+      ],
+      "waitMs": 550,
+      "result": "SENT"
+    },
+    {
+      "i": 253,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.front",
+      "value": false,
+      "waitMs": 1380,
+      "result": "SENT"
+    },
+    {
+      "i": 254,
+      "kind": "phone-mirror",
+      "key": "",
+      "value": null,
+      "waitMs": 426,
+      "result": "CLICKED"
+    },
+    {
+      "i": 255,
+      "kind": "pc-rotation",
+      "key": "presentation.rotation.back",
+      "value": 270,
+      "waitMs": 429,
+      "result": "SENT"
+    },
+    {
+      "i": 256,
+      "kind": "phone-mirror",
+      "key": "",
+      "value": null,
+      "waitMs": 822,
+      "result": "CLICKED"
+    },
+    {
+      "i": 257,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.front",
+      "value": true,
+      "waitMs": 953,
+      "result": "SENT"
+    },
+    {
+      "i": 258,
+      "kind": "phone-mirror",
+      "key": "",
+      "value": null,
+      "waitMs": 935,
+      "result": "CLICKED"
+    },
+    {
+      "i": 259,
+      "kind": "pc-mirror",
+      "key": "presentation.mirror.back",
+      "value": false,
+      "waitMs": 1485,
+      "result": "SENT"
+    },
+    {
+      "i": 260,
+      "kind": "pc-invalid",
+      "key": "video.fps",
+      "value": 7,
+      "waitMs": 807,
+      "result": "SENT"
+    }
+  ],
+  "finishedUtc": "2026-12-16T16:16:34.6317682Z",
+  "elapsedSeconds": 451
+}
