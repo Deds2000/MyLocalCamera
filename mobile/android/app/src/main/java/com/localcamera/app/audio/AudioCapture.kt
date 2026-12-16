@@ -1,5 +1,6 @@
 package com.localcamera.app.audio
 
+import android.annotation.SuppressLint
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.AudioTimestamp
@@ -101,6 +102,10 @@ class AudioCapture(
         onError(code)
     }
 
+    // RECORD_AUDIO: o AudioPipeline só inicia a captura com a permissão
+    // concedida, e o único chamador (runLoop) trata SecurityException como
+    // `mic_denied`. O lint não enxerga o tratamento fora deste método.
+    @SuppressLint("MissingPermission")
     private fun open(): AudioRecord? {
         val min = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         if (min <= 0) return null // ERROR / ERROR_BAD_VALUE

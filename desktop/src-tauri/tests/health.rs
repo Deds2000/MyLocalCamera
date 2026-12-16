@@ -1,12 +1,18 @@
 use desktop_lib::{health::HealthInfo, server::AppState};
 use std::net::TcpListener;
 
+/// Os dois testes assíncronos sobem o servidor na porta padrão 48650 (um a
+/// ocupa de propósito); em paralelo eles disputavam a porta e o `bind` falhava
+/// de vez em quando (`AddrInUse`). Serializa só esses dois.
+static PORT_48650: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
 fn temp_state(path: &std::path::Path) -> AppState {
     AppState::new(path.to_owned(), "health-test".to_owned())
 }
 
 #[tokio::test]
 async fn occupied_requested_port_uses_alternate_and_maps_health() {
+    let _port = PORT_48650.lock().await;
     let _occupied = TcpListener::bind(("0.0.0.0", 48_650)).expect("reserve requested port");
     let dir = tempfile::tempdir().unwrap();
     let state = temp_state(dir.path());
@@ -26,6 +32,7 @@ async fn occupied_requested_port_uses_alternate_and_maps_health() {
 
 #[tokio::test]
 async fn failed_start_reports_zero_then_reopens_after_path_is_fixed() {
+    let _port = PORT_48650.lock().await;
     let dir = tempfile::tempdir().unwrap();
     let bad_path = dir.path().join("not-a-directory");
     std::fs::write(&bad_path, "x").unwrap();
