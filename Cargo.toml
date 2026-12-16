@@ -7,6 +7,7 @@ members = [
     "desktop/src-tauri",
     "crates/lc-testkit",
     "crates/lc-server",
+    "crates/lc-audio",
     "tools/vcam-probe",
     "tools/fake-adb",
     "tools/mdns-probe",

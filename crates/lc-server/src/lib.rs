@@ -59,6 +59,7 @@ pub struct ServerHandle {
     port: u16,
     ctx: Arc<ServerCtx>,
     video_frames: Arc<VideoFrameQueue>,
+    audio_rx: Option<audio::AudioBlockReceiver>,
 }
 
 impl ServerHandle {
@@ -95,6 +96,14 @@ impl ServerHandle {
     #[must_use]
     pub fn video_frames(&self) -> VideoFrameSource {
         self.video_frames.source()
+    }
+
+    /// Receptor limitado dos blocos de áudio (`{sessionId, ptsUs, pcm}`).
+    /// Há um só consumidor: a 1ª chamada devolve `Some`, as seguintes
+    /// `None`. Canal cheio → o bloco novo é descartado e contado em
+    /// `audio_dropped`; o socket nunca espera o consumidor.
+    pub fn take_audio_blocks(&mut self) -> Option<audio::AudioBlockReceiver> {
+        self.audio_rx.take()
     }
 
     /// Envia `REQUEST_KEYFRAME` à sessão ativa.
@@ -184,6 +193,7 @@ impl ServerHandle {
 pub async fn start(cfg: ServerConfig) -> Result<ServerHandle, ServerError> {
     let (events_tx, events_rx) = mpsc::channel(EVENTS_CAPACITY);
     let video_frames = VideoFrameQueue::new();
+    let (audio_tx, audio_rx) = audio::block::channel();
     let listener = bind_listener(&cfg, &events_tx).await?;
     let port = listener.local_addr()?.port();
     let _ = events_tx.send(ServerEvent::Listening { port }).await;
@@ -210,6 +220,7 @@ pub async fn start(cfg: ServerConfig) -> Result<ServerHandle, ServerError> {
         tickets: Arc::new(Mutex::new(TicketStore::new())),
         sessions: Arc::new(SessionRegistry::new()),
         video_frames: video_frames.clone(),
+        audio_tx,
         approvals: Arc::new(ApprovalManager::new()),
         usb_window: Arc::new(Mutex::new(UsbWindow::new())),
         limiters,
@@ -256,6 +267,7 @@ pub async fn start(cfg: ServerConfig) -> Result<ServerHandle, ServerError> {
         port,
         ctx,
         video_frames,
+        audio_rx: Some(audio_rx),
     })
 }
 

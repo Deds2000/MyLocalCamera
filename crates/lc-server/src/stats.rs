@@ -27,6 +27,8 @@ pub struct Snapshot {
     pub audio_blocks: u64,
     /// Bytes de áudio recebidos.
     pub audio_bytes: u64,
+    /// Blocos de áudio descartados na entrega ao desktop.
+    pub audio_dropped: u64,
 }
 
 /// Estatísticas agregadas de um intervalo de `stats_interval`.
@@ -145,6 +147,7 @@ mod tests {
             video_bytes: [1_000_000, 0, 0],
             audio_blocks: 0,
             audio_bytes: 0,
+            audio_dropped: 0,
         };
         let s = compute_stats(&prev, &curr, Duration::from_secs(1), None);
         assert_eq!(s.video_fps[0], 30.0, "30 quadros em 1 s = 30 fps");
@@ -188,6 +191,7 @@ mod tests {
             video_bytes: [10_000, 5_000, 0],
             audio_blocks: 90,
             audio_bytes: 1_000,
+            audio_dropped: 0,
         };
         let curr = Snapshot::default();
         let s = compute_stats(&prev, &curr, Duration::from_secs(1), None);

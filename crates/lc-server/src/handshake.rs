@@ -43,6 +43,8 @@ pub struct ServerCtx {
     pub sessions: Arc<SessionRegistry>,
     /// Fonte limitada de quadros para consumidores desktop.
     pub(crate) video_frames: Arc<VideoFrameQueue>,
+    /// Canal limitado de blocos de áudio para o desktop (`try_send`).
+    pub(crate) audio_tx: tokio::sync::mpsc::Sender<crate::audio::AudioBlock>,
     /// Pedidos de aprovação de pareamento (máximo de um pendente).
     pub approvals: Arc<ApprovalManager>,
     /// Prazo da aprovação no PC (padrão 30 s).

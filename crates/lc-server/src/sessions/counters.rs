@@ -20,6 +20,9 @@ pub struct SessionCounters {
     pub audio_blocks: AtomicU64,
     /// Bytes de áudio recebidos.
     pub audio_bytes: AtomicU64,
+    /// Blocos de áudio descartados porque o consumidor do desktop não
+    /// acompanhou (canal cheio ou fechado).
+    pub audio_dropped: AtomicU64,
     /// `ptsUs` do último bloco de áudio.
     pub last_audio_pts: AtomicU64,
     /// RTT (EWMA) do socket principal, em ms; `0` = ainda não medido
@@ -47,6 +50,7 @@ impl SessionCounters {
             ],
             audio_blocks: self.audio_blocks.load(Ordering::Relaxed),
             audio_bytes: self.audio_bytes.load(Ordering::Relaxed),
+            audio_dropped: self.audio_dropped.load(Ordering::Relaxed),
         }
     }
 }

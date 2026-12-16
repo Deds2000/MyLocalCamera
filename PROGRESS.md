@@ -496,8 +496,8 @@ Plano completo de execução, dependências, ambiente isolado, evidências e gat
 | [x] | F8-T01 | Concluído (2026-12-16): protocolo §9–§10 (`audio.*` aceitos, PCM 10 ms, VB-CABLE, atraso manual), `ui/desktop.md` (aba Áudio, rodapé, assistente), CHEATSHEET, testing. Shared 37/37. Haiku; revisão do próprio agente | F7-GATE | `docs/tasks/fase-8/F8-T01.md` |
 | [x] | F8-T02 | Concluído (2026-12-16): `scripts/vbcable-setup.ps1 -Status` (só leitura) → `installed=true` neste PC; textos do aviso em `copy.md` (as chaves antigas de "Microfone virtual" ficam para o F8-T07). Haiku; revisão do próprio agente | T01 | `docs/tasks/fase-8/F8-T02.md` |
 | [ ] | F8-T03 | Celular: captura, `AudioConnection`, reducer `audio.*`, sessão e FGS | T01 | `docs/tasks/fase-8/F8-T03.md` |
-| [ ] | F8-T04 | `lc-server`: entregar os blocos de áudio ao desktop | T01 | `docs/tasks/fase-8/F8-T04.md` |
-| [ ] | F8-T05 | `crates/lc-audio`: jitter buffer, ganho, atraso | T01 | `docs/tasks/fase-8/F8-T05.md` |
+| [x] | F8-T04 | Concluído (2026-12-16): `ServerHandle::take_audio_blocks()` (mpsc 50 blocos ≈ 500 ms, `try_send`, cheio → descarta e conta `audio_dropped`); lc-server todos verdes (+2 testes). Sonnet; revisão do próprio agente | T01 | `docs/tasks/fase-8/F8-T04.md` |
+| [x] | F8-T05 | Concluído (2026-12-16): `crates/lc-audio` sem dependências (JitterBuffer 40–120 ms, Gain 0–2 com rampa e limitador, Delay 0–500 ms, conversão); UT-8.01/8.04/8.06 + conversão 4/4; clippy workspace limpo. Sonnet; revisão do próprio agente | T01 | `docs/tasks/fase-8/F8-T05.md` |
 | [ ] | F8-T06 | Desktop: tocar no VB-CABLE (`cpal`), comandos e eventos | T04, T05 | `docs/tasks/fase-8/F8-T06.md` |
 | [ ] | F8-T07 | UI: aba Áudio do PC, botão Microfone do celular | T03, T06 | `docs/tasks/fase-8/F8-T07.md` |
 | [ ] | F8-T08 | Teste ponta a ponta: bipe real do celular até "CABLE Output" | T02, T03, T07 | `docs/tasks/fase-8/F8-T08.md` |

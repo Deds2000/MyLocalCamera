@@ -386,3 +386,55 @@ async fn audio_ping_gets_pong() {
 
     handle.shutdown().await;
 }
+
+// F8-T04 — blocos chegam ao desktop em ordem, com `pts` e bytes idênticos.
+#[tokio::test]
+async fn audio_blocks_are_delivered_in_order() {
+    let (mut handle, port, _dir) = boot().await;
+    let mut rx = handle.take_audio_blocks().expect("receptor");
+    assert!(handle.take_audio_blocks().is_none(), "um só consumidor");
+    let (_primary, sid, ticket) = pair(&handle, port, "dev-1").await;
+    let (mut a, w) = open_audio(port, &sid, &ticket).await;
+    assert!(w.accepted);
+    for i in 0..20u64 {
+        let pcm = vec![u8::try_from(i).expect("u8"); 960];
+        let frame = encode_frame(msg::AUDIO, 0, 3, 5_000 + i * 10_000, &pcm).expect("encode");
+        a.send_raw(&frame).await.expect("send");
+    }
+    for i in 0..20u64 {
+        let b = tokio::time::timeout(TIMEOUT, rx.recv())
+            .await
+            .expect("prazo")
+            .expect("bloco");
+        assert_eq!(b.session_id, sid);
+        assert_eq!(b.pts_us, 5_000 + i * 10_000);
+        assert_eq!(b.data, vec![u8::try_from(i).expect("u8"); 960]);
+    }
+    handle.shutdown().await;
+}
+
+// F8-T04 — consumidor parado: `audio_dropped` sobe e o socket segue vivo.
+#[tokio::test]
+async fn stalled_consumer_drops_and_socket_survives() {
+    let (mut handle, port, _dir) = boot().await;
+    let _rx = handle.take_audio_blocks().expect("receptor"); // nunca lê
+    let (_primary, sid, ticket) = pair(&handle, port, "dev-1").await;
+    let (mut a, _w) = open_audio(port, &sid, &ticket).await;
+    let total = 80u64; // capacidade 50 → 30 descartados
+    for i in 0..total {
+        let frame = encode_frame(msg::AUDIO, 0, 3, i * 10_000, &[0u8; 960]).expect("encode");
+        a.send_raw(&frame).await.expect("send");
+    }
+    // O socket segue vivo: PING recebe PONG depois da rajada.
+    a.send(&Message::Ping(7)).await.expect("send");
+    loop {
+        match a.recv(TIMEOUT).await.expect("socket vivo") {
+            Message::Pong(7) => break,
+            _ => continue,
+        }
+    }
+    let c = handle.sessions().counters(&sid).expect("sessão ativa");
+    assert_eq!(c.audio_blocks.load(Ordering::Relaxed), total);
+    assert_eq!(c.audio_dropped.load(Ordering::Relaxed), 30);
+    handle.shutdown().await;
+}

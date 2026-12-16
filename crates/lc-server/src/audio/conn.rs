@@ -8,7 +8,9 @@
 //! Aceito: o canal é registrado na sessão (substituindo um canal anterior,
 //! que fecha com `Replaced`), responde `WELCOME{accepted:true}` (campos
 //! mínimos) e entra no laço:
-//! - `AUDIO` → conta `audio_blocks`/`audio_bytes`/`last_audio_pts`;
+//! - `AUDIO` → conta `audio_blocks`/`audio_bytes`/`last_audio_pts` e
+//!   entrega o bloco ao desktop por canal limitado (`try_send`; cheio →
+//!   descarta e conta `audio_dropped`);
 //! - `PING` → `PONG` (mesmo `u64`);
 //! - keepalive (F1-T10): `PING` a cada `ping_interval` e sem `PONG` por
 //!   `liveness_timeout` → fecha com `ConnectionLost` (mesma regra da
@@ -46,6 +48,7 @@ use tokio::io::AsyncReadExt;
 use tokio::net::TcpStream;
 use tokio::sync::{oneshot, watch, OwnedSemaphorePermit};
 
+use crate::audio::AudioBlock;
 use crate::events::{CloseReason, EventSink, ServerEvent};
 use crate::handshake::{now_secs, write_msg, ServerCtx};
 use crate::keepalive::{mono_ms, Keepalive};
@@ -199,6 +202,18 @@ pub(crate) async fn run_audio(
                                 counters
                                     .last_audio_pts
                                     .store(pts_us, Ordering::Relaxed);
+                                // Entrega ao desktop: só `try_send`; cheio
+                                // ou fechado → descarta o bloco novo.
+                                let block = AudioBlock {
+                                    session_id: session_id.clone(),
+                                    pts_us,
+                                    data: data.to_vec(),
+                                };
+                                if ctx.audio_tx.try_send(block).is_err() {
+                                    counters
+                                        .audio_dropped
+                                        .fetch_add(1, Ordering::Relaxed);
+                                }
                             }
                             Ok(Message::Ping(v)) => {
                                 if let Err(e) = write_msg(stream, &Message::Pong(v)).await {
