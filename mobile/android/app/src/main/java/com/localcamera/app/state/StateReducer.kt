@@ -65,10 +65,14 @@ class StateReducer(
      * por caps + o [CaptureChange] que o F6-T02 consome (D5).
      */
     caps: List<CameraCaps> = emptyList(),
+    /** Câmera com que a sessão começa (F6-T10: a última usada). */
+    initialCamera: String = "back",
     private val log: (String) -> Unit = { msg -> Log.d(TAG, msg) },
 ) {
     /** Estado atual; cada mudança devolve uma cópia (nunca muta no lugar). */
-    var state: AppState = AppState.initial().copy(video = initialVideo)
+    var state: AppState = AppState.initial().let {
+        it.copy(video = initialVideo, camera = it.camera.copy(active = initialCamera))
+    }
         private set
 
     private val validator = StateValidator(caps)

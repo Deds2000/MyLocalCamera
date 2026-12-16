@@ -52,6 +52,11 @@ function Set-PhoneWifi([bool]$On, [int]$TimeoutSeconds = 10) {
     return $false
 }
 
+# Apaga as preferências de captura do app (F6-T10): cada sessão de harness começa do padrão.
+function Clear-PhoneStreamPrefs {
+    try { [void](Invoke-PhoneAdb @('shell', 'run-as', 'com.localcamera.app', 'rm', '-f', 'files/stream-prefs.json') 10); return $true } catch { return $false }
+}
+
 # Espera com prazo (wrapper de Wait-LcUntil).
 function Wait-Until([scriptblock]$Block, [int]$Seconds, [string]$Code) { Wait-LcUntil $Block $Seconds $Code }
 
@@ -79,6 +84,7 @@ function Start-LcF6Session([string]$Repo = $script:LcF6Root, [int]$CdpPort = 923
         $state = Test-Lt302AndroidPackages -Serial $phone.Serial
         if (!$state.PackagesInstalled) { throw 'RS_APP_MISSING' }
         if ($state.PreexistingProcess) { throw 'RS_APP_RUNNING' }
+        [void](Clear-PhoneStreamPrefs)
         [void][IO.Directory]::CreateDirectory($work)
         $profileRoot = Join-Path $work 'profile'
         [void][IO.Directory]::CreateDirectory((Join-Path $profileRoot 'app-data')); [void][IO.Directory]::CreateDirectory((Join-Path $profileRoot 'webview2'))
@@ -181,6 +187,7 @@ function Stop-LcF6Session() {
     $cl = [ordered]@{}
     try { [void](Invoke-PhoneAdb @('reverse', '--remove', "tcp:$($s.Port)")) } catch { }
     try { [void](Invoke-PhoneAdb @('shell', 'am', 'force-stop', 'com.localcamera.app')) } catch { }
+    $cl.phonePrefsCleared = Clear-PhoneStreamPrefs
     # Restaura o Wi-Fi que Start-LcF6Session desligou (controle ambiental USB).
     if ($s.WifiDisabled) { try { $cl.wifiRestored = Set-PhoneWifi $true } catch { $cl.wifiRestored = $false } }
     if ($s.Job) { try { $s.Job.Dispose() } catch { } }

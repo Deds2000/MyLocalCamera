@@ -39,6 +39,8 @@ import com.localcamera.app.state.CaptureChange
 import com.localcamera.app.state.ReducerResult
 import com.localcamera.app.state.StateReducer
 import com.localcamera.app.store.PairingStore
+import com.localcamera.app.store.StreamPrefs
+import com.localcamera.app.store.StreamPrefsStore
 import com.localcamera.app.uri.PairingUri
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -90,6 +92,8 @@ class StreamSession(
     /** `true` entre o início de uma reconfiguração e o sucesso dela: o hardware pode estar pela metade. */
     @Volatile private var captureDirty = false
     @Volatile private var lastBitrate = 0
+    @Volatile private var lastBitrateAuto = true
+    @Volatile private var prefsStore: StreamPrefsStore? = null
     private val bytesSent = AtomicLong(0)
 
     /** F6-T07: bitrate adaptativo (AIMD) — ver [abrLoop]. */
@@ -123,21 +127,28 @@ class StreamSession(
         // de entrada tem esse tamanho; o HAL do Moto rejeita 1080p). Sem modo
         // verificado a sessão não inicia: anunciar 1080p sem suporte foi a
         // causa da falha fatal no Moto (decisão do usuário 2026-11-03).
-        val mode = pickSessionMode(Facing.BACK)
-        if (mode == null) {
+        // F6-T10: câmera, modo e bitrate da última sessão, se o aparelho ainda os oferece.
+        val prefsStore = StreamPrefsStore(java.io.File(context.filesDir, "stream-prefs.json"), log)
+        this.prefsStore = prefsStore
+        val saved = prefsStore.load()
+        val start = pickStartMode(saved)
+        if (start == null) {
             log("nenhum modo 16:9 até 1080p30 verificado; sessão não inicia")
             onEvent(StreamEvent.Error(CameraEventCode.CAMERA_UNAVAILABLE))
             stop()
             return
         }
+        val (startFacing, mode) = start
+        val startBitrate = saved?.bitrateKbps ?: 8000
         sessionMode = mode
         log("modo da sessão: ${mode.width}x${mode.height}@${mode.fps}")
 
-        val enc = VideoEncoder().apply { configure(EncoderConfig(width = mode.width, height = mode.height, fps = mode.fps)) }
+        val enc = VideoEncoder().apply { configure(EncoderConfig(width = mode.width, height = mode.height, fps = mode.fps, bitrateKbps = startBitrate)) }
         encoder = enc
 
         val red = StateReducer(
-            initialVideo = VideoState(mode.width, mode.height, mode.fps, bitrateKbps = 8000),
+            initialVideo = VideoState(mode.width, mode.height, mode.fps, bitrateKbps = startBitrate, bitrateAuto = saved?.bitrateAuto ?: true),
+            initialCamera = startFacing.code,
             // F6-T01b: valida câmera/resolução contra as caps anunciadas no
             // HELLO; a reconfiguração com debounce (300 ms) é do F6-T02 (D5).
             caps = CameraCaps.parse(CapabilitiesProbe.probe(context)),
@@ -154,6 +165,8 @@ class StreamSession(
         reducer = red
         activeFacing = Facing.fromCode(red.state.camera.active) ?: Facing.BACK
         lastBitrate = red.state.video.bitrateKbps
+        lastBitrateAuto = red.state.video.bitrateAuto
+        appliedBitrate = startBitrate
 
         // F6-T02 (D5): mudança de captura vai pelo reconfigurador — debounce
         // de 300 ms colapsando para o último pedido; falha → rollback com
@@ -174,6 +187,7 @@ class StreamSession(
                 // CTRL passa na frente do vídeo — §11) + keyframe imediato.
                 sendStreamConfig()
                 encoder?.requestKeyframe()
+                persistPrefs() // só vira preferência o modo que o hardware abriu
                 onEvent(StreamEvent.Reconfiguring(false))
             },
             onFailed = { failed, previous ->
@@ -405,10 +419,15 @@ class StreamSession(
      */
     @Synchronized
     private fun handleResult(res: ReducerResult) {
-        if (res.state.video.bitrateKbps != lastBitrate) {
+        val bitrateChanged = res.state.video.bitrateKbps != lastBitrate
+        if (bitrateChanged) {
             lastBitrate = res.state.video.bitrateKbps
             encoder?.setBitrate(lastBitrate)
             appliedBitrate = lastBitrate // F6-T07: mudança do usuário vale na hora
+        }
+        if (bitrateChanged || res.state.video.bitrateAuto != lastBitrateAuto) {
+            lastBitrateAuto = res.state.video.bitrateAuto
+            persistPrefs()
         }
         val cc = res.captureChange
         if (cc != null) {
@@ -549,6 +568,24 @@ class StreamSession(
         val enc = encoder ?: return
         queue = newQueue(enc)
         old.stop()
+    }
+
+    /** Câmera e modo iniciais: o salvo, se ainda existe; senão o melhor da câmera salva; senão a traseira. */
+    private fun pickStartMode(saved: StreamPrefs?): Pair<Facing, SessionMode>? {
+        val facing = Facing.fromCode(saved?.cameraActive ?: "back") ?: Facing.BACK
+        val exact = saved?.let { p ->
+            runCatching { CapabilitiesProbe.sessionModes(context, facing) }.getOrDefault(emptyList())
+                .firstOrNull { it.width == p.width && it.height == p.height && it.fps == p.fps }
+        }
+        (exact ?: pickSessionMode(facing))?.let { return facing to it }
+        return pickSessionMode(Facing.BACK)?.let { Facing.BACK to it }
+    }
+
+    private fun persistPrefs() {
+        val s = reducer?.state ?: return
+        val target = prefsStore ?: return
+        val prefs = StreamPrefs(s.camera.active, s.video.width, s.video.height, s.video.fps, s.video.bitrateKbps, s.video.bitrateAuto)
+        scope.launch(Dispatchers.IO) { target.save(prefs) }
     }
 
     /**

@@ -1,0 +1,52 @@
+{
+  "task": "F6-T10",
+  "status": "PASS",
+  "failure": "NONE",
+  "startedUtc": "2026-12-16T16:05:43.3831143Z",
+  "buildCommit": "201ddf9",
+  "cases": {
+    "AT608": {
+      "status": "PASS",
+      "beforeKill": {
+        "active": "front",
+        "mirrorFront": true,
+        "rotationFront": 90,
+        "bitrateAuto": false,
+        "bitrateKbps": 6000
+      },
+      "afterReconnect": {
+        "active": "front",
+        "mirrorFront": true,
+        "rotationFront": 90,
+        "bitrateAuto": false,
+        "bitrateKbps": 6000
+      },
+      "firstStateCamera": "front",
+      "framesRising": true
+    }
+  },
+  "checks": {
+    "session": {
+      "serialShort": "A2HR",
+      "wakefulness": "Awake",
+      "port": 48650,
+      "wifiDisabled": true,
+      "connectError": null,
+      "reverseList": "tcp:48650 tcp:48650",
+      "usbReverseTcp48650": true,
+      "noDialog": true,
+      "transportUsb": true,
+      "previewFrames": 43
+    }
+  },
+  "cleanup": {
+    "phonePrefsCleared": true,
+    "wifiRestored": true,
+    "desktopGone": true,
+    "appIdle": true,
+    "reverseEmpty": true,
+    "portsFree": true
+  },
+  "finishedUtc": "2026-12-16T16:08:16.6573729Z",
+  "elapsedSeconds": 153
+}
