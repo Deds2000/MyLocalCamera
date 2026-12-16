@@ -3,6 +3,8 @@
 **Marco:** M4 → tag `v0.4.0` · **Tamanho:** G (≈ 15–25 dias, dependendo do S4) · **Depende de:** Fase 6 (**não comece antes de a câmera funcionar**)
 **Relatório:** `docs/tests/fase-8.md`
 
+> **Replanejada por decisão do usuário (2026-12-16):** sem driver próprio nem S4; o áudio chega aos apps pelo **VB-CABLE** (já instalado) e os testes foram reduzidos ao mínimo (3 unitários + 1 teste real). O plano vigente está em `docs/tasks/fase-8/F8-CARDS.md`, que prevalece sobre este documento onde divergirem.
+
 ## 1. Objetivo e resultado observável
 O microfone do celular aparece no Windows como **"LocalCamera Microphone"** (ou equivalente) e funciona em Discord, OBS, Zoom e gravadores, **sincronizado com o vídeo**, sem estalos.
 
