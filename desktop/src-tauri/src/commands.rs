@@ -11,6 +11,8 @@ use crate::server::{AppState, lock_server};
 
 #[path = "commands/adb.rs"]
 mod adb;
+#[path = "commands/audio.rs"]
+pub(crate) mod audio;
 #[path = "commands/camera_set.rs"]
 pub(crate) mod camera_set;
 #[path = "commands/connect.rs"]
@@ -373,7 +375,8 @@ pub(crate) async fn restart_server(
             .as_ref()
             .map(lc_server::ServerHandle::video_frames)
             .ok_or(CommandError::ServerUnavailable)?;
-        crate::decode::session::spawn(app, frames);
+        crate::decode::session::spawn(app.clone(), frames);
+        crate::audio::pipeline::attach(&app);
     }
     // F5-T06 passo 5: reanuncia com a nova porta efetiva (meta ≤ 2 s após a mudança).
     let desired = desired_discovery_params(&state);

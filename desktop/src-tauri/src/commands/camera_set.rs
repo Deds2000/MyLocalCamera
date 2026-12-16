@@ -54,7 +54,25 @@ pub(crate) fn send_camera_set(
     state: State<'_, AppState>,
 ) -> Result<(), String> {
     let payload = build_payload(items).map_err(str::to_owned)?;
-    let guard = lock_server(&state);
+    send_payload(&state, payload)
+}
+
+/// Envia um único `SET key=value` à sessão ativa (uso interno de outros comandos).
+pub(crate) fn send_set_items(
+    state: &AppState,
+    key: &str,
+    value: serde_json::Value,
+) -> Result<(), String> {
+    let payload = build_payload(vec![SetItemDto {
+        key: key.to_owned(),
+        value,
+    }])
+    .map_err(str::to_owned)?;
+    send_payload(state, payload)
+}
+
+fn send_payload(state: &AppState, payload: SetPayload) -> Result<(), String> {
+    let guard = lock_server(state);
     let server = guard
         .as_ref()
         .ok_or_else(|| "no_active_session".to_owned())?;

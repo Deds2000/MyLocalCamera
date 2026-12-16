@@ -1,4 +1,5 @@
 pub mod adb;
+mod audio;
 mod commands;
 pub mod compose;
 pub mod decode;
@@ -65,6 +66,9 @@ pub fn run() {
             commands::connect::adb_connect,
             commands::connect::set_usb_auto_connect,
             commands::camera_set::send_camera_set,
+            commands::audio::audio_get_state,
+            commands::audio::audio_set_gain,
+            commands::audio::audio_set_delay,
             preview::start_preview,
             preview::pause_preview,
             preview::resume_preview,
@@ -166,6 +170,9 @@ pub fn run() {
             };
             if started && let Some(video_source) = video_source {
                 decode::session::spawn(app.handle().clone(), video_source);
+            }
+            if started {
+                audio::pipeline::attach(app.handle());
             }
             events_pump::spawn(app.handle().clone());
 

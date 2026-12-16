@@ -91,19 +91,30 @@ mod tests {
             // Sinal com valores únicos (rampa) em blocos de 480 e 1 amostra
             // de sobra para cruzar a borda do anel.
             let total = expected + 2_000;
-            let src: Vec<i16> = (0..total).map(|i| i16::try_from(i % 30_000 + 1).unwrap_or(1)).collect();
+            let src: Vec<i16> = (0..total)
+                .map(|i| i16::try_from(i % 30_000 + 1).unwrap_or(1))
+                .collect();
             let mut out = src.clone();
             for chunk in out.chunks_mut(480) {
                 d.process(chunk);
             }
-            assert!(out[..expected].iter().all(|&s| s == 0), "{ms} ms: início mudo");
-            assert_eq!(&out[expected..], &src[..total - expected], "{ms} ms: deslocamento exato");
+            assert!(
+                out[..expected].iter().all(|&s| s == 0),
+                "{ms} ms: início mudo"
+            );
+            assert_eq!(
+                &out[expected..],
+                &src[..total - expected],
+                "{ms} ms: deslocamento exato"
+            );
             assert_eq!(d.delay_ms(), ms);
         }
         // Mudança de atraso: fica exato depois do crossfade.
         let mut d = Delay::new(0);
         d.set_ms(50);
-        let src: Vec<i16> = (0..6_000).map(|i| i16::try_from(i % 30_000 + 1).unwrap_or(1)).collect();
+        let src: Vec<i16> = (0..6_000)
+            .map(|i| i16::try_from(i % 30_000 + 1).unwrap_or(1))
+            .collect();
         let mut out = src.clone();
         d.process(&mut out);
         assert_eq!(&out[2_400 + 480..], &src[480..6_000 - 2_400]);

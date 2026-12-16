@@ -32,7 +32,10 @@ impl Gain {
     #[must_use]
     pub fn new(gain: f32) -> Self {
         let g = Self::clamp(gain);
-        Self { target: g, current: g }
+        Self {
+            target: g,
+            current: g,
+        }
     }
 
     fn clamp(g: f32) -> f32 {
@@ -107,7 +110,10 @@ mod tests {
         // 100%: abaixo do joelho passa praticamente intacto (±1 LSB).
         let mut b = src.clone();
         Gain::new(1.0).apply(&mut b);
-        assert!(src.iter().zip(&b).all(|(a, b)| (i32::from(*a) - i32::from(*b)).abs() <= 1));
+        assert!(src
+            .iter()
+            .zip(&b)
+            .all(|(a, b)| (i32::from(*a) - i32::from(*b)).abs() <= 1));
 
         // 200% com amplitude 0,5 (pico 1,0 antes do limitador): sem
         // amostra no fundo de escala (sem *clipping* abrupto).
@@ -121,7 +127,10 @@ mod tests {
         let hot = sine(0.9, 4_800);
         let mut b = hot.clone();
         Gain::new(2.0).apply(&mut b);
-        let max_step = b.windows(2).map(|w| (i32::from(w[1]) - i32::from(w[0])).abs()).max();
+        let max_step = b
+            .windows(2)
+            .map(|w| (i32::from(w[1]) - i32::from(w[0])).abs())
+            .max();
         assert!(max_step.unwrap_or(0) < 5_000, "salto {max_step:?}");
 
         // O limitador é monótono e fica abaixo de 1,0.
@@ -131,7 +140,10 @@ mod tests {
             assert!(y >= prev && y <= 1.0);
             prev = y;
         }
-        assert!((soft_limit(-3.0) + soft_limit(3.0)).abs() < 1e-6, "simétrico");
+        assert!(
+            (soft_limit(-3.0) + soft_limit(3.0)).abs() < 1e-6,
+            "simétrico"
+        );
 
         // Mudança de ganho tem rampa (sem degrau de 100% → 0%).
         let mut g = Gain::new(1.0);

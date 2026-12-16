@@ -27,6 +27,8 @@ pub struct AppState {
     pub(crate) session_activity: AtomicU64,
     /// F5-T06: anúncio mDNS (`_localcamera._tcp.local.`) e estado p/ o rodapé.
     pub discovery: Arc<crate::discovery::DiscoveryManager>,
+    /// F8-T06: saída do áudio do celular no VB-CABLE.
+    pub(crate) audio: Arc<crate::audio::AudioManager>,
 }
 
 impl AppState {
@@ -42,6 +44,7 @@ impl AppState {
             usb_lifecycle: Arc::new(crate::adb::lifecycle::ReverseRegistry::new()),
             session_activity: AtomicU64::new(0),
             discovery: Arc::new(crate::discovery::DiscoveryManager::new()),
+            audio: Arc::new(crate::audio::AudioManager::new()),
         }
     }
 
@@ -92,6 +95,7 @@ impl AppState {
             usb_lifecycle: Arc::new(crate::adb::lifecycle::ReverseRegistry::new()),
             session_activity: AtomicU64::new(0),
             discovery: Arc::new(crate::discovery::DiscoveryManager::new()),
+            audio: Arc::new(crate::audio::AudioManager::new()),
         }
     }
 }

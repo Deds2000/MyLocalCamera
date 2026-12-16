@@ -115,6 +115,7 @@ pub(crate) fn spawn<R: Runtime>(app: AppHandle<R>) {
                         }
                         ServerEvent::SessionEnded { session_id, .. } => {
                             let state = app.state::<AppState>();
+                            state.audio.on_audio_closed(&app);
                             if let Some(targets) = state.usb_lifecycle.session_ended(session_id) {
                                 let registry = state.usb_lifecycle.clone();
                                 let handle = app.clone();
@@ -127,6 +128,13 @@ pub(crate) fn spawn<R: Runtime>(app: AppHandle<R>) {
                                         registry.remove_session_reverses(&targets, adb.as_deref());
                                     });
                             }
+                        }
+                        ServerEvent::AudioOpened { .. } => {
+                            // Reavalia o cabo ao abrir o áudio (sem polling).
+                            app.state::<AppState>().audio.on_audio_opened(&app);
+                        }
+                        ServerEvent::AudioClosed { .. } => {
+                            app.state::<AppState>().audio.on_audio_closed(&app);
                         }
                         _ => {}
                     }

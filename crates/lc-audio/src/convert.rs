@@ -39,7 +39,11 @@ mod tests {
         assert_eq!(f[..6], [0.0, 0.0, 0.5, 0.5, -1.0, -1.0]);
         assert!((f[6] - 32_767.0 / 32_768.0).abs() < 1e-9 && f[6] == f[7]);
         let mut i = [0i16; 6];
-        assert_eq!(mono_i16_to_i16(&src, 2, &mut i), 6, "dst menor: só quadros inteiros");
+        assert_eq!(
+            mono_i16_to_i16(&src, 2, &mut i),
+            6,
+            "dst menor: só quadros inteiros"
+        );
         assert_eq!(i, [0, 0, 16_384, 16_384, -32_768, -32_768]);
     }
 }

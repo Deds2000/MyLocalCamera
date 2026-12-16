@@ -32,6 +32,8 @@ tauri-plugin-single-instance = "2"
 image = { version = "0.25.10", default-features = false, features = ["jpeg"] }
 lc-server = { path = "../../crates/lc-server" }
 lc-protocol = { path = "../../crates/lc-protocol" }
+lc-audio = { path = "../../crates/lc-audio" }
+cpal = "0.18.2"
 if-addrs = "0.15.0"
 mdns-sd = "0.22"
 tracing = "0.1.44"
