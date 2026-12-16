@@ -9,6 +9,8 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { appStore, type AppStore } from "@/store";
 import type { UserRotation } from "@/store/ui";
 import { selectMirror, selectRotation, setMirror, setRotation } from "@/features/camera/presentation";
+import { OutputFitRow } from "./OutputFitRow";
+import { RemoteControls } from "./RemoteControls";
 
 const rotations: UserRotation[] = [0, 90, 180, 270];
 
@@ -17,7 +19,6 @@ export function CameraTab({ store = appStore }: { store?: StoreApi<AppStore> }) 
   const mirror = useStore(store, selectMirror);
   const rotation = useStore(store, selectRotation);
   const connected = useStore(store, (state) => state.connection.state === "connected");
-  const phase6 = t("desktop.settings.disabled.phase6");
   const phase7 = t("desktop.settings.disabled.phase7");
 
   return (
@@ -25,22 +26,13 @@ export function CameraTab({ store = appStore }: { store?: StoreApi<AppStore> }) 
     <div data-testid="camera-tab" className="space-y-5 p-4">
       <h2 className="text-base font-semibold">{t("desktop.tabs.camera")}</h2>
 
-      <section aria-labelledby="camera-source-heading" className="space-y-3">
-        <h3 id="camera-source-heading" className="text-xs font-semibold uppercase tracking-wide text-text-muted">
-          {t("desktop.camera.source")}
+      {/* F6-T05: câmera, resolução, fps e bitrate controlam o celular via SET. */}
+      <RemoteControls store={store} />
+
+      <section aria-labelledby="camera-dual-heading" className="space-y-3">
+        <h3 id="camera-dual-heading" className="text-xs font-semibold uppercase tracking-wide text-text-muted">
+          {t("desktop.camera.sourceDual")}
         </h3>
-        <SettingRow label={t("desktop.camera.source")} disabledReason={phase6}>
-          <Select disabled>
-            <SelectTrigger aria-label={t("desktop.camera.source")} className="w-28">
-              <SelectValue placeholder="—" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="back">{t("desktop.preview.dualBack")}</SelectItem>
-              <SelectItem value="front">{t("desktop.preview.dualFront")}</SelectItem>
-              <SelectItem value="dual">{t("desktop.camera.sourceDual")}</SelectItem>
-            </SelectContent>
-          </Select>
-        </SettingRow>
         <SettingRow label={t("desktop.camera.dualOutput")} disabledReason={phase7}>
           <Select disabled>
             <SelectTrigger aria-label={t("desktop.camera.dualOutput")} className="w-28">
@@ -68,26 +60,6 @@ export function CameraTab({ store = appStore }: { store?: StoreApi<AppStore> }) 
             <SelectContent />
           </Select>
         </SettingRow>
-      </section>
-
-      <section aria-labelledby="camera-quality-heading" className="space-y-3">
-        <h3 id="camera-quality-heading" className="text-xs font-semibold uppercase tracking-wide text-text-muted">
-          {t("desktop.camera.quality")}
-        </h3>
-        {([
-          ["resolution", t("desktop.camera.resolution")],
-          ["fps", t("desktop.camera.fps")],
-          ["bitrate", t("desktop.camera.bitrate")],
-        ] as const).map(([key, label]) => (
-          <SettingRow key={key} label={label} disabledReason={phase6}>
-            <Select disabled>
-              <SelectTrigger aria-label={label} className="w-28">
-                <SelectValue placeholder="—" />
-              </SelectTrigger>
-              <SelectContent />
-            </Select>
-          </SettingRow>
-        ))}
       </section>
 
       <section aria-labelledby="camera-image-heading" className="space-y-3">
@@ -133,6 +105,7 @@ export function CameraTab({ store = appStore }: { store?: StoreApi<AppStore> }) 
             ))}
           </ToggleGroup>
         </SettingRow>
+        <OutputFitRow />
       </section>
     </div>
     </TooltipProvider>

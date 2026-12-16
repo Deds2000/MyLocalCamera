@@ -18,6 +18,8 @@ pub struct PreviewProcessor {
     rgb: Vec<u8>,
     jpeg: Vec<u8>,
     quality: u8,
+    /// F6-T05: ajuste da saída escolhido na UI (Conter = `Fit::Contain`).
+    fit: Fit,
 }
 
 impl PreviewProcessor {
@@ -33,11 +35,17 @@ impl PreviewProcessor {
             rgb: vec![0; RGB_BYTES],
             jpeg: Vec::with_capacity(32 * 1024),
             quality: quality.clamp(1, 100),
+            fit: Fit::Contain,
         }
     }
 
     pub fn jpeg_capacity(&self) -> usize {
         self.jpeg.capacity()
+    }
+
+    /// F6-T05: aplica o ajuste da saída (Conter/Preencher) escolhido na UI.
+    pub(super) fn set_fit(&mut self, fit: Fit) {
+        self.fit = fit;
     }
 
     pub fn encode_nv12(
@@ -66,7 +74,7 @@ impl PreviewProcessor {
             height,
             rotation,
             mirror,
-            Fit::Contain,
+            self.fit,
             &mut self.composed,
         )
         .map_err(|error| error.to_string())?;

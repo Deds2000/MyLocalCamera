@@ -198,6 +198,8 @@
       "fps": "Taxa de quadros",
       "bitrateAuto": "Bitrate automático",
       "bitrate": "Bitrate",
+      "noSession": "Conecte o celular para ajustar.",
+      "bitrateAutoOn": "Desligue o bitrate automático para ajustar.",
       "latency": "Latência",
       "lowered": "Reduzido para {{value}} neste modo.",
       "image": "Imagem",

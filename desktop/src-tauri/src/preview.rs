@@ -11,6 +11,7 @@ use std::time::{Duration, Instant};
 use tauri::State;
 use tauri::ipc::{Channel, InvokeResponseBody};
 
+use crate::compose::Fit;
 use crate::decode::DecodedFrame;
 use crate::metrics::{FrameTimes, LatencyReport};
 use latency::PreviewLatency;
@@ -43,6 +44,8 @@ struct PreviewControl {
     user_rotation: AtomicU64,
     mirror: AtomicBool,
     presentation_override: AtomicBool,
+    /// F6-T05: ajuste da saída no PC (true = Preencher/cover; false = Conter/contain).
+    cover: AtomicBool,
 }
 
 struct QueuedPreviewFrame {
@@ -72,6 +75,7 @@ impl PreviewState {
                 user_rotation: AtomicU64::new(0),
                 mirror: AtomicBool::new(false),
                 presentation_override: AtomicBool::new(false),
+                cover: AtomicBool::new(false),
             }),
         }
     }
@@ -118,6 +122,11 @@ impl PreviewState {
     pub fn clear_presentation(&self) {
         let _gate = lock_gate(&self.control);
         self.control.presentation_override.store(false, Ordering::Release);
+    }
+
+    /// F6-T05: ajuste da saída (Preencher/cover vs Conter/contain); só PC, sem STATE.
+    pub fn set_cover(&self, cover: bool) {
+        self.control.cover.store(cover, Ordering::Release);
     }
 
     pub fn start(&self, channel: Channel<InvokeResponseBody>) {
@@ -218,6 +227,9 @@ fn preview_loop(
             continue;
         }
         let frame = &queued.frame;
+        // F6-T05: o ajuste da saída (Conter/Preencher) é local do PC; lê o
+        // valor mais recente a cada quadro para aplicar na hora.
+        processor.set_fit(if control.cover.load(Ordering::Acquire) { Fit::Cover } else { Fit::Contain });
         let (mut bytes, composed) = match processor.encode_frame_timed(frame, queued.timing) {
             Ok((bytes, composed)) => (bytes.to_vec(), composed),
             Err(error) => {
@@ -347,4 +359,15 @@ pub(crate) fn set_preview_presentation(
 #[tauri::command]
 pub(crate) fn clear_preview_presentation(state: State<'_, PreviewState>) {
     state.clear_presentation();
+}
+
+/// F6-T05: ajuste da saída da prévia no PC (`contain`/`cover`); não vai ao celular.
+#[tauri::command(rename_all = "camelCase")]
+pub(crate) fn set_output_fit(fit: String, state: State<'_, PreviewState>) -> Result<(), String> {
+    match fit.as_str() {
+        "contain" => state.set_cover(false),
+        "cover" => state.set_cover(true),
+        _ => return Err("invalid".to_owned()),
+    }
+    Ok(())
 }

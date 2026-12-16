@@ -198,6 +198,8 @@
       "fps": "Frame rate",
       "bitrateAuto": "Automatic bitrate",
       "bitrate": "Bitrate",
+      "noSession": "Connect the phone to adjust.",
+      "bitrateAutoOn": "Turn off automatic bitrate to adjust.",
       "latency": "Latency",
       "lowered": "Lowered to {{value}} in this mode.",
       "image": "Image",

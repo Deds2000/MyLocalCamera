@@ -6,6 +6,7 @@ import {
   addPending, expire, getPath, reduceState,
   type CameraStateEvent, type Pending, type Rejected, type SetItem,
 } from "./camera-reconcile";
+import type { CameraCapsInfo } from "@/lib/tauri";
 
 export type { CameraStateEvent, Rejected, SetItem } from "./camera-reconcile";
 
@@ -13,6 +14,8 @@ export interface CameraSlice {
   cameraState: CameraStateEvent | null;
   lastRev: number;
   cameraPending: Pending;
+  /** F6-T05: câmeras/modos do aparelho (do `SessionStarted`); base das opções de resolução/fps. */
+  cameraCaps: CameraCapsInfo[];
   /** Aviso para o toast (código fora de componente não chama `t()`). */
   cameraNotice: { code: "settingRejected" | "settingNotSent"; at: number } | null;
   /** Devolve as rejeições deste STATE, para quem chama mostrar o toast. */
@@ -20,6 +23,7 @@ export interface CameraSlice {
   markCameraPending: (items: SetItem[], now: number) => void;
   expireCameraPending: (now: number) => void;
   resetCameraSession: () => void;
+  setCameraCaps: (caps: CameraCapsInfo[]) => void;
   effectiveCameraValue: (key: string) => unknown;
   notifyCamera: (code: "settingRejected" | "settingNotSent") => void;
 }
@@ -29,6 +33,7 @@ export function createCameraSlice(set: AppSet, get: AppGet): CameraSlice {
     cameraState: null,
     lastRev: -1,
     cameraPending: {},
+    cameraCaps: [],
     cameraNotice: null,
     applyCameraState: (event) => {
       const { cameraState, lastRev, cameraPending } = get();
@@ -41,7 +46,8 @@ export function createCameraSlice(set: AppSet, get: AppGet): CameraSlice {
       const next = expire(get().cameraPending, now);
       if (next !== get().cameraPending) set({ cameraPending: next });
     },
-    resetCameraSession: () => set({ cameraState: null, lastRev: -1, cameraPending: {}, cameraNotice: null }),
+    resetCameraSession: () => set({ cameraState: null, lastRev: -1, cameraPending: {}, cameraCaps: [], cameraNotice: null }),
+    setCameraCaps: (caps) => set({ cameraCaps: caps }),
     effectiveCameraValue: (key) => {
       const entry = get().cameraPending[key];
       return entry ? entry.value : getPath(get().cameraState, key);

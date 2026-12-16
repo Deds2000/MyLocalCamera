@@ -102,6 +102,11 @@ export type ConnectionState =
   | "error"
   | "audioConnected";
 
+export interface CameraCapsInfo {
+  facing: string;
+  modes: { w: number; h: number; fps: number[] }[];
+}
+
 export interface ConnectionEvent {
   state: ConnectionState;
   sessionId: string | null;
@@ -113,6 +118,7 @@ export interface ConnectionEvent {
   errorCode: string | null;
   requestedPort: number | null;
   effectivePort: number | null;
+  caps?: { cameras: CameraCapsInfo[]; concurrent?: boolean } | null;
 }
 
 export interface StatsEvent {

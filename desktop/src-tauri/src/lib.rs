@@ -71,6 +71,7 @@ pub fn run() {
             preview::stop_preview,
             preview::set_preview_presentation,
             preview::clear_preview_presentation,
+            preview::set_output_fit,
         ])
         .setup(|app| {
             // Câmera virtual: melhor esforço; falha só vira log de código.

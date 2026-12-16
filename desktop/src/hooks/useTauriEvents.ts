@@ -23,6 +23,8 @@ export function useTauriEvents(
           if (event.state === "streaming" && event.sessionId && event.sessionId !== lastSessionId) {
             lastSessionId = event.sessionId;
             store.getState().resetCameraSession();
+            // F6-T05: as caps do aparelho chegam no SessionStarted; popular as opções de resolução/fps.
+            store.getState().setCameraCaps(event.caps?.cameras ?? []);
           }
           store.getState().applyConnectionEvent(event);
           store.getState().confirmTrustFromConnection(event);

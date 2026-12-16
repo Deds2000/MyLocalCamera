@@ -32,6 +32,8 @@ struct ConnectionPayload {
     error_code: Option<String>,
     requested_port: Option<u16>,
     effective_port: Option<u16>,
+    /// F6-T05: câmeras/modos do aparelho no `SessionStarted` (a UI monta as opções a partir delas).
+    caps: Option<lc_protocol::json::Caps>,
 }
 
 impl ConnectionPayload {
@@ -47,6 +49,7 @@ impl ConnectionPayload {
             error_code: None,
             requested_port: None,
             effective_port: None,
+            caps: None,
         }
     }
 }
@@ -194,6 +197,7 @@ fn dispatch<E: TauriEventSink>(
             device_id,
             device_name,
             peer,
+            caps,
             ..
         } => {
             let mut payload = ConnectionPayload::state("streaming");
@@ -202,6 +206,7 @@ fn dispatch<E: TauriEventSink>(
             payload.name = Some(device_name);
             payload.transport = Some("tcp");
             payload.ip = Some(peer.ip().to_string());
+            payload.caps = Some(caps);
             emit(app, CONNECTION_EVENT, payload);
         }
         ServerEvent::SessionEnded { session_id, reason } => {
