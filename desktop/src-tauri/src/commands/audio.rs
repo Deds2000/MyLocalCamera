@@ -2,7 +2,7 @@
 
 use tauri::State;
 
-use crate::audio::{AudioStatePayload, output};
+use crate::audio::AudioStatePayload;
 use crate::commands::camera_set::send_set_items;
 use crate::server::AppState;
 
@@ -18,9 +18,7 @@ pub(crate) async fn audio_get_state(
     state: State<'_, AppState>,
 ) -> Result<AudioStatePayload, String> {
     let mut payload = state.audio.payload();
-    payload.cable_present = tauri::async_runtime::spawn_blocking(output::cable_present)
-        .await
-        .ok();
+    payload.cable_present = state.audio.cable_present().await;
     Ok(payload)
 }
 

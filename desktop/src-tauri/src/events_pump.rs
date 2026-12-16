@@ -168,6 +168,12 @@ impl<R: Runtime> TauriEventSink for AppHandle<R> {
     }
 }
 
+fn session_active(state: &AppState) -> bool {
+    lock_server(state)
+        .as_ref()
+        .is_some_and(|server| server.sessions().active_session_id().is_some())
+}
+
 fn dispatch<E: TauriEventSink>(
     app: &E,
     state: &AppState,
@@ -189,6 +195,11 @@ fn dispatch<E: TauriEventSink>(
             emit(app, CONNECTION_EVENT, payload);
             emit_health_if_changed(app, state, last_health);
         }
+        // O socket de áudio também gera Opened/Closed; com sessão ativa eles
+        // não podem rebaixar o estado "streaming" (o fim da sessão vem em
+        // `SessionEnded`).
+        ServerEvent::ConnectionOpened { .. } | ServerEvent::ConnectionClosed { .. }
+            if session_active(state) => {}
         ServerEvent::ConnectionOpened { peer, .. } => {
             let mut payload = ConnectionPayload::state("connecting");
             payload.transport = Some("tcp");
