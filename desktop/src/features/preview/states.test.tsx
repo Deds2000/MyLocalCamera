@@ -99,7 +99,7 @@ describe("PreviewArea states", () => {
     view.unmount();
   });
 
-  it("keeps the canvas under reconnecting overlay and shows stats chips while live", async () => {
+  it("keeps the canvas under reconnecting overlay and shows stats chips while live", () => {
     mount();
     act(() => {
       store.getState().applyCameraState({
@@ -131,19 +131,40 @@ describe("PreviewArea states", () => {
     expect(screen.getByTestId("preview-reconnecting")).toHaveTextContent("Reconnecting… (connecting to phone)");
     expect(screen.getByTestId("preview-overlays")).toBeInTheDocument();
     expect(screen.queryByTestId("preview-toolbar")).not.toBeInTheDocument();
-    act(() => {
-      store.getState().applyCameraState({
-        rev: 2,
-        camera: { mode: "single", active: "back" },
-        video: { width: 1920, height: 1080, fps: 30, bitrateKbps: 8_000 },
-        presentation: { mirror: { back: true, front: false }, rotation: { back: 90, front: 0 } },
-        audio: { enabled: false, gain: 1 },
-      });
+  });
+
+  it("overrides the frame presentation only while a change for the active camera is pending", () => {
+    mount();
+    const state = (rev: number, active: string, mirrorBack: boolean) => ({
+      rev,
+      camera: { mode: "single", active },
+      video: { width: 1920, height: 1080, fps: 30, bitrateKbps: 8_000 },
+      presentation: { mirror: { back: mirrorBack, front: true }, rotation: { back: 90, front: 0 } },
+      audio: { enabled: false, gain: 1 },
     });
-    await waitFor(() => expect(invoke).toHaveBeenCalledWith(
-      "set_preview_presentation",
-      { mirror: true, rotation: 90 },
+    const lastCall = () => vi.mocked(invoke).mock.lastCall;
+
+    act(() => void store.getState().applyCameraState(state(1, "back", false)));
+    expect(lastCall()).toEqual(["clear_preview_presentation"]);
+
+    act(() => store.getState().markCameraPending(
+      [{ key: "presentation.mirror.back", value: true }], Date.now(),
     ));
+    expect(lastCall()).toEqual(["set_preview_presentation", { mirror: true, rotation: 90 }]);
+
+    // O STATE confirma: os quadros seguintes já vêm com o valor do decoder.
+    act(() => void store.getState().applyCameraState(state(2, "back", true)));
+    expect(lastCall()).toEqual(["clear_preview_presentation"]);
+
+    // Troca de câmera: os quadros da traseira continuam chegando até a captura
+    // reconfigurar, então o espelho da frontal não pode ser imposto a eles.
+    vi.mocked(invoke).mockClear();
+    act(() => store.getState().markCameraPending(
+      [{ key: "camera.active", value: "front" }], Date.now(),
+    ));
+    act(() => void store.getState().applyCameraState(state(3, "front", true)));
+    expect(vi.mocked(invoke).mock.calls.map((call) => call[0]))
+      .not.toContain("set_preview_presentation");
   });
 
   it("maps error codes to localized recovery and pairing actions", () => {

@@ -29,6 +29,19 @@ export function selectRotation(view: CameraView): UserRotation {
   return rotations.find((rotation) => rotation === value) ?? 0;
 }
 
+/**
+ * Há espelho/rotação da câmera ativa enviado e ainda não confirmado? Só nesse
+ * intervalo o preview sobrepõe o valor dos quadros: fora dele o decoder já
+ * aplica o STATE conforme a câmera de cada quadro, e impor o da câmera ativa
+ * viraria a imagem da câmera antiga durante uma troca.
+ */
+export function selectPresentationPending(view: CameraView): boolean {
+  if ("camera.active" in view.cameraPending) return false;
+  const face = activeFacing(view.cameraState, view.cameraPending);
+  return `presentation.mirror.${face}` in view.cameraPending
+    || `presentation.rotation.${face}` in view.cameraPending;
+}
+
 export function setMirror(value: boolean, store: StoreApi<AppStore> = appStore): Promise<boolean> {
   const { cameraState, cameraPending } = store.getState();
   const face = activeFacing(cameraState, cameraPending);

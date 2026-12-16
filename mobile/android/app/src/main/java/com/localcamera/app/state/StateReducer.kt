@@ -119,53 +119,29 @@ class StateReducer(
         var next = state
         var capture: CaptureChange? = null
         val rejected = mutableListOf<Rejected>()
-        // D4 (F6-T01b): os itens de vídeo do SET são validados pela COMBINAÇÃO
-        // FINAL (w,h,fps) — StateValidator.checkVideoMode(videoTarget). A
-        // combinação é calculada uma vez aqui (itens bem-formados, na ordem da
-        // lista, sobre o vídeo atual); SET sem itens de vídeo ou com algum de
-        // tipo/faixa inválida cai no caminho por chave (o item inválido é
-        // rejeitado individualmente). SETs mistos (camera.active + vídeo) não
-        // são fluxo do produto: a combinação sai do vídeo pré-SET e o validador
-        // usa a câmera de trabalho no momento do check.
-        val videoTarget: VideoState? = run {
-            val videoItems = items.filter {
-                it.key == "video.width" || it.key == "video.height" || it.key == "video.fps"
-            }
-            if (videoItems.isEmpty()) null
-            else {
-                var v = state.video
-                var ok = true
-                for (item in videoItems) {
-                    val n = (item.value as? SetValue.IntNum)?.value
-                    if (n == null || n !in 1..Int.MAX_VALUE.toLong()) {
-                        ok = false
-                        continue
-                    }
-                    v = when (item.key) {
-                        "video.width" -> v.copy(width = n.toInt())
-                        "video.height" -> v.copy(height = n.toInt())
-                        else -> v.copy(fps = n.toInt())
-                    }
-                }
-                if (ok) v else null
-            }
-        }
-        for (item in items) {
+        fun step(item: SetItem, videoTarget: VideoTarget?) {
             val reason = validator.check(next, item.key, item.value, veto, videoTarget)
             if (reason != null) {
                 rejected += Rejected(item.key, reason)
                 log("SET rejeitado '${item.key}': $reason")
-                continue
+                return
             }
-            val applied = applyOne(next, item.key, item.value) ?: continue // no-op
+            val applied = applyOne(next, item.key, item.value) ?: return // no-op
             next = applied.first
             if (applied.second != null) capture = applied.second
         }
+        // A troca de câmera vai primeiro, qualquer que seja a posição na lista:
+        // ela pode mudar o modo (pickNearest), e a combinação de vídeo do SET
+        // tem de ser validada sobre o modo e as caps que vão valer de fato.
+        val (cameraItems, otherItems) = items.partition { it.key == "camera.active" }
+        cameraItems.forEach { step(it, null) }
+        val videoTarget = videoTarget(next.video, otherItems)
+        otherItems.forEach { step(it, videoTarget) }
         if (rejected.isNotEmpty()) {
             return ReducerResult(state, false, rejected, null) // atômico: descarta a cópia (D3)
         }
-        val changed = next !== state
-        if (!changed) return ReducerResult(state, false, emptyList(), null)
+        // Por valor: uma lista que se anula não incrementa `rev` (D2).
+        if (next == state) return ReducerResult(state, false, emptyList(), null)
 
         next = next.copy(rev = next.rev + 1)
         val oldRot = state.presentation.rotation.of(state.camera.active)
@@ -173,6 +149,28 @@ class StateReducer(
         if (newRot != oldRot) onRotation?.invoke(newRot)
         state = next
         return ReducerResult(next, true, emptyList(), capture)
+    }
+
+    /**
+     * Combinação final (w,h,fps) dos itens de vídeo sobre [base] (D4). `null`
+     * sem itens de vídeo ou com algum de tipo/faixa inválida.
+     */
+    private fun videoTarget(base: VideoState, items: List<SetItem>): VideoTarget? {
+        var target = base
+        var any = false
+        var setsFps = false
+        for (item in items) {
+            if (item.key != "video.width" && item.key != "video.height" && item.key != "video.fps") continue
+            val n = (item.value as? SetValue.IntNum)?.value
+            if (n == null || n !in 1..Int.MAX_VALUE.toLong()) return null
+            any = true
+            target = when (item.key) {
+                "video.width" -> target.copy(width = n.toInt())
+                "video.height" -> target.copy(height = n.toInt())
+                else -> target.copy(fps = n.toInt()).also { setsFps = true }
+            }
+        }
+        return if (any) VideoTarget(base, target, setsFps) else null
     }
 
     /**
