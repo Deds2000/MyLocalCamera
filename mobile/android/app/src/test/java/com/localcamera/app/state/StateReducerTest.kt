@@ -352,6 +352,81 @@ class StateReducerTest {
         assertEquals(1L, r.state.rev)
     }
 
+    // D2: o no-op é do resultado, não de cada item — uma lista que se anula
+    // (ida e volta na mesma chave) não incrementa rev nem pede captura.
+    @Test
+    fun ut602_listThatCancelsItselfIsNoop() {
+        val r = StateReducer(caps = caps)
+        val before = r.state
+        val res = r.applySet(
+            """[{"key":"presentation.mirror.back","value":true},""" +
+                """{"key":"presentation.mirror.back","value":false}]""",
+        )
+        assertFalse(res.changed)
+        assertTrue(res.rejected.isEmpty())
+        assertTrue(res.captureChange == null)
+        assertSame(before, r.state)
+    }
+
+    // D4: 1080p24 existe, 720p só a 30. Trocar só a resolução levaria a 720p24,
+    // que não é um modo anunciado: as chaves que mudam o par são as culpadas.
+    @Test
+    fun f6t01b_resolutionIncompatibleWithCurrentFpsIsRejected() {
+        val r = StateReducer(caps = caps) { }
+        assertTrue(r.applySet("""{"key":"video.fps","value":24}""").changed)
+
+        val res = r.applySet("""[{"key":"video.width","value":1280},{"key":"video.height","value":720}]""")
+
+        assertFalse(res.changed)
+        assertEquals(VideoState(1920, 1080, 24, 8000), r.state.video)
+        assertEquals(2L, r.state.rev)
+        assertEquals(listOf("video.width", "video.height"), res.rejected.map { it.key })
+    }
+
+    // D4: repetir no SET o fps atual não o torna válido na resolução nova.
+    @Test
+    fun f6t01b_explicitFpsEqualToCurrentIsValidatedAgainstNewResolution() {
+        val r = StateReducer(caps = caps) { }
+        assertTrue(r.applySet("""{"key":"video.fps","value":24}""").changed)
+
+        val res = r.applySet(
+            """[{"key":"video.width","value":1280},{"key":"video.height","value":720},""" +
+                """{"key":"video.fps","value":24}]""",
+        )
+
+        assertFalse(res.changed)
+        assertEquals(VideoState(1920, 1080, 24, 8000), r.state.video)
+        assertEquals(listOf("video.fps"), res.rejected.map { it.key })
+    }
+
+    // D4: a combinação final é validada sobre o modo que a troca de câmera
+    // deixa (aqui a frontal cai em 900p24), qualquer que seja a ordem da lista.
+    @Test
+    fun f6t01b_cameraSwitchPlusResolutionNeverYieldsUnannouncedMode() {
+        val mixedCaps = listOf(
+            CameraCaps("back", listOf(CameraCaps.Mode(1920, 1080, listOf(30)))),
+            CameraCaps("front", listOf(
+                CameraCaps.Mode(1600, 900, listOf(24)),
+                CameraCaps.Mode(1280, 720, listOf(30, 60)),
+            )),
+        )
+        val camera = """{"key":"camera.active","value":"front"}"""
+        val size = """{"key":"video.width","value":1280},{"key":"video.height","value":720}"""
+        for (set in listOf("[$camera,$size]", "[$size,$camera]")) {
+            val r = StateReducer(caps = mixedCaps) { }
+            val res = r.applySet(set)
+            assertFalse(set, res.changed)
+            assertEquals(set, AppState.initial(), r.state)
+            assertEquals(set, listOf("video.width", "video.height"), res.rejected.map { it.key })
+        }
+
+        val r = StateReducer(caps = mixedCaps) { }
+        val ok = r.applySet("""[$camera,$size,{"key":"video.fps","value":30}]""")
+        assertTrue(ok.changed)
+        assertEquals(VideoState(1280, 720, 30, 8000), r.state.video)
+        assertEquals(CaptureChange("front", 1280, 720, 30), ok.captureChange)
+    }
+
     // UT-6.03 (F6-T01b, D3): lista com uma chave inválida → atômico: nada
     // aplicado, rejected só com a culpada e rev igual.
     @Test

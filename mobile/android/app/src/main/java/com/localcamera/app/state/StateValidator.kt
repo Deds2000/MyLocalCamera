@@ -45,6 +45,13 @@ data class CameraCaps(val facing: String, val modes: List<Mode>) {
     }
 }
 
+/**
+ * Pedido de modo de vídeo de um `SET` inteiro: [base] é o vídeo antes dos itens
+ * de vídeo (já com o efeito de uma troca de câmera do mesmo `SET`), [target] é a
+ * combinação final e [setsFps] diz se o `SET` traz `video.fps`.
+ */
+data class VideoTarget(val base: VideoState, val target: VideoState, val setsFps: Boolean)
+
 /** Modo escolhido por [StateValidator.pickNearest]: w×h com um fps concreto. */
 data class NearestMode(val w: Int, val h: Int, val fps: Int)
 
@@ -66,18 +73,17 @@ class StateValidator(private val caps: List<CameraCaps>) {
         check(cur, key, value, canChangeCamera, null)
 
     /**
-     * Sobrecarga com [videoTarget] = combinação final (w,h,fps) dos itens de
-     * vídeo do SET (calculada pelo [StateReducer]): as chaves de vídeo são
-     * validadas pela combinação (D4 — F6-T01b), não pela chave contra os
-     * intermediários. `null` = SET sem itens de vídeo ou algum com tipo/faixa
-     * inválida: cada chave de vídeo é validada isoladamente (caminho único).
+     * Sobrecarga com [videoTarget]: as chaves de vídeo são validadas pela
+     * combinação final (w,h,fps) do SET (D4 — F6-T01b), não pela chave contra
+     * os intermediários. `null` = SET sem itens de vídeo ou algum com tipo/faixa
+     * inválida: cada chave de vídeo é validada isoladamente.
      */
     fun check(
         cur: AppState,
         key: String,
         value: SetValue,
         canChangeCamera: (String) -> Boolean,
-        videoTarget: VideoState?,
+        videoTarget: VideoTarget?,
     ): String? =
         when (key) {
             "camera.active" -> checkCameraActive(cur, value, canChangeCamera)
@@ -140,30 +146,39 @@ class StateValidator(private val caps: List<CameraCaps>) {
         cur: AppState,
         key: String,
         value: SetValue,
-        videoTarget: VideoState? = null,
+        videoTarget: VideoTarget?,
     ): String? {
         val n = (value as? SetValue.IntNum)?.value ?: return "out_of_range" // tipo errado
         if (n !in 1..Int.MAX_VALUE.toLong()) return "out_of_range"
-        val v = cur.video
-        val w = if (key == "video.width") n.toInt() else v.width
-        val h = if (key == "video.height") n.toInt() else v.height
-        val f = if (key == "video.fps") n.toInt() else v.fps
-        if (w == v.width && h == v.height && f == v.fps) return null // no-op
-        // D4 (F6-T01b): com a combinação final do SET (w,h,fps), a validade é
-        // do tuplo — {1280,720} juntos formam um modo real, ainda que cada um
-        // sozinho (1280x1080, 1920x720) não forme. Duas etapas, na ordem do
-        // modo: (1) o w×h alvo existe nos modos da câmera? (2) o fps alvo está
-        // na lista desse modo? Culpadas (D3 — só as inválidas): etapa 1 falhou
-        // → todas as chaves de vídeo do SET (falha fechada: sem caps ou sem o
-        // modo, nada de vídeo é válido); etapa 2 falhou → só `video.fps`.
-        if (videoTarget != null) {
-            val t = videoTarget
-            val mode = camera(cur.camera.active)?.modes?.firstOrNull { it.w == t.width && it.h == t.height }
-                ?: return "out_of_range"
-            if (t.fps !in mode.fps) return if (key == "video.fps") "out_of_range" else null
-            return null
+        if (videoTarget == null) {
+            val v = cur.video
+            val w = if (key == "video.width") n.toInt() else v.width
+            val h = if (key == "video.height") n.toInt() else v.height
+            val f = if (key == "video.fps") n.toInt() else v.fps
+            if (w == v.width && h == v.height && f == v.fps) return null // no-op
+            return if (modeExists(cur.camera.active, w, h, f)) null else "out_of_range"
         }
-        return if (modeExists(cur.camera.active, w, h, f)) null else "out_of_range"
+        // D4: a validade é do tuplo final — {1280,720} juntos formam um modo
+        // real, ainda que 1280x1080 e 1920x720 não formem. Culpadas (D3):
+        // w×h inexistente → as chaves que mudam o vídeo; fps fora do modo →
+        // `video.fps`, ou as chaves de resolução se o SET não traz fps.
+        val (base, t, setsFps) = videoTarget
+        if (t == base) return null // no-op
+        val baseValue = when (key) {
+            "video.width" -> base.width
+            "video.height" -> base.height
+            else -> base.fps
+        }
+        val changesKey = n.toInt() != baseValue
+        val modes = camera(cur.camera.active)?.modes.orEmpty()
+            .filter { it.w == t.width && it.h == t.height }
+        val culpable = when {
+            modes.isEmpty() -> changesKey
+            modes.any { t.fps in it.fps } -> false
+            setsFps -> key == "video.fps"
+            else -> changesKey
+        }
+        return if (culpable) "out_of_range" else null
     }
 
     private fun checkBitrate(value: SetValue): String? {
