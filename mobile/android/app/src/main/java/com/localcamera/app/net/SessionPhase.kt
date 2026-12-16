@@ -14,7 +14,10 @@ import com.localcamera.app.protocol.decodeWelcome
 import com.localcamera.app.protocol.encodeBye
 import com.localcamera.app.protocol.encodeHello
 import com.localcamera.app.store.PairingStore
+import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import org.json.JSONException
@@ -196,6 +199,7 @@ internal class SessionPhase(
                         }
                         is ReaderResult.Ok -> pending = r.frames
                     }
+                    if (pending.isEmpty()) continue@drain // frame partido: falta a outra parte
                 }
                 val f = pending.first()
                 pending = pending.drop(1)
@@ -227,10 +231,31 @@ internal class SessionPhase(
                 if (!send(Frame(MessageType.PING.code, 0, 0, 0, u64Le(now)))) return Outcome.SessionEnded
                 nextPing = now + PrimaryConnection.PING_INTERVAL_MS // evita rajada após atraso
             }
-            // Aguarda o próximo prazo (PING ou liveness) com relógio injetável.
+            // Aguarda dados do PC ou o próximo prazo (PING/liveness), o que vier
+            // primeiro: dormir só pelo prazo segurava SET e REQUEST_KEYFRAME por até 2 s.
             val wait = minOf(nextPing - now, PrimaryConnection.LIVENESS_TIMEOUT_MS - (now - lastPong))
-            if (wait > 0) clock.delay(wait)
+            val chunk = if (wait > 0) awaitChunk(data, wait) else null
+            if (chunk != null) {
+                when (val r = reader.feed(chunk)) {
+                    is ReaderResult.Error -> {
+                        log("codec: ${r.error.kind}; fechando")
+                        return Outcome.SessionEnded
+                    }
+                    is ReaderResult.Ok -> pending = r.frames
+                }
+            }
         }
+    }
+
+    /** Próximo bloco lido, ou `null` se [waitMs] passar (ou o canal fechar) antes. */
+    private suspend fun awaitChunk(data: Channel<ByteArray>, waitMs: Long): ByteArray? = coroutineScope {
+        val timer = async { clock.delay(waitMs) }
+        val chunk = select<ByteArray?> {
+            data.onReceiveCatching { it.getOrNull() }
+            timer.onAwait { null }
+        }
+        timer.cancel()
+        chunk
     }
 
     /** Tarefa de I/O: leitura bloqueante do socket → [data]; fecha o canal no fim. */
