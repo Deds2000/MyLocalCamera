@@ -1,0 +1,97 @@
+{
+  "card": "F9-T06",
+  "test": "ST-9.01",
+  "date": "2026-12-16",
+  "gate": "nenhuma vulnerabilidade critica/alta em dependencia de producao",
+  "gateResult": "PARCIAL: pnpm sem achados; cargo audit com 5 advisories sem severidade publicada em 4 deles (severidade a classificar); cargo deny reprovou por falta de politica (deny.toml inexistente)",
+  "pnpm": {
+    "command": "pnpm audit --prod (saida --json)",
+    "exitCode": 0,
+    "dependencies": 161,
+    "optionalDependencies": 16,
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0
+    }
+  },
+  "cargoAudit": {
+    "command": "cargo audit --json",
+    "exitCode": 1,
+    "vulnerabilities": [
+      {
+        "id": "RUSTSEC-2026-0594",
+        "package": "cookie 0.18.2",
+        "production": true,
+        "patched": ">=0.18.3",
+        "cvss": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:H/A:N",
+        "severityNote": "vetor publicado; pontuacao base calculada pelo agente: 6.4 (media)",
+        "title": "Private cookie nonces can repeat in processes that fork"
+      },
+      {
+        "id": "RUSTSEC-2026-0649",
+        "package": "serde_json 1.0.154",
+        "production": true,
+        "patched": ">=1.0.157",
+        "cvss": null,
+        "severityNote": "sem severidade publicada no advisory; a classificar",
+        "title": "Deserializing RawValue from Map skips JSON validation"
+      },
+      {
+        "id": "RUSTSEC-2026-0650",
+        "package": "serde_json 1.0.154",
+        "production": true,
+        "patched": ">=1.0.157",
+        "cvss": null,
+        "severityNote": "sem severidade publicada no advisory (categoria denial-of-service); a classificar",
+        "title": "Parsing Value from untrusted input can overflow stack"
+      },
+      {
+        "id": "RUSTSEC-2026-0659",
+        "package": "serde_json 1.0.154",
+        "production": true,
+        "patched": ">=1.0.156",
+        "cvss": null,
+        "severityNote": "sem severidade publicada no advisory (keyword undefined-behavior); a classificar",
+        "title": "Deserialization of bool in a map key can produce non-UTF-8 error message"
+      },
+      {
+        "id": "RUSTSEC-2026-0592",
+        "package": "url 2.5.8",
+        "production": true,
+        "patched": ">=2.5.9",
+        "cvss": null,
+        "severityNote": "sem severidade publicada no advisory (categoria denial-of-service); a classificar",
+        "title": "Stack overflow in Url::origin() on nested blob: URLs"
+      }
+    ],
+    "warnings": {
+      "unmaintained": 5,
+      "unsound": 1,
+      "yanked": 5
+    },
+    "note": "Dependencias de producao confirmadas com cargo tree -e normal. Nenhum codigo foi alterado."
+  },
+  "cargoDenyLicenses": {
+    "command": "cargo deny check licenses",
+    "exitCode": 4,
+    "result": "FAILED: deny.toml inexistente; 503 rejected (license is not explicitly allowed) e 1 unlicensed",
+    "note": "Bloqueio por falta de politica de licencas (decisao do usuario), nao vulnerabilidade. Nenhum deny.toml criado."
+  },
+  "devOnlyOrMedium": "Nenhum item de pnpm (prod) de severidade media. cookie (media, se confirmada a pontuacao calculada) e os 4 sem severidade listados acima.",
+  "rerun_after_update": {
+    "when": "2026-12-16",
+    "cargo_update": [
+      "cookie 0.18.2->0.18.4",
+      "serde_json 1.0.154->1.0.157",
+      "url 2.5.8->2.5.9",
+      "form_urlencoded 1.2.2->1.2.3"
+    ],
+    "cargo_audit_exit": 0,
+    "vulnerabilities": 0,
+    "remaining_warnings": "unmaintained (chrono, proc-macro-error, zbus_names, zvariant, zvariant_derive) e unsound glib 0.18.5 (Linux/GTK, nao usado no Windows); sem correcao disponivel",
+    "cargo_deny_licenses": "sem deny.toml (politica nao definida; nao e vulnerabilidade)"
+  }
+}

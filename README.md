@@ -9,6 +9,54 @@ O LocalCamera transforma um celular Android em webcam e microfone para Windows 1
 - Para Android: JDK 21 (o app declara Java 17, mas Capacitor/plugin compilam com Java 21); Android SDK com `compileSdk`/`targetSdk` 36 e `minSdk` 24 (`mobile/android/variables.gradle`); Gradle Wrapper 8.14.3 (`mobile/android/gradle/wrapper/gradle-wrapper.properties`).
 - Windows 11 para o desktop e WebView2 conforme instalação do Windows/ambiente. O repositório não fixa versão de WebView2.
 
+## Instalação (usuário)
+
+Versão 1.0.0. Validado neste PC (Windows 11 + Samsung SM-G781B); não há teste de instalação em máquina limpa.
+
+### Requisitos
+
+- Windows 11 x64.
+- Android 7.0 ou superior (minSdk 24).
+- **VB-CABLE (VB-Audio Virtual Cable)** — driver de terceiros, donationware, **não incluído** neste projeto. Baixe o pacote oficial no site vb-audio.com e instale-o como administrador. Sem ele, o vídeo funciona, mas o microfone virtual não aparece.
+- Para USB: o `adb` (platform-tools do Android). Ex.: `winget install Google.PlatformTools`.
+
+### Instalar o desktop
+
+1. Execute `LocalCamera_1.0.0_x64-setup.exe` (gerado por `scripts/Build-LcRelease.ps1` em `target/release/bundle/nsis/`).
+2. O instalador **não é assinado** (sem certificado de editor). O Windows pode mostrar o SmartScreen: clique em **Mais informações → Executar assim mesmo**.
+3. O instalador **pede UAC (administrador)**: ele registra a câmera virtual `LocalCamera` no sistema e cria a regra de firewall `LocalCamera-TCP-48650` (entrada, TCP 48650, rede **Privada**). Sem a aprovação, a instalação não conclui.
+
+### Instalar o aplicativo no celular
+
+- Com depuração USB ativada: `adb install -r LocalCamera_1.0.0.apk`.
+- Ou copie `LocalCamera_1.0.0.apk` para o celular e instale pelo gerenciador de arquivos (pode ser preciso permitir a instalação de origem desconhecida).
+- O APK é assinado com uma chave local. Guarde a chave de assinatura fora do repositório e faça backup: sem ela, não é possível atualizar o APK com a mesma assinatura.
+
+### Usar
+
+1. Abra o LocalCamera no PC e no celular.
+2. **Pareie**: leia o QR code exibido no PC com o celular (ou use o link de pareamento) e aprove o aparelho no PC. Por USB, o app conecta pelo botão **Conectar** na seção _Aparelhos USB_ (ver seção USB e ADB).
+3. Em Zoom, Teams, Meet, OBS etc., escolha:
+   - **Câmera:** `LocalCamera`.
+   - **Microfone:** `CABLE Output (VB-Audio Virtual Cable)`.
+4. Vídeo funciona por Wi-Fi (mesma rede, sem isolamento de clientes) ou USB.
+
+### Desinstalar
+
+- **Configurações > Aplicativos > Aplicativos instalados**, procure **LocalCamera** e escolha **Desinstalar** (pede UAC).
+- Alternativa: `scripts/install.ps1 -Action Uninstall`, a partir da raiz do repositório.
+- A desinstalação remove a câmera virtual, a regra de firewall e os arquivos instalados. Para conferir resíduos, use o verificador de `scripts/install.ps1`.
+- O VB-CABLE não é removido por este processo; desinstale-o separadamente, se quiser.
+
+### Solução de problemas
+
+- **A câmera `LocalCamera` não aparece nos apps:** no app, use o botão **Corrigir** (pede UAC). Depois, reabra o aplicativo que usa a câmera.
+- **O microfone `CABLE Output` não aparece:** instale o VB-CABLE (ver Requisitos) e reinicie o aplicativo de vídeo.
+- **Celular não encontra o PC pela rede:** a rede precisa estar como **Privada** no Windows e o roteador não pode isolar clientes. Em redes públicas ou com isolamento, use USB.
+- **Porta 48650 ocupada:** outro programa está usando a porta TCP 48650. Feche-o e reinicie o LocalCamera.
+- **`adb` ausente (USB):** instale o platform-tools e, se o `adb` não estiver no `PATH`, indique o executável em **Ajustes → Caminho do ADB**. Sem ele, o Wi-Fi continua funcionando.
+- **Versão incompatível:** atualize o desktop e o APK para a mesma versão 1.0.0.
+
 ## Desenvolvimento
 
 Na raiz do repositório:
