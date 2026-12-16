@@ -70,7 +70,9 @@
 
 **Decisão do usuário (2026-12-09): workers Luna descontinuados.** A API OpenAI do `worker-luna` não é mais paga e o worker não está mais disponível. O `AGENTS.md` foi atualizado: o agente principal executa diretamente implementação, investigação, testes, revisão e integração, uma tarefa por vez; as revisões novas são do próprio agente e devem ser registradas como tal (nunca como revisão independente nem com o rótulo "Luna"). Menções a Luna no histórico deste arquivo e nos cartões concluídos são registro da época e permanecem inalteradas. O plano `docs/planning/fase-4-execucao.md` ganhou nota equivalente.
 
-**Próxima tarefa:** Planejar a Fase 9, após conversa com o usuário. (Fase 8 fechada em 2026-12-16: APROVADA; tag `v0.4.0`.) Plano em `docs/tasks/fase-8/F8-CARDS.md`.
+**Próxima tarefa:** F9-T01. Plano em `docs/tasks/fase-9/F9-CARDS.md`.
+
+**Decisões do usuário para a Fase 9 (2026-12-16):** só o grupo **Instalação** (segundo plano e polimento RETIRADOS: uso pessoal); testes **mínimos** (sem VM, sem RS-F completa); instalador testado **neste PC com o UAC do usuário**, com linha de base da câmera antes e retorno provado depois; NSIS baixado pelo `tauri build` autorizado; chave de assinatura do APK criada fora do repositório; APK de release gerado mas **não** instalado no Samsung (fica o de depuração).
 
 **Decisões do usuário para a Fase 8 (2026-12-16):** áudio do celular entregue aos apps pelo **VB-CABLE** (driver de terceiros assinado, donationware; instalado pelo agente com o UAC aprovado pelo usuário, sem reinício — "Alto-falantes (VB-Audio Virtual Cable)" / "CABLE Output"); sem driver próprio nem S4; **testes mínimos** ("O áudio, caso esteja com problema, eu te falo e aí você investiga depois"): 3 unitários + 1 teste real com bipe do celular até o "CABLE Output"; sincronia A/V só por ajuste manual; áudio ligado ao conectar. 62 IDs: 4 ativos, 58 retirados. Plano em `docs/tasks/fase-7/F7-CARDS.md`.
 
@@ -504,6 +506,14 @@ Plano completo de execução, dependências, ambiente isolado, evidências e gat
 | [x] | F8-T07 | Concluído (2026-12-16): aba Áudio (liga/desliga via `SET audio.enabled`, ganho 0–200%, atraso 0–500 ms, estado do VB-CABLE + aviso), indicador "Áudio" no rodapé, botão Mudo real e Shift+M no PC; botão Microfone do celular dirige o áudio real e espelha o STATE; chaves de "Microfone virtual" removidas. Desktop 217/217, mobile 78/78, shared 37/37. Sonnet; revisão do próprio agente. Observação: o PC não recebe o código `mic_denied` do celular (só a UI do celular mostra) | T03, T06 | `docs/tasks/fase-8/F8-T07.md` |
 | [x] | F8-T08 | Concluído (2026-12-16): IT-8.01 (adaptado) **PASS** no Samsung real — 30/30 bipes de 1 kHz do alto-falante do celular chegaram ao "CABLE Output", intervalo 1000 ms, desvio de amostras 0,043 %, 0 erros. `tools/cable-probe` (9 testes), gancho `AudioBeepHook` só no debug, harness `Test-LcAudioE2E.ps1`. Sonnet escreveu; execução e revisão do próprio agente. Evidência `docs/tests/evidence/fase-8/F8-T08/` | T02, T03, T07 | `docs/tasks/fase-8/F8-T08.md` |
 | [x] | F8-GATE | **APROVADA** (2026-12-16): UT-8.01/8.04/8.06 e IT-8.01 (bipe real → CABLE Output) PASS; 58 IDs RETIRADOS por decisão do usuário; regressão com áudio ligado verde (troca de câmera 20/20 p95 1013 ms; prévia PV-1..6, 28,9 fps 1080p30); `pnpm run ci` OK. Corrigidos no gate: prévia do PC sumia com o socket de áudio (`8565112`), helper do keepalive, corrida em `health.rs`, lint do AudioRecord. Tag `v0.4.0` criada com o sim do usuário (local, sem push). Ver `docs/tests/fase-8.md` | T08 | `docs/tasks/fase-8/F8-GATE.md` |
+| [ ] | F9-T01 | Versão 1.0.0 e endurecimento do desktop de release | F8-GATE | `docs/tasks/fase-9/F9-T01.md` |
+| [ ] | F9-T02 | `dev-setup.ps1` em layout instalado | T01 | `docs/tasks/fase-9/F9-T02.md` |
+| [ ] | F9-T03 | Instalador NSIS (`tauri build`, hooks, recursos) | T01, T02 | `docs/tasks/fase-9/F9-T03.md` |
+| [ ] | F9-T04 | `scripts/install.ps1` e verificador de resíduos | T02 | `docs/tasks/fase-9/F9-T04.md` |
+| [ ] | F9-T05 | APK de release assinado com chave local | T01 | `docs/tasks/fase-9/F9-T05.md` |
+| [ ] | F9-T06 | README, `docs/security.md`, CHANGELOG, auditorias | T03, T04, T05 | `docs/tasks/fase-9/F9-T06.md` |
+| [ ] | F9-T07 | Teste real: instalar (UAC do usuário), fumaça, desinstalar | T03, T04, T06 | `docs/tasks/fase-9/F9-T07.md` |
+| [ ] | F9-GATE | Fechar a Fase 9 e decidir a tag `v1.0.0` | T07 | `docs/tasks/fase-9/F9-GATE.md` |
 | [x] | F3-T01 | Janela, titlebar e layout | — | `docs/tasks/fase-3/F3-T01.md` |
 | [x] | F3-T02 | Componentes base e animações | T01 | `docs/tasks/fase-3/F3-T02.md` |
 | [x] | F3-T03 | i18n `common.*` | — | `docs/tasks/fase-3/F3-T03.md` |
