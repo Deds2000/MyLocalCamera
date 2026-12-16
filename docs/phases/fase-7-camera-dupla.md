@@ -3,6 +3,8 @@
 **Marco:** M3 → tag `v0.3.0` · **Tamanho:** G (≈ 12–18 dias) · **Depende de:** Fase 6, `docs/spikes/S3.md`
 **Relatório:** `docs/tests/fase-7.md`
 
+> **Escopo reduzido por decisão do usuário (2026-12-16):** o modo "duas webcams" ("LocalCamera Back"/"Front") foi **cancelado** — o dual existe só como **PiP** na câmera única "LocalCamera". Também saem o `mock-sender --dual` (testes no Samsung real + ganchos de debug), o tratamento térmico e a suspensão do Windows. Os cartões, a cobertura dos 49 IDs e a lista de retirados estão em `docs/tasks/fase-7/F7-CARDS.md`, que prevalece sobre as seções abaixo onde divergirem.
+
 ## 1. Objetivo e resultado observável
 Transmitir **frontal e traseira ao mesmo tempo** (em aparelhos que suportem). No PC, o usuário escolhe nas configurações entre **duas webcams separadas** ("LocalCamera Back" e "LocalCamera Front") ou **uma webcam com picture-in-picture**.
 
