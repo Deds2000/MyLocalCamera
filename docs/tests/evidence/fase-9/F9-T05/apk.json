@@ -1,0 +1,22 @@
+{
+  "task": "F9-T05",
+  "file": "LocalCamera_1.0.0.apk",
+  "bytes": 5497946,
+  "apk_sha256": "8af1cd060b0efe4a57434958e96f536fcde1a69e37d05f05a4105d2c408e1cb4",
+  "cert_sha256": "712f435554d101ad082de56ce8c5668201e2a20bd3f2c5b7c72cd32ff6a1c40a",
+  "signature_v2": true,
+  "signature_v3": false,
+  "apksigner_verified": true,
+  "versionName": "1.0.0",
+  "versionCode": "10000",
+  "manifest": {
+    "debuggable_attr_present": false,
+    "allowBackup_false": true,
+    "exported_true_count": 2,
+    "receivers": [
+      "androidx.profileinstaller.ProfileInstallReceiver"
+    ],
+    "webcontents_debugging_in_main": []
+  },
+  "when": "2026-12-16T23:14:27.2943569Z"
+}

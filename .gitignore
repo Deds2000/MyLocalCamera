@@ -21,3 +21,9 @@ spikes/s1/_vendor/
 
 # Saídas de build locais (CMake da câmera virtual)
 /build/
+
+# Chaves de assinatura e APKs (F9-T05): nunca no repositorio
+*.jks
+*.keystore
+keystore.properties
+*.apk

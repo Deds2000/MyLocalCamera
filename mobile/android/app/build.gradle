@@ -17,8 +17,29 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // F9-T05: assinatura de release via LC_KEYSTORE_PROPS (arquivo .properties
+    // com storeFile, storePassword, keyAlias, keyPassword). Sem a variavel ou
+    // sem o arquivo, o release sai nao assinado, sem erro.
+    def lcPropsPath = System.getenv("LC_KEYSTORE_PROPS")
+    def lcPropsFile = lcPropsPath ? new File(lcPropsPath) : null
+    def lcSigning = (lcPropsFile != null && lcPropsFile.isFile())
+    if (lcSigning) {
+        def lcProps = new Properties()
+        lcPropsFile.withInputStream { lcProps.load(it) }
+        signingConfigs {
+            release {
+                storeFile file(lcProps.getProperty("storeFile"))
+                storePassword lcProps.getProperty("storePassword")
+                keyAlias lcProps.getProperty("keyAlias")
+                keyPassword lcProps.getProperty("keyPassword")
+            }
+        }
+    }
     buildTypes {
         release {
+            if (lcSigning) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
