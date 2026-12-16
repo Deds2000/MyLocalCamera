@@ -7,6 +7,12 @@ edition = "2024"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
+[features]
+# F6-T08: ganchos de teste automatizado (simulação de descarte de quadro).
+# Fora de `#[cfg(feature = "test-hooks")]` nada é compilado — o build release
+# normal (sem --features) não contém o gancho (critério de pronto do cartão).
+test-hooks = []
+
 [lib]
 # The `_lib` suffix may seem redundant but it is necessary
 # to make the lib name unique and wouldn't conflict with the bin name.

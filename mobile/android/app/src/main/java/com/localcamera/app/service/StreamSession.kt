@@ -13,6 +13,7 @@ import com.localcamera.app.camera.Facing
 import com.localcamera.app.camera.SessionMode
 import com.localcamera.app.camera.SessionModePicker
 import com.localcamera.app.encoder.EncoderConfig
+import com.localcamera.app.encoder.KeyframeLimiter
 import com.localcamera.app.encoder.VideoEncoder
 import com.localcamera.app.net.ConnectionEvent
 import com.localcamera.app.net.Lane
@@ -88,6 +89,12 @@ class StreamSession(
     @Volatile private var captureDirty = false
     @Volatile private var lastBitrate = 0
     private val bytesSent = AtomicLong(0)
+
+    /** F6-T08: no máximo um keyframe forçado por segundo nos caminhos de pedido
+     *  ([ConnectionEvent.KeyframeRequested] e `onDropStale`). Os keyframes de
+     *  `WELCOME` e do `onApplied` do reconfigurador NÃO passam pelo limitador
+     *  (sem eles a sessão/troca de resolução fica sem imagem). */
+    private val keyframeLimiter = KeyframeLimiter({ android.os.SystemClock.elapsedRealtime() })
 
     /** Sessão ativa (entre [start] e [stop]). */
     val isRunning: Boolean get() = running.get()
@@ -317,7 +324,11 @@ class StreamSession(
                 onEvent(StreamEvent.Reconnecting)
             }
             is ConnectionEvent.Reconnect -> onEvent(StreamEvent.ReconnectProgress(ev.stage))
-            ConnectionEvent.KeyframeRequested -> encoder?.requestKeyframe()
+            ConnectionEvent.KeyframeRequested -> {
+                val forced = keyframeLimiter.tryAcquire()
+                log("REQUEST_KEYFRAME recebido (atendido=$forced)")
+                if (forced) encoder?.requestKeyframe()
+            }
             is ConnectionEvent.Bye -> {
                 onEvent(StreamEvent.Error(StreamErrorCodes.bye(ev.reason)))
                 stop() // §12: BYE é definitivo
@@ -483,7 +494,7 @@ class StreamSession(
     }
 
     private fun newQueue(enc: VideoEncoder): SendQueue = SendQueue().also { q ->
-        q.onDropStale = { enc.requestKeyframe() } // descarte de velhos → keyframe
+        q.onDropStale = { if (keyframeLimiter.tryAcquire()) enc.requestKeyframe() } // descarte de velhos → keyframe (limitado, F6-T08)
         q.onWriteError = { log("falha de escrita"); if (running.get()) swapQueue() }
     }
 

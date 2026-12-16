@@ -137,6 +137,14 @@ impl VideoDecoderSession {
         if self.session_id.as_deref() != Some(frame.session_id.as_str()) {
             return Vec::new();
         }
+        #[cfg(feature = "test-hooks")]
+        if frame.flags & flags::KEYFRAME == 0 && test_hooks::should_drop_once() {
+            tracing::warn!("test hook: dropping one non-key frame");
+            return vec![DecodeAction::RequestKeyframe {
+                session_id: frame.session_id,
+                stream: frame.stream,
+            }];
+        }
         let (result, events, rotation_hint, front) = {
             let Some(configured) = self.decoders.get_mut(&frame.stream) else {
                 return vec![DecodeAction::RequestKeyframe {
@@ -291,6 +299,12 @@ fn dispatch_action<R: Runtime>(app: &AppHandle<R>, action: DecodeAction) {
 }
 
 fn send_keyframe_request<R: Runtime>(app: &AppHandle<R>, session_id: &str, stream: u8) {
+    // F6-T08: ponto único por onde passam todos os pedidos do PC (erros do
+    // decoder e `take_keyframe_requests`) — no máximo um por segundo por stream.
+    if !super::keyframe_limiter::LIMITER.try_acquire(stream, std::time::Instant::now()) {
+        tracing::debug!(%session_id, stream, "keyframe request suppressed by rate limit");
+        return;
+    }
     let state = app.state::<AppState>();
     let result = {
         let server = lock_server(&state);
@@ -314,3 +328,16 @@ mod tests;
 #[cfg(test)]
 #[path = "session_fault_tests.rs"]
 mod fault_tests;
+
+#[cfg(feature = "test-hooks")]
+mod test_hooks {
+    use std::sync::atomic::{AtomicU64, Ordering};
+
+    static FRAMES: AtomicU64 = AtomicU64::new(0);
+
+    /// `true` uma única vez, por volta do 300º quadro (~10 s a 30 fps), se a variável estiver definida.
+    pub(super) fn should_drop_once() -> bool {
+        std::env::var_os("LOCALCAMERA_TEST_DROP_FRAME_ONCE").is_some()
+            && FRAMES.fetch_add(1, Ordering::Relaxed) == 300
+    }
+}

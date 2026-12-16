@@ -1,5 +1,6 @@
 pub mod annexb;
 mod decoder;
+pub(crate) mod keyframe_limiter;
 mod mft;
 mod mft_helpers;
 pub mod queue;
