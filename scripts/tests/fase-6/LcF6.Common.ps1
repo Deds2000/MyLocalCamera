@@ -20,6 +20,14 @@ function Invoke-Pc([string]$Js) { return Invoke-PreviewJS $Js }
 # Contador de quadros desenhados no preview.
 function Get-Frames { [int](Invoke-PreviewJS "Number(document.querySelector('[data-testid=preview-image]')?.dataset.previewFrames||0)") }
 
+# Taxa de desenho medida do preview (PreviewCanvas publica previewFps/previewDrops no dataset a cada 1 s).
+# Só evidencia — não entra em critério: registra a taxa real para leitura da flutuação do delta de quadros.
+function Get-PreviewRate {
+    $r = Invoke-PreviewJS "(() => { const c = document.querySelector('[data-testid=preview-image]'); return JSON.stringify({ fps: c ? (c.dataset.previewFps ?? null) : null, drops: c ? (c.dataset.previewDrops ?? '0') : '0' }); })()"
+    if (-not $r -or $r -eq 'null') { return [pscustomobject]@{ fps = $null; drops = $null } }
+    return ($r | ConvertFrom-Json)
+}
+
 # ADB no Samsung da sessão atual.
 function Invoke-PhoneAdb([string[]]$Arguments, [int]$TimeoutSeconds = 8) {
     Invoke-Lt302AdbPrivate -Arguments (@('-s', $script:LcF6.Phone.Serial) + $Arguments) -TimeoutSeconds $TimeoutSeconds
