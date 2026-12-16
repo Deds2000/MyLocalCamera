@@ -257,6 +257,60 @@ class StateReducerTest {
         assertTrue(logs.any { "video.fps" in it })
     }
 
+    // F6-T02 (casos B/F): o par {width,height} num SET em lista é validado
+    // pela combinação final (1280x720@30 existe nas caps) — a validação por
+    // chave contra os intermediários rejeitava o par (1280x1080 e 1920x720
+    // não são modos), bloqueando toda troca de resolução via SET.
+    @Test
+    fun f6t02_videoPairCombinationApplies() {
+        val r = StateReducer(caps = caps) { } // logger injetado: Log.d não existe na JVM
+
+        val res = r.applySet("""[{"key":"video.width","value":1280},{"key":"video.height","value":720}]""")
+
+        assertTrue(res.changed)
+        assertEquals(1280, r.state.video.width)
+        assertEquals(720, r.state.video.height)
+        assertEquals(30, r.state.video.fps)
+        assertEquals(2L, r.state.rev) // uma única vez (D2)
+        assertTrue(res.rejected.isEmpty())
+        val cc = res.captureChange ?: throw AssertionError("captureChange esperado para troca de modo")
+        assertEquals("back", cc.facing)
+        assertEquals(1280, cc.width)
+        assertEquals(720, cc.height)
+        assertEquals(30, cc.fps)
+    }
+
+    // Combinação inexistente (1000x720 não é modo anunciado): etapa 1 falhou →
+    // todas as chaves de vídeo culpadas (D3), atômico (rev igual, nada aplicado).
+    @Test
+    fun f6t02_videoCombinationMissingModeRejectsAllVideoKeys() {
+        val r = StateReducer(caps = caps) { }
+
+        val res = r.applySet("""[{"key":"video.width","value":1000},{"key":"video.height","value":720}]""")
+
+        assertFalse(res.changed)
+        assertEquals(1920, r.state.video.width)
+        assertEquals(1080, r.state.video.height)
+        assertEquals(1L, r.state.rev) // rejeição pura não incrementa rev (D2)
+        assertEquals(listOf("video.width", "video.height"), res.rejected.map { it.key })
+        assertEquals(listOf("out_of_range", "out_of_range"), res.rejected.map { it.reason })
+        assertTrue(res.captureChange == null)
+    }
+
+    // Falha fechada preservada (F6-T01b): sem caps, toda chave de vídeo é
+    // rejeitada — inclusive fps sozinho (a combinação não tem modos p/ validar).
+    @Test
+    fun f6t01b_videoKeysFailClosedWithoutCaps() {
+        val r = StateReducer(caps = emptyList()) { }
+
+        val res = r.applySet("""{"key":"video.fps","value":24}""")
+
+        assertFalse(res.changed)
+        assertEquals(1L, r.state.rev)
+        assertEquals(listOf("video.fps"), res.rejected.map { it.key })
+        assertEquals("out_of_range", res.rejected.single().reason)
+    }
+
     // F2-T14 → F6-T01b (ajustado, com comentário): a troca de câmera é vetada
     // por canChangeCamera (reason `busy`); com o destino anunciado e o modo
     // atual suportado, a troca aplica no mesmo ciclo e emite captureChange.

@@ -119,8 +119,39 @@ class StateReducer(
         var next = state
         var capture: CaptureChange? = null
         val rejected = mutableListOf<Rejected>()
+        // D4 (F6-T01b): os itens de vídeo do SET são validados pela COMBINAÇÃO
+        // FINAL (w,h,fps) — StateValidator.checkVideoMode(videoTarget). A
+        // combinação é calculada uma vez aqui (itens bem-formados, na ordem da
+        // lista, sobre o vídeo atual); SET sem itens de vídeo ou com algum de
+        // tipo/faixa inválida cai no caminho por chave (o item inválido é
+        // rejeitado individualmente). SETs mistos (camera.active + vídeo) não
+        // são fluxo do produto: a combinação sai do vídeo pré-SET e o validador
+        // usa a câmera de trabalho no momento do check.
+        val videoTarget: VideoState? = run {
+            val videoItems = items.filter {
+                it.key == "video.width" || it.key == "video.height" || it.key == "video.fps"
+            }
+            if (videoItems.isEmpty()) null
+            else {
+                var v = state.video
+                var ok = true
+                for (item in videoItems) {
+                    val n = (item.value as? SetValue.IntNum)?.value
+                    if (n == null || n !in 1..Int.MAX_VALUE.toLong()) {
+                        ok = false
+                        continue
+                    }
+                    v = when (item.key) {
+                        "video.width" -> v.copy(width = n.toInt())
+                        "video.height" -> v.copy(height = n.toInt())
+                        else -> v.copy(fps = n.toInt())
+                    }
+                }
+                if (ok) v else null
+            }
+        }
         for (item in items) {
-            val reason = validator.check(next, item.key, item.value, veto)
+            val reason = validator.check(next, item.key, item.value, veto, videoTarget)
             if (reason != null) {
                 rejected += Rejected(item.key, reason)
                 log("SET rejeitado '${item.key}': $reason")

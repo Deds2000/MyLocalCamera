@@ -1,6 +1,7 @@
 package com.localcamera.app.state
 
 import com.localcamera.app.protocol.SetValue
+import com.localcamera.app.protocol.VideoState
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -62,10 +63,26 @@ class StateValidator(private val caps: List<CameraCaps>) {
      * veta troca de `camera.active` (`false` → `busy`).
      */
     fun check(cur: AppState, key: String, value: SetValue, canChangeCamera: (String) -> Boolean): String? =
+        check(cur, key, value, canChangeCamera, null)
+
+    /**
+     * Sobrecarga com [videoTarget] = combinação final (w,h,fps) dos itens de
+     * vídeo do SET (calculada pelo [StateReducer]): as chaves de vídeo são
+     * validadas pela combinação (D4 — F6-T01b), não pela chave contra os
+     * intermediários. `null` = SET sem itens de vídeo ou algum com tipo/faixa
+     * inválida: cada chave de vídeo é validada isoladamente (caminho único).
+     */
+    fun check(
+        cur: AppState,
+        key: String,
+        value: SetValue,
+        canChangeCamera: (String) -> Boolean,
+        videoTarget: VideoState?,
+    ): String? =
         when (key) {
             "camera.active" -> checkCameraActive(cur, value, canChangeCamera)
             "camera.mode" -> checkCameraMode(cur, value)
-            "video.width", "video.height", "video.fps" -> checkVideoMode(cur, key, value)
+            "video.width", "video.height", "video.fps" -> checkVideoMode(cur, key, value, videoTarget)
             "video.bitrateKbps" -> checkBitrate(value)
             "video.bitrateAuto" -> if (value is SetValue.Bool) null else "out_of_range"
             "presentation.mirror.back", "presentation.mirror.front" ->
@@ -119,7 +136,12 @@ class StateValidator(private val caps: List<CameraCaps>) {
         return "unsupported" // dual → Fase 7; qualquer outro que não single
     }
 
-    private fun checkVideoMode(cur: AppState, key: String, value: SetValue): String? {
+    private fun checkVideoMode(
+        cur: AppState,
+        key: String,
+        value: SetValue,
+        videoTarget: VideoState? = null,
+    ): String? {
         val n = (value as? SetValue.IntNum)?.value ?: return "out_of_range" // tipo errado
         if (n !in 1..Int.MAX_VALUE.toLong()) return "out_of_range"
         val v = cur.video
@@ -127,7 +149,20 @@ class StateValidator(private val caps: List<CameraCaps>) {
         val h = if (key == "video.height") n.toInt() else v.height
         val f = if (key == "video.fps") n.toInt() else v.fps
         if (w == v.width && h == v.height && f == v.fps) return null // no-op
-        // D4: mudança de uma só chave é validada com as outras atuais.
+        // D4 (F6-T01b): com a combinação final do SET (w,h,fps), a validade é
+        // do tuplo — {1280,720} juntos formam um modo real, ainda que cada um
+        // sozinho (1280x1080, 1920x720) não forme. Duas etapas, na ordem do
+        // modo: (1) o w×h alvo existe nos modos da câmera? (2) o fps alvo está
+        // na lista desse modo? Culpadas (D3 — só as inválidas): etapa 1 falhou
+        // → todas as chaves de vídeo do SET (falha fechada: sem caps ou sem o
+        // modo, nada de vídeo é válido); etapa 2 falhou → só `video.fps`.
+        if (videoTarget != null) {
+            val t = videoTarget
+            val mode = camera(cur.camera.active)?.modes?.firstOrNull { it.w == t.width && it.h == t.height }
+                ?: return "out_of_range"
+            if (t.fps !in mode.fps) return if (key == "video.fps") "out_of_range" else null
+            return null
+        }
         return if (modeExists(cur.camera.active, w, h, f)) null else "out_of_range"
     }
 
