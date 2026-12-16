@@ -30,7 +30,8 @@ Consequências:
 |---|---|---|
 | [F7-T01](F7-T01.md) | Remover a opção "Dupla" das UIs | F6-GATE |
 | [F7-T02](F7-T02.md) | Documentação do cancelamento | F7-T01 |
-| [F7-GATE](F7-GATE.md) | Fechar a Fase 7 (sem marco) | F7-T02 |
+| [F7-T03](F7-T03.md) | Preview da câmera na tela Transmitindo (pedido do usuário, 2026-12-16) | F7-T02 |
+| [F7-GATE](F7-GATE.md) | Fechar a Fase 7 (sem marco) | F7-T03 |
 
 ## Critérios da fase (substituem a matriz do plano)
 
