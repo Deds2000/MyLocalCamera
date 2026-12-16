@@ -236,7 +236,7 @@ class VideoEncoder(private val clock: () -> Long = System::nanoTime) {
     fun requestKeyframe() {
         val c = codec ?: return
         try {
-            c.setParameters(Bundle().apply { putString(PARAM_REQUEST_SYNC_FRAME, "1") })
+            c.setParameters(Bundle().apply { putInt(MediaCodec.PARAMETER_KEY_REQUEST_SYNC_FRAME, 0) })
         } catch (t: IllegalStateException) {
             Log.w(LOG_TAG, "requestKeyframe: encoder parado")
         }
@@ -247,7 +247,7 @@ class VideoEncoder(private val clock: () -> Long = System::nanoTime) {
         require(kbps > 0) { "bitrate $kbps kbps deve ser > 0" }
         val c = codec ?: return
         try {
-            c.setParameters(Bundle().apply { putInt(PARAM_BIT_RATE, kbps * 1000) })
+            c.setParameters(Bundle().apply { putInt(MediaCodec.PARAMETER_KEY_VIDEO_BITRATE, kbps * 1000) })
             Log.i(LOG_TAG, "bitrate pedido: ${kbps}kbps")
         } catch (t: IllegalStateException) {
             Log.w(LOG_TAG, "setBitrate: encoder parado")
@@ -396,9 +396,5 @@ class VideoEncoder(private val clock: () -> Long = System::nanoTime) {
         const val DEQUEUE_TIMEOUT_US = 10_000L
         const val STOP_JOIN_MS = 500L
         const val CHANNEL_CAPACITY = 64
-        // Parâmetros `MediaCodec.setParameters` ausentes dos stubs públicos
-        // (android.jar 34+); valores da fonte AOSP e receita validada no S3:
-        const val PARAM_REQUEST_SYNC_FRAME = "sync-frame" // = PARAMETER_KEY_REQUEST_SYNC_FRAME
-        const val PARAM_BIT_RATE = "bitrate" // = PARAMETER_KEY_BIT_RATE
     }
 }
