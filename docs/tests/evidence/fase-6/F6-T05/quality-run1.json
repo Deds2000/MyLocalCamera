@@ -1,0 +1,218 @@
+{
+  "task": "F6-T05",
+  "part": "Quality",
+  "status": "FAIL",
+  "failure": "CHECKS_FAILED",
+  "startedUtc": "2026-12-16T12:31:54.5738108Z",
+  "buildCommit": "29c9743",
+  "cases": {
+    "IT601": {
+      "status": "PASS",
+      "controls": {
+        "camera": {
+          "newRev": true,
+          "ok": true,
+          "rev": 2,
+          "value": "front"
+        },
+        "cameraBack": {
+          "newRev": true,
+          "ok": true,
+          "rev": 3,
+          "value": "back"
+        },
+        "resolution": {
+          "newRev": true,
+          "ok": true,
+          "rev": 4,
+          "value": "1280"
+        },
+        "resolutionHeight": 720,
+        "fps": {
+          "noopAccepted": true,
+          "newRev": false,
+          "ok": true,
+          "rev": 4,
+          "value": "30"
+        },
+        "bitrateAuto": {
+          "newRev": true,
+          "ok": true,
+          "rev": 5,
+          "value": "False"
+        },
+        "bitrate": {
+          "newRev": true,
+          "ok": true,
+          "rev": 6,
+          "value": "6000"
+        },
+        "mirror": {
+          "newRev": true,
+          "ok": true,
+          "rev": 7,
+          "value": "True"
+        },
+        "rotation": {
+          "newRev": true,
+          "ok": true,
+          "rev": 8,
+          "value": "90"
+        }
+      }
+    },
+    "IT602": {
+      "status": "PASS",
+      "issued": 100,
+      "sent": 100,
+      "failed": 0,
+      "capped": false,
+      "lastStateKbps": "4100",
+      "newRev": true,
+      "streamConfigCount": 0,
+      "note": "100 SETs em ~1 s (10 ms de espacamento, JS no WebView); o STATE final deve traz o ultimo valor (4100). rejected[] do STATE, se houver, e registrado abaixo.",
+      "rejectedAtBurst": [
+        ":"
+      ]
+    },
+    "AT613": {
+      "status": "FAIL",
+      "inRange": false,
+      "firstInRangeMs": -1,
+      "windowMs": 10000,
+      "min": 3.0,
+      "max": 5.0,
+      "samples": [
+        {
+          "ms": 5,
+          "mbps": 0.0
+        },
+        {
+          "ms": 523,
+          "mbps": 0.0
+        },
+        {
+          "ms": 1028,
+          "mbps": 0.0
+        },
+        {
+          "ms": 1542,
+          "mbps": 0.0
+        },
+        {
+          "ms": 2058,
+          "mbps": 0.0
+        },
+        {
+          "ms": 2571,
+          "mbps": 0.0
+        },
+        {
+          "ms": 3085,
+          "mbps": 0.0
+        },
+        {
+          "ms": 3593,
+          "mbps": 0.0
+        },
+        {
+          "ms": 4114,
+          "mbps": 0.0
+        },
+        {
+          "ms": 4628,
+          "mbps": 0.0
+        },
+        {
+          "ms": 5132,
+          "mbps": 0.0
+        },
+        {
+          "ms": 5647,
+          "mbps": 0.0
+        },
+        {
+          "ms": 6165,
+          "mbps": 0.0
+        },
+        {
+          "ms": 6679,
+          "mbps": 0.0
+        },
+        {
+          "ms": 7183,
+          "mbps": 0.0
+        },
+        {
+          "ms": 7687,
+          "mbps": 0.0
+        },
+        {
+          "ms": 8193,
+          "mbps": 0.0
+        },
+        {
+          "ms": 8707,
+          "mbps": 0.0
+        },
+        {
+          "ms": 9224,
+          "mbps": 0.0
+        },
+        {
+          "ms": 9728,
+          "mbps": 0.0
+        }
+      ],
+      "note": "Cena do aparelho nao controlavel pelo harness (mesa/ambiente); o app anuncia CBR quando suportado (EncoderCapabilitiesDiagnostic), entao o bitrate medido tende a ficar perto do teto de 4000 kbps mesmo em cena lisa."
+    },
+    "IT605": {
+      "status": "PASS",
+      "probePass": true,
+      "frames": 300,
+      "width": 1920,
+      "height": 1080,
+      "errors": [],
+      "baselineEqual": true,
+      "baselineDifferences": [],
+      "serviceWaitSeconds": 5,
+      "switches": "4 camera (front/back x2) + 2 resolucao (720p, 1080p) em paralelo ao probe"
+    },
+    "QUALITY_ALL": false
+  },
+  "checks": {
+    "permissionsScreen": "CLICKED",
+    "restored": {
+      "errors": [],
+      "final": {
+        "active": "back",
+        "res": "1280x720@30",
+        "auto": false,
+        "kbps": 4000,
+        "mirrorBack": true,
+        "rotBack": 90
+      }
+    },
+    "session": {
+      "serialShort": "A2HR",
+      "wakefulness": "Awake",
+      "port": 48650,
+      "wifiDisabled": true,
+      "connectError": null,
+      "reverseList": "tcp:48650 tcp:48650",
+      "usbReverseTcp48650": true,
+      "noDialog": true,
+      "transportUsb": true,
+      "previewFrames": 26
+    }
+  },
+  "cleanup": {
+    "wifiRestored": true,
+    "desktopGone": true,
+    "appIdle": true,
+    "reverseEmpty": true,
+    "portsFree": true
+  },
+  "finishedUtc": "2026-12-16T12:34:14.3817018Z",
+  "elapsedSeconds": 140
+}

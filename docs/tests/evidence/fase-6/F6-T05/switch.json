@@ -1,0 +1,253 @@
+{
+  "task": "F6-T05",
+  "part": "Switch",
+  "status": "FAIL",
+  "failure": "CHECKS_FAILED",
+  "startedUtc": "2026-12-16T12:27:18.8817469Z",
+  "buildCommit": "29c9743",
+  "cases": {
+    "AT601": {
+      "status": "FAIL",
+      "samples": [
+        {
+          "round": 1,
+          "target": "front",
+          "ms": 1857,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 103,
+          "framesAfter": 133
+        },
+        {
+          "round": 2,
+          "target": "back",
+          "ms": 1987,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 163,
+          "framesAfter": 174
+        },
+        {
+          "round": 3,
+          "target": "front",
+          "ms": 2012,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 176,
+          "framesAfter": 187
+        },
+        {
+          "round": 4,
+          "target": "back",
+          "ms": 2005,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 199,
+          "framesAfter": 211
+        },
+        {
+          "round": 5,
+          "target": "front",
+          "ms": 1983,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 234,
+          "framesAfter": 245
+        },
+        {
+          "round": 6,
+          "target": "back",
+          "ms": 2016,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 247,
+          "framesAfter": 259
+        },
+        {
+          "round": 7,
+          "target": "front",
+          "ms": 1984,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 271,
+          "framesAfter": 282
+        },
+        {
+          "round": 8,
+          "target": "back",
+          "ms": 2013,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 304,
+          "framesAfter": 316
+        },
+        {
+          "round": 9,
+          "target": "front",
+          "ms": 2009,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 319,
+          "framesAfter": 331
+        },
+        {
+          "round": 10,
+          "target": "back",
+          "ms": 1995,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 345,
+          "framesAfter": 358
+        },
+        {
+          "round": 11,
+          "target": "front",
+          "ms": 2004,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 383,
+          "framesAfter": 396
+        },
+        {
+          "round": 12,
+          "target": "back",
+          "ms": 2021,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 402,
+          "framesAfter": 415
+        },
+        {
+          "round": 13,
+          "target": "front",
+          "ms": 1975,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 431,
+          "framesAfter": 444
+        },
+        {
+          "round": 14,
+          "target": "back",
+          "ms": 2006,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 470,
+          "framesAfter": 476
+        },
+        {
+          "round": 15,
+          "target": "front",
+          "ms": 2012,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 481,
+          "framesAfter": 495
+        },
+        {
+          "round": 16,
+          "target": "back",
+          "ms": 1995,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 510,
+          "framesAfter": 524
+        },
+        {
+          "round": 17,
+          "target": "front",
+          "ms": 2004,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 549,
+          "framesAfter": 563
+        },
+        {
+          "round": 18,
+          "target": "back",
+          "ms": 2005,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 570,
+          "framesAfter": 585
+        },
+        {
+          "round": 19,
+          "target": "front",
+          "ms": 2003,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 604,
+          "framesAfter": 618
+        },
+        {
+          "round": 20,
+          "target": "back",
+          "ms": 2034,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 618,
+          "framesAfter": 631
+        }
+      ],
+      "msSorted": [
+        1857,
+        1975,
+        1983,
+        1984,
+        1987,
+        1995,
+        1995,
+        2003,
+        2004,
+        2004,
+        2005,
+        2005,
+        2006,
+        2009,
+        2012,
+        2012,
+        2013,
+        2016,
+        2021,
+        2034
+      ],
+      "p95": 2021,
+      "thresholdMs": 1500,
+      "allSamplesConverged": true,
+      "samePid": true,
+      "pidBefore": 26800,
+      "pidAfter": 26800,
+      "pssKibBefore": 187059,
+      "pssKibAfter": 167753,
+      "pssDeltaKib": -19306,
+      "pssLimitKib": 30720,
+      "restore": "NOT_NEEDED",
+      "note": "Medicao: stream logcat (tag StreamSession) + sonda local de 25 ms (receita T02-B). O contador do preview (data-preview-frames) e atualizado por um setInterval de 1 s (PreviewCanvas.tsx:48-54), entao a condicao \"contador subir\" quantiza a amostra em ate ~1 s."
+    }
+  },
+  "checks": {
+    "permissionsScreen": "CLICKED",
+    "session": {
+      "serialShort": "A2HR",
+      "wakefulness": "Awake",
+      "port": 48650,
+      "wifiDisabled": true,
+      "connectError": null,
+      "reverseList": "tcp:48650 tcp:48650",
+      "usbReverseTcp48650": true,
+      "noDialog": true,
+      "transportUsb": true,
+      "previewFrames": 23
+    }
+  },
+  "cleanup": {
+    "wifiRestored": true,
+    "desktopGone": true,
+    "appIdle": true,
+    "reverseEmpty": true,
+    "portsFree": true
+  },
+  "finishedUtc": "2026-12-16T12:29:01.0612067Z",
+  "elapsedSeconds": 102
+}
