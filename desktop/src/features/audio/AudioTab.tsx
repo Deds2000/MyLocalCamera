@@ -1,87 +1,106 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useStore } from "zustand";
+import type { StoreApi } from "zustand/vanilla";
 import { SettingRow } from "@/components/SettingRow";
-import { Select, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { useDebouncedCommit } from "@/features/camera/useDebouncedCommit";
+import { appStore, type AppStore } from "@/store";
+import { selectAudioEnabled, setAudioDelay, setAudioEnabled, setAudioGain } from "./audio-api";
+import { CableStatus } from "./CableStatus";
+import { useCableCheck } from "./useCableCheck";
 
-function LevelMeter({ label }: { label: string }) {
-  return (
-    <div
-      role="img"
-      aria-label={label}
-      data-testid="audio-level-meter"
-      className="flex h-8 items-end gap-1 px-1 opacity-50"
-    >
-      {[2, 3, 4, 3, 2].map((height, index) => (
-        <span key={index} className="w-1.5 rounded-t-sm bg-text-muted" style={{ height: `${height * 4}px` }} />
-      ))}
-    </div>
-  );
-}
+const GAIN_WARN_PERCENT = 150;
 
-export function AudioTab() {
+export function AudioTab({ store = appStore }: { store?: StoreApi<AppStore> }) {
   const { t } = useTranslation();
-  const reason = t("desktop.settings.disabled.phase8");
+  const connected = useStore(store, (state) => state.connection.state === "connected");
+  const enabled = useStore(store, selectAudioEnabled);
+  const rejections = useStore(store, (state) => state.recentRejections);
+  const audio = useStore(store, (state) => state.audio);
+  const [asked, setAsked] = useState<{ count: number; notSent: boolean } | null>(null);
+  useCableCheck(store);
+
+  const rejected = asked !== null && rejections.slice(asked.count).some((item) => item.key === "audio.enabled");
+  const errorKey = asked?.notSent ? "notSent" : rejected ? "rejected" : null;
+  const noSession = connected ? undefined : t("desktop.camera.noSession");
+
+  const onToggle = (checked: boolean) => {
+    const count = store.getState().recentRejections.length;
+    setAsked({ count, notSent: false });
+    void setAudioEnabled(checked, store).then((sent) => {
+      if (!sent) setAsked({ count, notSent: true });
+    });
+  };
+
+  const gain = useDebouncedCommit(
+    Math.round((audio?.gain ?? 1) * 100),
+    (percent) => void setAudioGain(percent / 100, store).catch(() => {}),
+    150,
+  );
+  const delay = useDebouncedCommit(
+    audio?.delayMs ?? 0,
+    (ms) => void setAudioDelay(ms, store).catch(() => {}),
+    150,
+  );
 
   return (
     <TooltipProvider>
-    <div data-testid="audio-tab" className="space-y-5 p-4">
-      <h2 className="text-base font-semibold">{t("desktop.tabs.audio")}</h2>
-      <section aria-labelledby="audio-input-heading" className="space-y-3">
-        <h3 id="audio-input-heading" className="text-xs font-semibold uppercase tracking-wide text-text-muted">
-          {t("desktop.audio.enabled")}
-        </h3>
-        <SettingRow label={t("desktop.audio.enabled")} disabledReason={reason}>
-          <Switch aria-label={t("desktop.audio.enabled")} disabled checked={false} />
-        </SettingRow>
-        <SettingRow label={t("desktop.audio.level")} disabledReason={reason}>
-          <LevelMeter label={t("desktop.audio.level")} />
-        </SettingRow>
-        <SettingRow label={t("desktop.audio.gain")} disabledReason={reason}>
-          <input
-            aria-label={t("desktop.audio.gain")}
-            type="range"
-            min="0"
-            max="100"
-            value="0"
-            disabled
-            readOnly
-            className="w-24 accent-text-muted"
-          />
-        </SettingRow>
-        <SettingRow
-          label={t("desktop.audio.delay")}
-          description={t("desktop.audio.delayHint")}
-          disabledReason={reason}
-        >
-          <input
-            aria-label={t("desktop.audio.delay")}
-            type="range"
-            min="0"
-            max="100"
-            value="0"
-            disabled
-            readOnly
-            className="w-24 accent-text-muted"
-          />
-        </SettingRow>
-        <SettingRow label={t("desktop.audio.output")} disabledReason={reason}>
-          <Select disabled>
-            <SelectTrigger aria-label={t("desktop.audio.output")} className="w-28">
-              <SelectValue placeholder="—" />
-            </SelectTrigger>
-          </Select>
-        </SettingRow>
-      </section>
-      <section aria-labelledby="audio-output-heading" className="space-y-3">
-        <h3 id="audio-output-heading" className="text-xs font-semibold uppercase tracking-wide text-text-muted">
-          {t("desktop.audio.virtualMic")}
-        </h3>
-        <SettingRow label={t("desktop.audio.virtualMicStatus")} disabledReason={reason}>
-          <span className="text-xs text-text-muted">—</span>
-        </SettingRow>
-      </section>
-    </div>
+      <div data-testid="audio-tab" className="space-y-5 p-4">
+        <h2 className="text-base font-semibold">{t("desktop.tabs.audio")}</h2>
+        <section aria-labelledby="audio-input-heading" className="space-y-3">
+          <h3 id="audio-input-heading" className="text-xs font-semibold uppercase tracking-wide text-text-muted">
+            {t("desktop.audio.enabled")}
+          </h3>
+          <SettingRow label={t("desktop.audio.enabled")} disabledReason={noSession}>
+            <Switch
+              aria-label={t("desktop.audio.enabled")}
+              checked={enabled}
+              disabled={!connected}
+              onCheckedChange={onToggle}
+            />
+          </SettingRow>
+          {errorKey && (
+            <p role="alert" className="text-xs text-warn">{t(`desktop.audio.error.${errorKey}`)}</p>
+          )}
+          <SettingRow label={t("desktop.audio.gain")}>
+            <div className="flex w-44 items-center gap-2">
+              <Slider
+                aria-label={t("desktop.audio.gain")}
+                value={[gain.value]}
+                min={0}
+                max={200}
+                step={5}
+                onValueChange={([percent]) => gain.change(percent ?? 100)}
+              />
+              <span className="w-12 shrink-0 text-right text-xs text-text-muted">
+                {t("desktop.audio.gainValue", { value: gain.value })}
+              </span>
+            </div>
+          </SettingRow>
+          {gain.value > GAIN_WARN_PERCENT && (
+            <p role="status" className="text-xs text-warn">{t("desktop.audio.gainWarn")}</p>
+          )}
+          <SettingRow label={t("desktop.audio.delay")} description={t("desktop.audio.delayHint")}>
+            <div className="flex w-44 items-center gap-2">
+              <Slider
+                aria-label={t("desktop.audio.delay")}
+                value={[delay.value]}
+                min={0}
+                max={500}
+                step={5}
+                onValueChange={([ms]) => delay.change(ms ?? 0)}
+              />
+              <span className="w-14 shrink-0 text-right text-xs text-text-muted">
+                {t("common.units.ms", { value: delay.value })}
+              </span>
+            </div>
+          </SettingRow>
+        </section>
+        <CableStatus audio={audio} />
+      </div>
     </TooltipProvider>
   );
 }

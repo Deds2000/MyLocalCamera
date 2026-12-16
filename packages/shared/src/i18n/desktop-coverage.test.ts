@@ -137,7 +137,6 @@ const DESKTOP_SOURCE: Record<string, { pt: string; en: string }> = {
   "desktop.camera.appliedOnPhone": { pt: "Aplicado no celular", en: "Applied on the phone" },
   "desktop.camera.appliedOnPc": { pt: "Aplicado no PC", en: "Applied on the PC" },
   "desktop.audio.enabled": { pt: "Microfone do celular", en: "Phone microphone" },
-  "desktop.audio.level": { pt: "Nível", en: "Level" },
   "desktop.audio.gain": { pt: "Ganho", en: "Gain" },
   "desktop.audio.gainWarn": { pt: "Pode distorcer.", en: "May distort." },
   "desktop.audio.delay": { pt: "Atraso do áudio", en: "Audio delay" },
@@ -145,7 +144,6 @@ const DESKTOP_SOURCE: Record<string, { pt: string; en: string }> = {
     pt: "Aumente se o som chegar antes da imagem.",
     en: "Increase it if the sound arrives before the picture.",
   },
-  "desktop.audio.output": { pt: "Saída (modo interino)", en: "Output (interim mode)" },
   "desktop.settings.language": { pt: "Idioma", en: "Language" },
   "desktop.settings.languageSystem": { pt: "Sistema", en: "System" },
   "desktop.settings.languagePortuguese": { pt: "Português", en: "Português" },
@@ -202,23 +200,11 @@ const DESKTOP_SOURCE: Record<string, { pt: string; en: string }> = {
   "desktop.health.vcam.cause.server_unavailable": { pt: "Servidor da câmera indisponível", en: "Camera server unavailable" },
   "desktop.health.vcam.cause.state_unavailable": { pt: "Estado indisponível", en: "State unavailable" },
   "desktop.health.vcam.cause.unknown": { pt: "Desconhecida", en: "Unknown" },
-  "desktop.health.mic.notInstalled": {
-    pt: "Microfone não instalado",
-    en: "Microphone not installed",
-  },
-  "desktop.health.mic.testMode": { pt: "Ative o modo de teste", en: "Turn on test mode" },
-  "desktop.health.mic.blocked": { pt: "Bloqueado pelo Windows", en: "Blocked by Windows" },
-  "desktop.health.mic.ready": { pt: "Microfone pronto", en: "Microphone ready" },
   "desktop.health.adb.ok": { pt: "ADB v{{version}}", en: "ADB v{{version}}" },
   "desktop.health.adb.missing": { pt: "ADB ausente", en: "ADB missing" },
-  "desktop.health.soon": { pt: "Em breve", en: "Coming soon" },
   "desktop.wizard.title": { pt: "Vamos deixar tudo pronto", en: "Let's get everything ready" },
   "desktop.wizard.step.network": { pt: "Rede", en: "Network" },
   "desktop.wizard.step.camera": { pt: "Câmera virtual", en: "Virtual camera" },
-  "desktop.wizard.step.mic": {
-    pt: "Microfone virtual (opcional)",
-    en: "Virtual microphone (optional)",
-  },
   "desktop.wizard.step.adb": { pt: "ADB (opcional)", en: "ADB (optional)" },
   "desktop.wizard.skip": { pt: "Pular por enquanto", en: "Skip for now" },
   "desktop.wizard.done": {
@@ -266,6 +252,27 @@ const DESKTOP_SOURCE: Record<string, { pt: string; en: string }> = {
     pt: "Não foi possível enviar a configuração ao celular.",
     en: "Couldn't send the setting to the phone.",
   },
+  "desktop.audio.gainValue": { pt: "{{value}}%", en: "{{value}}%" },
+  "desktop.audio.error.rejected": { pt: "O celular não aceitou ligar o áudio. Confira a permissão do microfone no celular.", en: "The phone did not turn the audio on. Check the microphone permission on the phone." },
+  "desktop.audio.error.notSent": { pt: "Não foi possível enviar o comando ao celular.", en: "Could not send the command to the phone." },
+  "desktop.audio.cable.status": { pt: "Estado do VB-CABLE", en: "VB-CABLE status" },
+  "desktop.audio.cable.state.unknown": { pt: "Verificando…", en: "Checking…" },
+  "desktop.audio.cable.state.missing": { pt: "VB-CABLE não instalado", en: "VB-CABLE not installed" },
+  "desktop.audio.cable.state.present": { pt: "VB-CABLE instalado", en: "VB-CABLE installed" },
+  "desktop.audio.cable.state.playing": { pt: "Tocando no VB-CABLE", en: "Playing on VB-CABLE" },
+  "desktop.audio.cable.state.outputLost": { pt: "A saída de áudio foi perdida.", en: "The audio output was lost." },
+  "desktop.audio.cable.missingTitle": { pt: "VB-CABLE não instalado", en: "VB-CABLE not installed" },
+  "desktop.audio.cable.missingStep1": { pt: "1. Baixe o VB-CABLE no site oficial da VB-Audio (vb-audio.com).", en: "1. Download VB-CABLE from the official VB-Audio site (vb-audio.com)." },
+  "desktop.audio.cable.missingStep2": { pt: "2. Execute o instalador como administrador e reinicie o app se o áudio não aparecer.", en: "2. Run the installer as administrator and restart the app if the audio does not appear." },
+  "desktop.audio.cable.check": { pt: "Para conferir, execute scripts\\vbcable-setup.ps1 -Status.", en: "To check, run scripts\\vbcable-setup.ps1 -Status." },
+  "desktop.audio.cable.skip": { pt: "Pular por enquanto", en: "Skip for now" },
+  "desktop.health.label.audio": { pt: "Áudio", en: "Audio" },
+  "desktop.health.audio.off": { pt: "Áudio desligado", en: "Audio off" },
+  "desktop.health.audio.cableMissing": { pt: "VB-CABLE não instalado", en: "VB-CABLE not installed" },
+  "desktop.health.audio.ready": { pt: "Áudio pronto", en: "Audio ready" },
+  "desktop.health.audio.playing": { pt: "Áudio tocando", en: "Audio playing" },
+  "desktop.health.audio.outputLost": { pt: "Saída de áudio perdida", en: "Audio output lost" },
+  "desktop.wizard.step.audio": { pt: "VB-CABLE (opcional)", en: "VB-CABLE (optional)" },
 };
 
 function leafAt(root: JsonObject, path: string): unknown {
@@ -283,8 +290,8 @@ function variables(text: string): string[] {
 }
 
 describe("F3-T14b cobertura desktop.* (fonte: docs/ui/copy.md)", () => {
-  it("a lista estática espelha as seções desktop do copy.md (152 chaves)", () => {
-    expect(Object.keys(DESKTOP_SOURCE).length).toBe(152);
+  it("a lista estática espelha as seções desktop do copy.md (165 chaves)", () => {
+    expect(Object.keys(DESKTOP_SOURCE).length).toBe(165);
   });
 
   it("toda chave desktop existe como string em pt-BR e em en", () => {

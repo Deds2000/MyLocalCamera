@@ -111,6 +111,11 @@ function ReconnectingOverlay() {
   );
 }
 
+/** Código nativo → chave i18n; código desconhecido cai no erro genérico de captura. */
+function audioErrorKey(code: string): string {
+  return code === "mic_denied" ? "mobile.stream.audioError.mic_denied" : "mobile.stream.audioError.capture_failed";
+}
+
 function WarnBanner({ children }: { children: string }) {
   return (
     <div className="flex items-center gap-2 rounded-md border border-warn/40 bg-warn/10 px-3 py-2 text-sm text-warn">
@@ -122,7 +127,7 @@ function WarnBanner({ children }: { children: string }) {
 
 export function StreamingScreen() {
   const { t } = useTranslation();
-  const { state, dispatch } = useApp();
+  const { state, dispatch, openPermissionSettings } = useApp();
 
   const rejectedAt = state.stream.rejectedAt;
   useEffect(() => {
@@ -135,7 +140,8 @@ export function StreamingScreen() {
   if (conn.kind !== "streaming" && conn.kind !== "reconnecting") return null;
 
   const reconnecting = conn.kind === "reconnecting";
-  const { stats, warnings, camera, mic, mirror, rotation, reconfiguring } = state.stream;
+  const { stats, warnings, camera, mic, mirror, rotation, reconfiguring, audioError } = state.stream;
+  const micDenied = state.permissions.mic === "denied";
 
   const cameraLabel = t(camera === "back" ? "common.camera.back" : "common.camera.front");
   const bitrate = stats.bitrateKbps !== null ? (stats.bitrateKbps / 1000).toFixed(1) : "";
@@ -166,6 +172,17 @@ export function StreamingScreen() {
       </div>
 
       {rejectedAt !== null && <WarnBanner>{t("mobile.stream.settingRejected")}</WarnBanner>}
+
+      {micDenied ? (
+        <div className="flex items-center justify-between gap-2">
+          <WarnBanner>{t("mobile.stream.micDenied")}</WarnBanner>
+          <Button size="sm" variant="outline" onClick={() => void openPermissionSettings()}>
+            {t("common.actions.openSettings")}
+          </Button>
+        </div>
+      ) : (
+        audioError !== null && <WarnBanner>{t(audioErrorKey(audioError))}</WarnBanner>
+      )}
 
       {(warnings.slow || warnings.hot || warnings.battery) && (
         <div className="flex flex-col gap-2">
@@ -198,10 +215,12 @@ export function StreamingScreen() {
 
       <div className="grid grid-cols-3 gap-2">
         <Button
-          variant={mic ? "default" : "secondary"}
+          variant={mic && !micDenied ? "default" : "secondary"}
           className="h-14 w-full"
-          aria-pressed={mic}
-          onClick={() => dispatch({ type: "MIC" })}
+          aria-pressed={mic && !micDenied}
+          disabled={micDenied}
+          title={micDenied ? t("mobile.stream.micDenied") : undefined}
+          onClick={() => dispatch({ type: "MIC_REQUEST", enabled: !mic })}
         >
           <Mic aria-hidden="true" />
           <span className="truncate">{t("mobile.stream.mic")}</span>

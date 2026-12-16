@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { createStore, type StateCreator, type StoreApi } from "zustand/vanilla";
 import { tauri } from "@/lib/tauri";
+import { createAudioSlice } from "./audio";
 import { createCameraSlice } from "./camera";
 import { createConnectionSlice } from "./connection";
 import { createHealthSlice } from "./health";
@@ -22,6 +23,7 @@ function appState(client: TauriClient): StateCreator<AppStore> {
       ...createTrustSlice(set, get, client),
       ...createUsbSlice(set, get, client),
       ...createHealthSlice(set, client),
+      ...createAudioSlice(set, get, client),
       ...settings,
       ...createUiSlice(set, get, settings.settings.activeTab),
     };

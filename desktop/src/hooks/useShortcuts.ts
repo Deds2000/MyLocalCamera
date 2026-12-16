@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { appStore, type AppStore } from "@/store";
 import type { StoreApi } from "zustand";
+import { toggleAudio } from "@/features/audio/audio-api";
 import { rotateNext, toggleMirror } from "@/features/camera/presentation";
 
 function isEditableTarget(target: EventTarget | null): boolean {
@@ -40,6 +41,12 @@ export function useShortcuts(store: StoreApi<AppStore> = appStore): void {
         return;
       }
 
+      if (key === "m" && event.shiftKey && !isEditableTarget(event.target)) {
+        if (store.getState().connection.state !== "connected") return;
+        event.preventDefault();
+        void toggleAudio(store);
+        return;
+      }
       if (event.shiftKey || isEditableTarget(event.target)) return;
 
       const state = store.getState();

@@ -56,7 +56,7 @@ describe("Toolbar", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Preview fullscreen" }));
     expect(screen.queryByRole("button", { name: "Swap main and thumbnail" })).toBeNull();
-    for (const [label, reason] of [["Switch camera", "Available in phase 6."], ["Mute microphone", "Available in phase 8."]]) {
+    for (const [label, reason] of [["Switch camera", "Available in phase 6."], ["Mute microphone", "Connect the phone to adjust."]]) {
       const button = screen.getByRole("button", { name: label });
       expect(button).toBeDisabled();
       const wrapper = button.parentElement!;

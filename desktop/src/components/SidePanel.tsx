@@ -50,7 +50,7 @@ export function SidePanel({
     ) : activeTab === "camera" ? (
       <CameraTab store={store} />
     ) : activeTab === "audio" ? (
-      <AudioTab />
+      <AudioTab store={store} />
     ) : (
       <SettingsTab store={store} />
     );

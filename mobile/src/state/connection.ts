@@ -73,7 +73,10 @@ export const RECONNECT_STAGES: readonly ReconnectStageCode[] = [
 
 export interface StreamInfo {
   camera: CameraMode;
+  /** Espelho de `audio.enabled` do STATE (a UI não guarda booleano próprio). */
   mic: boolean;
+  /** F8-T07: último código de erro de áudio do celular (`mic_denied`, `capture_failed`); `null` = sem aviso. */
+  audioError: string | null;
   mirror: boolean;
   rotation: number;
   caps: { concurrent: boolean };
@@ -144,7 +147,10 @@ export type AppAction =
   | { type: "SHEET_CLOSE" }
   | { type: "STATS"; stats?: Partial<StreamStats>; warnings?: Partial<StreamWarnings> }
   | { type: "CAMERA"; camera: CameraMode }
-  | { type: "MIC" }
+  /** Pedido do usuário: o provider o envia ao plugin; o valor só muda quando o STATE confirmar. */
+  | { type: "MIC_REQUEST"; enabled: boolean }
+  | { type: "AUDIO_STATE"; enabled: boolean }
+  | { type: "AUDIO_ERROR"; code: string | null }
   | { type: "MIRROR" }
   | { type: "ROTATE" }
   | { type: "PRESENTATION"; camera: "front" | "back"; mirror: boolean; rotation: number }
@@ -167,6 +173,7 @@ export const initialState: AppState = {
   stream: {
     camera: "back",
     mic: true,
+    audioError: null,
     mirror: false,
     rotation: 0,
     caps: { concurrent: false },
@@ -254,8 +261,19 @@ export function reducer(state: AppState, action: AppAction): AppState {
       };
     case "CAMERA":
       return { ...state, stream: { ...state.stream, camera: action.camera } };
-    case "MIC":
-      return { ...state, stream: { ...state.stream, mic: !state.stream.mic } };
+    case "MIC_REQUEST":
+      return state;
+    case "AUDIO_STATE":
+      return {
+        ...state,
+        stream: {
+          ...state.stream,
+          mic: action.enabled,
+          audioError: action.enabled ? state.stream.audioError : null,
+        },
+      };
+    case "AUDIO_ERROR":
+      return { ...state, stream: { ...state.stream, audioError: action.code } };
     case "MIRROR":
       return { ...state, stream: { ...state.stream, mirror: !state.stream.mirror } };
     case "ROTATE":

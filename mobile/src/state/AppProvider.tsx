@@ -31,6 +31,7 @@ import {
   getLocalCamera,
   type ConnectOptions,
   type ConnectionChangedEvent,
+  type AudioErrorEvent,
   type ErrorEvent,
   type LocalCameraApi,
   type ReconnectStageEvent,
@@ -241,6 +242,11 @@ export function AppProvider({
         }
         return;
       }
+      if (action.type === "MIC_REQUEST") {
+        dispatch({ type: "AUDIO_ERROR", code: null });
+        if (camera?.setAudioEnabled) void camera.setAudioEnabled({ enabled: action.enabled }).catch(() => {});
+        return;
+      }
       if ((action.type === "MIRROR" || action.type === "ROTATE") && camera?.setPresentation) {
         void camera.setPresentation({ control: action.type === "MIRROR" ? "mirror" : "rotate" }).catch(() => {});
         return;
@@ -373,6 +379,11 @@ export function AppProvider({
       dispatch({ type: "ERROR", reason: errorReasonFromEventCode(e.code) });
     };
 
+    const onAudioError = (e: AudioErrorEvent): void => {
+      // Só código; a UI mapeia para `mobile.stream.audioError.*`.
+      dispatch({ type: "AUDIO_ERROR", code: e.code });
+    };
+
     const onReconnectStage = (e: ReconnectStageEvent): void => {
       // F5-T09: etapa da cadeia de reconexão na sobreposição (§3.8); o
       // reducer só aplica em `reconnecting` e só códigos conhecidos.
@@ -393,6 +404,7 @@ export function AppProvider({
         if (parsed.data.rejected.length > 0) {
           dispatch({ type: "SETTING_REJECTED", at: Date.now() });
         }
+        dispatch({ type: "AUDIO_STATE", enabled: parsed.data.audio.enabled });
         const { camera, presentation } = parsed.data;
         const face = camera.active;
         if (face !== "front" && face !== "back") return;
@@ -414,6 +426,7 @@ export function AppProvider({
       camera.addListener("stateChanged", onStateChanged),
       camera.addListener("stats", onStats),
       camera.addListener("error", onError),
+      camera.addListener("audioError", onAudioError),
     ])
       .then((results) => {
         const registered = results.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));

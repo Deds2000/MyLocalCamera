@@ -24,7 +24,7 @@ import { initialState, targetFromRawUri, type Target } from "@/state/connection"
 const TOKEN = "0123456789abcdef0123456789abcdef";
 const URI = `localcamera://connect?v=1&hosts=192.168.0.10&port=48650&token=${TOKEN}&pc=11111111-1111-4111-8111-111111111111&name=PC`;
 
-type EventName = "connectionChanged" | "reconfiguring" | "stateChanged" | "stats" | "error" | "reconnectStage" | "previewAvailability";
+type EventName = "connectionChanged" | "reconfiguring" | "stateChanged" | "stats" | "error" | "reconnectStage" | "previewAvailability" | "audioError";
 type AnyEvent =
   | ReconfiguringEvent
   | ConnectionChangedEvent
@@ -51,6 +51,7 @@ function makeFakePlugin(): {
     error: new Set(),
     reconnectStage: new Set(),
     previewAvailability: new Set(),
+    audioError: new Set(),
   };
   const connect = vi.fn(async (): Promise<void> => {});
   const disconnect = vi.fn(async (): Promise<void> => {});

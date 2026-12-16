@@ -155,8 +155,7 @@
       "unmute": "Ativar microfone",
       "applying": "Aplicando…",
       "disabled": {
-        "camera": "Disponível na fase 6.",
-        "mute": "Disponível na fase 8."
+        "camera": "Disponível na fase 6."
       }
     },
     "titlebar": {
@@ -199,14 +198,30 @@
     },
     "audio": {
       "enabled": "Microfone do celular",
-      "level": "Nível",
       "gain": "Ganho",
       "gainWarn": "Pode distorcer.",
       "delay": "Atraso do áudio",
       "delayHint": "Aumente se o som chegar antes da imagem.",
-      "output": "Saída (modo interino)",
-      "virtualMic": "Microfone virtual",
-      "virtualMicStatus": "Status do microfone virtual"
+      "gainValue": "{{value}}%",
+      "error": {
+        "rejected": "O celular não aceitou ligar o áudio. Confira a permissão do microfone no celular.",
+        "notSent": "Não foi possível enviar o comando ao celular."
+      },
+      "cable": {
+        "status": "Estado do VB-CABLE",
+        "state": {
+          "unknown": "Verificando…",
+          "missing": "VB-CABLE não instalado",
+          "present": "VB-CABLE instalado",
+          "playing": "Tocando no VB-CABLE",
+          "outputLost": "A saída de áudio foi perdida."
+        },
+        "missingTitle": "VB-CABLE não instalado",
+        "missingStep1": "1. Baixe o VB-CABLE no site oficial da VB-Audio (vb-audio.com).",
+        "missingStep2": "2. Execute o instalador como administrador e reinicie o app se o áudio não aparecer.",
+        "check": "Para conferir, execute scripts\\vbcable-setup.ps1 -Status.",
+        "skip": "Pular por enquanto"
+      }
     },
     "settings": {
       "language": "Idioma",
@@ -241,7 +256,6 @@
         "phase4": "Disponível na fase 4.",
         "phase5": "Disponível na fase 5.",
         "phase6": "Disponível na fase 6.",
-        "phase8": "Disponível na fase 8.",
         "phase9": "Disponível na fase 9."
       }
     },
@@ -270,25 +284,17 @@
           "unknown": "Desconhecida"
         }
       },
-      "mic": {
-        "notInstalled": "Microfone não instalado",
-        "testMode": "Ative o modo de teste",
-        "blocked": "Bloqueado pelo Windows",
-        "ready": "Microfone pronto"
-      },
       "adb": {
         "ok": "ADB v{{version}}",
         "missing": "ADB ausente"
       },
-      "soon": "Em breve",
       "label": {
         "server": "Servidor",
         "discovery": "Descoberta",
         "vcam": "Câmera virtual",
-        "mic": "Microfone virtual",
-        "adb": "ADB"
+        "adb": "ADB",
+        "audio": "Áudio"
       },
-      "soonItem": "{{item}} — {{soon}}",
       "openSettings": "Abrir Ajustes",
       "settingsSoon": "Os Ajustes estarão disponíveis em breve.",
       "retry": "Tentar novamente",
@@ -302,6 +308,13 @@
       "aria": {
         "bar": "Estado de saúde",
         "serverDetails": "Detalhes do servidor"
+      },
+      "audio": {
+        "off": "Áudio desligado",
+        "cableMissing": "VB-CABLE não instalado",
+        "ready": "Áudio pronto",
+        "playing": "Áudio tocando",
+        "outputLost": "Saída de áudio perdida"
       }
     },
     "wizard": {
@@ -309,8 +322,8 @@
       "step": {
         "network": "Rede",
         "camera": "Câmera virtual",
-        "mic": "Microfone virtual (opcional)",
-        "adb": "ADB (opcional)"
+        "adb": "ADB (opcional)",
+        "audio": "VB-CABLE (opcional)"
       },
       "skip": "Pular por enquanto",
       "done": "Tudo pronto. Escaneie o QR code com o app do celular."
@@ -445,7 +458,12 @@
       "previewLabel": "Prévia da câmera",
       "previewHide": "Esconder prévia",
       "previewShow": "Mostrar prévia",
-      "previewUnavailable": "Prévia indisponível neste aparelho."
+      "previewUnavailable": "Prévia indisponível neste aparelho.",
+      "micDenied": "Permita o microfone nas configurações do Android para enviar áudio.",
+      "audioError": {
+        "mic_denied": "O microfone está sem permissão.",
+        "capture_failed": "Não foi possível capturar o áudio."
+      }
     },
     "knownPcs": {
       "title": "Meus PCs",

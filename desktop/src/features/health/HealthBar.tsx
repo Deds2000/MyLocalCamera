@@ -5,11 +5,11 @@ import type { StoreApi } from "zustand/vanilla";
 import { HealthIndicator } from "@/components/HealthIndicator";
 import { useAdbStatus } from "@/hooks/useAdbStatus";
 import { tauri, type TauriClient } from "@/lib/tauri";
+import { AudioIndicator } from "@/features/audio/AudioIndicator";
 import { VcamIndicator } from "@/features/vcam/VcamIndicator";
 import { appStore, selectHealth, type AppStore } from "@/store";
 import { HealthPopover } from "./HealthPopover";
 
-const futureKinds = ["mic"] as const;
 type ServerState = "listening" | "altPort" | "failed";
 
 export function HealthBar({ store = appStore, client = tauri }: { store?: StoreApi<AppStore>; client?: TauriClient }) {
@@ -44,6 +44,10 @@ export function HealthBar({ store = appStore, client = tauri }: { store?: StoreA
     if (state.health.data === null) void state.loadHealth();
     else void state.restartServer();
   };
+
+  useEffect(() => {
+    if (store.getState().audio === null) void store.getState().loadAudio();
+  }, [store]);
 
   useEffect(() => {
     if (health.data === null && !health.loading && health.errorCode === null) void store.getState().loadHealth();
@@ -88,11 +92,7 @@ export function HealthBar({ store = appStore, client = tauri }: { store?: StoreA
         detail={discoveryDetail}
         className="min-w-0 flex-1 justify-center"
       />
-      {futureKinds.map((kind) => (
-        <HealthIndicator key={kind} kind={kind} state="muted"
-          detail={t("desktop.health.soonItem", { item: t(`desktop.health.label.${kind}`), soon: t("desktop.health.soon") })}
-          className="min-w-0 flex-1 justify-center" />
-      ))}
+      <AudioIndicator store={store} />
     </div>
   );
 }

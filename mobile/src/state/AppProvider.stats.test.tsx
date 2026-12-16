@@ -22,7 +22,7 @@ import {
 import { AppProvider, useApp } from "@/state/AppProvider";
 import { initialState } from "@/state/connection";
 
-type EventName = "connectionChanged" | "reconfiguring" | "stateChanged" | "stats" | "error" | "reconnectStage" | "previewAvailability";
+type EventName = "connectionChanged" | "reconfiguring" | "stateChanged" | "stats" | "error" | "reconnectStage" | "previewAvailability" | "audioError";
 type AnyEvent =
   | ReconfiguringEvent
   | ConnectionChangedEvent
@@ -47,6 +47,7 @@ function makeFakePlugin(): {
     error: new Set(),
     reconnectStage: new Set(),
     previewAvailability: new Set(),
+    audioError: new Set(),
   };
 
   const api = {

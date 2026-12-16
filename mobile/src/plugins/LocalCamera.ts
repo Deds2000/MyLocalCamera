@@ -56,6 +56,11 @@ export interface ErrorEvent {
   code: string;
 }
 
+/** F8-T03: erro de áudio por código (`mic_denied`, `capture_failed`); não derruba a sessão. */
+export interface AudioErrorEvent {
+  code: string;
+}
+
 /**
  * F5-T09 — etapa da cadeia de reconexão (mDNS → últimos hosts → falhou).
  * Só o código; a UI traduz por `mobile.reconnect.*` (§3.8).
@@ -190,6 +195,11 @@ export interface LocalCameraApi {
   addListener(
     eventName: "stats",
     listenerFunc: (event: StatsEvent) => void,
+  ): Promise<PluginListenerHandle>;
+  /** F8-T03: falha do áudio (só o código; a UI traduz por `mobile.stream.audioError.*`). */
+  addListener(
+    eventName: "audioError",
+    listenerFunc: (event: AudioErrorEvent) => void,
   ): Promise<PluginListenerHandle>;
   addListener(
     eventName: "error",

@@ -106,7 +106,6 @@ Regras: nenhuma frase vem da rede (só **códigos**); textos em pt-BR podem ser 
 | `desktop.preview.pairAgain` | Parear de novo | Pair again |
 | `desktop.preview.dropped` | {{count}} perdidos | {{count}} dropped |
 | `desktop.toolbar.disabled.camera` | Disponível na fase 6. | Available in phase 6. |
-| `desktop.toolbar.disabled.mute` | Disponível na fase 8. | Available in phase 8. |
 | `desktop.toolbar.mirror` | Espelhar | Mirror |
 | `desktop.toolbar.rotate` | Girar 90° | Rotate 90° |
 | `desktop.toolbar.switchCamera` | Alternar câmera | Switch camera |
@@ -148,18 +147,24 @@ Regras: nenhuma frase vem da rede (só **códigos**); textos em pt-BR podem ser 
 | `desktop.camera.appliedOnPhone` | Aplicado no celular | Applied on the phone |
 | `desktop.camera.appliedOnPc` | Aplicado no PC | Applied on the PC |
 | `desktop.audio.enabled` | Microfone do celular | Phone microphone |
-| `desktop.audio.level` | Nível | Level |
 | `desktop.audio.gain` | Ganho | Gain |
 | `desktop.audio.gainWarn` | Pode distorcer. | May distort. |
 | `desktop.audio.delay` | Atraso do áudio | Audio delay |
 | `desktop.audio.delayHint` | Aumente se o som chegar antes da imagem. | Increase it if the sound arrives before the picture. |
-| `desktop.audio.output` | Saída (modo interino) | Output (interim mode) |
-| `desktop.audio.virtualMic` | Microfone virtual | Virtual microphone |
-| `desktop.audio.virtualMicStatus` | Status do microfone virtual | Virtual microphone status |
 | `desktop.audio.cable.missingTitle` | VB-CABLE não instalado | VB-CABLE not installed |
 | `desktop.audio.cable.missingStep1` | 1. Baixe o VB-CABLE no site oficial da VB-Audio (vb-audio.com). | 1. Download VB-CABLE from the official VB-Audio site (vb-audio.com). |
 | `desktop.audio.cable.missingStep2` | 2. Execute o instalador como administrador e reinicie o app se o áudio não aparecer. | 2. Run the installer as administrator and restart the app if the audio does not appear. |
 | `desktop.audio.cable.skip` | Pular por enquanto | Skip for now |
+| `desktop.audio.gainValue` | {{value}}% | {{value}}% |
+| `desktop.audio.error.rejected` | O celular não aceitou ligar o áudio. Confira a permissão do microfone no celular. | The phone did not turn the audio on. Check the microphone permission on the phone. |
+| `desktop.audio.error.notSent` | Não foi possível enviar o comando ao celular. | Could not send the command to the phone. |
+| `desktop.audio.cable.status` | Estado do VB-CABLE | VB-CABLE status |
+| `desktop.audio.cable.state.unknown` | Verificando… | Checking… |
+| `desktop.audio.cable.state.missing` | VB-CABLE não instalado | VB-CABLE not installed |
+| `desktop.audio.cable.state.present` | VB-CABLE instalado | VB-CABLE installed |
+| `desktop.audio.cable.state.playing` | Tocando no VB-CABLE | Playing on VB-CABLE |
+| `desktop.audio.cable.state.outputLost` | A saída de áudio foi perdida. | The audio output was lost. |
+| `desktop.audio.cable.check` | Para conferir, execute scripts\vbcable-setup.ps1 -Status. | To check, run scripts\vbcable-setup.ps1 -Status. |
 | `desktop.settings.language` | Idioma | Language |
 | `desktop.settings.languageSystem` | Sistema | System |
 | `desktop.settings.languagePortuguese` | Português | Português |
@@ -191,7 +196,6 @@ Regras: nenhuma frase vem da rede (só **códigos**); textos em pt-BR podem ser 
 | `desktop.settings.disabled.phase4` | Disponível na fase 4. | Available in phase 4. |
 | `desktop.settings.disabled.phase5` | Disponível na fase 5. | Available in phase 5. |
 | `desktop.settings.disabled.phase6` | Disponível na fase 6. | Available in phase 6. |
-| `desktop.settings.disabled.phase8` | Disponível na fase 8. | Available in phase 8. |
 | `desktop.settings.disabled.phase9` | Disponível na fase 9. | Available in phase 9. |
 
 ## desktop — saúde, assistente e erros
@@ -214,19 +218,18 @@ Regras: nenhuma frase vem da rede (só **códigos**); textos em pt-BR podem ser 
 | `desktop.health.vcam.cause.server_unavailable` | Servidor da câmera indisponível | Camera server unavailable |
 | `desktop.health.vcam.cause.state_unavailable` | Estado indisponível | State unavailable |
 | `desktop.health.vcam.cause.unknown` | Desconhecida | Unknown |
-| `desktop.health.mic.notInstalled` | Microfone não instalado | Microphone not installed |
-| `desktop.health.mic.testMode` | Ative o modo de teste | Turn on test mode |
-| `desktop.health.mic.blocked` | Bloqueado pelo Windows | Blocked by Windows |
-| `desktop.health.mic.ready` | Microfone pronto | Microphone ready |
 | `desktop.health.adb.ok` | ADB v{{version}} | ADB v{{version}} |
 | `desktop.health.adb.missing` | ADB ausente | ADB missing |
-| `desktop.health.soon` | Em breve | Coming soon |
 | `desktop.health.label.server` | Servidor | Server |
 | `desktop.health.label.discovery` | Descoberta | Discovery |
 | `desktop.health.label.vcam` | Câmera virtual | Virtual camera |
-| `desktop.health.label.mic` | Microfone virtual | Virtual microphone |
 | `desktop.health.label.adb` | ADB | ADB |
-| `desktop.health.soonItem` | {{item}} — {{soon}} | {{item}} — coming soon |
+| `desktop.health.label.audio` | Áudio | Audio |
+| `desktop.health.audio.off` | Áudio desligado | Audio off |
+| `desktop.health.audio.cableMissing` | VB-CABLE não instalado | VB-CABLE not installed |
+| `desktop.health.audio.ready` | Áudio pronto | Audio ready |
+| `desktop.health.audio.playing` | Áudio tocando | Audio playing |
+| `desktop.health.audio.outputLost` | Saída de áudio perdida | Audio output lost |
 | `desktop.health.openSettings` | Abrir Ajustes | Open settings |
 | `desktop.health.settingsSoon` | Os Ajustes estarão disponíveis em breve. | Settings will be available soon. |
 | `desktop.health.retry` | Tentar novamente | Try again |
@@ -240,7 +243,7 @@ Regras: nenhuma frase vem da rede (só **códigos**); textos em pt-BR podem ser 
 | `desktop.wizard.title` | Vamos deixar tudo pronto | Let's get everything ready |
 | `desktop.wizard.step.network` | Rede | Network |
 | `desktop.wizard.step.camera` | Câmera virtual | Virtual camera |
-| `desktop.wizard.step.mic` | Microfone virtual (opcional) | Virtual microphone (optional) |
+| `desktop.wizard.step.audio` | VB-CABLE (opcional) | VB-CABLE (optional) |
 | `desktop.wizard.step.adb` | ADB (opcional) | ADB (optional) |
 | `desktop.wizard.skip` | Pular por enquanto | Skip for now |
 | `desktop.wizard.done` | Tudo pronto. Escaneie o QR code com o app do celular. | All set. Scan the QR code with the phone app. |
@@ -322,6 +325,9 @@ Regras: nenhuma frase vem da rede (só **códigos**); textos em pt-BR podem ser 
 | `mobile.stream.warnSlow` | Rede lenta — qualidade reduzida. | Slow network — quality lowered. |
 | `mobile.stream.warnHot` | O aparelho está esquentando. | The device is getting warm. |
 | `mobile.stream.warnBattery` | O sistema pode pausar a transmissão. | The system may pause the stream. |
+| `mobile.stream.micDenied` | Permita o microfone nas configurações do Android para enviar áudio. | Allow the microphone in Android settings to send audio. |
+| `mobile.stream.audioError.mic_denied` | O microfone está sem permissão. | The microphone has no permission. |
+| `mobile.stream.audioError.capture_failed` | Não foi possível capturar o áudio. | Could not capture the audio. |
 | `mobile.stream.previewLabel` | Prévia da câmera | Camera preview |
 | `mobile.stream.previewHide` | Esconder prévia | Hide preview |
 | `mobile.stream.previewShow` | Mostrar prévia | Show preview |

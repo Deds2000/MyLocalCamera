@@ -40,12 +40,12 @@ describe("HealthBar", () => {
     expect(screen.getByText(text)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: accessibleName })).toBeInTheDocument();
   });
-  it("exibe um item em breve (mic) e o indicador Descoberta real (F5-T06)", async () => {
+  it("exibe o indicador Áudio (F8-T07) e o indicador Descoberta real (F5-T06)", async () => {
     await renderHealth().render;
-    expect(screen.getAllByText(/Em breve/)).toHaveLength(1);
+    expect(screen.getByText("Áudio desligado")).toBeInTheDocument();
     expect(screen.getByText("Visível na rede")).toBeInTheDocument();
     expect(document.querySelector('[data-kind="discovery"]')).toBeInTheDocument();
-    expect(document.querySelector('[data-kind="mic"]')).not.toHaveProperty("tagName", "BUTTON");
+    expect(document.querySelector('[data-kind="audio"]')).not.toHaveProperty("tagName", "BUTTON");
     expect(document.querySelector('[data-kind="adb"]')).toHaveProperty("tagName", "BUTTON");
   });
   it("mostra Descoberta indisponível quando o anúncio está parado (F5-T06)", async () => {

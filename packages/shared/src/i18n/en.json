@@ -155,8 +155,7 @@
       "unmute": "Unmute microphone",
       "applying": "Applying…",
       "disabled": {
-        "camera": "Available in phase 6.",
-        "mute": "Available in phase 8."
+        "camera": "Available in phase 6."
       }
     },
     "titlebar": {
@@ -199,14 +198,30 @@
     },
     "audio": {
       "enabled": "Phone microphone",
-      "level": "Level",
       "gain": "Gain",
       "gainWarn": "May distort.",
       "delay": "Audio delay",
       "delayHint": "Increase it if the sound arrives before the picture.",
-      "output": "Output (interim mode)",
-      "virtualMic": "Virtual microphone",
-      "virtualMicStatus": "Virtual microphone status"
+      "gainValue": "{{value}}%",
+      "error": {
+        "rejected": "The phone did not turn the audio on. Check the microphone permission on the phone.",
+        "notSent": "Could not send the command to the phone."
+      },
+      "cable": {
+        "status": "VB-CABLE status",
+        "state": {
+          "unknown": "Checking…",
+          "missing": "VB-CABLE not installed",
+          "present": "VB-CABLE installed",
+          "playing": "Playing on VB-CABLE",
+          "outputLost": "The audio output was lost."
+        },
+        "missingTitle": "VB-CABLE not installed",
+        "missingStep1": "1. Download VB-CABLE from the official VB-Audio site (vb-audio.com).",
+        "missingStep2": "2. Run the installer as administrator and restart the app if the audio does not appear.",
+        "check": "To check, run scripts\\vbcable-setup.ps1 -Status.",
+        "skip": "Skip for now"
+      }
     },
     "settings": {
       "language": "Language",
@@ -241,7 +256,6 @@
         "phase4": "Available in phase 4.",
         "phase5": "Available in phase 5.",
         "phase6": "Available in phase 6.",
-        "phase8": "Available in phase 8.",
         "phase9": "Available in phase 9."
       }
     },
@@ -270,25 +284,17 @@
           "unknown": "Unknown"
         }
       },
-      "mic": {
-        "notInstalled": "Microphone not installed",
-        "testMode": "Turn on test mode",
-        "blocked": "Blocked by Windows",
-        "ready": "Microphone ready"
-      },
       "adb": {
         "ok": "ADB v{{version}}",
         "missing": "ADB missing"
       },
-      "soon": "Coming soon",
       "label": {
         "server": "Server",
         "discovery": "Discovery",
         "vcam": "Virtual camera",
-        "mic": "Virtual microphone",
-        "adb": "ADB"
+        "adb": "ADB",
+        "audio": "Audio"
       },
-      "soonItem": "{{item}} — coming soon",
       "openSettings": "Open settings",
       "settingsSoon": "Settings will be available soon.",
       "retry": "Try again",
@@ -302,6 +308,13 @@
       "aria": {
         "bar": "Health status",
         "serverDetails": "Server details"
+      },
+      "audio": {
+        "off": "Audio off",
+        "cableMissing": "VB-CABLE not installed",
+        "ready": "Audio ready",
+        "playing": "Audio playing",
+        "outputLost": "Audio output lost"
       }
     },
     "wizard": {
@@ -309,8 +322,8 @@
       "step": {
         "network": "Network",
         "camera": "Virtual camera",
-        "mic": "Virtual microphone (optional)",
-        "adb": "ADB (optional)"
+        "adb": "ADB (optional)",
+        "audio": "VB-CABLE (optional)"
       },
       "skip": "Skip for now",
       "done": "All set. Scan the QR code with the phone app."
@@ -445,7 +458,12 @@
       "previewLabel": "Camera preview",
       "previewHide": "Hide preview",
       "previewShow": "Show preview",
-      "previewUnavailable": "Preview unavailable on this device."
+      "previewUnavailable": "Preview unavailable on this device.",
+      "micDenied": "Allow the microphone in Android settings to send audio.",
+      "audioError": {
+        "mic_denied": "The microphone has no permission.",
+        "capture_failed": "Could not capture the audio."
+      }
     },
     "knownPcs": {
       "title": "My PCs",

@@ -2,16 +2,20 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useStore } from "zustand";
 import type { StoreApi } from "zustand/vanilla";
-import { FlipHorizontal2, Maximize, MicOff, Minimize, RotateCw, SwitchCamera } from "lucide-react";
+import { FlipHorizontal2, Maximize, Mic, MicOff, Minimize, RotateCw, SwitchCamera } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { appStore, type AppStore } from "@/store";
+import { selectAudioEnabled, toggleAudio } from "@/features/audio/audio-api";
 import { rotateNext, selectMirror, toggleMirror } from "@/features/camera/presentation";
 
 export function Toolbar({ store = appStore }: { store?: StoreApi<AppStore> }) {
   const { t } = useTranslation();
   const ui = useStore(store, (state) => state.ui);
   const mirror = useStore(store, selectMirror);
+  const audioOn = useStore(store, selectAudioEnabled);
+  const connected = useStore(store, (state) => state.connection.state === "connected");
+  const muted = connected && !audioOn;
   const [hidden, setHidden] = useState(false);
   const timer = useRef<ReturnType<typeof window.setTimeout> | undefined>(undefined);
   const toolbarRef = useRef<HTMLDivElement>(null);
@@ -58,7 +62,7 @@ export function Toolbar({ store = appStore }: { store?: StoreApi<AppStore> }) {
     { key: "rotate", icon: RotateCw, label: t("desktop.toolbar.rotate"), shortcut: "R", action: () => void rotateNext(store) },
     { key: "camera", icon: SwitchCamera, label: t("desktop.toolbar.switchCamera"), shortcut: "C", disabled: true, reason: t("desktop.toolbar.disabled.camera") },
     { key: "fullscreen", icon: ui.fullscreen ? Minimize : Maximize, label: ui.fullscreen ? t("desktop.toolbar.exitFullscreen") : t("desktop.toolbar.fullscreen"), shortcut: "F / F11", action: () => store.getState().setFullscreen(!ui.fullscreen) },
-    { key: "mute", icon: MicOff, label: t("desktop.toolbar.mute"), shortcut: "Shift+M", disabled: true, reason: t("desktop.toolbar.disabled.mute") },
+    { key: "mute", icon: muted ? Mic : MicOff, label: t(muted ? "desktop.toolbar.unmute" : "desktop.toolbar.mute"), shortcut: "Shift+M", action: () => void toggleAudio(store), disabled: !connected, reason: t("desktop.camera.noSession") },
   ];
 
   return (

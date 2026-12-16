@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import type { UnlistenFn } from "@tauri-apps/api/event";
 import type { TauriClient } from "@/lib/tauri";
 import { appStore, type AppStore, type CameraStateEvent } from "@/store";
+import type { AudioEvent } from "@/store/audio";
 import type { StoreApi } from "zustand/vanilla";
 import { tauri } from "@/lib/tauri";
 
@@ -50,6 +51,7 @@ export function useTauriEvents(
         () => client.onUsbAutoConnect((event) => {
           void store.getState().handleUsbAutoConnect(event.serialShort);
         }),
+        () => client.listen<AudioEvent>("audio://state", (event) => store.getState().applyAudioEvent(event)),
         () => client.listen<CameraStateEvent>("session://state", (event) => {
           // F6-T03: o reducer devolve as rejeições deste STATE → toast.
           const rejected = store.getState().applyCameraState(event);
