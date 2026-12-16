@@ -63,11 +63,11 @@ Coluna **Auto** nas tabelas: ✅ automático no CI · 🔧 automático na máqui
 | `--emulate-phone` | Implementa o reducer de estado do celular (`SET`→`STATE`) | 6 |
 | `--dual` | Dois streams (arquivos diferentes) | 7 |
 | `--chaos SEED` | Sequência aleatória reproduzível de eventos | 6 |
-| `--av-sync` | Flash no vídeo e bipe no áudio com o mesmo `ptsUs` | 8 |
+| `--av-sync` | RETIRADO (decisão do usuário 2026-12-16): sem medida de sincronia; ajuste por atraso manual | 8 |
 
 ### 4.2 Sondas (probes)
 - **`tools/vcam-probe`** (Fase 4): abre a câmera virtual **como um app qualquer** (leitor de fontes do Media Foundation), lê N quadros e valida **resolução, formato, fps, jitter entre quadros, contador de quadros (ordem/perdas), cores por quadrante (orientação/espelho/NV12) e detecção de placeholder**. Saída em JSON.
-- **`tools/audio-probe`** (Fase 8): captura do endpoint "LocalCamera Microphone" (WASAPI) e valida **frequência do tom (FFT), relação sinal/ruído, descontinuidades (estalos), duração e contagem de amostras versus relógio**.
+- **`tools/audio-probe`** RETIRADO (decisão do usuário 2026-12-16). No lugar, uma sonda mínima (F8-T08): captura o endpoint "CABLE Output (VB-Audio Virtual Cable)" por WASAPI durante ~30 s e confere **frequência do tom, continuidade e duração**, sem FFT completa nem medidas de SNR.
 - **`scripts/soak.ps1`**: amostra a cada 10 s CPU, memória (working set), *handles*, *threads* e GPU dos processos do app; grava CSV e aplica os critérios de §7.
 - **`scripts/make-fixtures.ps1`**: gera os arquivos de teste (§5).
 
@@ -86,7 +86,7 @@ Vídeo sintético gerado com `ffmpeg`: **4 quadrantes de cores fixas** (vermelho
 | `fixtures/corrupt.h264` | Um access unit corrompido (gerado por `tools/fixture-tool corrupt`) | Recuperação do decodificador |
 | `fixtures/no-idr-start.h264` | Sem o primeiro AU (gerado por `fixture-tool drop-first-au`); começa em quadro P | Decodificador deve esperar keyframe |
 | `fixtures/tone440.pcm` | Seno 440 Hz, 48 kHz, 16 bits, mono, 30 s | Fase 8 |
-| `fixtures/avsync.*` | Flash + bipe sincronizados | Fase 8 |
+| `fixtures/avsync.*` | RETIRADO (2026-12-16): sem medida de sincronia | — |
 
 ## 6. Ambientes e matriz de dispositivos
 

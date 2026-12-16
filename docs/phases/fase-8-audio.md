@@ -1,5 +1,7 @@
 # Fase 8 — Áudio: spike S4 e microfone virtual (marco M4)
 
+> **Aviso (2026-12-16):** este plano está **superado como histórico**. A fase foi replanejada com o VB-CABLE de terceiros (sem driver próprio, sem S4). Vale **`docs/tasks/fase-8/F8-CARDS.md`** (decisões D1–D9 e mapeamento). O corpo abaixo é mantido só como registro.
+
 **Marco:** M4 → tag `v0.4.0` · **Tamanho:** G (≈ 15–25 dias, dependendo do S4) · **Depende de:** Fase 6 (**não comece antes de a câmera funcionar**)
 **Relatório:** `docs/tests/fase-8.md`
 

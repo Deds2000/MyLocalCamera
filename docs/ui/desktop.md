@@ -169,11 +169,11 @@ Rodapé da aba: texto `small` "Aplicado no celular" / "Aplicado no PC" explicand
 | Controle | Tipo | Valores / padrão | Regras |
 |---|---|---|---|
 | **Microfone do celular** | `Switch` | Padrão ligado | Reflete o `STATE`; falha de permissão mostra erro inline |
-| **Nível** | `LevelMeter` | 24 segmentos, pico retido 1 s | ≤ 20 Hz; cinza quando desligado |
-| **Ganho** | `Slider` | 0–200%, passo 5, padrão 100% | Aplicado no PC; aviso `warn` > 150% ("Pode distorcer") |
-| **Atraso do áudio** | `Slider` + campo numérico | 0–500 ms, passo 5, padrão 0 | Dica: "Aumente se o som chegar antes da imagem" |
-| **Saída (modo interino)** | `Select` | Lista de dispositivos de saída | **Só aparece** quando o microfone virtual não está instalado |
-| **Status do microfone virtual** | Linha de saúde | Ver §2.7 | Botão **Corrigir** |
+| **Ganho** | `Slider` | 0–200%, passo 5, padrão 100% | Aplicado no PC; limitador suave; aviso `warn` > 150% ("Pode distorcer") |
+| **Atraso do áudio** | `Slider` + campo numérico | 0–500 ms, passo 5, padrão 0; salvo por aparelho em `localStorage` | Só o áudio é atrasado. Dica: "Aumente se o som chegar antes da imagem" |
+| **Estado do VB-CABLE** | Linha de estado | Ver §2.7 | Sem `Select` de saída: o áudio vai sempre para o endpoint "VB-Audio Virtual Cable" (renderização) |
+
+Decisões de 2026-12-16 (F8-CARDS): sem medidor de nível, sem atalho de mudo além do `Shift+M` da tabela §2.5, sem "microfone virtual" de driver próprio. O app usa o VB-CABLE de terceiros; o aplicativo de chamada escolhe "CABLE Output" como microfone.
 
 ### 2.6.4 Aba Ajustes
 | Seção | Controle | Detalhe |
@@ -204,10 +204,10 @@ Cinco `HealthIndicator`s (ponto + rótulo curto). Clique abre um popover com det
 | | Registrada | `ok` | "Câmera pronta" | — |
 | | Em uso | `accent` | "Câmera em uso ({n})" | — |
 | | Erro | `danger` | "Erro: {código}" | Reparar / ver log |
-| **Microfone virtual** | Não instalado | muted | "Microfone não instalado" | Instalar (guia) |
-| | Modo de teste desligado | `warn` | "Ative o modo de teste" | Guia |
-| | Bloqueado (integridade de memória) | `warn` | "Bloqueado pelo Windows" | Guia |
-| | Ativo | `ok` | "Microfone pronto" | — |
+| **Áudio** (substitui "Microfone virtual") | Desligado (no celular) | muted | "Áudio desligado" | — |
+| | VB-CABLE ausente | `warn` | "VB-CABLE não instalado" | Guia (texto em `docs/ui/copy.md`) |
+| | Tocando | `ok` | "Áudio tocando" | — |
+| | Erro de saída | `danger` | "Erro: {código}" | Ver log |
 | **ADB** | Encontrado | `ok` | "ADB v{versão}" | — |
 | | Ausente | muted | "ADB ausente" | Ajuda (instalar o ADB) / Abrir Ajustes |
 
@@ -238,7 +238,7 @@ Modal (`AlertDialog`), **não fecha** clicando fora nem com `Esc` (equivale a "R
 Modal de 4 passos com indicador de progresso; cada passo mostra o estado atual e o botão **Corrigir**; pode ser pulado e reaberto em Ajustes.
 1. **Rede:** regra de firewall (UAC) e descoberta.
 2. **Câmera virtual:** registrar a DLL e a câmera (UAC).
-3. **Microfone virtual** (opcional): explica modo de teste/HVCI e oferece "Pular por enquanto".
+3. **Áudio** (opcional): "instalar o VB-CABLE (opcional)" com o passo a passo do aviso (pacote oficial em vb-audio.com; instalador como administrador; `scripts/vbcable-setup.ps1 -Status` confere). Oferece "Pular por enquanto". Sem passo de instalação no repositório.
 4. **ADB** (opcional): localizar (sem download).
 No final: "Tudo pronto — escaneie o QR com o app do celular".
 

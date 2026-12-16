@@ -156,6 +156,10 @@ Regras: nenhuma frase vem da rede (só **códigos**); textos em pt-BR podem ser 
 | `desktop.audio.output` | Saída (modo interino) | Output (interim mode) |
 | `desktop.audio.virtualMic` | Microfone virtual | Virtual microphone |
 | `desktop.audio.virtualMicStatus` | Status do microfone virtual | Virtual microphone status |
+| `desktop.audio.cable.missingTitle` | VB-CABLE não instalado | VB-CABLE not installed |
+| `desktop.audio.cable.missingStep1` | 1. Baixe o VB-CABLE no site oficial da VB-Audio (vb-audio.com). | 1. Download VB-CABLE from the official VB-Audio site (vb-audio.com). |
+| `desktop.audio.cable.missingStep2` | 2. Execute o instalador como administrador e reinicie o app se o áudio não aparecer. | 2. Run the installer as administrator and restart the app if the audio does not appear. |
+| `desktop.audio.cable.skip` | Pular por enquanto | Skip for now |
 | `desktop.settings.language` | Idioma | Language |
 | `desktop.settings.languageSystem` | Sistema | System |
 | `desktop.settings.languagePortuguese` | Português | Português |

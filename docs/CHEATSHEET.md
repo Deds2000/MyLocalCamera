@@ -12,7 +12,8 @@ Se este arquivo e `docs/protocol.md` divergirem, **vale `docs/protocol.md`** e v
 | Esquema de URI | `localcamera://connect?v=1&hosts=IP1,IP2&port=48650&token=<32 hex>&pc=<pcId>&name=<nome>` |
 | Porta padrão | `48650` (TCP) |
 | mDNS | `_localcamera._tcp.local.` · TXT: `v`, `id`(pcId), `name`, `port` (sem segredos) |
-| Câmeras virtuais | `LocalCamera` · `LocalCamera Back` · `LocalCamera Front` · microfone: `LocalCamera Microphone` |
+| Câmeras virtuais | `LocalCamera` · `LocalCamera Back` · `LocalCamera Front` |
+| Microfone (Fase 8) | Endpoint de terceiros **VB-CABLE**: o PC toca em "VB-Audio Virtual Cable" (renderização, sem "16 Ch"); o app de chamada usa "CABLE Output" como microfone. Sem driver próprio (decisão 2026-12-16) |
 | Protocolo | `{major:1, minor:1}` (1.1 = `STATE.rejected` + `video.bitrateAuto`) |
 
 ## Estrutura do repositório (resumo)
@@ -23,9 +24,11 @@ packages/shared/    @localcamera/shared (cn, preset Tailwind, i18n, tipos do pro
 crates/lc-protocol/ parser/serializador Rust do protocolo
 crates/lc-testkit/  utilitários de teste (porta livre, tracing, annexb)
 crates/lc-server/   servidor de rede do desktop (listener, handshake, trust, áudio) — sem Tauri
-tools/              mock-sender, fixture-tool, vcam-probe, audio-probe, fake-adb
+tools/              mock-sender, fixture-tool, vcam-probe, fake-adb (sonda mínima de áudio: F8-T08)
 virtualcam/         DLL C++ da câmera virtual
-driver/audio/       microfone virtual (decisão no spike S4)
+crates/lc-audio/    jitter buffer, ganho e atraso (Fase 8, lógica pura)
+scripts/vbcable-setup.ps1  detecção do VB-CABLE (`-Status`; sem instalação)
+(`driver/audio/` RETIRADO: sem driver próprio, decisão 2026-12-16)
 scripts/            ci.ps1, make-fixtures.ps1, dev-setup.ps1, soak.ps1
 docs/               protocol.md, ui-spec.md, ui/, phases/, tasks/, spikes/, adr/, tests/
 fixtures/           (fora do Git) arquivos de teste gerados
