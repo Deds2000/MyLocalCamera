@@ -25,7 +25,22 @@ describe("useShortcuts", () => {
   beforeEach(() => {
     setCameraValuesMock.mockClear();
     isolated = createAppStore();
+    isolated.setState({ connection: { ...isolated.getState().connection, state: "connected" } });
   });
+
+  it.each(["waiting", "connecting", "reconnecting", "error"] as const)(
+    "does not send mirror/rotation SET while %s",
+    (state) => {
+      isolated.setState({ connection: { ...isolated.getState().connection, state } });
+      const view = render(<Harness store={isolated} />);
+      act(() => {
+        press("m");
+        press("r");
+      });
+      expect(setCameraValuesMock).not.toHaveBeenCalled();
+      view.unmount();
+    },
+  );
 
   it("sends mirror/rotation SET and toggles fullscreen; Esc only exits fullscreen", () => {
     const view = render(<Harness store={isolated} />);
