@@ -70,3 +70,5 @@ Decisão do usuário (2026-12-16): a câmera dupla foi cancelada; basta escolher
 | LT-7.01 | plano original da câmera dupla | RETIRADO (decisão do usuário, 2026-12-16: câmera dupla cancelada) |
 | LT-7.02 | plano original da câmera dupla | RETIRADO (decisão do usuário, 2026-12-16: câmera dupla cancelada) |
 | LT-7.03 | plano original da câmera dupla | RETIRADO (decisão do usuário, 2026-12-16: câmera dupla cancelada) |
+
+**Resultado:** **APROVADA** (F7-GATE, 2026-12-16). CL-7.01–04 e PV-1–6 PASS no Samsung real; os 49 IDs do plano original RETIRADOS por decisão do usuário (câmera dupla cancelada), sem desvio de teste. Marco M3 cancelado: sem tag `v0.3.0`.
