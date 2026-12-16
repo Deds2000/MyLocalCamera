@@ -1,0 +1,45 @@
+{
+  "task": "F6-T12",
+  "test": "FT-6.06",
+  "status": "PASS",
+  "failure": "NONE",
+  "startedUtc": "2026-12-16T16:28:22.0892006Z",
+  "buildCommit": "e1ab7c0",
+  "cases": {
+    "FT606": {
+      "status": "PASS",
+      "outcome": "switched",
+      "outcomeMs": 8387,
+      "limitMs": 10000,
+      "cameraAfter": "front",
+      "framesBefore": 862,
+      "framesAfter": 1039,
+      "samePid": true,
+      "note": "DESVIO ACEITO (simulacao P2): rede lenta pelo gancho SlowLinkReceiver de debug (+400 ms por 30 s)."
+    }
+  },
+  "checks": {
+    "session": {
+      "serialShort": "A2HR",
+      "wakefulness": "Awake",
+      "port": 48650,
+      "wifiDisabled": true,
+      "connectError": null,
+      "reverseList": "tcp:48650 tcp:48650",
+      "usbReverseTcp48650": true,
+      "noDialog": true,
+      "transportUsb": true,
+      "previewFrames": 45
+    }
+  },
+  "cleanup": {
+    "phonePrefsCleared": true,
+    "wifiRestored": true,
+    "desktopGone": true,
+    "appIdle": true,
+    "reverseEmpty": true,
+    "portsFree": true
+  },
+  "finishedUtc": "2026-12-16T16:30:32.6498387Z",
+  "elapsedSeconds": 131
+}

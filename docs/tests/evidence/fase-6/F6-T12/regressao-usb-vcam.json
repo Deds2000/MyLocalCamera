@@ -1,0 +1,93 @@
+{
+  "task": "RS-S-usb",
+  "status": "PASS",
+  "failure": "NONE",
+  "startedUtc": "2026-12-16T16:35:18.0808841Z",
+  "buildCommit": "e1ab7c0",
+  "stages": [
+    "preflight@2s",
+    "launch@10s",
+    "connect-usb@81s",
+    "probe-live@85s"
+  ],
+  "checks": {
+    "serialShort": "A2HR",
+    "listBefore": [
+      "LocalCamera (Câmera Virtual do Windows)",
+      "Iriun Webcam"
+    ],
+    "wakefulness": "Awake",
+    "port": 48650,
+    "connectError": null,
+    "reverseList": "tcp:48650 tcp:48650",
+    "usbReverseTcp48650": true,
+    "noDialog": true,
+    "transportUsb": true,
+    "previewFrames": 18,
+    "probeExit": 0,
+    "previewFramesAfter": 72,
+    "liveOnCamera": true
+  },
+  "probe": {
+    "device": "LocalCamera (Câmera Virtual do Windows)",
+    "width": 1920,
+    "height": 1080,
+    "subtype": "NV12",
+    "frames": 60,
+    "fps": 29.97940059491326,
+    "jitter_ms": {
+      "p50": 0.14499999999999602,
+      "p95": 0.4549999999999983,
+      "max": 1.5929999999999964
+    },
+    "delta_ms": {
+      "p50": 33.341,
+      "p95": 33.663,
+      "max": 34.934
+    },
+    "repeats": 5,
+    "out_of_order": 0,
+    "gaps": 0,
+    "dropped_estimate": 0,
+    "delta_std_ms": 0.2925128036591049,
+    "segments": [
+      {
+        "kind": "live",
+        "frames": 60
+      }
+    ],
+    "stream_ticks": 1,
+    "seq_gaps": 0,
+    "pts_violations": 0,
+    "pattern": {
+      "frames_decoded": 0,
+      "quadrant_mismatches": 0,
+      "seq_gaps": 0,
+      "seq_repeats": 0,
+      "seq_out_of_order": 0,
+      "loop_wraps": 0,
+      "leading_undecoded": 60,
+      "undecoded_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "geometry": null,
+    "errors": [],
+    "pass": true
+  },
+  "cleanup": {
+    "desktopGone": true,
+    "appIdle": true,
+    "reverseEmpty": true,
+    "portsFree": true
+  },
+  "finishedUtc": "2026-12-16T16:36:49.7140683Z",
+  "elapsedSeconds": 92
+}

@@ -1,0 +1,62 @@
+{
+  "task": "F6-T12",
+  "test": "PT-6.03",
+  "status": "FAIL",
+  "failure": "CHECKS_FAILED",
+  "startedUtc": "2026-12-16T16:56:32.9284460Z",
+  "buildCommit": "aa67ddc",
+  "cases": {
+    "PT603": {
+      "status": "FAIL",
+      "limitMs": 50,
+      "medianMs": 214.6,
+      "p95Ms": 279.2,
+      "samplesMs": [
+        177.5,
+        196.4,
+        214.6,
+        189.0,
+        228.1,
+        212.6,
+        226.5,
+        236.5,
+        197.6,
+        211.3,
+        226.1,
+        279.2
+      ],
+      "misses": 0,
+      "method": "keydown M no WebView -> primeiro quadro de rAF em que o canvas (48x27, cinza) fica mais proximo do quadro anterior invertido; inclui a granularidade de 1 quadro de video (~33 ms)."
+    }
+  },
+  "checks": {
+    "session": {
+      "serialShort": "A2HR",
+      "wakefulness": "Awake",
+      "port": 48650,
+      "wifiDisabled": true,
+      "connectError": null,
+      "reverseList": "tcp:48650 tcp:48650",
+      "usbReverseTcp48650": true,
+      "noDialog": true,
+      "transportUsb": true,
+      "previewFrames": 15
+    },
+    "element": "CANVAS",
+    "asymmetry": {
+      "back": 0.27,
+      "front": 21.86
+    },
+    "camera": "front"
+  },
+  "cleanup": {
+    "phonePrefsCleared": true,
+    "wifiRestored": true,
+    "desktopGone": true,
+    "appIdle": true,
+    "reverseEmpty": true,
+    "portsFree": true
+  },
+  "finishedUtc": "2026-12-16T16:59:34.8781187Z",
+  "elapsedSeconds": 182
+}

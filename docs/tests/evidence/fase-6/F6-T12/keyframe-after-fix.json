@@ -1,0 +1,147 @@
+{
+  "task": "F6-T08",
+  "status": "PASS",
+  "failure": "NONE",
+  "startedUtc": "2026-12-16T16:31:58.2200535Z",
+  "buildCommit": "e1ab7c0",
+  "cases": {
+    "AT607": {
+      "status": "PASS",
+      "keyframeRequestsTrueLate": 2,
+      "keyframeRequestsTrueEarly": 0,
+      "keyframeRequestsSuppressed": 0,
+      "firstLateLine": "1797438813.297 29980 29980 I StreamSession: REQUEST_KEYFRAME recebido (atendido=true)",
+      "maxGapMs": 1166,
+      "deltaFrames": 130,
+      "samples": 22,
+      "thresholdMs": 1500,
+      "note": "DESVIO ACEITO (simulacao P3 + resolucao do sinal): gancho test-hooks derruba 1 quadro nao-key ~quadro 300 (~t0+10 s); criterio = pedido atendido >= t0+5 s (causalidade do gancho) + gap <= 1500 ms. data-preview-frames atualiza por setInterval de 1 s (PreviewCanvas.tsx:48-54): piso ~1,0-1,2 s mesmo saudavel; limiar 1500 ms = piso + margem (detecta congelamento >= ~0,3 s). O tracing::warn do gancho nao e observavel (subscriber sem fmt layer - error_counter.rs:131)."
+    }
+  },
+  "checks": {
+    "session": {
+      "serialShort": "A2HR",
+      "wakefulness": "Awake",
+      "port": 48650,
+      "wifiDisabled": true,
+      "connectError": null,
+      "reverseList": "tcp:48650 tcp:48650",
+      "usbReverseTcp48650": true,
+      "noDialog": true,
+      "transportUsb": true,
+      "previewFrames": 12
+    },
+    "frames450": 470,
+    "logcat": {
+      "sizeBytes": 506,
+      "lines": 6,
+      "readError": null
+    },
+    "samples": [
+      {
+        "ms": 38,
+        "frames": 470
+      },
+      {
+        "ms": 278,
+        "frames": 470
+      },
+      {
+        "ms": 514,
+        "frames": 470
+      },
+      {
+        "ms": 747,
+        "frames": 470
+      },
+      {
+        "ms": 1004,
+        "frames": 496
+      },
+      {
+        "ms": 1244,
+        "frames": 496
+      },
+      {
+        "ms": 1474,
+        "frames": 496
+      },
+      {
+        "ms": 1715,
+        "frames": 496
+      },
+      {
+        "ms": 1964,
+        "frames": 521
+      },
+      {
+        "ms": 2188,
+        "frames": 521
+      },
+      {
+        "ms": 2435,
+        "frames": 521
+      },
+      {
+        "ms": 2657,
+        "frames": 521
+      },
+      {
+        "ms": 2878,
+        "frames": 546
+      },
+      {
+        "ms": 3122,
+        "frames": 546
+      },
+      {
+        "ms": 3350,
+        "frames": 546
+      },
+      {
+        "ms": 3582,
+        "frames": 546
+      },
+      {
+        "ms": 3821,
+        "frames": 546
+      },
+      {
+        "ms": 4044,
+        "frames": 573
+      },
+      {
+        "ms": 4266,
+        "frames": 573
+      },
+      {
+        "ms": 4515,
+        "frames": 573
+      },
+      {
+        "ms": 4757,
+        "frames": 573
+      },
+      {
+        "ms": 4986,
+        "frames": 600
+      }
+    ],
+    "keyframeLines": {
+      "trueLate": 2,
+      "trueEarly": 0,
+      "false": 0
+    },
+    "t0Source": "firstLine"
+  },
+  "cleanup": {
+    "phonePrefsCleared": true,
+    "wifiRestored": true,
+    "desktopGone": true,
+    "appIdle": true,
+    "reverseEmpty": true,
+    "portsFree": false
+  },
+  "finishedUtc": "2026-12-16T16:33:53.6345240Z",
+  "elapsedSeconds": 115
+}
