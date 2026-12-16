@@ -1,0 +1,43 @@
+{
+  "cartao": "F9-T01",
+  "teste": "ST-9.03",
+  "classe": "R (conferencia estatica)",
+  "data": "2026-12-16",
+  "arquivos": [
+    "desktop/src-tauri/Cargo.toml",
+    "desktop/src-tauri/tauri.conf.json",
+    "desktop/src"
+  ],
+  "regras": [
+    {
+      "regra": "feature devtools ausente em desktop/src-tauri/Cargo.toml (tauri features = [])",
+      "resultado": "PASS",
+      "ocorrencias": 0
+    },
+    {
+      "regra": "CSP sem unsafe-eval em tauri.conf.json",
+      "resultado": "PASS",
+      "ocorrencias": 0
+    },
+    {
+      "regra": "CSP connect-src restrito a 'self', ipc: e http://ipc.localhost (sem origem externa)",
+      "resultado": "PASS"
+    },
+    {
+      "regra": "sem requisicao http(s) de runtime em desktop/src e desktop/index.html",
+      "resultado": "PASS",
+      "ocorrencias": 0
+    }
+  ],
+  "versao": {
+    "desktop/package.json": "1.0.0",
+    "desktop/src-tauri/tauri.conf.json": "1.0.0",
+    "desktop/src-tauri/Cargo.toml": "1.0.0",
+    "mobile/android/app/build.gradle": "versionName 1.0.0 / versionCode 10000"
+  },
+  "verificacao": {
+    "pnpm --filter desktop typecheck": "exit 0",
+    "cargo check -p desktop": "exit 0"
+  },
+  "resultado": "PASS (estatico). Confirmacao com o app instalado fica no F9-T07."
+}
