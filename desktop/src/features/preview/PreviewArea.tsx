@@ -9,6 +9,7 @@ import { LoaderCircle, Shield, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PreviewFrame } from "@/components/PreviewFrame";
 import { appStore, type AppStore } from "@/store";
+import { selectMirror, selectRotation } from "@/features/camera/presentation";
 import { EmptyState } from "./EmptyState";
 import { UsbDeviceList } from "@/features/connection/usb/UsbDeviceList";
 import { PreviewCanvas } from "./PreviewCanvas";
@@ -45,8 +46,9 @@ export function PreviewArea({ width, store = appStore, client = tauri }: Preview
   const { t } = useTranslation();
   const connection = useStore(store, (state) => state.connection);
   const fullscreen = useStore(store, (state) => state.ui.fullscreen);
-  const mirror = useStore(store, (state) => state.ui.mirror);
-  const rotation = useStore(store, (state) => state.ui.rotation);
+  const hasCameraState = useStore(store, (state) => state.cameraState !== null);
+  const mirror = useStore(store, selectMirror);
+  const rotation = useStore(store, selectRotation);
   const cameraVideo = useStore(store, (state) => state.cameraState?.video);
   const pending = useStore(store, (state) => state.trust.pending);
   const [actionFailed, setActionFailed] = useState(false);
@@ -68,14 +70,19 @@ export function PreviewArea({ width, store = appStore, client = tauri }: Preview
 
   useEffect(() => {
     let cancelled = false;
-    void invoke<void>("set_preview_presentation", { mirror, rotation }).catch(() => {
+    // Sem STATE da câmera ainda, limpa qualquer override local; com STATE, envia
+    // o valor efetivo (pendente ?? espelho) para o pump de preview.
+    const call = hasCameraState
+      ? invoke<void>("set_preview_presentation", { mirror, rotation })
+      : invoke<void>("clear_preview_presentation");
+    void call.catch(() => {
       const state = store.getState();
       if (!cancelled && state.connection.state === "connected") {
         state.setConnectionError("PREVIEW_UNAVAILABLE");
       }
     });
     return () => { cancelled = true; };
-  }, [mirror, rotation, store]);
+  }, [hasCameraState, mirror, rotation, store]);
 
   useEffect(() => {
     let disposed = false;

@@ -1,9 +1,12 @@
 import { act, render } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createAppStore } from "@/store";
 import type { StoreApi } from "zustand";
 import type { AppStore } from "@/store";
 import { useShortcuts } from "@/hooks/useShortcuts";
+
+const setCameraValuesMock = vi.hoisted(() => vi.fn().mockResolvedValue(true));
+vi.mock("@/features/camera/camera-api", () => ({ setCameraValues: setCameraValuesMock }));
 
 function Harness({ store }: { store: StoreApi<AppStore> }) {
   useShortcuts(store);
@@ -20,23 +23,23 @@ describe("useShortcuts", () => {
   let isolated: ReturnType<typeof createAppStore>;
 
   beforeEach(() => {
+    setCameraValuesMock.mockClear();
     isolated = createAppStore();
   });
 
-  it("toggles mirror, rotates, enters/exits fullscreen; Esc only exits fullscreen", () => {
+  it("sends mirror/rotation SET and toggles fullscreen; Esc only exits fullscreen", () => {
     const view = render(<Harness store={isolated} />);
     act(() => {
       press("Escape");
       expect(isolated.getState().ui.fullscreen).toBe(false);
       press("m");
       press("r");
-      press("r");
-      press("r");
-      press("r");
       press("f");
     });
-    expect(isolated.getState().ui.mirror).toBe(true);
-    expect(isolated.getState().ui.rotation).toBe(0);
+    expect(setCameraValuesMock).toHaveBeenCalledWith(
+      [{ key: "presentation.mirror.back", value: true }], isolated);
+    expect(setCameraValuesMock).toHaveBeenCalledWith(
+      [{ key: "presentation.rotation.back", value: 90 }], isolated);
     expect(isolated.getState().ui.fullscreen).toBe(true);
     act(() => press("Escape"));
     expect(isolated.getState().ui.fullscreen).toBe(false);
@@ -65,7 +68,8 @@ describe("useShortcuts", () => {
         press("r", target);
         press("f", target);
       });
-      expect(isolated.getState().ui).toMatchObject({ mirror: false, rotation: 0, fullscreen: false });
+      expect(setCameraValuesMock).not.toHaveBeenCalled();
+      expect(isolated.getState().ui.fullscreen).toBe(false);
     }
     act(() => {
       press("c");
@@ -75,7 +79,8 @@ describe("useShortcuts", () => {
       press("r", window, { metaKey: true });
       press("f", window, { altKey: true });
     });
-    expect(isolated.getState().ui).toMatchObject({ mirror: false, rotation: 0, fullscreen: false });
+    expect(setCameraValuesMock).not.toHaveBeenCalled();
+    expect(isolated.getState().ui.fullscreen).toBe(false);
     unmount();
   });
 
@@ -113,9 +118,9 @@ describe("useShortcuts", () => {
       prevented.preventDefault();
       window.dispatchEvent(prevented);
     });
-    expect(isolated.getState().ui.mirror).toBe(false);
+    expect(setCameraValuesMock).not.toHaveBeenCalled();
     act(() => press("m", window, { repeat: true }));
-    expect(isolated.getState().ui.mirror).toBe(false);
+    expect(setCameraValuesMock).not.toHaveBeenCalled();
     view.unmount();
   });
 
@@ -123,6 +128,6 @@ describe("useShortcuts", () => {
     const view = render(<Harness store={isolated} />);
     view.unmount();
     act(() => press("m"));
-    expect(isolated.getState().ui.mirror).toBe(false);
+    expect(setCameraValuesMock).not.toHaveBeenCalled();
   });
 });

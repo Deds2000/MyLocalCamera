@@ -8,12 +8,15 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { appStore, type AppStore } from "@/store";
 import type { UserRotation } from "@/store/ui";
+import { selectMirror, selectRotation, setMirror, setRotation } from "@/features/camera/presentation";
 
 const rotations: UserRotation[] = [0, 90, 180, 270];
 
 export function CameraTab({ store = appStore }: { store?: StoreApi<AppStore> }) {
   const { t } = useTranslation();
-  const ui = useStore(store, (state) => state.ui);
+  const mirror = useStore(store, selectMirror);
+  const rotation = useStore(store, selectRotation);
+  const connected = useStore(store, (state) => state.connection.state === "connected");
   const phase6 = t("desktop.settings.disabled.phase6");
   const phase7 = t("desktop.settings.disabled.phase7");
 
@@ -97,8 +100,9 @@ export function CameraTab({ store = appStore }: { store?: StoreApi<AppStore> }) 
         >
           <Switch
             aria-label={t("desktop.camera.mirror")}
-            checked={ui.mirror}
-            onCheckedChange={(checked) => store.getState().setMirror(checked)}
+            checked={mirror}
+            disabled={!connected}
+            onCheckedChange={(checked) => void setMirror(checked, store)}
           />
         </SettingRow>
         <SettingRow
@@ -107,11 +111,12 @@ export function CameraTab({ store = appStore }: { store?: StoreApi<AppStore> }) 
         >
           <ToggleGroup
             type="single"
-            value={String(ui.rotation)}
+            value={String(rotation)}
+            disabled={!connected}
             aria-label={t("desktop.camera.rotation")}
             onValueChange={(value) => {
-              if (rotations.some((rotation) => String(rotation) === value)) {
-                store.getState().setRotation(Number(value) as UserRotation);
+              if (rotations.some((option) => String(option) === value)) {
+                void setRotation(Number(value) as UserRotation, store);
               }
             }}
             className="gap-0 rounded-md border border-input"

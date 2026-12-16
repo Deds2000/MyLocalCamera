@@ -42,6 +42,7 @@ struct PreviewControl {
     pause_epoch: AtomicU64,
     user_rotation: AtomicU64,
     mirror: AtomicBool,
+    presentation_override: AtomicBool,
 }
 
 struct QueuedPreviewFrame {
@@ -70,6 +71,7 @@ impl PreviewState {
                 pause_epoch: AtomicU64::new(0),
                 user_rotation: AtomicU64::new(0),
                 mirror: AtomicBool::new(false),
+                presentation_override: AtomicBool::new(false),
             }),
         }
     }
@@ -86,10 +88,13 @@ impl PreviewState {
             return;
         }
         let mut frame = frame;
-        let local_rotation = self.control.user_rotation.load(Ordering::Acquire) as u16;
-        let local_mirror = self.control.mirror.load(Ordering::Acquire);
-        frame.user_rotation = (frame.user_rotation + local_rotation) % 360;
-        frame.mirror ^= local_mirror;
+        // F6-T04: o valor local é um *override*, não uma soma. Somar faria o
+        // `STATE` devolvido pelo celular desfazer o efeito (true ^ true = false)
+        // assim que ele chegasse; enquanto há override, ele substitui o do quadro.
+        if self.control.presentation_override.load(Ordering::Acquire) {
+            frame.user_rotation = self.control.user_rotation.load(Ordering::Acquire) as u16;
+            frame.mirror = self.control.mirror.load(Ordering::Acquire);
+        }
         let pause_epoch = self.control.pause_epoch.load(Ordering::Acquire);
         self.queue.push(QueuedPreviewFrame {
             frame: Arc::new(frame),
@@ -103,17 +108,16 @@ impl PreviewState {
             return false;
         }
         let _gate = lock_gate(&self.control);
-        let changed = self.control.mirror.load(Ordering::Acquire) != mirror
-            || self.control.user_rotation.load(Ordering::Acquire) != u64::from(rotation);
         self.control.mirror.store(mirror, Ordering::Release);
-        self.control
-            .user_rotation
-            .store(u64::from(rotation), Ordering::Release);
-        if changed {
-            self.control.pause_epoch.fetch_add(1, Ordering::AcqRel);
-            self.queue.clear();
-        }
+        self.control.user_rotation.store(u64::from(rotation), Ordering::Release);
+        self.control.presentation_override.store(true, Ordering::Release);
         true
+    }
+
+    /// Volta a usar o espelho/rotação que vêm no quadro (valores do `STATE`).
+    pub fn clear_presentation(&self) {
+        let _gate = lock_gate(&self.control);
+        self.control.presentation_override.store(false, Ordering::Release);
     }
 
     pub fn start(&self, channel: Channel<InvokeResponseBody>) {
@@ -338,4 +342,9 @@ pub(crate) fn set_preview_presentation(
         .set_presentation(mirror, rotation)
         .then_some(())
         .ok_or_else(|| "invalid preview presentation".to_owned())
+}
+
+#[tauri::command]
+pub(crate) fn clear_preview_presentation(state: State<'_, PreviewState>) {
+    state.clear_presentation();
 }

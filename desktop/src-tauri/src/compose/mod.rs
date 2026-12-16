@@ -211,3 +211,17 @@ fn rotate_back(x: usize, y: usize, w: usize, h: usize, rotation: u16) -> (usize,
         _ => unreachable!(),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::total_rotation;
+
+    #[test]
+    fn ut_6_12_total_rotation_is_hint_plus_user_mod_360() {
+        for hint in [0u16, 90, 180, 270] {
+            for user in [0u16, 90, 180, 270] {
+                assert_eq!(total_rotation(hint, user).unwrap(), (hint + user) % 360);
+            }
+        }
+    }
+}

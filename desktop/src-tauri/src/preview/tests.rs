@@ -99,7 +99,9 @@ fn local_presentation_overrides_phone_values_on_published_frames() {
     state.publish(frame);
 
     let queued = state.queue.try_pop().expect("frame published");
-    assert_eq!(queued.frame.user_rotation, 270);
+    // F6-T04: o valor local é *override*, não soma — o override (90) substitui o
+    // 180 do quadro em vez de somar (regra anterior: 180 + 90 = 270).
+    assert_eq!(queued.frame.user_rotation, 90);
     assert!(queued.frame.mirror);
     assert!(
         !state.set_presentation(false, 45),
@@ -108,18 +110,40 @@ fn local_presentation_overrides_phone_values_on_published_frames() {
 }
 
 #[test]
-fn presentation_change_invalidates_an_already_popped_frame() {
+fn presentation_change_keeps_an_already_popped_frame_current() {
     let state = PreviewState::new();
     state.control.active.store(true, Ordering::Release);
     state.publish(test_frame(0));
     let in_flight = state.queue.try_pop().expect("frame published");
     let generation = state.control.generation.load(Ordering::Acquire);
     assert!(state.set_presentation(false, 90));
-    assert!(!is_current(
+    // F6-T04: a regra mudou — set_presentation não incrementa pause_epoch nem
+    // limpa a fila (jogar a fila fora a cada clique atrasa o efeito sem razão).
+    // Quadros já extraídos continuam válidos; os seguintes é que saem com o novo.
+    assert!(is_current(
         &state.control,
         generation,
         in_flight.pause_epoch
     ));
+}
+
+#[test]
+fn clear_presentation_restores_frame_values() {
+    let state = PreviewState::new();
+    state.control.active.store(true, Ordering::Release);
+
+    assert!(state.set_presentation(true, 90));
+    state.clear_presentation();
+
+    let mut frame = test_frame(2);
+    frame.user_rotation = 180;
+    frame.mirror = true;
+    state.publish(frame);
+
+    let queued = state.queue.try_pop().expect("frame published");
+    // Sem override, o quadro mantém o espelho/rotação que vieram no STATE.
+    assert_eq!(queued.frame.user_rotation, 180);
+    assert!(queued.frame.mirror);
 }
 
 #[test]

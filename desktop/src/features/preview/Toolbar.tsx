@@ -6,13 +6,12 @@ import { FlipHorizontal2, Maximize, MicOff, Minimize, PictureInPicture2, RotateC
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { appStore, type AppStore } from "@/store";
-import type { UserRotation } from "@/store/ui";
-
-const nextRotation: Record<UserRotation, UserRotation> = { 0: 90, 90: 180, 180: 270, 270: 0 };
+import { rotateNext, selectMirror, toggleMirror } from "@/features/camera/presentation";
 
 export function Toolbar({ store = appStore }: { store?: StoreApi<AppStore> }) {
   const { t } = useTranslation();
   const ui = useStore(store, (state) => state.ui);
+  const mirror = useStore(store, selectMirror);
   const [hidden, setHidden] = useState(false);
   const timer = useRef<ReturnType<typeof window.setTimeout> | undefined>(undefined);
   const toolbarRef = useRef<HTMLDivElement>(null);
@@ -55,8 +54,8 @@ export function Toolbar({ store = appStore }: { store?: StoreApi<AppStore> }) {
   }, [ui.fullscreen]);
 
   const buttons = [
-    { key: "mirror", icon: FlipHorizontal2, label: t("desktop.toolbar.mirror"), shortcut: "M", action: () => store.getState().setMirror(!ui.mirror), pressed: ui.mirror },
-    { key: "rotate", icon: RotateCw, label: t("desktop.toolbar.rotate"), shortcut: "R", action: () => store.getState().setRotation(nextRotation[ui.rotation]) },
+    { key: "mirror", icon: FlipHorizontal2, label: t("desktop.toolbar.mirror"), shortcut: "M", action: () => void toggleMirror(store), pressed: mirror },
+    { key: "rotate", icon: RotateCw, label: t("desktop.toolbar.rotate"), shortcut: "R", action: () => void rotateNext(store) },
     { key: "camera", icon: SwitchCamera, label: t("desktop.toolbar.switchCamera"), shortcut: "C", disabled: true, reason: t("desktop.toolbar.disabled.camera") },
     { key: "pip", icon: PictureInPicture2, label: t("desktop.toolbar.swapPip"), shortcut: "S", disabled: true, reason: t("desktop.toolbar.disabled.pip") },
     { key: "fullscreen", icon: ui.fullscreen ? Minimize : Maximize, label: ui.fullscreen ? t("desktop.toolbar.exitFullscreen") : t("desktop.toolbar.fullscreen"), shortcut: "F / F11", action: () => store.getState().setFullscreen(!ui.fullscreen) },

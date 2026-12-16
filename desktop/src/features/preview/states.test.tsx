@@ -132,8 +132,13 @@ describe("PreviewArea states", () => {
     expect(screen.getByTestId("preview-overlays")).toBeInTheDocument();
     expect(screen.queryByTestId("preview-toolbar")).not.toBeInTheDocument();
     act(() => {
-      store.getState().setMirror(true);
-      store.getState().setRotation(90);
+      store.getState().applyCameraState({
+        rev: 2,
+        camera: { mode: "single", active: "back" },
+        video: { width: 1920, height: 1080, fps: 30, bitrateKbps: 8_000 },
+        presentation: { mirror: { back: true, front: false }, rotation: { back: 90, front: 0 } },
+        audio: { enabled: false, gain: 1 },
+      });
     });
     await waitFor(() => expect(invoke).toHaveBeenCalledWith(
       "set_preview_presentation",

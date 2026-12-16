@@ -1,9 +1,7 @@
 import { useEffect } from "react";
 import { appStore, type AppStore } from "@/store";
 import type { StoreApi } from "zustand";
-import type { UserRotation } from "@/store/ui";
-
-const rotations: UserRotation[] = [0, 90, 180, 270];
+import { rotateNext, toggleMirror } from "@/features/camera/presentation";
 
 function isEditableTarget(target: EventTarget | null): boolean {
   const element = target instanceof Element ? target : document.activeElement;
@@ -47,10 +45,10 @@ export function useShortcuts(store: StoreApi<AppStore> = appStore): void {
       const state = store.getState();
       if (key === "m") {
         event.preventDefault();
-        state.setMirror(!state.ui.mirror);
+        void toggleMirror(store);
       } else if (key === "r") {
         event.preventDefault();
-        state.setRotation(rotations[(rotations.indexOf(state.ui.rotation) + 1) % rotations.length]!);
+        void rotateNext(store);
       } else if (key === "f" || key === "f11") {
         event.preventDefault();
         state.setFullscreen(!state.ui.fullscreen);

@@ -6,8 +6,6 @@ export interface UiSnapshot {
   activeTab: string;
   fullscreen: boolean;
   dialogs: Record<string, boolean>;
-  mirror: boolean;
-  rotation: UserRotation;
 }
 
 export interface UiSlice {
@@ -15,13 +13,11 @@ export interface UiSlice {
   setActiveTab: (tab: string) => void;
   setFullscreen: (fullscreen: boolean) => void;
   setDialogOpen: (dialog: string, open: boolean) => void;
-  setMirror: (mirror: boolean) => void;
-  setRotation: (rotation: UserRotation) => void;
 }
 
 export function createUiSlice(set: AppSet, get: AppGet, initialTab: string): UiSlice {
   return {
-    ui: { activeTab: initialTab, fullscreen: false, dialogs: {}, mirror: false, rotation: 0 },
+    ui: { activeTab: initialTab, fullscreen: false, dialogs: {} },
     setActiveTab: (activeTab) => {
       set((state) => ({ ui: { ...state.ui, activeTab } }));
       get().setActiveTabPreference(activeTab);
@@ -30,7 +26,5 @@ export function createUiSlice(set: AppSet, get: AppGet, initialTab: string): UiS
     setDialogOpen: (dialog, open) => set((state) => ({
       ui: { ...state.ui, dialogs: { ...state.ui.dialogs, [dialog]: open } },
     })),
-    setMirror: (mirror) => set((state) => ({ ui: { ...state.ui, mirror } })),
-    setRotation: (rotation) => set((state) => ({ ui: { ...state.ui, rotation } })),
   };
 }

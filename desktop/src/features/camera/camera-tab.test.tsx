@@ -1,22 +1,40 @@
 import { renderWithProviders } from "@localcamera/shared/test";
 import userEvent from "@testing-library/user-event";
 import { screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createAppStore } from "@/store";
+import type { ConnectionEvent } from "@/lib/tauri";
 import { CameraTab } from "./CameraTab";
 
-describe("CameraTab (F3-T14a2)", () => {
-  beforeEach(() => localStorage.clear());
+const setCameraValuesMock = vi.hoisted(() => vi.fn().mockResolvedValue(true));
+vi.mock("@/features/camera/camera-api", () => ({ setCameraValues: setCameraValuesMock }));
 
-  it("mantém espelhar e rotação locais funcionais", async () => {
+const streaming = (): ConnectionEvent => ({
+  state: "streaming",
+  sessionId: null, deviceId: null, name: null, model: null,
+  transport: null, ip: null, errorCode: null,
+  requestedPort: null, effectivePort: null,
+});
+
+describe("CameraTab (F3-T14a2)", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    setCameraValuesMock.mockClear();
+  });
+
+  it("envia SET de espelho/rotação por câmera quando conectado", async () => {
     const user = userEvent.setup();
     const store = createAppStore();
+    store.getState().applyConnectionEvent(streaming());
     await renderWithProviders(<CameraTab store={store} />);
 
     await user.click(screen.getByRole("switch", { name: "Espelhar" }));
     await user.click(screen.getByRole("radio", { name: "90°" }));
 
-    expect(store.getState().ui).toMatchObject({ mirror: true, rotation: 90 });
+    expect(setCameraValuesMock).toHaveBeenCalledWith(
+      [{ key: "presentation.mirror.back", value: true }], store);
+    expect(setCameraValuesMock).toHaveBeenCalledWith(
+      [{ key: "presentation.rotation.back", value: 90 }], store);
     expect(screen.getAllByText("Aplicado no PC")).toHaveLength(2);
   });
 
