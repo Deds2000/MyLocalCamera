@@ -1,0 +1,110 @@
+{
+  "task": "F6-T08",
+  "status": "PASS",
+  "failure": "NONE",
+  "startedUtc": "2026-12-16T13:05:01.8494917Z",
+  "buildCommit": "271ce8d",
+  "cases": {
+    "AT607": {
+      "status": "PASS",
+      "keyframeRequestsTrueLate": 12,
+      "keyframeRequestsTrueEarly": 3,
+      "keyframeRequestsSuppressed": 3,
+      "firstLateLine": "1797426427.312 23364 23364 I StreamSession: REQUEST_KEYFRAME recebido (atendido=true)",
+      "maxGapMs": 1434,
+      "deltaFrames": 42,
+      "samples": 13,
+      "thresholdMs": 1500,
+      "note": "DESVIO ACEITO (simulacao P3 + resolucao do sinal): gancho test-hooks derruba 1 quadro nao-key ~quadro 300 (~t0+10 s); criterio = pedido atendido >= t0+5 s (causalidade do gancho) + gap <= 1500 ms. data-preview-frames atualiza por setInterval de 1 s (PreviewCanvas.tsx:48-54): piso ~1,0-1,2 s mesmo saudavel; limiar 1500 ms = piso + margem (detecta congelamento >= ~0,3 s). O tracing::warn do gancho nao e observavel (subscriber sem fmt layer - error_counter.rs:131)."
+    }
+  },
+  "checks": {
+    "session": {
+      "serialShort": "A2HR",
+      "wakefulness": "Awake",
+      "port": 48650,
+      "wifiDisabled": true,
+      "connectError": null,
+      "reverseList": "tcp:48650 tcp:48650",
+      "usbReverseTcp48650": true,
+      "noDialog": true,
+      "transportUsb": true,
+      "previewFrames": 1
+    },
+    "frames450": 459,
+    "logcat": {
+      "sizeBytes": 1760,
+      "lines": 19,
+      "readError": null
+    },
+    "samples": [
+      {
+        "ms": 11,
+        "frames": 459
+      },
+      {
+        "ms": 344,
+        "frames": 459
+      },
+      {
+        "ms": 631,
+        "frames": 459
+      },
+      {
+        "ms": 1066,
+        "frames": 481
+      },
+      {
+        "ms": 1709,
+        "frames": 481
+      },
+      {
+        "ms": 2147,
+        "frames": 487
+      },
+      {
+        "ms": 2427,
+        "frames": 487
+      },
+      {
+        "ms": 2811,
+        "frames": 489
+      },
+      {
+        "ms": 3235,
+        "frames": 489
+      },
+      {
+        "ms": 3662,
+        "frames": 489
+      },
+      {
+        "ms": 4245,
+        "frames": 494
+      },
+      {
+        "ms": 4576,
+        "frames": 494
+      },
+      {
+        "ms": 4890,
+        "frames": 501
+      }
+    ],
+    "keyframeLines": {
+      "trueLate": 12,
+      "trueEarly": 3,
+      "false": 3
+    },
+    "t0Source": "firstLine"
+  },
+  "cleanup": {
+    "wifiRestored": true,
+    "desktopGone": true,
+    "appIdle": true,
+    "reverseEmpty": true,
+    "portsFree": false
+  },
+  "finishedUtc": "2026-12-16T13:07:45.9885293Z",
+  "elapsedSeconds": 164
+}
