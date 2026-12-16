@@ -138,9 +138,10 @@ describe("CameraTab (F3-T14a2; F6-T05)", () => {
     }
   });
 
-  it("7. a opção Dupla está desabilitada", async () => {
+  it("7. a opção Dupla não existe", async () => {
     await renderWithProviders(<CameraTab store={createAppStore()} />);
 
-    expect(screen.getByRole("radio", { name: "Duas câmeras" })).toBeDisabled();
+    expect(screen.queryByRole("radio", { name: /dupla|duas câmeras/i })).toBeNull();
+    expect(screen.queryByText(/PiP|miniatura|fase 7/i)).toBeNull();
   });
 });

@@ -136,21 +136,12 @@ export function StreamingScreen() {
   const reconnecting = conn.kind === "reconnecting";
   const { stats, warnings, camera, mic, mirror, rotation, reconfiguring } = state.stream;
 
-  const cameraLabel =
-    camera === "dual"
-      ? t("mobile.stream.dualBoth")
-      : t(camera === "back" ? "common.camera.back" : "common.camera.front");
+  const cameraLabel = t(camera === "back" ? "common.camera.back" : "common.camera.front");
   const bitrate = stats.bitrateKbps !== null ? (stats.bitrateKbps / 1000).toFixed(1) : "";
 
   const cameraOptions = [
     { value: "back", label: t("common.camera.back") },
     { value: "front", label: t("common.camera.front") },
-    {
-      value: "dual",
-      label: t("common.camera.dual"),
-      disabled: true,
-      disabledReason: t("mobile.stream.dualUnavailable"),
-    },
   ];
 
   return (

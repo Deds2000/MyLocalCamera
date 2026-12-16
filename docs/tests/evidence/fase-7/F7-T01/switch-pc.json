@@ -1,0 +1,254 @@
+{
+  "task": "F6-T05",
+  "part": "Switch",
+  "status": "PASS",
+  "failure": "NONE",
+  "startedUtc": "2026-12-16T17:44:22.8026892Z",
+  "buildCommit": "c84748f",
+  "cases": {
+    "AT601": {
+      "status": "PASS",
+      "samples": [
+        {
+          "round": 1,
+          "target": "front",
+          "ms": 371,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 115,
+          "framesAfter": 144
+        },
+        {
+          "round": 2,
+          "target": "back",
+          "ms": 954,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 144,
+          "framesAfter": 146
+        },
+        {
+          "round": 3,
+          "target": "front",
+          "ms": 1006,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 146,
+          "framesAfter": 153
+        },
+        {
+          "round": 4,
+          "target": "back",
+          "ms": 985,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 153,
+          "framesAfter": 163
+        },
+        {
+          "round": 5,
+          "target": "front",
+          "ms": 991,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 163,
+          "framesAfter": 174
+        },
+        {
+          "round": 6,
+          "target": "back",
+          "ms": 1003,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 174,
+          "framesAfter": 183
+        },
+        {
+          "round": 7,
+          "target": "front",
+          "ms": 979,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 183,
+          "framesAfter": 193
+        },
+        {
+          "round": 8,
+          "target": "back",
+          "ms": 984,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 193,
+          "framesAfter": 201
+        },
+        {
+          "round": 9,
+          "target": "front",
+          "ms": 983,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 201,
+          "framesAfter": 209
+        },
+        {
+          "round": 10,
+          "target": "back",
+          "ms": 984,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 209,
+          "framesAfter": 218
+        },
+        {
+          "round": 11,
+          "target": "front",
+          "ms": 1006,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 218,
+          "framesAfter": 229
+        },
+        {
+          "round": 12,
+          "target": "back",
+          "ms": 991,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 229,
+          "framesAfter": 239
+        },
+        {
+          "round": 13,
+          "target": "front",
+          "ms": 995,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 239,
+          "framesAfter": 250
+        },
+        {
+          "round": 14,
+          "target": "back",
+          "ms": 978,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 250,
+          "framesAfter": 259
+        },
+        {
+          "round": 15,
+          "target": "front",
+          "ms": 989,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 259,
+          "framesAfter": 269
+        },
+        {
+          "round": 16,
+          "target": "back",
+          "ms": 980,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 269,
+          "framesAfter": 278
+        },
+        {
+          "round": 17,
+          "target": "front",
+          "ms": 987,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 278,
+          "framesAfter": 289
+        },
+        {
+          "round": 18,
+          "target": "back",
+          "ms": 998,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 289,
+          "framesAfter": 298
+        },
+        {
+          "round": 19,
+          "target": "front",
+          "ms": 1002,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 298,
+          "framesAfter": 309
+        },
+        {
+          "round": 20,
+          "target": "back",
+          "ms": 973,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 309,
+          "framesAfter": 318
+        }
+      ],
+      "msSorted": [
+        371,
+        954,
+        973,
+        978,
+        979,
+        980,
+        983,
+        984,
+        984,
+        985,
+        987,
+        989,
+        991,
+        991,
+        995,
+        998,
+        1002,
+        1003,
+        1006,
+        1006
+      ],
+      "p95": 1006,
+      "thresholdMs": 1500,
+      "allSamplesConverged": true,
+      "samePid": true,
+      "pidBefore": 22235,
+      "pidAfter": 22235,
+      "pssKibBefore": 166054,
+      "pssKibAfter": 145597,
+      "pssDeltaKib": -20457,
+      "pssLimitKib": 30720,
+      "restore": "NOT_NEEDED",
+      "note": "Medicao: stream logcat (tag StreamSession) + sonda local de 25 ms (receita T02-B). O contador do preview (data-preview-frames) e atualizado por um setInterval de 1 s (PreviewCanvas.tsx:48-54), entao a condicao \"contador subir\" quantiza a amostra em ate ~1 s."
+    }
+  },
+  "checks": {
+    "permissionsScreen": "CLICKED",
+    "session": {
+      "serialShort": "A2HR",
+      "wakefulness": "Awake",
+      "port": 48650,
+      "wifiDisabled": true,
+      "connectError": null,
+      "reverseList": "tcp:48650 tcp:48650",
+      "usbReverseTcp48650": true,
+      "noDialog": true,
+      "transportUsb": true,
+      "previewFrames": 27
+    }
+  },
+  "cleanup": {
+    "phonePrefsCleared": true,
+    "wifiRestored": true,
+    "desktopGone": true,
+    "appIdle": true,
+    "reverseEmpty": true,
+    "portsFree": true
+  },
+  "finishedUtc": "2026-12-16T17:46:17.7338818Z",
+  "elapsedSeconds": 115
+}

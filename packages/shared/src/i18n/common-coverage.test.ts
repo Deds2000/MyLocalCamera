@@ -29,7 +29,6 @@ const COMMON_SOURCE: Record<string, { pt: string; en: string }> = {
   "common.state.live": { pt: "AO VIVO", en: "LIVE" },
   "common.camera.back": { pt: "Traseira", en: "Back" },
   "common.camera.front": { pt: "Frontal", en: "Front" },
-  "common.camera.dual": { pt: "Dupla", en: "Dual" },
   "common.transport.wifi": { pt: "Wi-Fi", en: "Wi-Fi" },
   "common.transport.usb": { pt: "USB", en: "USB" },
   "common.units.mbps": { pt: "{{value}} Mbps", en: "{{value}} Mbps" },
@@ -84,8 +83,8 @@ function variables(text: string): string[] {
 }
 
 describe("F3-T03 cobertura common.* (fonte: docs/ui/copy.md)", () => {
-  it("a lista estática espelha a seção common do copy.md (33 chaves)", () => {
-    expect(Object.keys(COMMON_SOURCE).length).toBe(33);
+  it("a lista estática espelha a seção common do copy.md (32 chaves)", () => {
+    expect(Object.keys(COMMON_SOURCE).length).toBe(32);
   });
 
   it("toda chave comum existe como string em pt-BR e em en", () => {

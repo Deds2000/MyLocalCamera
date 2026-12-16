@@ -102,12 +102,9 @@ const DESKTOP_SOURCE: Record<string, { pt: string; en: string }> = {
   },
   "desktop.preview.stopWaiting": { pt: "Parar de esperar", en: "Stop waiting" },
   "desktop.preview.dropped": { pt: "{{count}} perdidos", en: "{{count}} dropped" },
-  "desktop.preview.dualBack": { pt: "Traseira", en: "Back" },
-  "desktop.preview.dualFront": { pt: "Frontal", en: "Front" },
   "desktop.toolbar.mirror": { pt: "Espelhar", en: "Mirror" },
   "desktop.toolbar.rotate": { pt: "Girar 90°", en: "Rotate 90°" },
   "desktop.toolbar.switchCamera": { pt: "Alternar câmera", en: "Switch camera" },
-  "desktop.toolbar.swapPip": { pt: "Trocar principal e miniatura", en: "Swap main and thumbnail" },
   "desktop.toolbar.fullscreen": { pt: "Tela cheia do preview", en: "Preview fullscreen" },
   "desktop.toolbar.exitFullscreen": { pt: "Sair da tela cheia", en: "Exit fullscreen" },
   "desktop.toolbar.mute": { pt: "Silenciar microfone", en: "Mute microphone" },
@@ -122,20 +119,6 @@ const DESKTOP_SOURCE: Record<string, { pt: string; en: string }> = {
   "desktop.window.close": { pt: "Fechar", en: "Close" },
   // desktop — câmera, áudio e ajustes
   "desktop.camera.source": { pt: "Câmera", en: "Camera" },
-  "desktop.camera.dualUnavailable": {
-    pt: "Seu aparelho não permite usar as duas câmeras ao mesmo tempo.",
-    en: "Your device can't use both cameras at the same time.",
-  },
-  "desktop.camera.dualOutput": { pt: "Saída no modo dual", en: "Dual mode output" },
-  "desktop.camera.dualSeparate": { pt: "Duas webcams", en: "Two webcams" },
-  "desktop.camera.dualPip": { pt: "Uma webcam (PiP)", en: "One webcam (PiP)" },
-  "desktop.camera.dualModeWarning": {
-    pt: "Apps que estão usando a câmera precisarão reabri-la.",
-    en: "Apps using the camera will need to reopen it.",
-  },
-  "desktop.camera.pipPosition": { pt: "Posição da miniatura", en: "Thumbnail position" },
-  "desktop.camera.pipSize": { pt: "Tamanho da miniatura", en: "Thumbnail size" },
-  "desktop.camera.swap": { pt: "Trocar principal e miniatura", en: "Swap main and thumbnail" },
   "desktop.camera.quality": { pt: "Qualidade", en: "Quality" },
   "desktop.camera.resolution": { pt: "Resolução", en: "Resolution" },
   "desktop.camera.fps": { pt: "Taxa de quadros", en: "Frame rate" },
@@ -300,8 +283,8 @@ function variables(text: string): string[] {
 }
 
 describe("F3-T14b cobertura desktop.* (fonte: docs/ui/copy.md)", () => {
-  it("a lista estática espelha as seções desktop do copy.md (163 chaves)", () => {
-    expect(Object.keys(DESKTOP_SOURCE).length).toBe(163);
+  it("a lista estática espelha as seções desktop do copy.md (152 chaves)", () => {
+    expect(Object.keys(DESKTOP_SOURCE).length).toBe(152);
   });
 
   it("toda chave desktop existe como string em pt-BR e em en", () => {

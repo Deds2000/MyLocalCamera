@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useStore } from "zustand";
 import type { StoreApi } from "zustand/vanilla";
-import { FlipHorizontal2, Maximize, MicOff, Minimize, PictureInPicture2, RotateCw, SwitchCamera } from "lucide-react";
+import { FlipHorizontal2, Maximize, MicOff, Minimize, RotateCw, SwitchCamera } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { appStore, type AppStore } from "@/store";
@@ -57,7 +57,6 @@ export function Toolbar({ store = appStore }: { store?: StoreApi<AppStore> }) {
     { key: "mirror", icon: FlipHorizontal2, label: t("desktop.toolbar.mirror"), shortcut: "M", action: () => void toggleMirror(store), pressed: mirror },
     { key: "rotate", icon: RotateCw, label: t("desktop.toolbar.rotate"), shortcut: "R", action: () => void rotateNext(store) },
     { key: "camera", icon: SwitchCamera, label: t("desktop.toolbar.switchCamera"), shortcut: "C", disabled: true, reason: t("desktop.toolbar.disabled.camera") },
-    { key: "pip", icon: PictureInPicture2, label: t("desktop.toolbar.swapPip"), shortcut: "S", disabled: true, reason: t("desktop.toolbar.disabled.pip") },
     { key: "fullscreen", icon: ui.fullscreen ? Minimize : Maximize, label: ui.fullscreen ? t("desktop.toolbar.exitFullscreen") : t("desktop.toolbar.fullscreen"), shortcut: "F / F11", action: () => store.getState().setFullscreen(!ui.fullscreen) },
     { key: "mute", icon: MicOff, label: t("desktop.toolbar.mute"), shortcut: "Shift+M", disabled: true, reason: t("desktop.toolbar.disabled.mute") },
   ];

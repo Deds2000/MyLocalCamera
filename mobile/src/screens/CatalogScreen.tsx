@@ -168,12 +168,6 @@ export function CatalogScreen() {
               options={[
                 { value: "back", label: t("common.camera.back") },
                 { value: "front", label: t("common.camera.front") },
-                {
-                  value: "dual",
-                  label: t("common.camera.dual"),
-                  disabled: true,
-                  disabledReason: t("mobile.stream.dualUnavailable"),
-                },
               ]}
               value={camera}
               onChange={setCamera}

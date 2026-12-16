@@ -234,7 +234,7 @@ export function AppProvider({
   const dispatchAppAction = useCallback<Dispatch<AppAction>>(
     (action) => {
       if (action.type === "CAMERA" && camera) {
-        if (action.camera !== "dual" && camera.setCamera) {
+        if (camera.setCamera) {
           void camera.setCamera({ facing: action.camera }).catch(() => {});
         }
         return;

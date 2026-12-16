@@ -54,7 +54,7 @@ export interface StreamWarnings {
   battery: boolean;
 }
 
-export type CameraMode = "back" | "front" | "dual";
+export type CameraMode = "back" | "front";
 
 /**
  * F5-T09 — etapas da cadeia de reconexão (mDNS → últimos hosts → falhou).

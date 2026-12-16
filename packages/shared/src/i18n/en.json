@@ -24,8 +24,7 @@
     },
     "camera": {
       "back": "Back",
-      "front": "Front",
-      "dual": "Dual"
+      "front": "Front"
     },
     "transport": {
       "wifi": "Wi-Fi",
@@ -143,16 +142,13 @@
       "reconnectHandshake": "connecting to phone",
       "stopWaiting": "Stop waiting",
       "pairAgain": "Pair again",
-      "dropped": "{{count}} dropped",
-      "dualBack": "Back",
-      "dualFront": "Front"
+      "dropped": "{{count}} dropped"
     },
     "toolbar": {
       "aria": "Preview toolbar",
       "mirror": "Mirror",
       "rotate": "Rotate 90°",
       "switchCamera": "Switch camera",
-      "swapPip": "Swap main and thumbnail",
       "fullscreen": "Preview fullscreen",
       "exitFullscreen": "Exit fullscreen",
       "mute": "Mute microphone",
@@ -160,7 +156,6 @@
       "applying": "Applying…",
       "disabled": {
         "camera": "Available in phase 6.",
-        "pip": "Available in phase 7.",
         "mute": "Available in phase 8."
       }
     },
@@ -184,15 +179,6 @@
     },
     "camera": {
       "source": "Camera",
-      "sourceDual": "Two cameras",
-      "dualUnavailable": "Your device can't use both cameras at the same time.",
-      "dualOutput": "Dual mode output",
-      "dualSeparate": "Two webcams",
-      "dualPip": "One webcam (PiP)",
-      "dualModeWarning": "Apps using the camera will need to reopen it.",
-      "pipPosition": "Thumbnail position",
-      "pipSize": "Thumbnail size",
-      "swap": "Swap main and thumbnail",
       "quality": "Quality",
       "resolution": "Resolution",
       "fps": "Frame rate",
@@ -255,7 +241,6 @@
         "phase4": "Available in phase 4.",
         "phase5": "Available in phase 5.",
         "phase6": "Available in phase 6.",
-        "phase7": "Available in phase 7.",
         "phase8": "Available in phase 8.",
         "phase9": "Available in phase 9."
       }
@@ -447,13 +432,11 @@
       "latency": "Latency",
       "dropped": "Dropped frames",
       "camera": "Camera",
-      "dualBoth": "Back + Front",
       "mic": "Microphone",
       "mirror": "Mirror",
       "rotate": "Rotate",
       "stop": "Stop",
       "stopConfirmTitle": "Stop streaming?",
-      "dualUnavailable": "Dual camera isn't available on this device.",
       "applying": "Applying…",
       "settingRejected": "Couldn't apply that setting.",
       "warnSlow": "Slow network — quality lowered.",

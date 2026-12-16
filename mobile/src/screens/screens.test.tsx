@@ -344,10 +344,8 @@ describe("Transmitindo (UT-2.11)", () => {
     // Aviso de rede lenta
     expect(screen.getByText("Rede lenta — qualidade reduzida.")).toBeInTheDocument();
 
-    // Dupla indisponível (caps.concurrent = false) com motivo
-    const dual = screen.getByRole("radio", { name: "Dupla" });
-    expect(dual).toBeDisabled();
-    expect(dual).toHaveAttribute("title", "Câmera dupla indisponível neste aparelho.");
+    // Dupla não existe mais (F7-T01)
+    expect(screen.queryByRole("radio", { name: "Dupla" })).toBeNull();
 
     // Parar → Home
     await userEvent.setup().click(screen.getByRole("button", { name: "Parar" }));
@@ -379,8 +377,9 @@ describe("Transmitindo (UT-2.11)", () => {
     );
   }, 10_000);
 
-  it("mantém Dupla desabilitada mesmo com caps.concurrent", async () => {
+  it("não oferece Dupla mesmo com caps.concurrent", async () => {
     await renderApp(withStream({ caps: { concurrent: true } }));
-    expect(await screen.findByRole("radio", { name: "Dupla" })).toBeDisabled();
+    expect(await screen.findByRole("radio", { name: "Traseira" })).toBeInTheDocument();
+    expect(screen.queryByRole("radio", { name: "Dupla" })).toBeNull();
   });
 });

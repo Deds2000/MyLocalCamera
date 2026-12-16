@@ -1,0 +1,156 @@
+{
+  "task": "F6-T06",
+  "status": "FAIL",
+  "failure": "CHECKS_FAILED",
+  "startedUtc": "2026-12-16T17:46:29.3804659Z",
+  "buildCommit": "c84748f",
+  "cases": {
+    "AT602": {
+      "status": "PASS",
+      "msToStateOnPc": 59,
+      "limitMs": 1000,
+      "framesBefore": 146,
+      "framesAfter": 216
+    },
+    "FT601": {
+      "status": "PASS",
+      "reason": "busy",
+      "pcCamera": "front",
+      "revBefore": 2,
+      "revAfter": 2,
+      "warningShown": true,
+      "screens": "pc=front/False/0 celular=front/False/0",
+      "note": "DESVIO ACEITO (simulacao P4): recusa forcada pelo receiver de debug CAMERA_BUSY_ONCE."
+    },
+    "AT612": {
+      "status": "FAIL",
+      "windowSeconds": 115,
+      "taps": [
+        {
+          "tap": "Back",
+          "atSeconds": 3,
+          "ok": true,
+          "revAdvanced": true,
+          "screens": "pc=back/False/0 celular=back/False/0"
+        },
+        {
+          "tap": "Mirror",
+          "atSeconds": 11,
+          "ok": true,
+          "revAdvanced": true,
+          "screens": "pc=back/True/0 celular=back/True/0"
+        },
+        {
+          "tap": "Rotate",
+          "atSeconds": 19,
+          "ok": true,
+          "revAdvanced": true,
+          "screens": "pc=back/True/90 celular=back/True/90"
+        },
+        {
+          "tap": "Front",
+          "atSeconds": 27,
+          "ok": true,
+          "revAdvanced": true,
+          "screens": "pc=front/False/0 celular=front/False/0"
+        },
+        {
+          "tap": "Mirror",
+          "atSeconds": 35,
+          "ok": true,
+          "revAdvanced": true,
+          "screens": "pc=front/True/0 celular=front/True/0"
+        },
+        {
+          "tap": "Rotate",
+          "atSeconds": 43,
+          "ok": true,
+          "revAdvanced": true,
+          "screens": "pc=front/True/90 celular=front/True/90"
+        },
+        {
+          "tap": "Back",
+          "atSeconds": 51,
+          "ok": true,
+          "revAdvanced": true,
+          "screens": "pc=back/True/90 celular=back/True/90"
+        },
+        {
+          "tap": "Front",
+          "atSeconds": 59,
+          "ok": true,
+          "revAdvanced": true,
+          "screens": "pc=front/True/90 celular=front/True/90"
+        },
+        {
+          "tap": "Rotate",
+          "atSeconds": 67,
+          "ok": true,
+          "revAdvanced": true,
+          "screens": "pc=front/True/180 celular=front/True/180"
+        },
+        {
+          "tap": "Back",
+          "atSeconds": 75,
+          "ok": true,
+          "revAdvanced": true,
+          "screens": "pc=back/True/90 celular=back/True/90"
+        },
+        {
+          "tap": "Mirror",
+          "atSeconds": 83,
+          "ok": true,
+          "revAdvanced": true,
+          "screens": "pc=back/False/90 celular=back/False/90"
+        },
+        {
+          "tap": "Front",
+          "atSeconds": 91,
+          "ok": true,
+          "revAdvanced": true,
+          "screens": "pc=front/True/180 celular=front/True/180"
+        },
+        {
+          "tap": "Rotate",
+          "atSeconds": 99,
+          "ok": false,
+          "revAdvanced": true,
+          "screens": "pc=front/True/270 celular=front/True/180"
+        },
+        {
+          "tap": "Mirror",
+          "atSeconds": 107,
+          "ok": false,
+          "revAdvanced": true,
+          "screens": "pc=front/False/270 celular=front/True/180"
+        }
+      ],
+      "samePid": true,
+      "framesRisingAtEnd": true
+    }
+  },
+  "checks": {
+    "session": {
+      "serialShort": "A2HR",
+      "wakefulness": "Awake",
+      "port": 48650,
+      "wifiDisabled": true,
+      "connectError": null,
+      "reverseList": "tcp:48650 tcp:48650",
+      "usbReverseTcp48650": true,
+      "noDialog": true,
+      "transportUsb": true,
+      "previewFrames": 57
+    }
+  },
+  "cleanup": {
+    "phonePrefsCleared": true,
+    "wifiRestored": true,
+    "desktopGone": true,
+    "appIdle": true,
+    "reverseEmpty": true,
+    "portsFree": true
+  },
+  "finishedUtc": "2026-12-16T17:49:38.9886100Z",
+  "elapsedSeconds": 190
+}

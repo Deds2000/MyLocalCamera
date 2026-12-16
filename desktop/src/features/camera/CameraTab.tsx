@@ -2,7 +2,6 @@ import { useTranslation } from "react-i18next";
 import { useStore } from "zustand";
 import type { StoreApi } from "zustand/vanilla";
 import { SettingRow } from "@/components/SettingRow";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -19,7 +18,6 @@ export function CameraTab({ store = appStore }: { store?: StoreApi<AppStore> }) 
   const mirror = useStore(store, selectMirror);
   const rotation = useStore(store, selectRotation);
   const connected = useStore(store, (state) => state.connection.state === "connected");
-  const phase7 = t("desktop.settings.disabled.phase7");
 
   return (
     <TooltipProvider>
@@ -28,39 +26,6 @@ export function CameraTab({ store = appStore }: { store?: StoreApi<AppStore> }) 
 
       {/* F6-T05: câmera, resolução, fps e bitrate controlam o celular via SET. */}
       <RemoteControls store={store} />
-
-      <section aria-labelledby="camera-dual-heading" className="space-y-3">
-        <h3 id="camera-dual-heading" className="text-xs font-semibold uppercase tracking-wide text-text-muted">
-          {t("desktop.camera.sourceDual")}
-        </h3>
-        <SettingRow label={t("desktop.camera.dualOutput")} disabledReason={phase7}>
-          <Select disabled>
-            <SelectTrigger aria-label={t("desktop.camera.dualOutput")} className="w-28">
-              <SelectValue placeholder="—" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="separate">{t("desktop.camera.dualSeparate")}</SelectItem>
-              <SelectItem value="pip">{t("desktop.camera.dualPip")}</SelectItem>
-            </SelectContent>
-          </Select>
-        </SettingRow>
-        <SettingRow label={t("desktop.camera.pipPosition")} disabledReason={phase7}>
-          <Select disabled>
-            <SelectTrigger aria-label={t("desktop.camera.pipPosition")} className="w-28">
-              <SelectValue placeholder="—" />
-            </SelectTrigger>
-            <SelectContent />
-          </Select>
-        </SettingRow>
-        <SettingRow label={t("desktop.camera.pipSize")} disabledReason={phase7}>
-          <Select disabled>
-            <SelectTrigger aria-label={t("desktop.camera.pipSize")} className="w-28">
-              <SelectValue placeholder="—" />
-            </SelectTrigger>
-            <SelectContent />
-          </Select>
-        </SettingRow>
-      </section>
 
       <section aria-labelledby="camera-image-heading" className="space-y-3">
         <h3 id="camera-image-heading" className="text-xs font-semibold uppercase tracking-wide text-text-muted">

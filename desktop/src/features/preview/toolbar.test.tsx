@@ -43,6 +43,7 @@ describe("Toolbar", () => {
   it("toggles fullscreen, exits fullscreen on Escape from its tooltip, and exposes disabled reasons", async () => {
     mount();
     fireEvent.click(screen.getByRole("button", { name: "Preview fullscreen" }));
+    expect(screen.queryByRole("button", { name: "Swap main and thumbnail" })).toBeNull();
     expect(store.getState().ui.fullscreen).toBe(true);
     const mirror = screen.getByRole("button", { name: "Mirror" });
     fireEvent.focus(mirror);
@@ -54,7 +55,8 @@ describe("Toolbar", () => {
     expect(await screen.findByRole("button", { name: "Preview fullscreen" })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Preview fullscreen" }));
-    for (const [label, reason] of [["Switch camera", "Available in phase 6."], ["Swap main and thumbnail", "Available in phase 7."], ["Mute microphone", "Available in phase 8."]]) {
+    expect(screen.queryByRole("button", { name: "Swap main and thumbnail" })).toBeNull();
+    for (const [label, reason] of [["Switch camera", "Available in phase 6."], ["Mute microphone", "Available in phase 8."]]) {
       const button = screen.getByRole("button", { name: label });
       expect(button).toBeDisabled();
       const wrapper = button.parentElement!;

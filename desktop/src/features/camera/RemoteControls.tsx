@@ -83,14 +83,11 @@ export function RemoteControls({ store = appStore }: { store?: StoreApi<AppStore
             onValueChange={onFacing}
             className="gap-0 rounded-md border border-input"
           >
-            <ToggleGroupItem value="back" aria-label={t("desktop.preview.dualBack")} className={itemClass}>
-              {t("desktop.preview.dualBack")}
+            <ToggleGroupItem value="back" aria-label={t("common.camera.back")} className={itemClass}>
+              {t("common.camera.back")}
             </ToggleGroupItem>
-            <ToggleGroupItem value="front" aria-label={t("desktop.preview.dualFront")} className={itemClass}>
-              {t("desktop.preview.dualFront")}
-            </ToggleGroupItem>
-            <ToggleGroupItem value="dual" disabled aria-label={t("desktop.camera.sourceDual")} className={itemClass}>
-              {t("desktop.camera.sourceDual")}
+            <ToggleGroupItem value="front" aria-label={t("common.camera.front")} className={itemClass}>
+              {t("common.camera.front")}
             </ToggleGroupItem>
           </ToggleGroup>
         </SettingRow>

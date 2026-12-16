@@ -24,8 +24,7 @@
     },
     "camera": {
       "back": "Traseira",
-      "front": "Frontal",
-      "dual": "Dupla"
+      "front": "Frontal"
     },
     "transport": {
       "wifi": "Wi-Fi",
@@ -143,16 +142,13 @@
       "reconnectHandshake": "conectando ao celular",
       "stopWaiting": "Parar de esperar",
       "pairAgain": "Parear de novo",
-      "dropped": "{{count}} perdidos",
-      "dualBack": "Traseira",
-      "dualFront": "Frontal"
+      "dropped": "{{count}} perdidos"
     },
     "toolbar": {
       "aria": "Barra de ferramentas da prévia",
       "mirror": "Espelhar",
       "rotate": "Girar 90°",
       "switchCamera": "Alternar câmera",
-      "swapPip": "Trocar principal e miniatura",
       "fullscreen": "Tela cheia do preview",
       "exitFullscreen": "Sair da tela cheia",
       "mute": "Silenciar microfone",
@@ -160,7 +156,6 @@
       "applying": "Aplicando…",
       "disabled": {
         "camera": "Disponível na fase 6.",
-        "pip": "Disponível na fase 7.",
         "mute": "Disponível na fase 8."
       }
     },
@@ -184,15 +179,6 @@
     },
     "camera": {
       "source": "Câmera",
-      "sourceDual": "Duas câmeras",
-      "dualUnavailable": "Seu aparelho não permite usar as duas câmeras ao mesmo tempo.",
-      "dualOutput": "Saída no modo dual",
-      "dualSeparate": "Duas webcams",
-      "dualPip": "Uma webcam (PiP)",
-      "dualModeWarning": "Apps que estão usando a câmera precisarão reabri-la.",
-      "pipPosition": "Posição da miniatura",
-      "pipSize": "Tamanho da miniatura",
-      "swap": "Trocar principal e miniatura",
       "quality": "Qualidade",
       "resolution": "Resolução",
       "fps": "Taxa de quadros",
@@ -255,7 +241,6 @@
         "phase4": "Disponível na fase 4.",
         "phase5": "Disponível na fase 5.",
         "phase6": "Disponível na fase 6.",
-        "phase7": "Disponível na fase 7.",
         "phase8": "Disponível na fase 8.",
         "phase9": "Disponível na fase 9."
       }
@@ -447,13 +432,11 @@
       "latency": "Latência",
       "dropped": "Quadros perdidos",
       "camera": "Câmera",
-      "dualBoth": "Traseira + Frontal",
       "mic": "Microfone",
       "mirror": "Espelho",
       "rotate": "Girar",
       "stop": "Parar",
       "stopConfirmTitle": "Parar a transmissão?",
-      "dualUnavailable": "Câmera dupla indisponível neste aparelho.",
       "applying": "Aplicando…",
       "settingRejected": "Não foi possível aplicar essa configuração.",
       "warnSlow": "Rede lenta — qualidade reduzida.",
