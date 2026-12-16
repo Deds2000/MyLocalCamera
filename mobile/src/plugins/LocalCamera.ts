@@ -130,6 +130,8 @@ export interface LocalCameraApi {
   disconnect(): Promise<void>;
   /** Solicita ao serviço ativo a câmera física desejada. */
   setCamera?(options: { facing: "back" | "front" }): Promise<void>;
+  /** F8-T03: liga/desliga o áudio do celular (reducer nativo `audio.enabled`; publica STATE). */
+  setAudioEnabled?(options: { enabled: boolean }): Promise<void>;
   /** Alterna a apresentação da câmera ativa no estado nativo e publica STATE. */
   setPresentation?(options: { control: "mirror" | "rotate" }): Promise<void>;
   /**

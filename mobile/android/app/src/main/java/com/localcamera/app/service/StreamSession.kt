@@ -3,6 +3,7 @@ package com.localcamera.app.service
 import android.content.Context
 import android.util.Log
 import androidx.lifecycle.LifecycleOwner
+import com.localcamera.app.audio.AudioErrorCodes
 import com.localcamera.app.camera.CameraBackend
 import com.localcamera.app.camera.CameraConfig
 import com.localcamera.app.camera.CameraEvent
@@ -99,6 +100,9 @@ class StreamSession(
     /** F6-T07: bitrate adaptativo (AIMD) — ver [abrLoop]. */
     private val abr = AbrController()
     @Volatile private var abrJob: Job? = null
+    /** F8-T03: captura + fila + socket de áudio (ver [AudioPipeline]). */
+    @Volatile private var audio: AudioPipeline? = null
+    @Volatile private var lastAudioEnabled = true
     /** Último bitrate aplicado no encoder (pelo usuário ou pelo AIMD). */
     @Volatile private var appliedBitrate = 0
 
@@ -149,6 +153,9 @@ class StreamSession(
         val red = StateReducer(
             initialVideo = VideoState(mode.width, mode.height, mode.fps, bitrateKbps = startBitrate, bitrateAuto = saved?.bitrateAuto ?: true),
             initialCamera = startFacing.code,
+            // F8-T03 (D1/D7): sem microfone o áudio nasce desligado e ligar falha (`failed`).
+            initialAudioEnabled = CapabilitiesProbe.micGranted(context),
+            micAllowed = { CapabilitiesProbe.micGranted(context) },
             // F6-T01b: valida câmera/resolução contra as caps anunciadas no
             // HELLO; a reconfiguração com debounce (300 ms) é do F6-T02 (D5).
             caps = CameraCaps.parse(CapabilitiesProbe.probe(context)),
@@ -167,6 +174,7 @@ class StreamSession(
         lastBitrate = red.state.video.bitrateKbps
         lastBitrateAuto = red.state.video.bitrateAuto
         appliedBitrate = startBitrate
+        lastAudioEnabled = red.state.audio.enabled
 
         // F6-T02 (D5): mudança de captura vai pelo reconfigurador — debounce
         // de 300 ms colapsando para o último pedido; falha → rollback com
@@ -234,6 +242,24 @@ class StreamSession(
         )
         connection = conn
 
+        // F8-T03: socket de áudio pela mesma Wi-Fi da LAN; ticket novo por AUDIO_TICKET_REQUEST no principal.
+        val pipeline = AudioPipeline(
+            socketFactory = { wifi.createSocket().apply { tcpNoDelay = true } },
+            requestTicket = {
+                queue?.enqueue(Lane.CTRL, Frame(MessageType.AUDIO_TICKET_REQUEST.code, 0, 0, 0, ByteArray(0)))
+            },
+            micGranted = { CapabilitiesProbe.micGranted(context) },
+            visible = { AppForeground.isVisible() },
+            onError = { code -> log("erro de áudio: $code"); onEvent(StreamEvent.AudioError(code)) },
+            log = log,
+        )
+        pipeline.setEnabled(red.state.audio.enabled)
+        audio = pipeline
+        if (!CapabilitiesProbe.micGranted(context)) { // negar o microfone não derruba o vídeo (D7)
+            onEvent(StreamEvent.AudioError(AudioErrorCodes.MIC_DENIED))
+        }
+        AppForeground.onVisible = { audio?.onVisible() }
+
         val cam = cameraFactory(context, lifecycleOwner)
         cam.onRotationHint { setRotationHint(it) } // rotação do aparelho (AT-2.14)
         cam.onEvent { ev -> onCameraEvent(ev) }
@@ -263,6 +289,9 @@ class StreamSession(
         val m = camera
         val q = queue
         reconfigurator?.cancel() // F6-T02: cancela o debounce pendente
+        AppForeground.onVisible = null
+        val a = audio
+        audio = null
         reconfigurator = null
         connection = null; encoder = null; camera = null; queue = null
         sessionMode = null
@@ -270,6 +299,7 @@ class StreamSession(
         wifi?.release(); wifi = null // F2-T16: libera o requestNetwork
         connJob = null; writerJob = null; videoJob = null; statsJob = null; abrJob = null
         scope.launch(Dispatchers.IO) {
+            a?.stop() // F8-T03: para o microfone e fecha o áudio com BYE
             c?.close(BYE_REASON_USER)
             q?.stop() // run() volta; o writerLoop sai por running=false
             m?.stop() // câmera antes do encoder: para o produtor da inputSurface
@@ -366,14 +396,17 @@ class StreamSession(
                 sendState()
                 sendStreamConfig()
                 established = true
+                remote?.let { audio?.onWelcome(ev.sessionId, it) } // F8-T03: depois do WELCOME
                 encoder?.requestKeyframe()
             }
             is ConnectionEvent.Denied -> {
                 onEvent(StreamEvent.Error(StreamErrorCodes.denied(ev.reason)))
                 if (ev.reason in PrimaryConnection.TERMINAL_REASONS) stop() // §12
             }
+            is ConnectionEvent.AudioTicket -> audio?.onTicket(ev.ticket)
             ConnectionEvent.Lost -> {
                 established = false
+                audio?.onLost()
                 swapQueue()
                 onEvent(StreamEvent.Reconnecting)
             }
@@ -428,6 +461,10 @@ class StreamSession(
         if (bitrateChanged || res.state.video.bitrateAuto != lastBitrateAuto) {
             lastBitrateAuto = res.state.video.bitrateAuto
             persistPrefs()
+        }
+        if (res.state.audio.enabled != lastAudioEnabled) {
+            lastAudioEnabled = res.state.audio.enabled
+            audio?.setEnabled(lastAudioEnabled) // F8-T03: liga/desliga captura e socket
         }
         val cc = res.captureChange
         if (cc != null) {
@@ -512,6 +549,13 @@ class StreamSession(
         if (facing != "back" && facing != "front") return
         val red = reducer ?: return
         handleResult(red.applyLocal(listOf(SetItem("camera.active", SetValue.Str(facing)))))
+    }
+
+    /** F8-T03: botão Microfone do celular → mesmo reducer (`audio.enabled`). */
+    @Synchronized
+    fun setLocalAudioEnabled(enabled: Boolean) {
+        val red = reducer ?: return
+        handleResult(red.applyLocal(listOf(SetItem("audio.enabled", SetValue.Bool(enabled)))))
     }
 
     /**

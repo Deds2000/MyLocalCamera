@@ -7,6 +7,7 @@ import com.localcamera.app.protocol.Hello
 import com.localcamera.app.protocol.MessageType
 import com.localcamera.app.protocol.ReaderResult
 import com.localcamera.app.protocol.Welcome
+import com.localcamera.app.protocol.decodeAudioTicket
 import com.localcamera.app.protocol.decodeBye
 import com.localcamera.app.protocol.decodePending
 import com.localcamera.app.protocol.decodeStats
@@ -133,6 +134,7 @@ internal class SessionPhase(
         // ao tratar WELCOME; grave a chave antes de publicar o evento.
         saveDeviceKey(f.payload, pc.id)
         onEvent(ConnectionEvent.Welcome(sessionId, pc))
+        w.audioTicket?.let { onEvent(ConnectionEvent.AudioTicket(it)) } // F8-T03
         return session(send, reader, data, carry)
     }
 
@@ -212,6 +214,10 @@ internal class SessionPhase(
                     MessageType.REQUEST_KEYFRAME ->
                         onEvent(ConnectionEvent.KeyframeRequested)
                     MessageType.BYE -> return byeOutcome(f)
+                    // F8-T03: resposta do AUDIO_TICKET_REQUEST; malformado é ignorado.
+                    MessageType.AUDIO_TICKET ->
+                        runCatching { decodeAudioTicket(f.payload) }.getOrNull()
+                            ?.let { onEvent(ConnectionEvent.AudioTicket(it)) }
                     // F2-T12: o StateReducer aplica e responde com STATE (§9).
                     MessageType.SET ->
                         onEvent(ConnectionEvent.Set(f.payload.toString(Charsets.UTF_8)))

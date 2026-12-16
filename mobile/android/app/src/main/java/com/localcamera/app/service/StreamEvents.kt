@@ -62,6 +62,9 @@ sealed interface StreamEvent {
     /** Estado compartilhado atual (JSON `STATE` com `rev`) — UI `stateChanged`. */
     data class StateChanged(val json: String) : StreamEvent
 
+    /** Erro de áudio por **código** (`mic_denied`, `capture_failed`); não altera o estado da conexão (F8-T03). */
+    data class AudioError(val code: String) : StreamEvent
+
     /** Câmera/encoder sendo reconfigurados (F6-T06): a UI mostra o spinner. */
     data class Reconfiguring(val active: Boolean) : StreamEvent
 
@@ -140,9 +143,14 @@ internal object AppForeground {
 
     private val resumed = AtomicInteger(0)
 
+    /** F8-T03: avisado (thread principal) quando o app fica visível — retoma a captura que esperava. */
+    @Volatile
+    var onVisible: (() -> Unit)? = null
+
     @JvmStatic
     fun onActivityResumed() {
         resumed.incrementAndGet()
+        onVisible?.invoke()
     }
 
     @JvmStatic

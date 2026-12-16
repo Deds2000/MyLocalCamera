@@ -67,15 +67,23 @@ class StateReducer(
     caps: List<CameraCaps> = emptyList(),
     /** Câmera com que a sessão começa (F6-T10: a última usada). */
     initialCamera: String = "back",
+    /** F8-T03: `audio.enabled` inicial (padrão ligado; a sessão passa `false` sem microfone). */
+    initialAudioEnabled: Boolean = true,
+    /** F8-T03: `RECORD_AUDIO` concedida? Valida `audio.enabled = true` (`failed` sem ela). */
+    micAllowed: () -> Boolean = { true },
     private val log: (String) -> Unit = { msg -> Log.d(TAG, msg) },
 ) {
     /** Estado atual; cada mudança devolve uma cópia (nunca muta no lugar). */
     var state: AppState = AppState.initial().let {
-        it.copy(video = initialVideo, camera = it.camera.copy(active = initialCamera))
+        it.copy(
+            video = initialVideo,
+            camera = it.camera.copy(active = initialCamera),
+            audio = it.audio.copy(enabled = initialAudioEnabled),
+        )
     }
         private set
 
-    private val validator = StateValidator(caps)
+    private val validator = StateValidator(caps, micAllowed)
 
     /**
      * Veto de troca de `camera.active` (StreamSession: a câmera de destino
@@ -288,6 +296,18 @@ class StateReducer(
             "presentation.mirror.front" -> mirror(cur, value, back = false)
             "presentation.rotation.back" -> rotation(cur, value, back = true)
             "presentation.rotation.front" -> rotation(cur, value, back = false)
+            "audio.enabled" -> {
+                val b = (value as SetValue.Bool).value
+                if (b == cur.audio.enabled) null else cur.copy(audio = cur.audio.copy(enabled = b)) to null
+            }
+            "audio.gain" -> {
+                val g = when (value) {
+                    is SetValue.IntNum -> value.value.toDouble()
+                    is SetValue.FloatNum -> value.value
+                    else -> return null
+                }
+                if (g == cur.audio.gain) null else cur.copy(audio = cur.audio.copy(gain = g)) to null
+            }
             // `camera.mode` "single" (no-op) e chaves desconhecidas: o
             // validador já decidiu; aqui não há nada a aplicar.
             else -> null

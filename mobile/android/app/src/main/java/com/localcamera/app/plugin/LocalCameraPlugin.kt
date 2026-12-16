@@ -262,6 +262,9 @@ class LocalCameraPlugin : Plugin() {
                             .put(KEY_QUEUE_MS, ev.queueMs)
                             .put(KEY_RTT, ev.rttMs),
                     )
+                is StreamEvent.AudioError ->
+                    // F8-T03: só o código (`mic_denied`, `capture_failed`); não muda o estado da conexão.
+                    notifyListeners(EVENT_AUDIO_ERROR, JSObject().put(KEY_CODE, ev.code))
                 is StreamEvent.Reconfiguring ->
                     notifyListeners(EVENT_RECONFIGURING, JSObject().put(KEY_ACTIVE, ev.active))
                 is StreamEvent.StateChanged ->
@@ -300,6 +303,30 @@ class LocalCameraPlugin : Plugin() {
             call.resolve()
         } catch (_: Exception) {
             call.reject("camera_control_unavailable")
+        }
+    }
+
+    /** F8-T03: liga/desliga o áudio do celular (mesmo reducer do `SET audio.enabled`). */
+    @PluginMethod
+    fun setAudioEnabled(call: PluginCall) {
+        val enabled = call.getBoolean("enabled")
+        if (enabled == null) {
+            call.reject("invalid_args")
+            return
+        }
+        if (StreamBus.lastState != com.localcamera.app.service.ConnectionState.STREAMING) {
+            call.reject("no_active_session")
+            return
+        }
+        try {
+            getContext().startService(
+                Intent(getContext(), StreamingService::class.java)
+                    .setAction(StreamingService.ACTION_SET_AUDIO)
+                    .putExtra(StreamingService.EXTRA_AUDIO_ENABLED, enabled),
+            )
+            call.resolve()
+        } catch (_: Exception) {
+            call.reject("audio_control_unavailable")
         }
     }
 
@@ -512,6 +539,7 @@ class LocalCameraPlugin : Plugin() {
         const val KEY_ACTIVE = "active"
         const val EVENT_STATS = "stats"
         const val EVENT_ERROR = "error"
+        const val EVENT_AUDIO_ERROR = "audioError" // F8-T03
         const val EVENT_RECONNECT_STAGE = "reconnectStage" // F5-T09
         const val EVENT_PREVIEW_AVAILABILITY = "previewAvailability" // F7-T03
         const val KEY_AVAILABLE = "available"

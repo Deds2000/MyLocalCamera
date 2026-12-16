@@ -8,15 +8,19 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.pm.ServiceInfo
 import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import com.localcamera.app.R
+import com.localcamera.app.audio.AudioErrorCodes
 import com.localcamera.app.camera.CameraEventCode
+import com.localcamera.app.camera.CapabilitiesProbe
 import com.localcamera.app.store.PairingStore
 import com.localcamera.app.uri.PairingUri
 import kotlinx.coroutines.CoroutineScope
@@ -85,6 +89,10 @@ class StreamingService : Service() {
         when (intent?.action) {
             ACTION_STOP -> stopStream()
             ACTION_SET_CAMERA -> session?.setLocalCamera(intent.getStringExtra(EXTRA_CAMERA).orEmpty())
+            ACTION_SET_AUDIO -> {
+                refreshForegroundType() // permissão pode ter sido concedida durante a sessão
+                session?.setLocalAudioEnabled(intent.getBooleanExtra(EXTRA_AUDIO_ENABLED, false))
+            }
             ACTION_SET_PRESENTATION -> session?.toggleLocalPresentation(intent.getStringExtra(EXTRA_PRESENTATION_CONTROL).orEmpty())
             else -> startFromIntent(intent)
         }
@@ -105,7 +113,7 @@ class StreamingService : Service() {
             return
         }
         // (2) acima: vai ao foreground ANTES de validar; erro → stopStream().
-        startForeground(NOTIF_ID, buildNotification("", reconnecting = false))
+        promoteToForeground(buildNotification("", reconnecting = false))
 
         if (!AppForeground.isVisible()) {
             // Armadilha §6: câmera/FGS de câmera não inicia com app invisível.
@@ -142,6 +150,32 @@ class StreamingService : Service() {
         session = s
         owner.markActive()
         s.start()
+    }
+
+    /**
+     * D7 (F8-T03): tipo do FGS = `camera` sempre + `microphone` só com
+     * `RECORD_AUDIO` concedida. No Android 14+ declarar `microphone` sem a
+     * permissão lança `SecurityException`; o tipo em tempo de execução precisa
+     * ser só um subconjunto do manifest (`camera|microphone`). Se mesmo assim o
+     * `microphone` falhar, cai para só `camera` e registra (nunca engole em silêncio).
+     */
+    private fun promoteToForeground(notification: Notification) {
+        val mic = CapabilitiesProbe.micGranted(this)
+        try {
+            ServiceCompat.startForeground(this, NOTIF_ID, notification, foregroundTypes(mic))
+        } catch (e: SecurityException) {
+            if (!mic) throw e // `camera` sozinho falhou: comportamento anterior (erro real)
+            log("FGS com microphone recusado (${e.javaClass.simpleName}); só camera")
+            ServiceCompat.startForeground(this, NOTIF_ID, notification, foregroundTypes(false))
+            StreamBus.emit(StreamEvent.AudioError(AudioErrorCodes.MIC_DENIED))
+        }
+    }
+
+    /** Reavalia o tipo (ex.: microfone concedido depois do start) sem mexer na sessão. */
+    private fun refreshForegroundType() {
+        if (session == null) return
+        runCatching { promoteToForeground(buildNotification(currentPc, false, session?.qualityLabel ?: DEFAULT_QUALITY)) }
+            .onFailure { log("atualizar tipo do FGS falhou (${it.javaClass.simpleName})") }
     }
 
     // ------------------------------ stop ------------------------------
@@ -246,6 +280,8 @@ class StreamingService : Service() {
         const val ACTION_STOP = "com.localcamera.app.action.STREAM_STOP"
         const val ACTION_SET_CAMERA = "com.localcamera.app.action.STREAM_SET_CAMERA"
         const val ACTION_SET_PRESENTATION = "com.localcamera.app.action.STREAM_SET_PRESENTATION"
+        const val ACTION_SET_AUDIO = "com.localcamera.app.action.STREAM_SET_AUDIO"
+        const val EXTRA_AUDIO_ENABLED = "com.localcamera.app.extra.AUDIO_ENABLED"
         const val EXTRA_PRESENTATION_CONTROL = "presentation_control"
         const val EXTRA_URI = "com.localcamera.app.extra.URI"
         const val EXTRA_CAMERA = "com.localcamera.app.extra.CAMERA"
@@ -254,6 +290,11 @@ class StreamingService : Service() {
         const val NOTIF_ID = 4865
         const val DEFAULT_QUALITY = "1080p30"
         private const val TRANSPORT_WIFI = "Wi-Fi"
+
+        /** D7 (F8-T03): `camera` sempre; `microphone` só com [micGranted]. Puro (testável). */
+        internal fun foregroundTypes(micGranted: Boolean): Int =
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA or
+                (if (micGranted) ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else 0)
 
         /**
          * Inicia a sessão (F2-T13 chama de `connect`): [uri] é a string bruta

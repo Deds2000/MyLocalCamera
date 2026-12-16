@@ -7,7 +7,7 @@ import com.localcamera.app.protocol.PcInfo
  *
  * Só códigos e dados estruturados — nunca frases vindas da rede: a UI
  * traduz por código (`§6.6` do protocolo). Nenhum segredo trafega por
- * aqui: `deviceKey`/`audioTicket` vão para o `PairingStore`/Fase 8.
+ * aqui: `deviceKey` vai para o `PairingStore`; o `audioTicket` só vai a [AudioTicket], que não o imprime.
  */
 sealed class ConnectionEvent {
 
@@ -54,6 +54,15 @@ sealed class ConnectionEvent {
      * (F2-T12) e responder com `STATE` (protocolo §9).
      */
     data class Set(val json: String) : ConnectionEvent()
+
+    /**
+     * Ticket de uso único do socket de áudio (F8-T03): o do `WELCOME` (logo
+     * depois de [Welcome]) ou o de um `AUDIO_TICKET_REQUEST`. O valor nunca
+     * aparece em `toString`/logs.
+     */
+    class AudioTicket(val ticket: String) : ConnectionEvent() {
+        override fun toString(): String = "AudioTicket(***)"
+    }
 
     /** `STATS` do PC (F6-T07), uma vez por segundo. */
     data class StatsReceived(val dropped: Int) : ConnectionEvent()

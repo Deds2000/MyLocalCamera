@@ -62,7 +62,11 @@ data class NearestMode(val w: Int, val h: Int, val fps: Int)
  * desconhecida devolve `null` (ignorada sem `rejected` — FT-6.04); no-op
  * também devolve `null` (o reducer detecta a igualdade ao aplicar).
  */
-class StateValidator(private val caps: List<CameraCaps>) {
+class StateValidator(
+    private val caps: List<CameraCaps>,
+    /** F8-T03: `RECORD_AUDIO` concedida? Sem ela, ligar `audio.enabled` falha (`failed`). */
+    private val micAllowed: () -> Boolean = { true },
+) {
 
     /**
      * Checa um item contra o estado atual. `null` = válido (incluindo no-op
@@ -94,7 +98,8 @@ class StateValidator(private val caps: List<CameraCaps>) {
             "presentation.mirror.back", "presentation.mirror.front" ->
                 if (value is SetValue.Bool) null else "out_of_range"
             "presentation.rotation.back", "presentation.rotation.front" -> checkRotation(value)
-            "audio.enabled", "audio.gain" -> "unsupported" // Fase 8
+            "audio.enabled" -> checkAudioEnabled(cur, value)
+            "audio.gain" -> checkAudioGain(value)
             else -> null // chave desconhecida: ignorada sem rejected (FT-6.04)
         }
 
@@ -179,6 +184,23 @@ class StateValidator(private val caps: List<CameraCaps>) {
             else -> changesKey
         }
         return if (culpable) "out_of_range" else null
+    }
+
+    /** F8-T03 (D1): boolean; ligar sem permissão de microfone → `failed`. */
+    private fun checkAudioEnabled(cur: AppState, value: SetValue): String? {
+        val b = (value as? SetValue.Bool)?.value ?: return "out_of_range"
+        if (b == cur.audio.enabled) return null // no-op
+        return if (b && !micAllowed()) "failed" else null
+    }
+
+    /** F8-T03 (D1): número em [0, 2] (inteiro ou decimal). */
+    private fun checkAudioGain(value: SetValue): String? {
+        val g = when (value) {
+            is SetValue.IntNum -> value.value.toDouble()
+            is SetValue.FloatNum -> value.value
+            else -> return "out_of_range"
+        }
+        return if (g.isNaN() || g < 0.0 || g > 2.0) "out_of_range" else null
     }
 
     private fun checkBitrate(value: SetValue): String? {

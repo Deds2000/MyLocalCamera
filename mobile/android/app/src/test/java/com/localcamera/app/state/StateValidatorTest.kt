@@ -112,9 +112,23 @@ class StateValidatorTest {
         assertEquals("out_of_range", v.check(cur, "presentation.rotation.back", SetValue.IntNum(-90), allow))
         assertEquals("out_of_range", v.check(cur, "presentation.rotation.front", SetValue.IntNum(360), allow))
         assertEquals("out_of_range", v.check(cur, "presentation.rotation.front", SetValue.Str("90"), allow))
-        // Fase 8: audio.* sempre unsupported.
-        assertEquals("unsupported", v.check(cur, "audio.enabled", SetValue.Bool(true), allow))
-        assertEquals("unsupported", v.check(cur, "audio.gain", SetValue.FloatNum(1.0), allow))
+        // F8-T03 (D1): audio.* aceitos; tipo errado e fora de [0, 2] → out_of_range.
+        assertNull(v.check(cur, "audio.enabled", SetValue.Bool(false), allow))
+        assertNull(v.check(cur, "audio.enabled", SetValue.Bool(true), allow)) // no-op
+        assertEquals("out_of_range", v.check(cur, "audio.enabled", SetValue.IntNum(1), allow))
+        assertEquals("out_of_range", v.check(cur, "audio.enabled", SetValue.Str("true"), allow))
+        for (g in listOf(0.0, 1.0, 2.0)) assertNull(v.check(cur, "audio.gain", SetValue.FloatNum(g), allow))
+        assertNull(v.check(cur, "audio.gain", SetValue.IntNum(2), allow))
+        assertEquals("out_of_range", v.check(cur, "audio.gain", SetValue.FloatNum(2.01), allow))
+        assertEquals("out_of_range", v.check(cur, "audio.gain", SetValue.FloatNum(-0.1), allow))
+        assertEquals("out_of_range", v.check(cur, "audio.gain", SetValue.IntNum(3), allow))
+        assertEquals("out_of_range", v.check(cur, "audio.gain", SetValue.Bool(true), allow))
+        // Sem permissão de microfone: ligar → failed; desligar e no-op seguem válidos.
+        val noMic = StateValidator(caps) { false }
+        val off = cur.copy(audio = cur.audio.copy(enabled = false))
+        assertEquals("failed", noMic.check(off, "audio.enabled", SetValue.Bool(true), allow))
+        assertNull(noMic.check(cur, "audio.enabled", SetValue.Bool(false), allow))
+        assertNull(noMic.check(off, "audio.enabled", SetValue.Bool(false), allow))
         // FT-6.04: chave desconhecida → null (ignorada sem rejected), qualquer valor.
         assertNull(v.check(cur, "future.thing", SetValue.IntNum(1), allow))
         assertNull(v.check(cur, "future.thing", SetValue.Str("x"), allow))

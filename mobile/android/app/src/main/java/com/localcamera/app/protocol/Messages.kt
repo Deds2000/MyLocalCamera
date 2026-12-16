@@ -211,6 +211,9 @@ fun decodeAudioHello(payload: ByteArray): AudioHello {
     return AudioHello(o.req<String>("sessionId"), o.req<String>("ticket"))
 }
 
+/** `AUDIO_TICKET` (PC → celular): `{ ticket }` (F8-T03). */
+fun decodeAudioTicket(payload: ByteArray): String = parseObject(payload).req<String>("ticket")
+
 fun decodePending(payload: ByteArray): Pending =
     Pending(parseObject(payload).reqInt("timeoutS"))
 
@@ -245,9 +248,11 @@ private fun decodeSetValue(o: JSONObject): SetValue =
         null, JSONObject.NULL -> throw CodecError.BadJson("campo 'value' ausente")
         is String -> SetValue.Str(v)
         is Boolean -> SetValue.Bool(v)
-        is Number ->
-            if (v is Double && v != v.toLong().toDouble()) SetValue.FloatNum(v)
-            else SetValue.IntNum(v.toLong())
+        // org.json real (testes JVM) devolve BigDecimal para decimais; no Android, Double.
+        is Number -> {
+            val d = v.toDouble()
+            if (d != d.toLong().toDouble()) SetValue.FloatNum(d) else SetValue.IntNum(v.toLong())
+        }
         else -> throw CodecError.BadJson("campo 'value' com tipo não suportado")
     }
 

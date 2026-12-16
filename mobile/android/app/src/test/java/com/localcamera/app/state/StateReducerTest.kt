@@ -155,7 +155,7 @@ class StateReducerTest {
     fun ut206_unknownAndInvalidIgnored() {
         val logs = mutableListOf<String>()
         val r = StateReducer(caps = caps) { logs += it }
-        r.applySet("""{"key":"audio.gain","value":1.5}""")      // Fase 8 → unsupported
+        r.applySet("""{"key":"audio.gain","value":3}""")        // fora de [0, 2] → out_of_range
         r.applySet("""{"key":"camera.mode","value":"dual"}""")  // Fase 7 → unsupported
         r.applySet("""{"key":"presentation.rotation.back","value":45}""") // fora de 0/90/180/270
         r.applySet("""{"key":"video.fps","value":"fast"}""")    // tipo errado
@@ -515,6 +515,37 @@ class StateReducerTest {
             }
         }
         assertEquals(before, r.state)
+        assertEquals(1L, r.state.rev)
+    }
+
+    // F8-T03 (D1): audio.* aplicados, guardados e devolvidos no STATE.
+    @Test
+    fun f8t03_audioKeysAppliedAndReported() {
+        val r = StateReducer(caps = caps) { }
+        val res = r.applySet("""[{"key":"audio.enabled","value":false},{"key":"audio.gain","value":1.5}]""")
+        assertTrue(res.changed)
+        assertTrue(res.rejected.isEmpty())
+        assertEquals(false, r.state.audio.enabled)
+        assertEquals(1.5, r.state.audio.gain, 0.0)
+        assertEquals(2L, r.state.rev)
+        assertTrue(r.stateJson().contains("\"audio\":{\"enabled\":false,\"gain\":1.5}"))
+        // Inteiro vira ganho decimal; fora da faixa rejeita e não muda nada (atômico).
+        assertTrue(r.applySet("""{"key":"audio.gain","value":2}""").changed)
+        assertEquals(2.0, r.state.audio.gain, 0.0)
+        val bad = r.applySet("""{"key":"audio.gain","value":2.5}""")
+        assertFalse(bad.changed)
+        assertEquals("out_of_range", bad.rejected.single().reason)
+        assertEquals(2.0, r.state.audio.gain, 0.0)
+    }
+
+    @Test
+    fun f8t03_enableWithoutMicFailsAndVideoUnaffected() {
+        val r = StateReducer(caps = caps, initialAudioEnabled = false, micAllowed = { false }) { }
+        assertEquals(false, r.state.audio.enabled)
+        val res = r.applySet("""{"key":"audio.enabled","value":true}""")
+        assertFalse(res.changed)
+        assertEquals("failed", res.rejected.single().reason)
+        assertEquals(false, r.state.audio.enabled)
         assertEquals(1L, r.state.rev)
     }
 }

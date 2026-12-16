@@ -252,7 +252,8 @@ fun makeRig(
         },
         clock = clock,
         pairingStore = store,
-        onEvent = { events.add(it) },
+        // F8-T03: `AudioTicket` (segredo de uso único) fica fora da lista comparada pelos testes da F2.
+        onEvent = { if (it !is ConnectionEvent.AudioTicket) events.add(it) },
         log = { },
         resolver = resolver,
     )

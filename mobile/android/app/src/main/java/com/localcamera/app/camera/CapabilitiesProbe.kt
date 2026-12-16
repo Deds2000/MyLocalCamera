@@ -97,7 +97,7 @@ object CapabilitiesProbe {
         val root = JSONObject()
         root.put("cameras", cameras)
         root.put("concurrent", concurrent(cameraManager))
-        root.put("audio", true) // capability; o envio de áudio vem na Fase 8
+        root.put("audio", micGranted(context)) // F8-T03/D7: anuncia só com RECORD_AUDIO concedida
         root.put("codecs", JSONArray().apply { if (encoders.isNotEmpty()) put("h264") })
         root.put(FIELD_H264_ENCODERS, encoders.toJSONArray())
         return root.toString()
@@ -169,6 +169,11 @@ object CapabilitiesProbe {
      * Nomes dos encoders H.264 do aparelho (`MediaCodecList`), para
      * diagnóstico (a escolha do encoder é do F2-T08).
      */
+    /** `RECORD_AUDIO` concedida (F8-T03/D7): base de `caps.audio` e do tipo `microphone` do FGS. */
+    fun micGranted(context: Context): Boolean =
+        context.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+
     private fun h264EncoderNames(): List<String> = try {
         MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos
             .mapNotNull { info ->
