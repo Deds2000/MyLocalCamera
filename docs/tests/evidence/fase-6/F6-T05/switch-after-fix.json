@@ -1,0 +1,253 @@
+{
+  "task": "F6-T05",
+  "part": "Switch",
+  "status": "PASS",
+  "failure": "NONE",
+  "startedUtc": "2026-12-16T15:19:10.3211707Z",
+  "buildCommit": "5443acc",
+  "cases": {
+    "AT601": {
+      "status": "PASS",
+      "samples": [
+        {
+          "round": 1,
+          "target": "front",
+          "ms": 428,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 69,
+          "framesAfter": 86
+        },
+        {
+          "round": 2,
+          "target": "back",
+          "ms": 596,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 86,
+          "framesAfter": 101
+        },
+        {
+          "round": 3,
+          "target": "front",
+          "ms": 1927,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 101,
+          "framesAfter": 120
+        },
+        {
+          "round": 4,
+          "target": "back",
+          "ms": 982,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 120,
+          "framesAfter": 132
+        },
+        {
+          "round": 5,
+          "target": "front",
+          "ms": 982,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 132,
+          "framesAfter": 141
+        },
+        {
+          "round": 6,
+          "target": "back",
+          "ms": 894,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 141,
+          "framesAfter": 153
+        },
+        {
+          "round": 7,
+          "target": "front",
+          "ms": 955,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 153,
+          "framesAfter": 162
+        },
+        {
+          "round": 8,
+          "target": "back",
+          "ms": 1028,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 162,
+          "framesAfter": 171
+        },
+        {
+          "round": 9,
+          "target": "front",
+          "ms": 892,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 171,
+          "framesAfter": 185
+        },
+        {
+          "round": 10,
+          "target": "back",
+          "ms": 995,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 185,
+          "framesAfter": 194
+        },
+        {
+          "round": 11,
+          "target": "front",
+          "ms": 947,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 194,
+          "framesAfter": 207
+        },
+        {
+          "round": 12,
+          "target": "back",
+          "ms": 947,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 207,
+          "framesAfter": 217
+        },
+        {
+          "round": 13,
+          "target": "front",
+          "ms": 980,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 217,
+          "framesAfter": 225
+        },
+        {
+          "round": 14,
+          "target": "back",
+          "ms": 911,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 225,
+          "framesAfter": 238
+        },
+        {
+          "round": 15,
+          "target": "front",
+          "ms": 936,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 238,
+          "framesAfter": 247
+        },
+        {
+          "round": 16,
+          "target": "back",
+          "ms": 1016,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 247,
+          "framesAfter": 258
+        },
+        {
+          "round": 17,
+          "target": "front",
+          "ms": 956,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 258,
+          "framesAfter": 270
+        },
+        {
+          "round": 18,
+          "target": "back",
+          "ms": 932,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 270,
+          "framesAfter": 281
+        },
+        {
+          "round": 19,
+          "target": "front",
+          "ms": 969,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 281,
+          "framesAfter": 291
+        },
+        {
+          "round": 20,
+          "target": "back",
+          "ms": 977,
+          "faceSeen": true,
+          "framesUp": true,
+          "framesBefore": 291,
+          "framesAfter": 303
+        }
+      ],
+      "msSorted": [
+        428,
+        596,
+        892,
+        894,
+        911,
+        932,
+        936,
+        947,
+        947,
+        955,
+        956,
+        969,
+        977,
+        980,
+        982,
+        982,
+        995,
+        1016,
+        1028,
+        1927
+      ],
+      "p95": 1028,
+      "thresholdMs": 1500,
+      "allSamplesConverged": true,
+      "samePid": true,
+      "pidBefore": 28939,
+      "pidAfter": 28939,
+      "pssKibBefore": 178911,
+      "pssKibAfter": 185313,
+      "pssDeltaKib": 6402,
+      "pssLimitKib": 30720,
+      "restore": "NOT_NEEDED",
+      "note": "Medicao: stream logcat (tag StreamSession) + sonda local de 25 ms (receita T02-B). O contador do preview (data-preview-frames) e atualizado por um setInterval de 1 s (PreviewCanvas.tsx:48-54), entao a condicao \"contador subir\" quantiza a amostra em ate ~1 s."
+    }
+  },
+  "checks": {
+    "permissionsScreen": "CLICKED",
+    "session": {
+      "serialShort": "A2HR",
+      "wakefulness": "Awake",
+      "port": 48650,
+      "wifiDisabled": true,
+      "connectError": null,
+      "reverseList": "tcp:48650 tcp:48650",
+      "usbReverseTcp48650": true,
+      "noDialog": true,
+      "transportUsb": true,
+      "previewFrames": 24
+    }
+  },
+  "cleanup": {
+    "wifiRestored": true,
+    "desktopGone": true,
+    "appIdle": true,
+    "reverseEmpty": true,
+    "portsFree": true
+  },
+  "finishedUtc": "2026-12-16T15:21:19.9360208Z",
+  "elapsedSeconds": 130
+}

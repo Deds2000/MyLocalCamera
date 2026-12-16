@@ -1,0 +1,114 @@
+{
+  "task": "F6-T02",
+  "status": "PASS",
+  "failure": "NONE",
+  "startedUtc": "2026-12-16T15:21:28.7849873Z",
+  "buildCommit": "5443acc",
+  "cases": {
+    "B": {
+      "status": "PASS",
+      "rounds": [
+        {
+          "round": 1,
+          "width": 1280,
+          "height": 720,
+          "ms": 480
+        },
+        {
+          "round": 2,
+          "width": 1920,
+          "height": 1080,
+          "ms": 475
+        },
+        {
+          "round": 3,
+          "width": 1280,
+          "height": 720,
+          "ms": 481
+        },
+        {
+          "round": 4,
+          "width": 1920,
+          "height": 1080,
+          "ms": 482
+        },
+        {
+          "round": 5,
+          "width": 1280,
+          "height": 720,
+          "ms": 703
+        },
+        {
+          "round": 6,
+          "width": 1920,
+          "height": 1080,
+          "ms": 483
+        },
+        {
+          "round": 7,
+          "width": 1280,
+          "height": 720,
+          "ms": 491
+        },
+        {
+          "round": 8,
+          "width": 1920,
+          "height": 1080,
+          "ms": 460
+        },
+        {
+          "round": 9,
+          "width": 1280,
+          "height": 720,
+          "ms": 469
+        },
+        {
+          "round": 10,
+          "width": 1920,
+          "height": 1080,
+          "ms": 471
+        }
+      ],
+      "ms": [
+        460,
+        469,
+        471,
+        475,
+        480,
+        481,
+        482,
+        483,
+        491,
+        703
+      ],
+      "p95": 703,
+      "threshold": 2000,
+      "measurement": "stream logcat + sonda local 25 ms (run 07:19 usou dump -d ~740 ms/chamada: quantização ~940 ms sobre o critério de 2000 ms)"
+    }
+  },
+  "checks": {
+    "permissionsScreen": "CLICKED",
+    "sendCameraSetAvailable": true,
+    "session": {
+      "serialShort": "A2HR",
+      "wakefulness": "Awake",
+      "port": 48650,
+      "wifiDisabled": true,
+      "connectError": null,
+      "reverseList": "tcp:48650 tcp:48650",
+      "usbReverseTcp48650": true,
+      "noDialog": true,
+      "transportUsb": true,
+      "previewFrames": 36
+    }
+  },
+  "cleanup": {
+    "wifiRestored": true,
+    "desktopGone": true,
+    "appIdle": true,
+    "reverseEmpty": true,
+    "portsFree": true
+  },
+  "finishedUtc": "2026-12-16T15:23:23.7667972Z",
+  "elapsedSeconds": 115
+}
