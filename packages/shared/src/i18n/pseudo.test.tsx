@@ -107,11 +107,11 @@ describe("UT-3.25 pseudo-localização +40% (F3-T14b)", () => {
     const pill = screen.getByTestId("status-pill");
     expect(pill.textContent).toBe(pseudoLocalize("Desconectado"));
 
-    // Gatilho de idioma tem classe `truncate`: o rótulo pseudo deve estar inteiro.
-    const trigger = screen.getByTestId("language-trigger");
-    const label = trigger.querySelector("span.truncate");
-    expect(label, "rótulo de idioma com truncate").not.toBeNull();
-    expect(label?.textContent).toBe(pseudoLocalize("Sistema"));
+    // O rótulo do gatilho de idioma (testid estável desde a troca
+    // truncate→whitespace-nowrap de 43af39d) deve estar inteiro.
+    const label = screen.getByTestId("language-label");
+    expect(label, "rótulo de idioma").not.toBeNull();
+    expect(label.textContent).toBe(pseudoLocalize("Sistema"));
 
     // Heurística do cartão: nenhum nó com truncate/overflow-hidden estourado.
     const capped = overflowCapableTextNodes(container);
@@ -136,9 +136,8 @@ describe("UT-3.25 pseudo-localização +40% (F3-T14b)", () => {
 
     expect(screen.getByTestId("status-pill").textContent).toBe(pseudoLocalize("Disconnected"));
 
-    const trigger = screen.getByTestId("language-trigger");
-    const label = trigger.querySelector("span.truncate");
-    expect(label?.textContent).toBe(pseudoLocalize("System"));
+    const label = screen.getByTestId("language-label");
+    expect(label.textContent).toBe(pseudoLocalize("System"));
 
     for (const el of overflowCapableTextNodes(container)) {
       expect(el.scrollWidth, `estouro em <${el.className}>`).toBeLessThanOrEqual(el.clientWidth + 1);

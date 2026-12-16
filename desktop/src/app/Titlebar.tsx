@@ -114,7 +114,7 @@ export default function Titlebar() {
             className="flex h-10 items-center gap-1 px-2 text-text-muted transition-colors hover:bg-glass-strong hover:text-text"
           >
             <Globe className="size-4" aria-hidden />
-            <span className="whitespace-nowrap text-xs">{choiceLabel}</span>
+            <span data-testid="language-label" className="whitespace-nowrap text-xs">{choiceLabel}</span>
             <ChevronDown className="size-3.5 opacity-70" aria-hidden />
           </button>
           {menuOpen && (
