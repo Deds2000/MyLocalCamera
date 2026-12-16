@@ -1,43 +1,175 @@
 {
   "task": "F6-T02",
-  "status": "PASS",
-  "failure": "NONE",
-  "startedUtc": "2026-12-16T07:11:05.2773794Z",
-  "buildCommit": "c57d8ef",
+  "status": "FAIL",
+  "failure": "CHECKS_FAILED",
+  "startedUtc": "2026-12-16T10:19:14.5631220Z",
+  "buildCommit": "0a7a9f7",
   "cases": {
     "A": {
       "status": "PASS",
-      "framesBefore": 59,
-      "framesAfter": 125,
-      "delta": 66,
+      "framesBefore": 52,
+      "framesAfter": 123,
+      "delta": 71,
+      "rateBefore": "29.9",
+      "rateAfter": "16.3",
+      "dropsBefore": "0",
+      "dropsAfter": "0",
       "faceFrontSeen": true,
       "returnTap": "CLICKED",
       "faceBackSeen": true,
-      "framesReturn": 178,
-      "deltaBack": 53
+      "framesReturn": 186,
+      "deltaBack": 63
+    },
+    "B": {
+      "status": "FAIL",
+      "rounds": [
+        {
+          "round": 1,
+          "width": 1280,
+          "height": 720,
+          "ms": 2490
+        },
+        {
+          "round": 2,
+          "width": 1920,
+          "height": 1080,
+          "ms": 2074
+        },
+        {
+          "round": 3,
+          "width": 1280,
+          "height": 720,
+          "ms": 1815
+        },
+        {
+          "round": 4,
+          "width": 1920,
+          "height": 1080,
+          "ms": 2086
+        },
+        {
+          "round": 5,
+          "width": 1280,
+          "height": 720,
+          "ms": 1850
+        },
+        {
+          "round": 6,
+          "width": 1920,
+          "height": 1080,
+          "ms": 1852
+        },
+        {
+          "round": 7,
+          "width": 1280,
+          "height": 720,
+          "ms": 2045
+        },
+        {
+          "round": 8,
+          "width": 1920,
+          "height": 1080,
+          "ms": 1811
+        },
+        {
+          "round": 9,
+          "width": 1280,
+          "height": 720,
+          "ms": 2110
+        },
+        {
+          "round": 10,
+          "width": 1920,
+          "height": 1080,
+          "ms": 1806
+        }
+      ],
+      "ms": [
+        1806,
+        1811,
+        1815,
+        1850,
+        1852,
+        2045,
+        2074,
+        2086,
+        2110,
+        2490
+      ],
+      "p95": 2490,
+      "threshold": 2000
+    },
+    "C": {
+      "status": "PASS",
+      "trigger": "resolution",
+      "deviation": "gatilho literal (fps anunciado alternativo) inexistente: o produto só anuncia fps [30] (S3) — o caminho FT-6.02 (reconfig falha → rejected failed → rollback → quadros continuam) foi exercitado com o par de resolução anunciado",
+      "fpsProbe": [
+        "15:REJECTED",
+        "24:REJECTED",
+        "60:REJECTED"
+      ],
+      "res0": "1920x1080",
+      "resAfter": "1280x720",
+      "rejectedSeen": [
+        "video.width:failed"
+      ],
+      "framesBefore": 958,
+      "framesAfter5s": 1107,
+      "delta5s": 149,
+      "rateFps": "29.7",
+      "rateDrops": "0",
+      "restore": "RESTORED"
+    },
+    "D": {
+      "status": "PASS",
+      "firstState": "1920x1080@30",
+      "streamConfig": "1920x1080@30"
+    },
+    "E": {
+      "status": "PASS",
+      "rev0": 1,
+      "revAfter": 1,
+      "rejectedSeen": [
+        "video.fps:out_of_range"
+      ]
+    },
+    "F": {
+      "status": "FAIL",
+      "probeExit": 0,
+      "probePass": true,
+      "frames": 300,
+      "width": 1920,
+      "height": 1080,
+      "errors": [],
+      "baselineEqual": false,
+      "baselineDifferences": [
+        "frameServer.FrameServerMonitor: base={\"status\":\"Stopped\",\"startType\":\"Manual\"} atual={\"status\":\"Running\",\"startType\":\"Manual\"}"
+      ]
     }
   },
   "checks": {
     "permissionsScreen": "CLICKED",
-    "sendCameraSetAvailable": false,
+    "sendCameraSetAvailable": true,
     "session": {
       "serialShort": "A2HR",
       "wakefulness": "Awake",
       "port": 48650,
+      "wifiDisabled": true,
       "connectError": null,
       "reverseList": "tcp:48650 tcp:48650",
       "usbReverseTcp48650": true,
       "noDialog": true,
       "transportUsb": true,
-      "previewFrames": 30
+      "previewFrames": 23
     }
   },
   "cleanup": {
+    "wifiRestored": true,
     "desktopGone": true,
     "appIdle": true,
     "reverseEmpty": true,
     "portsFree": true
   },
-  "finishedUtc": "2026-12-16T07:12:56.5102028Z",
-  "elapsedSeconds": 111
+  "finishedUtc": "2026-12-16T10:22:52.8396281Z",
+  "elapsedSeconds": 218
 }

@@ -1,0 +1,126 @@
+{
+  "task": "F6-T02",
+  "status": "FAIL",
+  "failure": "CHECKS_FAILED",
+  "startedUtc": "2026-12-16T11:14:48.2936714Z",
+  "buildCommit": "0a7a9f7",
+  "cases": {
+    "B": {
+      "status": "FAIL",
+      "rounds": [
+        {
+          "round": 1,
+          "width": 1280,
+          "height": 720,
+          "ms": 2038
+        },
+        {
+          "round": 2,
+          "width": 1920,
+          "height": 1080,
+          "ms": 1949
+        },
+        {
+          "round": 3,
+          "width": 1280,
+          "height": 720,
+          "ms": 1996
+        },
+        {
+          "round": 4,
+          "width": 1920,
+          "height": 1080,
+          "ms": 1976
+        },
+        {
+          "round": 5,
+          "width": 1280,
+          "height": 720,
+          "ms": 1979
+        },
+        {
+          "round": 6,
+          "width": 1920,
+          "height": 1080,
+          "ms": 2008
+        },
+        {
+          "round": 7,
+          "width": 1280,
+          "height": 720,
+          "ms": 1977
+        },
+        {
+          "round": 8,
+          "width": 1920,
+          "height": 1080,
+          "ms": 1996
+        },
+        {
+          "round": 9,
+          "width": 1280,
+          "height": 720,
+          "ms": 2018
+        },
+        {
+          "round": 10,
+          "width": 1920,
+          "height": 1080,
+          "ms": 1998
+        }
+      ],
+      "ms": [
+        1949,
+        1976,
+        1977,
+        1979,
+        1996,
+        1996,
+        1998,
+        2008,
+        2018,
+        2038
+      ],
+      "p95": 2038,
+      "threshold": 2000,
+      "measurement": "stream logcat + sonda local 25 ms (run 07:19 usou dump -d ~740 ms/chamada: quantização ~940 ms sobre o critério de 2000 ms)"
+    },
+    "F": {
+      "status": "PASS",
+      "probeExit": 0,
+      "probePass": true,
+      "frames": 300,
+      "width": 1920,
+      "height": 1080,
+      "errors": [],
+      "baselineEqual": true,
+      "baselineDifferences": [],
+      "serviceWaitSeconds": 0
+    }
+  },
+  "checks": {
+    "permissionsScreen": "CLICKED",
+    "sendCameraSetAvailable": true,
+    "session": {
+      "serialShort": "A2HR",
+      "wakefulness": "Awake",
+      "port": 48650,
+      "wifiDisabled": true,
+      "connectError": null,
+      "reverseList": "tcp:48650 tcp:48650",
+      "usbReverseTcp48650": true,
+      "noDialog": true,
+      "transportUsb": true,
+      "previewFrames": 24
+    }
+  },
+  "cleanup": {
+    "wifiRestored": true,
+    "desktopGone": true,
+    "appIdle": true,
+    "reverseEmpty": true,
+    "portsFree": true
+  },
+  "finishedUtc": "2026-12-16T11:17:42.6102977Z",
+  "elapsedSeconds": 174
+}
