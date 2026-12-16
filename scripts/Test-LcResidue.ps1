@@ -64,8 +64,16 @@ function Get-LcResidueSnapshot {
                    (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'))
         [bool](@($roots | Where-Object { Test-Path -LiteralPath $_ } | ForEach-Object {
             Get-ChildItem -LiteralPath $_ -Filter 'LocalCamera*' -Force -ErrorAction Stop }).Count -gt 0) }
-    $snap.cameras = & $probe { ,@(Get-PnpDevice -Class Camera, Image -ErrorAction Stop |
-        Where-Object { $_.FriendlyName -like '*LocalCamera*' } | ForEach-Object { $_.FriendlyName }) }
+    # A camera do produto e um dispositivo de software SWD\VCAMDEVAPI ("Windows Virtual Camera Device");
+    # o nome "LocalCamera" so existe na interface KSCATEGORY_VIDEO_CAMERA. Leitura (sem elevacao) pelas
+    # mesmas funcoes do modulo E1, num processo filho para nao poluir este escopo.
+    $snap.cameras = & $probe {
+        $mods = Join-Path $PSScriptRoot 'elevated'
+        $code = ". '$mods\LcElevated.Common.ps1'; . '$mods\LcElevated.Camera.ps1'; @(Get-LcVirtualCameraDiag | Where-Object { `$_.matches } | ForEach-Object { `$_.name }) | ConvertTo-Json -Compress"
+        $out = & (Join-Path $PSHOME 'pwsh.exe') -NoProfile -NonInteractive -Command $code 2>$null
+        if ($LASTEXITCODE -ne 0) { throw 'leitura das cameras virtuais falhou' }
+        ,@(if ([string]::IsNullOrWhiteSpace("$out")) { } else { "$out" | ConvertFrom-Json })
+    }
     return $snap
 }
 

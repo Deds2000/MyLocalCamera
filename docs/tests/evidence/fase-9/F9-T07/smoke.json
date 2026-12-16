@@ -1,0 +1,110 @@
+{
+  "task": "F9-T07",
+  "test": "AT-9.08",
+  "status": "PASS",
+  "failure": "NONE",
+  "startedUtc": "2026-12-16T23:47:53.5598998Z",
+  "buildCommit": "098de8d",
+  "target": "installed desktop.exe + Samsung real via USB",
+  "limits": {
+    "minVcamFrames": 90,
+    "minVcamFps": 28,
+    "freqHz": 1000,
+    "freqToleranceHz": 20,
+    "beepsExpected": 10,
+    "beepsMin": 9,
+    "maxBeepIntervalMs": 1500,
+    "samplesTolerance": 0.005,
+    "maxDigitalSilenceMs": 500,
+    "closeSeconds": 15
+  },
+  "checks": {
+    "vbCableInstalled": true,
+    "session": {
+      "serialShort": "A2HR",
+      "port": 48650,
+      "wifiDisabled": true,
+      "usbReverse": true,
+      "noApprovalDialog": true,
+      "connectError": null
+    },
+    "installedExeRunning": true,
+    "phoneAppRunning": true,
+    "previewRising": true,
+    "vcamFrames": true,
+    "vcamFps": true,
+    "vcamLive": true,
+    "beepBroadcastAccepted": true,
+    "cableCaptured": true,
+    "cableFrequency": true,
+    "cableBeeps": true,
+    "cableBeepInterval": true,
+    "cableSamples": true,
+    "cableNoSilence": true,
+    "cableNoStreamErrors": true,
+    "allBeepsPlayed": true,
+    "audioStillPlaying": true,
+    "samePhoneAppPid": true,
+    "closedGracefully": true,
+    "closeSeconds": 0.4
+  },
+  "stages": [
+    "session-start@2s",
+    "video@21s",
+    "audio@26s",
+    "close@67s"
+  ],
+  "video": {
+    "previewFramesBefore": 17,
+    "previewFramesAfterRise": 73,
+    "probeExit": 0,
+    "frames": 90,
+    "fps": 29.99,
+    "width": 1920,
+    "height": 1080,
+    "repeats": 11,
+    "gaps": 0,
+    "segments": "live:90",
+    "probePass": true
+  },
+  "audio": {
+    "probeStatus": "CAPTURED",
+    "beepsPlayed": 10,
+    "dominantHz": 1000.0,
+    "beepCount": 10,
+    "maxIntervalMs": 1000,
+    "longestDigitalSilenceMs": 11,
+    "samplesDeviation": 0.00017,
+    "streamErrors": 0,
+    "audioStateAfter": "playing"
+  },
+  "cleanup": {
+    "phonePrefsCleared": true,
+    "wifiRestored": true,
+    "desktopGone": true,
+    "appIdle": true,
+    "reverseEmpty": true,
+    "portsFree": true,
+    "probeExited": true,
+    "audioFilesSaved": false
+  },
+  "appData": {
+    "restored": true,
+    "roaming": {
+      "existedBefore": true,
+      "newFiles": 0,
+      "changedFiles": 2,
+      "missingFiles": 0,
+      "equalAfter": true
+    },
+    "local": {
+      "existedBefore": true,
+      "newFiles": 0,
+      "changedFiles": 0,
+      "missingFiles": 0,
+      "equalAfter": true
+    }
+  },
+  "finishedUtc": "2026-12-16T23:49:09.7824377Z",
+  "elapsedSeconds": 76
+}

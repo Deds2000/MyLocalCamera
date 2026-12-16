@@ -1,0 +1,38 @@
+{
+  "task": "F9-T07",
+  "stage": "PostInstall",
+  "status": "PASS",
+  "startedUtc": "2026-12-16T23:52:40.9542729Z",
+  "buildCommit": "098de8d",
+  "checks": {
+    "present_clsid-com": true,
+    "present_install-dir": true,
+    "present_firewall-rules": true,
+    "present_uninstall-entry": true,
+    "exeInstalled": true,
+    "dllInstalled": true,
+    "cameraEnumerated": true,
+    "frameServerNotDegraded": true
+  },
+  "residueItemsPresent": [
+    "clsid-com",
+    "hklm-localcamera",
+    "install-dir",
+    "firewall-rules",
+    "uninstall-entry",
+    "start-menu-shortcut",
+    "virtual-camera"
+  ],
+  "residueUnknown": 0,
+  "frameServerIdleWait": "FrameServer=Stopped;FrameServerMonitor=Stopped;t=24",
+  "cameraCount": {
+    "base": 2,
+    "now": 2
+  },
+  "frameServer": {
+    "FrameServer": "Stopped",
+    "Monitor": "Stopped"
+  },
+  "elapsedSeconds": 37,
+  "finishedUtc": "2026-12-16T23:53:17.5609407Z"
+}

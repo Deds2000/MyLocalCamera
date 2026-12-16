@@ -1,12 +1,13 @@
 ; Hooks do instalador NSIS (F9-T03). O instalador por maquina ja roda elevado (UAC do usuario).
-; Caminhos literais ($SYSDIR); nada de PATH/%SystemRoot%. Compativel com /S (MessageBox com /SD).
+; Caminhos literais ($WINDIR\Sysnative: o instalador NSIS e 32 bits e $SYSDIR cairia no PowerShell 32 bits
+; de SysWOW64, que o dev-setup recusa com ARCH_UNSUPPORTED); nada de PATH/%SystemRoot%. Compativel com /S (MessageBox com /SD).
 ; Saida JSON do dev-setup.ps1 fica em $INSTDIR\hook-install.log / hook-uninstall.log.
 
 !define LC_PS_ARGS '-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$INSTDIR\resources\dev-setup.ps1"'
 
 ; Roda dev-setup.ps1 (arg em $R0: "" ou "-Uninstall"; log em $R1). Retorna codigo em $R2 ("0" ok).
 !macro LC_RUN_SETUP
-  nsExec::ExecToStack /TIMEOUT=180000 '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" ${LC_PS_ARGS} $R0'
+  nsExec::ExecToStack /TIMEOUT=180000 '"$WINDIR\Sysnative\WindowsPowerShell\v1.0\powershell.exe" ${LC_PS_ARGS} $R0'
   Pop $R2
   Pop $R3
   FileOpen $R4 "$R1" w
@@ -47,5 +48,20 @@
     ${EndIf}
     SetErrorLevel 3
     Abort
+  ${EndIf}
+!macroend
+
+; POSTUNINSTALL (so na desinstalacao real; nao em atualizacao): o uninstaller do Tauri so apaga os
+; arquivos que instalou e, no modo silencioso, mantem a chave HKLM\Software\localcamera\LocalCamera
+; (local de instalacao). Remove os logs dos hooks, a pasta (so se vazia) e essas chaves (a do
+; fabricante so se vazia), para a desinstalacao voltar a linha de base.
+!macro NSIS_HOOK_POSTUNINSTALL
+  ${If} $UpdateMode <> 1
+    Delete "$INSTDIR\hook-install.log"
+    Delete "$INSTDIR\hook-install-rollback.log"
+    Delete "$INSTDIR\hook-uninstall.log"
+    RMDir "$INSTDIR"
+    DeleteRegKey SHCTX "${MANUPRODUCTKEY}"
+    DeleteRegKey /ifempty SHCTX "${MANUKEY}"
   ${EndIf}
 !macroend

@@ -1,0 +1,21 @@
+{
+  "task": "F9-T07",
+  "stage": "Baseline",
+  "status": "PASS",
+  "startedUtc": "2026-12-16T23:40:37.4768525Z",
+  "buildCommit": "098de8d",
+  "checks": {
+    "baselineSaved": true,
+    "residueClean": true,
+    "noLocalCameraInBase": true
+  },
+  "frameServerIdleWait": "FrameServer=Stopped;FrameServerMonitor=Stopped;t=0",
+  "baseline": {
+    "cameraCount": 2,
+    "frameServer": "Stopped",
+    "frameServerMonitor": "Stopped",
+    "localCameraInBase": false
+  },
+  "elapsedSeconds": 14,
+  "finishedUtc": "2026-12-16T23:40:50.9729065Z"
+}

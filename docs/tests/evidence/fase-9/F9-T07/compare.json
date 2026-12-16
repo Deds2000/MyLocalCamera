@@ -1,0 +1,16 @@
+{
+  "task": "F9-T07",
+  "stage": "Compare",
+  "status": "PASS",
+  "startedUtc": "2026-12-16T23:53:43.2410886Z",
+  "buildCommit": "098de8d",
+  "checks": {
+    "residueClean": true,
+    "baselineEqual": true
+  },
+  "residueItemsPresent": null,
+  "frameServerIdleWait": "FrameServer=Stopped;FrameServerMonitor=Stopped;t=12",
+  "baselineDifferenceCount": 0,
+  "elapsedSeconds": 25,
+  "finishedUtc": "2026-12-16T23:54:08.4577327Z"
+}

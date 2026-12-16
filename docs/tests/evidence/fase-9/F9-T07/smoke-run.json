@@ -1,0 +1,14 @@
+{
+  "task": "F9-T07",
+  "stage": "Smoke",
+  "status": "PASS",
+  "startedUtc": "2026-12-16T23:47:51.5647760Z",
+  "buildCommit": "098de8d",
+  "checks": {
+    "smokePass": true
+  },
+  "smokeExit": 0,
+  "watchdogFired": false,
+  "elapsedSeconds": 79,
+  "finishedUtc": "2026-12-16T23:49:10.0449658Z"
+}
