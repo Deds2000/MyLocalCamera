@@ -87,6 +87,23 @@ impl TestClient {
         }
     }
 
+    /// Aguarda `PONG(v)`, **pulando outras mensagens** (`STATS` a 1 Hz —
+    /// F6-T07 — e afins). `false` em timeout ou EOF.
+    pub async fn recv_pong(&mut self, v: u64, timeout: Duration) -> bool {
+        let deadline = tokio::time::Instant::now() + timeout;
+        loop {
+            let left = deadline.saturating_duration_since(tokio::time::Instant::now());
+            if left.is_zero() {
+                return false;
+            }
+            match self.recv(left).await {
+                Some(Message::Pong(x)) if x == v => return true,
+                Some(_) => {} // STATS (F6-T07) etc.: não é o que esperamos
+                None => return false, // EOF: a sessão caiu
+            }
+        }
+    }
+
     /// `HELLO` com auth `pair` (`{kind:"pair", token}`) e versão 1.0.
     pub fn hello_pair(token: &str, device_id: &str) -> Message {
         Self::hello_with(

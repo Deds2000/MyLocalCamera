@@ -401,3 +401,36 @@ async fn video_counters_per_stream() {
     );
     handle.shutdown().await;
 }
+
+/// F6-T07: `STATS` ao celular **uma vez por segundo** — em uma janela de
+/// 3,5 s chegam 2..=4 (o 1º sai ~1 s após o início da sessão; jitter de
+/// agendamento).
+#[tokio::test]
+async fn stats_sent_once_per_second() {
+    let (mut handle, port, _dir) = boot_cfg(
+        Duration::from_millis(500),
+        Duration::from_secs(30),
+        Duration::from_secs(5),
+    )
+    .await;
+    let (mut client, _sid) = pair(&handle, port, "dev-stats-1hz").await;
+
+    let until = tokio::time::Instant::now() + Duration::from_millis(3_500);
+    let mut stats = 0u32;
+    while tokio::time::Instant::now() < until {
+        match client.recv(Duration::from_millis(400)).await {
+            Some(Message::Stats(_)) => stats += 1,
+            Some(_) => {} // PING (500 ms) — irrelevante aqui
+            // `None` é ambíguo (timeout OU EOF): o `recv` do TestClient
+            // devolve `None` nos dois. Segue tentando até o fim da janela;
+            // se a sessão tivesse caído de fato, `stats` ficaria < 2 e o
+            // assert abaixo pegaria.
+            None => tokio::time::sleep(Duration::from_millis(5)).await,
+        }
+    }
+    assert!(
+        (2..=4).contains(&stats),
+        "esperados 2..=4 STATS em 3,5 s; vieram {stats}"
+    );
+    handle.shutdown().await;
+}

@@ -54,4 +54,7 @@ sealed class ConnectionEvent {
      * (F2-T12) e responder com `STATE` (protocolo §9).
      */
     data class Set(val json: String) : ConnectionEvent()
+
+    /** `STATS` do PC (F6-T07), uma vez por segundo. */
+    data class StatsReceived(val dropped: Int) : ConnectionEvent()
 }

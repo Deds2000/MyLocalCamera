@@ -1,0 +1,425 @@
+{
+  "task": "F6-T07",
+  "status": "PASS",
+  "failure": "NONE",
+  "startedUtc": "2026-12-16T14:43:42.9068629Z",
+  "buildCommit": "3b88358",
+  "cases": {
+    "AT606": {
+      "status": "PASS",
+      "firstReduction": {
+        "epoch": 1797432401.877,
+        "kbps": 5120,
+        "target": 8000,
+        "auto": "true"
+      },
+      "secondsFromBroadcast": 0.27,
+      "limitSeconds": 5,
+      "framesSamples": [
+        {
+          "ms": 0,
+          "frames": 50
+        },
+        {
+          "ms": 2155,
+          "frames": 61
+        },
+        {
+          "ms": 4356,
+          "frames": 110
+        },
+        {
+          "ms": 6497,
+          "frames": 141
+        },
+        {
+          "ms": 8708,
+          "frames": 171
+        },
+        {
+          "ms": 11080,
+          "frames": 208
+        },
+        {
+          "ms": 13411,
+          "frames": 231
+        },
+        {
+          "ms": 15518,
+          "frames": 257
+        },
+        {
+          "ms": 17757,
+          "frames": 281
+        }
+      ],
+      "note": "DESVIO ACEITO (simulacao P2): gancho SlowLinkReceiver (debug) soma +300 ms fila medida por 20 s -> AIMD reduz. tB = epoca da linha SLOW_LINK no logcat (relogio do aparelho)."
+    },
+    "PT604": {
+      "status": "PASS",
+      "previewKeptRising": true,
+      "framesDelta": 231,
+      "recoveryLine": {
+        "epoch": 1797432449.916,
+        "kbps": 2100,
+        "target": 8000,
+        "auto": "true"
+      },
+      "recoverySecondsAfterHookEnd": 28.31,
+      "limitSeconds": 40,
+      "minBeforeRecovery": 2000
+    },
+    "PT605": {
+      "status": "PASS",
+      "windowSeconds": 60,
+      "videoBytesMeasured": 58942500,
+      "statsBytesEstimate": 3480,
+      "ratioPercent": 0.0059,
+      "meanChipMbps": 7.859,
+      "framesDelta": 809,
+      "method": "bytes video = media do chip preview-bitrate-chip (video_kbps[0] do agregador 2 Hz, events_pump.rs:329) x 60 s x 125000 B/Mbps; bytes STATS = 60 msgs x 58 B (header 18 B + JSON ~40 B; cadencia 1 Hz provada por stats_sent_once_per_second); razao = STATS/video em %.",
+      "note": "Cena com textura e pre-condicao FISICA fora do controle do harness (mesa/ambiente — mesma raiz do bloqueio AT-6.13 do T05): se o chip medir bitrate muito baixo, a razao pode falhar pelo denominador, nao por STATS pesado; os numeros brutos ficam em checks.pt605."
+    }
+  },
+  "checks": {
+    "session": {
+      "serialShort": "A2HR",
+      "wakefulness": "Awake",
+      "port": 48650,
+      "wifiDisabled": true,
+      "connectError": null,
+      "reverseList": "tcp:48650 tcp:48650",
+      "usbReverseTcp48650": true,
+      "noDialog": true,
+      "transportUsb": true,
+      "previewFrames": 24
+    },
+    "broadcast": "Broadcasting: Intent { act=com.localcamera.app.debug.SLOW_LINK flg=0x400000 cmp=com.localcamera.app/.debug.SlowLinkReceiver (has extras) } Broadcast completed: result=0",
+    "hookEpoch": 1797432401.603,
+    "recoveryWaitSeconds": 28,
+    "minBeforeRecovery": 2000,
+    "bitrateLines": [
+      {
+        "epoch": 1797432401.877,
+        "kbps": 5120,
+        "target": 8000,
+        "auto": "true"
+      },
+      {
+        "epoch": 1797432404.881,
+        "kbps": 4096,
+        "target": 8000,
+        "auto": "true"
+      },
+      {
+        "epoch": 1797432407.885,
+        "kbps": 3276,
+        "target": 8000,
+        "auto": "true"
+      },
+      {
+        "epoch": 1797432410.888,
+        "kbps": 2620,
+        "target": 8000,
+        "auto": "true"
+      },
+      {
+        "epoch": 1797432413.891,
+        "kbps": 2096,
+        "target": 8000,
+        "auto": "true"
+      },
+      {
+        "epoch": 1797432416.894,
+        "kbps": 2000,
+        "target": 8000,
+        "auto": "true"
+      },
+      {
+        "epoch": 1797432449.916,
+        "kbps": 2100,
+        "target": 8000,
+        "auto": "true"
+      },
+      {
+        "epoch": 1797432459.929,
+        "kbps": 2205,
+        "target": 8000,
+        "auto": "true"
+      },
+      {
+        "epoch": 1797432468.933,
+        "kbps": 2000,
+        "target": 8000,
+        "auto": "true"
+      },
+      {
+        "epoch": 1797432479.943,
+        "kbps": 2100,
+        "target": 8000,
+        "auto": "true"
+      },
+      {
+        "epoch": 1797432489.954,
+        "kbps": 2205,
+        "target": 8000,
+        "auto": "true"
+      },
+      {
+        "epoch": 1797432499.962,
+        "kbps": 2315,
+        "target": 8000,
+        "auto": "true"
+      },
+      {
+        "epoch": 1797432509.967,
+        "kbps": 2430,
+        "target": 8000,
+        "auto": "true"
+      }
+    ],
+    "streamStats": {
+      "lines": 29,
+      "sizeBytes": 2699
+    },
+    "pt605": {
+      "samples": [
+        {
+          "ms": 323,
+          "mbps": 7.1,
+          "frames": 558
+        },
+        {
+          "ms": 1732,
+          "mbps": 6.9,
+          "frames": 570
+        },
+        {
+          "ms": 3136,
+          "mbps": 9.3,
+          "frames": 594
+        },
+        {
+          "ms": 4678,
+          "mbps": 7.2,
+          "frames": 608
+        },
+        {
+          "ms": 6147,
+          "mbps": 9.0,
+          "frames": 635
+        },
+        {
+          "ms": 7569,
+          "mbps": 6.6,
+          "frames": 647
+        },
+        {
+          "ms": 8986,
+          "mbps": 8.4,
+          "frames": 658
+        },
+        {
+          "ms": 10446,
+          "mbps": 7.2,
+          "frames": 681
+        },
+        {
+          "ms": 11861,
+          "mbps": 8.6,
+          "frames": 695
+        },
+        {
+          "ms": 13219,
+          "mbps": 10.5,
+          "frames": 720
+        },
+        {
+          "ms": 14586,
+          "mbps": 8.5,
+          "frames": 734
+        },
+        {
+          "ms": 15919,
+          "mbps": 8.7,
+          "frames": 746
+        },
+        {
+          "ms": 17367,
+          "mbps": 5.5,
+          "frames": 775
+        },
+        {
+          "ms": 18662,
+          "mbps": 10.0,
+          "frames": 781
+        },
+        {
+          "ms": 19842,
+          "mbps": 7.6,
+          "frames": 782
+        },
+        {
+          "ms": 21193,
+          "mbps": 6.8,
+          "frames": 807
+        },
+        {
+          "ms": 22534,
+          "mbps": 8.1,
+          "frames": 817
+        },
+        {
+          "ms": 23984,
+          "mbps": 8.1,
+          "frames": 829
+        },
+        {
+          "ms": 25397,
+          "mbps": 7.6,
+          "frames": 852
+        },
+        {
+          "ms": 26748,
+          "mbps": 8.4,
+          "frames": 867
+        },
+        {
+          "ms": 28043,
+          "mbps": 7.4,
+          "frames": 880
+        },
+        {
+          "ms": 29379,
+          "mbps": 7.3,
+          "frames": 909
+        },
+        {
+          "ms": 30786,
+          "mbps": 7.7,
+          "frames": 923
+        },
+        {
+          "ms": 32193,
+          "mbps": 8.2,
+          "frames": 950
+        },
+        {
+          "ms": 33543,
+          "mbps": 7.8,
+          "frames": 964
+        },
+        {
+          "ms": 34976,
+          "mbps": 7.1,
+          "frames": 979
+        },
+        {
+          "ms": 36349,
+          "mbps": 8.2,
+          "frames": 1009
+        },
+        {
+          "ms": 37626,
+          "mbps": 9.0,
+          "frames": 1024
+        },
+        {
+          "ms": 38936,
+          "mbps": 7.8,
+          "frames": 1039
+        },
+        {
+          "ms": 40345,
+          "mbps": 7.2,
+          "frames": 1068
+        },
+        {
+          "ms": 41835,
+          "mbps": 7.7,
+          "frames": 1080
+        },
+        {
+          "ms": 43339,
+          "mbps": 7.1,
+          "frames": 1109
+        },
+        {
+          "ms": 44662,
+          "mbps": 8.8,
+          "frames": 1125
+        },
+        {
+          "ms": 46034,
+          "mbps": 7.8,
+          "frames": 1141
+        },
+        {
+          "ms": 47381,
+          "mbps": 5.6,
+          "frames": 1167
+        },
+        {
+          "ms": 48718,
+          "mbps": 8.0,
+          "frames": 1182
+        },
+        {
+          "ms": 50097,
+          "mbps": 7.8,
+          "frames": 1199
+        },
+        {
+          "ms": 51441,
+          "mbps": 7.4,
+          "frames": 1228
+        },
+        {
+          "ms": 52774,
+          "mbps": 7.8,
+          "frames": 1240
+        },
+        {
+          "ms": 54211,
+          "mbps": 8.4,
+          "frames": 1264
+        },
+        {
+          "ms": 55699,
+          "mbps": 7.8,
+          "frames": 1276
+        },
+        {
+          "ms": 57009,
+          "mbps": 7.9,
+          "frames": 1289
+        },
+        {
+          "ms": 58414,
+          "mbps": 8.1,
+          "frames": 1315
+        },
+        {
+          "ms": 59848,
+          "mbps": 7.8,
+          "frames": 1341
+        }
+      ],
+      "sampleCount": 44,
+      "meanMbps": 7.859,
+      "framesDelta": 809,
+      "chipNulls": [
+        false
+      ]
+    }
+  },
+  "cleanup": {
+    "wifiRestored": true,
+    "desktopGone": true,
+    "appIdle": true,
+    "reverseEmpty": true,
+    "portsFree": false
+  },
+  "finishedUtc": "2026-12-16T14:48:40.9557465Z",
+  "elapsedSeconds": 298
+}

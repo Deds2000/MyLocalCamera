@@ -185,6 +185,11 @@ function Stop-LcF6Session() {
     if ($s.WifiDisabled) { try { $cl.wifiRestored = Set-PhoneWifi $true } catch { $cl.wifiRestored = $false } }
     if ($s.Job) { try { $s.Job.Dispose() } catch { } }
     Get-Process desktop -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $s.DesktopExe } | Stop-Process -Force -ErrorAction SilentlyContinue
+    # O WebView2 do perfil temporário pode sobreviver ao desktop e segurar a porta do CDP.
+    $profileLeaf = Split-Path $s.Work -Leaf
+    Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" -ErrorAction SilentlyContinue |
+        Where-Object { $_.CommandLine -and $_.CommandLine.Contains($profileLeaf) } |
+        ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
     Start-Sleep -Seconds 3
     $cl.desktopGone = -not (Get-Process desktop -ErrorAction SilentlyContinue)
     $cl.appIdle = try { $null -eq (Get-PackageProcessId 'com.localcamera.app') } catch { $null }

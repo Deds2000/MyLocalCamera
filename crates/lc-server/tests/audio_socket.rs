@@ -208,13 +208,9 @@ async fn audio_drop_keeps_primary_and_reopens() {
     a1.send(&bye("drop")).await.expect("send");
     assert!(a1.recv(TIMEOUT).await.is_none(), "áudio fecha após BYE");
 
-    // Principal intacta.
+    // Principal intacta (F6-T07: pula `STATS`, 1 Hz).
     primary.send(&Message::Ping(7)).await.expect("send");
-    assert_eq!(
-        primary.recv(TIMEOUT).await,
-        Some(Message::Pong(7)),
-        "principal viva"
-    );
+    assert!(primary.recv_pong(7, TIMEOUT).await, "principal viva");
 
     // Novo ticket e reabertura.
     let ticket2 = request_ticket(&mut primary).await;
@@ -287,13 +283,9 @@ async fn audio_oversize_closes_only_audio() {
         "esperava AudioClosed com ProtocolError"
     );
 
-    // Principal segue viva.
+    // Principal segue viva (F6-T07: pula `STATS`, 1 Hz).
     primary.send(&Message::Ping(3)).await.expect("send");
-    assert_eq!(
-        primary.recv(TIMEOUT).await,
-        Some(Message::Pong(3)),
-        "principal viva"
-    );
+    assert!(primary.recv_pong(3, TIMEOUT).await, "principal viva");
 
     handle.shutdown().await;
 }
@@ -332,13 +324,9 @@ async fn set_on_audio_socket_closes_only_audio() {
         "esperava AudioClosed com ProtocolError",
     );
 
-    // Principal segue viva.
+    // Principal segue viva (F6-T07: pula `STATS`, 1 Hz).
     primary.send(&Message::Ping(3)).await.expect("send");
-    assert_eq!(
-        primary.recv(TIMEOUT).await,
-        Some(Message::Pong(3)),
-        "principal viva"
-    );
+    assert!(primary.recv_pong(3, TIMEOUT).await, "principal viva");
 
     handle.shutdown().await;
 }

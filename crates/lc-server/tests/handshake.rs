@@ -319,11 +319,7 @@ async fn busy_for_other_device() {
 
     // A primeira sessão segue ativa.
     c1.send(&Message::Ping(7)).await.expect("send");
-    assert_eq!(
-        c1.recv(TIMEOUT).await,
-        Some(Message::Pong(7)),
-        "c1 segue ativo"
-    );
+    assert!(c1.recv_pong(7, TIMEOUT).await, "c1 segue ativo"); // pula STATS (F6-T07)
 
     handle.shutdown().await;
 }
@@ -357,7 +353,7 @@ async fn same_device_replaces_session() {
 
     // O 2º está ativo.
     c2.send(&Message::Ping(9)).await.expect("send");
-    assert_eq!(c2.recv(TIMEOUT).await, Some(Message::Pong(9)));
+    assert!(c2.recv_pong(9, TIMEOUT).await); // pula STATS (F6-T07)
 
     // A sessão antiga encerrou com `Replaced`.
     match find_event(handle.events(), 16, |e| {
@@ -533,11 +529,8 @@ async fn ping_gets_pong() {
     assert!(take_welcome(&mut c).await.accepted);
 
     c.send(&Message::Ping(42)).await.expect("send");
-    assert_eq!(
-        c.recv(TIMEOUT).await,
-        Some(Message::Pong(42)),
-        "PONG deve carregar o mesmo u64"
-    );
+    // F6-T07: pula `STATS` (1 Hz); o PONG deve carregar o mesmo u64.
+    assert!(c.recv_pong(42, TIMEOUT).await, "PONG deve carregar o mesmo u64");
 
     handle.shutdown().await;
 }

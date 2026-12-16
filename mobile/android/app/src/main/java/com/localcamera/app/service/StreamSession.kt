@@ -15,6 +15,8 @@ import com.localcamera.app.camera.SessionModePicker
 import com.localcamera.app.encoder.EncoderConfig
 import com.localcamera.app.encoder.KeyframeLimiter
 import com.localcamera.app.encoder.VideoEncoder
+import com.localcamera.app.net.AbrController
+import com.localcamera.app.net.AbrDebugHook
 import com.localcamera.app.net.ConnectionEvent
 import com.localcamera.app.net.Lane
 import com.localcamera.app.net.PrimaryConnection
@@ -89,6 +91,12 @@ class StreamSession(
     @Volatile private var captureDirty = false
     @Volatile private var lastBitrate = 0
     private val bytesSent = AtomicLong(0)
+
+    /** F6-T07: bitrate adaptativo (AIMD) — ver [abrLoop]. */
+    private val abr = AbrController()
+    @Volatile private var abrJob: Job? = null
+    /** Último bitrate aplicado no encoder (pelo usuário ou pelo AIMD). */
+    @Volatile private var appliedBitrate = 0
 
     /** F6-T08: no máximo um keyframe forçado por segundo nos caminhos de pedido
      *  ([ConnectionEvent.KeyframeRequested] e `onDropStale`). Os keyframes de
@@ -213,6 +221,7 @@ class StreamSession(
         writerJob = scope.launch(Dispatchers.IO) { writerLoop() }
         videoJob = scope.launch(Dispatchers.Default) { videoTask(enc) }
         statsJob = scope.launch { statsLoop() }
+        abrJob = scope.launch { abrLoop() } // F6-T07: AIMD, 1 Hz
         log("sessão iniciada (hosts=${target.hosts.size}, port=${target.port})")
     }
 
@@ -225,6 +234,7 @@ class StreamSession(
         connJob?.cancel()
         videoJob?.cancel()
         statsJob?.cancel()
+        abrJob?.cancel() // F6-T07
         val c = connection
         val e = encoder
         val m = camera
@@ -235,7 +245,7 @@ class StreamSession(
         sessionMode = null
         captureDirty = false
         wifi?.release(); wifi = null // F2-T16: libera o requestNetwork
-        connJob = null; writerJob = null; videoJob = null; statsJob = null
+        connJob = null; writerJob = null; videoJob = null; statsJob = null; abrJob = null
         scope.launch(Dispatchers.IO) {
             c?.close(BYE_REASON_USER)
             q?.stop() // run() volta; o writerLoop sai por running=false
@@ -297,6 +307,27 @@ class StreamSession(
         }
     }
 
+    /** Aplica o bitrate adaptativo (F6-T07), uma vez por segundo. */
+    private suspend fun abrLoop() {
+        var lastQueue: SendQueue? = null
+        var lastDropped = 0
+        while (running.get()) {
+            delay(1_000)
+            val state = reducer?.state ?: continue
+            val q = queue ?: continue
+            if (q !== lastQueue) { lastQueue = q; lastDropped = q.dropped }
+            val now = android.os.SystemClock.elapsedRealtime()
+            if (q.dropped > lastDropped) abr.onDrop(now)
+            lastDropped = q.dropped
+            val kbps = abr.tick(now, state.video.bitrateKbps, state.video.bitrateAuto, q.queueAgeMs() + AbrDebugHook.extraDelayMs(now))
+            if (kbps != appliedBitrate) {
+                appliedBitrate = kbps
+                encoder?.setBitrate(kbps)
+                log("bitrate ${kbps} kbps (alvo ${state.video.bitrateKbps}, auto=${state.video.bitrateAuto})")
+            }
+        }
+    }
+
     private fun onConnectionEvent(ev: ConnectionEvent) {
         when (ev) {
             is ConnectionEvent.Pending -> onEvent(StreamEvent.Pending(ev.timeoutS))
@@ -334,6 +365,8 @@ class StreamSession(
                 stop() // §12: BYE é definitivo
             }
             is ConnectionEvent.Set -> onSet(ev.json)
+            is ConnectionEvent.StatsReceived -> // F6-T07: descarte informado pelo PC conta como congestão
+                if (ev.dropped > 0) abr.onDrop(android.os.SystemClock.elapsedRealtime())
         }
     }
 
@@ -366,6 +399,7 @@ class StreamSession(
         if (res.state.video.bitrateKbps != lastBitrate) {
             lastBitrate = res.state.video.bitrateKbps
             encoder?.setBitrate(lastBitrate)
+            appliedBitrate = lastBitrate // F6-T07: mudança do usuário vale na hora
         }
         val cc = res.captureChange
         if (cc != null) {

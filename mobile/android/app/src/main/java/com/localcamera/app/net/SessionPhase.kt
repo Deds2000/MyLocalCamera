@@ -9,6 +9,7 @@ import com.localcamera.app.protocol.ReaderResult
 import com.localcamera.app.protocol.Welcome
 import com.localcamera.app.protocol.decodeBye
 import com.localcamera.app.protocol.decodePending
+import com.localcamera.app.protocol.decodeStats
 import com.localcamera.app.protocol.decodeWelcome
 import com.localcamera.app.protocol.encodeBye
 import com.localcamera.app.protocol.encodeHello
@@ -210,7 +211,12 @@ internal class SessionPhase(
                     // F2-T12: o StateReducer aplica e responde com STATE (§9).
                     MessageType.SET ->
                         onEvent(ConnectionEvent.Set(f.payload.toString(Charsets.UTF_8)))
-                    // STATS/UNKNOWN: não são processados aqui (F2-T12/logs).
+                    MessageType.STATS ->
+                        // F6-T07: STATS do PC (1 Hz) → descarte p/ o AIMD.
+                        // Malformado é ignorado, não derruba a sessão.
+                        runCatching { decodeStats(f.payload) }.getOrNull()
+                            ?.let { onEvent(ConnectionEvent.StatsReceived(it.dropped.toInt())) }
+                    // UNKNOWN: não é processado aqui (F2-T12/logs).
                     else -> Unit
                 }
             }

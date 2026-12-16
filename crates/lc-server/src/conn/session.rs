@@ -64,6 +64,14 @@ pub(super) async fn session_loop(
     let mut ticker = tokio::time::interval(*ping_interval);
     // O 1º tick é imediato: descarta para o 1º `PING` sair após 1 ciclo.
     ticker.tick().await;
+    // F6-T07: `STATS` ao celular a cada 1 s (recv_fps/dropped do intervalo;
+    // `queue_ms` fica 0 — a fila relevante é a do celular). Mesma disciplina
+    // do `ticker`: o 1º tick é imediato e é descartado.
+    let mut stats_ticker = tokio::time::interval(Duration::from_secs(1));
+    stats_ticker.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+    stats_ticker.tick().await;
+    let mut stats_prev_frames = 0u64;
+    let mut stats_prev_dropped = session.ctx.video_frames.dropped_frames();
     loop {
         let liveness = tokio::time::sleep_until(keepalive.deadline().into());
         tokio::pin!(liveness);
@@ -176,6 +184,28 @@ pub(super) async fn session_loop(
                 }
                 if let Err(e) = write_msg(stream, &Message::Ping(mono_ms())).await {
                     tracing::warn!(conn_id, error = %e, "falha ao enviar PING");
+                    return CloseReason::ConnectionLost;
+                }
+            }
+            // F6-T07: `STATS` a cada 1 s — delta dos contadores de vídeo
+            // (frames recebidos + quadros descartados pela fila) desde o
+            // último tick. `queue_ms=0`: a fila do PC não é a do celular.
+            _ = stats_ticker.tick() => {
+                let frames = session
+                    .counters
+                    .as_ref()
+                    .map_or(0, |c| c.snapshot().video_frames.iter().sum());
+                let dropped = session.ctx.video_frames.dropped_frames();
+                let stats = lc_protocol::json::Stats {
+                    recv_fps: frames.saturating_sub(stats_prev_frames) as f32,
+                    dropped: u32::try_from(dropped.saturating_sub(stats_prev_dropped))
+                        .unwrap_or(u32::MAX),
+                    queue_ms: 0,
+                };
+                stats_prev_frames = frames;
+                stats_prev_dropped = dropped;
+                if let Err(e) = write_msg(stream, &Message::Stats(stats)).await {
+                    tracing::warn!(conn_id, error = %e, "falha ao enviar STATS");
                     return CloseReason::ConnectionLost;
                 }
             }
