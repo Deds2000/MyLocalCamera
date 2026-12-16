@@ -9,7 +9,7 @@ import { LoaderCircle, Shield, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PreviewFrame } from "@/components/PreviewFrame";
 import { appStore, type AppStore } from "@/store";
-import { selectMirror, selectRotation } from "@/features/camera/presentation";
+import { selectMirror, selectPresentationPending, selectRotation } from "@/features/camera/presentation";
 import { EmptyState } from "./EmptyState";
 import { UsbDeviceList } from "@/features/connection/usb/UsbDeviceList";
 import { PreviewCanvas } from "./PreviewCanvas";
@@ -46,7 +46,7 @@ export function PreviewArea({ width, store = appStore, client = tauri }: Preview
   const { t } = useTranslation();
   const connection = useStore(store, (state) => state.connection);
   const fullscreen = useStore(store, (state) => state.ui.fullscreen);
-  const hasCameraState = useStore(store, (state) => state.cameraState !== null);
+  const presentationPending = useStore(store, selectPresentationPending);
   const mirror = useStore(store, selectMirror);
   const rotation = useStore(store, selectRotation);
   const cameraVideo = useStore(store, (state) => state.cameraState?.video);
@@ -70,9 +70,9 @@ export function PreviewArea({ width, store = appStore, client = tauri }: Preview
 
   useEffect(() => {
     let cancelled = false;
-    // Sem STATE da câmera ainda, limpa qualquer override local; com STATE, envia
-    // o valor efetivo (pendente ?? espelho) para o pump de preview.
-    const call = hasCameraState
+    // Override só enquanto a mudança local espera o STATE (atualização
+    // otimista); confirmada, rejeitada ou expirada, valem os valores do quadro.
+    const call = presentationPending
       ? invoke<void>("set_preview_presentation", { mirror, rotation })
       : invoke<void>("clear_preview_presentation");
     void call.catch(() => {
@@ -82,7 +82,7 @@ export function PreviewArea({ width, store = appStore, client = tauri }: Preview
       }
     });
     return () => { cancelled = true; };
-  }, [hasCameraState, mirror, rotation, store]);
+  }, [presentationPending, mirror, rotation, store]);
 
   useEffect(() => {
     let disposed = false;
