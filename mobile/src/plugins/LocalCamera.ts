@@ -96,6 +96,28 @@ export interface ReconfiguringEvent {
   active: boolean;
 }
 
+/** F7-T03: contadores da prévia nativa (diagnóstico/harness). */
+export interface PreviewStats {
+  wanted: boolean;
+  available: boolean;
+  sinkAttached: boolean;
+  overlayVisible: boolean;
+  rect: { x: number; y: number; w: number; h: number };
+  /** Giro do usuário aplicado à prévia (graus). */
+  rotation: number;
+  mirrored: boolean;
+  framesShown: number;
+  /** ms desde o último quadro exibido; -1 se nenhum. */
+  lastFrameAgeMs: number;
+  framesAnalyzed: number;
+  framesOffered: number;
+}
+
+/** F7-T03: disponibilidade da prévia nativa. */
+export interface PreviewAvailabilityEvent {
+  available: boolean;
+}
+
 export interface LocalCameraApi {
   /** `{caps}` — sonda do aparelho (F2-T06, JSON `caps` do HELLO). */
   getCapabilities(): Promise<{ caps: unknown }>;
@@ -110,6 +132,25 @@ export interface LocalCameraApi {
   setCamera?(options: { facing: "back" | "front" }): Promise<void>;
   /** Alterna a apresentação da câmera ativa no estado nativo e publica STATE. */
   setPresentation?(options: { control: "mirror" | "rotate" }): Promise<void>;
+  /**
+   * F7-T03: posiciona a prévia nativa. `x/y/width/height` em pixels do
+   * aparelho (CSS × `devicePixelRatio`), relativos à WebView. `available`
+   * é `false` quando a captura não aceitou a prévia (P7).
+   */
+  setPreviewRect?(options: {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  }): Promise<{ available: boolean } | void>;
+  /** F7-T03: diagnóstico da prévia nativa (só números/booleanos). */
+  getPreviewStats?(): Promise<PreviewStats>;
+  /** F7-T03: esconde a prévia nativa (a captura não reinicia). */
+  hidePreview?(): Promise<void>;
+  /** F7-T03: giro do usuário na prévia (0/90/180/270; mesmo valor do STATE que o PC usa). */
+  setPreviewRotation?(options: { degrees: number }): Promise<void>;
+  /** F7-T03: espelha a prévia (Espelho da câmera ativa; Girar não se aplica). */
+  setPreviewMirrored?(options: { mirrored: boolean }): Promise<void>;
   /** `{state}` — último JSON `STATE` com `rev`. */
   getState(): Promise<{ state: string }>;
   /** PCs com `deviceKey` persistida no Android Keystore. */
@@ -134,6 +175,11 @@ export interface LocalCameraApi {
   addListener(
     eventName: "reconfiguring",
     listenerFunc: (event: ReconfiguringEvent) => void,
+  ): Promise<PluginListenerHandle>;
+  /** F7-T03: a prévia ficou (in)disponível (fallback P7). */
+  addListener(
+    eventName: "previewAvailability",
+    listenerFunc: (event: PreviewAvailabilityEvent) => void,
   ): Promise<PluginListenerHandle>;
   addListener(
     eventName: "stateChanged",

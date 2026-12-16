@@ -183,11 +183,14 @@ Ao zerar sem resposta → erro `not_approved`.
 │                              │
 │ ( Traseira | Frontal )       │   ← SegmentedControl 48 px
 │ [🎤 Mic] [⇋ Espelho] [⟳ Girar]│  ← BigToggle 56 px
-│                              │
+│ Prévia da câmera  [Esconder] │   ← F7-T03: cabeçalho + botão
+│ ┌──────────────────────────┐ │
+│ │  vídeo ao vivo (nativo)  │ │   ← ocupa o espaço restante
+│ └──────────────────────────┘ │
 │ [        ■  Parar          ] │   ← destrutivo, largura total
 └──────────────────────────────┘
 ```
-- **Sem prévia da câmera** nesta versão (backlog). O anel e o texto deixam claro que está no ar.
+- **Prévia da câmera (F7-T03):** entre a fileira Microfone/Espelho/Girar e **Parar**, a área restante mostra o vídeo ao vivo da câmera ativa (~640×360, ≤ 15 quadros/s), numa view nativa sobre a WebView, posicionada pelo retângulo do elemento-marcador da página (`setPreviewRect`; cantos arredondados). Acompanha a troca Traseira/Frontal, o **Espelho** e o **Girar** da câmera ativa, na mesma composição do PC: giro horário = rotação do sensor + giro do usuário (`presentation.rotation`), depois o espelho horizontal. Em 90/270 a imagem vira retrato e é ajustada à área sem distorcer (barras escuras); o giro muda na hora, sem reiniciar a câmera. O botão **Esconder/Mostrar prévia** (no cabeçalho acima da área) é salvo localmente (padrão: mostrar); escondida, o app não converte quadros (sem custo extra) e a captura nunca reinicia. Se a câmera não aceitar a combinação com a análise de imagem, a transmissão segue sem prévia e a área mostra "Prévia indisponível neste aparelho.". Em segundo plano a prévia pausa.
 - **Câmera dupla cancelada** (decisão do usuário, 2026-12-16): o controle oferece só Traseira e Frontal, e a troca funciona durante a transmissão. Não há envio simultâneo das duas câmeras.
 - Alternadores refletem o `STATE` (converge com o PC; se o PC mudar, a UI muda em < 1 s). Troca de câmera/resolução mostra spinner breve no controle.
 - **Parar**: toque único, sem confirmação (reiniciar é fácil); encerra serviço e volta à Home. Protegido de toque acidental por espaçamento (≥ 24 px de outros alvos).

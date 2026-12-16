@@ -13,6 +13,7 @@ import {
   type ConnectionChangedEvent,
   type ErrorEvent,
   type LocalCameraApi,
+  type PreviewAvailabilityEvent,
   type ReconnectStageEvent,
   type StatsEvent,
   type ReconfiguringEvent,
@@ -21,14 +22,15 @@ import {
 import { AppProvider, useApp } from "@/state/AppProvider";
 import { initialState } from "@/state/connection";
 
-type EventName = "connectionChanged" | "reconfiguring" | "stateChanged" | "stats" | "error" | "reconnectStage";
+type EventName = "connectionChanged" | "reconfiguring" | "stateChanged" | "stats" | "error" | "reconnectStage" | "previewAvailability";
 type AnyEvent =
   | ReconfiguringEvent
   | ConnectionChangedEvent
   | StateChangedEvent
   | StatsEvent
   | ErrorEvent
-  | ReconnectStageEvent;
+  | ReconnectStageEvent
+  | PreviewAvailabilityEvent;
 
 /** Plugin fake: captura os listeners registrados por evento (injeção via
  *  a prop `localCamera` do `AppProvider`). */
@@ -44,6 +46,7 @@ function makeFakePlugin(): {
     stats: new Set(),
     error: new Set(),
     reconnectStage: new Set(),
+    previewAvailability: new Set(),
   };
 
   const api = {

@@ -65,6 +65,8 @@ export interface AppContextValue {
   state: AppState;
   dispatch: Dispatch<AppAction>;
   qrScanner: QrScannerApi;
+  /** Plugin nativo (ou `null` fora do app) — a prévia (F7-T03) o usa direto. */
+  localCamera: LocalCameraApi | null;
   knownPcsLoading: boolean;
   requestPermission(kind: PermissionKind): Promise<void>;
   openPermissionSettings(): Promise<void>;
@@ -439,11 +441,12 @@ export function AppProvider({
       state,
       dispatch: dispatchAppAction,
       qrScanner: scanner,
+      localCamera: camera,
       knownPcsLoading,
       requestPermission,
       openPermissionSettings,
     }),
-    [state, dispatchAppAction, scanner, knownPcsLoading, requestPermission, openPermissionSettings],
+    [state, dispatchAppAction, scanner, camera, knownPcsLoading, requestPermission, openPermissionSettings],
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

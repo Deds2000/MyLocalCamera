@@ -10,6 +10,12 @@ Decisão do usuário (2026-12-16): a câmera dupla foi cancelada; basta escolher
 | CL-7.02 | Paridade pt-BR/en sem chaves órfãs do dual | 17 chaves removidas (16 + `desktop.camera.swap`); `@localcamera/shared` 37/37 | PASS |
 | CL-7.03 | Troca Traseira↔Frontal durante a transmissão, pelo PC e pelo celular | [switch-pc.json](evidence/fase-7/F7-T01/switch-pc.json) 20/20; [switch-phone-clean.json](evidence/fase-7/F7-T01/switch-phone-clean.json) 14/14 (duas rodadas anteriores com o celular em uso registradas no README) | PASS |
 | CL-7.04 | `SET camera.mode=dual` continua recusado sem derrubar a sessão | `:app:testDebugUnitTest --tests "*StateReducer*"` verde (Kotlin sem mudança) | PASS |
+| PV-1 | Preview do celular mostra vídeo ao vivo | [preview.json](evidence/fase-7/F7-T03/preview.json) | PASS |
+| PV-2 | Transmissão ao PC sem perda com o preview ligado (fps ≥ 28, mesmo modo) | idem: mediana 29,8 fps, 1920×1080@30 | PASS |
+| PV-3 | Preview acompanha a troca Traseira/Frontal | idem: 4/4 | PASS |
+| PV-4 | Esconder/mostrar o preview sem afetar a transmissão | idem: 29,7 fps escondido | PASS |
+| PV-5 | Segundo plano e volta: transmissão contínua, preview volta | idem: 201 quadros em segundo plano, mesmo PID | PASS |
+| PV-6 | Preview segue o Girar (pedido do usuário 2026-12-16) | idem: 4/4 em ~0,6 s | PASS |
 
 ## IDs do plano original (49)
 

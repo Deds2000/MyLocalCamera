@@ -14,6 +14,7 @@ import com.getcapacitor.annotation.CapacitorPlugin
 import com.getcapacitor.annotation.Permission
 import com.getcapacitor.annotation.PermissionCallback
 import com.localcamera.app.camera.CapabilitiesProbe
+import com.localcamera.app.camera.PreviewHub
 import com.localcamera.app.service.StreamBus
 import com.localcamera.app.service.StreamEvent
 import com.localcamera.app.service.StreamingService
@@ -78,14 +79,138 @@ class LocalCameraPlugin : Plugin() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var observing = false
 
+    // F7-T03 — prévia nativa (estado só na main thread, exceto o que vai ao PreviewHub).
+    private var overlay: PreviewOverlay? = null
+    private var previewShown = false
+    private var activityVisible = true
+    private var previewMirrored = false
+    private var previewRotation = 0
+
     override fun load() {
         if (observing) return
         observing = true
         scope.launch { collectEvents() }
+        PreviewHub.onAvailabilityChanged = { ok ->
+            notifyListeners(EVENT_PREVIEW_AVAILABILITY, JSObject().put(KEY_AVAILABLE, ok))
+        }
+    }
+
+    override fun handleOnPause() {
+        activityVisible = false
+        log("pausa")
+        updatePreviewWanted()
+    }
+
+    override fun handleOnResume() {
+        activityVisible = true
+        log("retomada")
+        updatePreviewWanted()
     }
 
     override fun handleOnDestroy() {
         scope.cancel()
+        PreviewHub.onAvailabilityChanged = null
+        PreviewHub.wanted = false
+        PreviewHub.sink = null
+        overlay?.hide()
+        overlay = null
+    }
+
+    private fun updatePreviewWanted() {
+        PreviewHub.wanted = previewShown && activityVisible
+    }
+
+    /** Posiciona a prévia: `{x, y, width, height}` em pixels do aparelho, relativos à WebView. */
+    @PluginMethod
+    fun setPreviewRect(call: PluginCall) {
+        // `optDouble` aceita Integer/Long/Double do JSON (getDouble do PluginCall pode recusar inteiros).
+        val d = call.data
+        fun num(k: String): Double? = if (d.has(k)) d.optDouble(k, Double.NaN).takeIf { !it.isNaN() } else null
+        val x = num(KEY_X)
+        val y = num(KEY_Y)
+        val w = num(KEY_WIDTH)
+        val h = num(KEY_HEIGHT)
+        if (x == null || y == null || w == null || h == null || w <= 0.0 || h <= 0.0) {
+            log("setPreviewRect rejeitado (args)")
+            call.reject(ERROR_INVALID_ARGS)
+            return
+        }
+        activity.runOnUiThread {
+            val ov = overlay ?: PreviewOverlay(activity, bridge.webView).also {
+                overlay = it
+                it.setMirrored(previewMirrored)
+                it.setRotation(previewRotation)
+            }
+            ov.show(Math.round(x).toInt(), Math.round(y).toInt(), Math.round(w).toInt(), Math.round(h).toInt())
+            if (PreviewHub.sink !== ov) log("sink anexado")
+            PreviewHub.sink = ov
+            previewShown = true
+            updatePreviewWanted()
+            call.resolve(JSObject().put(KEY_AVAILABLE, PreviewHub.available))
+        }
+    }
+
+    /** Esconde a prévia (desmontar a tela ou botão Esconder); a captura não reinicia. */
+    @PluginMethod
+    fun hidePreview(call: PluginCall) {
+        activity.runOnUiThread {
+            previewShown = false
+            updatePreviewWanted()
+            overlay?.hide()
+            log("hidePreview")
+            call.resolve()
+        }
+    }
+
+    /** Diagnóstico (F7-T03): só números/booleanos. */
+    @PluginMethod
+    fun getPreviewStats(call: PluginCall) {
+        val ov = overlay
+        val r = ov?.rect ?: IntArray(4)
+        call.resolve(
+            JSObject()
+                .put("wanted", PreviewHub.wanted)
+                .put(KEY_AVAILABLE, PreviewHub.available)
+                .put("sinkAttached", ov != null && PreviewHub.sink === ov)
+                .put("overlayVisible", ov?.visibleFlag ?: false)
+                .put("rect", JSObject().put("x", r[0]).put("y", r[1]).put("w", r[2]).put("h", r[3]))
+                .put("framesShown", ov?.framesShown ?: 0L)
+                .put("lastFrameAgeMs", ov?.lastFrameAgeMs() ?: -1L)
+                .put("rotation", previewRotation)
+                .put("mirrored", previewMirrored)
+                .put("framesAnalyzed", PreviewHub.framesAnalyzed)
+                .put("framesOffered", PreviewHub.framesOffered),
+        )
+    }
+
+    /** Giro do usuário da câmera ativa (0/90/180/270), mesma fonte do STATE que o PC usa (P5). */
+    @PluginMethod
+    fun setPreviewRotation(call: PluginCall) {
+        val degrees = call.data.optInt(KEY_DEGREES, -1)
+        if (degrees !in listOf(0, 90, 180, 270)) {
+            call.reject(ERROR_INVALID_ARGS)
+            return
+        }
+        activity.runOnUiThread {
+            previewRotation = degrees
+            overlay?.setRotation(degrees)
+            call.resolve()
+        }
+    }
+
+    /** Espelho da câmera ativa (P5). */
+    @PluginMethod
+    fun setPreviewMirrored(call: PluginCall) {
+        val mirrored = call.getBoolean(KEY_MIRRORED)
+        if (mirrored == null) {
+            call.reject(ERROR_INVALID_ARGS)
+            return
+        }
+        activity.runOnUiThread {
+            previewMirrored = mirrored
+            overlay?.setMirrored(mirrored)
+            call.resolve()
+        }
     }
 
     // ------------------------------ eventos (Kotlin → JS) ------------------------------
@@ -388,6 +513,14 @@ class LocalCameraPlugin : Plugin() {
         const val EVENT_STATS = "stats"
         const val EVENT_ERROR = "error"
         const val EVENT_RECONNECT_STAGE = "reconnectStage" // F5-T09
+        const val EVENT_PREVIEW_AVAILABILITY = "previewAvailability" // F7-T03
+        const val KEY_AVAILABLE = "available"
+        const val KEY_MIRRORED = "mirrored"
+        const val KEY_DEGREES = "degrees"
+        const val KEY_X = "x"
+        const val KEY_Y = "y"
+        const val KEY_WIDTH = "width"
+        const val KEY_HEIGHT = "height"
 
         // Valores de `connectionChanged.state` (máquina §12 — mesmo vocabulário JS).
         const val EVENT_IDLE = "idle"

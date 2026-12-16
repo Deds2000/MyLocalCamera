@@ -318,6 +318,10 @@ Regras: nenhuma frase vem da rede (só **códigos**); textos em pt-BR podem ser 
 | `mobile.stream.warnSlow` | Rede lenta — qualidade reduzida. | Slow network — quality lowered. |
 | `mobile.stream.warnHot` | O aparelho está esquentando. | The device is getting warm. |
 | `mobile.stream.warnBattery` | O sistema pode pausar a transmissão. | The system may pause the stream. |
+| `mobile.stream.previewLabel` | Prévia da câmera | Camera preview |
+| `mobile.stream.previewHide` | Esconder prévia | Hide preview |
+| `mobile.stream.previewShow` | Mostrar prévia | Show preview |
+| `mobile.stream.previewUnavailable` | Prévia indisponível neste aparelho. | Preview unavailable on this device. |
 | `mobile.knownPcs.title` | Meus PCs | My PCs |
 | `mobile.knownPcs.empty` | Nenhum PC pareado ainda. | No paired PCs yet. |
 | `mobile.knownPcs.forget` | Esquecer | Forget |

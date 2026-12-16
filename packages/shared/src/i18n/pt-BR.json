@@ -441,7 +441,11 @@
       "settingRejected": "Não foi possível aplicar essa configuração.",
       "warnSlow": "Rede lenta — qualidade reduzida.",
       "warnHot": "O aparelho está esquentando.",
-      "warnBattery": "O sistema pode pausar a transmissão."
+      "warnBattery": "O sistema pode pausar a transmissão.",
+      "previewLabel": "Prévia da câmera",
+      "previewHide": "Esconder prévia",
+      "previewShow": "Mostrar prévia",
+      "previewUnavailable": "Prévia indisponível neste aparelho."
     },
     "knownPcs": {
       "title": "Meus PCs",

@@ -441,7 +441,11 @@
       "settingRejected": "Couldn't apply that setting.",
       "warnSlow": "Slow network — quality lowered.",
       "warnHot": "The device is getting warm.",
-      "warnBattery": "The system may pause the stream."
+      "warnBattery": "The system may pause the stream.",
+      "previewLabel": "Camera preview",
+      "previewHide": "Hide preview",
+      "previewShow": "Show preview",
+      "previewUnavailable": "Preview unavailable on this device."
     },
     "knownPcs": {
       "title": "My PCs",

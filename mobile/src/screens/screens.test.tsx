@@ -377,6 +377,120 @@ describe("Transmitindo (UT-2.11)", () => {
     );
   }, 10_000);
 
+  describe("prévia da câmera (F7-T03)", () => {
+    type Listener = (event: { available: boolean }) => void;
+
+    function previewPlugin(setRectResult: { available: boolean } | void = { available: true }) {
+      const listeners = new Map<string, Listener>();
+      const setPreviewRect = vi.fn(async () => setRectResult);
+      const hidePreview = vi.fn(async () => {});
+      const setPreviewMirrored = vi.fn(async () => {});
+      const api = {
+        getCapabilities: async () => ({ caps: {} }),
+        connect: async () => {},
+        disconnect: async () => {},
+        getState: async () => ({ state: "" }),
+        getKnownPcs: async () => ({ pcs: [] }),
+        forgetPc: async () => {},
+        getPermissions: async () => ({ camera: "granted", mic: "granted", notifications: "granted" }),
+        requestPermission: async () => ({ status: "granted" }),
+        openPermissionSettings: async () => {},
+        addListener: async (name: string, fn: Listener) => {
+          listeners.set(name, fn);
+          return { remove: async () => {} };
+        },
+        setPreviewRect,
+        hidePreview,
+        setPreviewMirrored,
+      } as unknown as LocalCameraApi;
+      return { api, listeners, setPreviewRect, hidePreview, setPreviewMirrored };
+    }
+
+    beforeEach(() => {
+      window.localStorage.clear();
+      Object.defineProperty(window, "devicePixelRatio", { value: 2, configurable: true });
+      vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
+        x: 10, y: 300, left: 10, top: 300, right: 190, bottom: 400, width: 180, height: 100,
+        toJSON: () => ({}),
+      });
+    });
+    afterEach(() => {
+      vi.restoreAllMocks();
+      window.localStorage.clear();
+    });
+
+    it("mostra o marcador e informa o retângulo em pixels do aparelho (CSS × dpr)", async () => {
+      const p = previewPlugin();
+      await renderApp(streamingState, undefined, p.api);
+      expect(await screen.findByTestId("preview-marker")).toBeInTheDocument();
+      expect(screen.getByText("Prévia da câmera")).toBeInTheDocument();
+      await waitFor(() =>
+        expect(p.setPreviewRect).toHaveBeenCalledWith({ x: 20, y: 600, width: 360, height: 200 }),
+      );
+      expect(p.setPreviewMirrored).toHaveBeenCalledWith({ mirrored: false });
+    });
+
+    it("espelha a prévia quando o Espelho da câmera ativa está ligado", async () => {
+      const p = previewPlugin();
+      await renderApp({ ...streamingState, stream: { ...streamingState.stream, mirror: true } }, undefined, p.api);
+      await waitFor(() => expect(p.setPreviewMirrored).toHaveBeenCalledWith({ mirrored: true }));
+    });
+
+    it("aplica o giro do usuário na prévia e acompanha o botão Girar", async () => {
+      const p = previewPlugin() as ReturnType<typeof previewPlugin> & { api: LocalCameraApi };
+      const setPreviewRotation = vi.fn(async () => {});
+      (p.api as unknown as { setPreviewRotation: typeof setPreviewRotation }).setPreviewRotation = setPreviewRotation;
+      await renderApp({ ...streamingState, stream: { ...streamingState.stream, rotation: 90 } }, undefined, p.api);
+      await waitFor(() => expect(setPreviewRotation).toHaveBeenCalledWith({ degrees: 90 }));
+      await userEvent.setup().click(screen.getByRole("button", { name: "Girar" }));
+      await waitFor(() => expect(setPreviewRotation).toHaveBeenCalledWith({ degrees: 180 }));
+    });
+
+    it("Esconder chama hidePreview e salva; Mostrar informa o retângulo de novo", async () => {
+      const p = previewPlugin();
+      await renderApp(streamingState, undefined, p.api);
+      await waitFor(() => expect(p.setPreviewRect).toHaveBeenCalledTimes(1));
+      const user = userEvent.setup();
+
+      await user.click(screen.getByRole("button", { name: "Esconder prévia" }));
+      expect(p.hidePreview).toHaveBeenCalled();
+      expect(window.localStorage.getItem("lc.preview.hidden")).toBe("1");
+
+      await user.click(screen.getByRole("button", { name: "Mostrar prévia" }));
+      expect(window.localStorage.getItem("lc.preview.hidden")).toBe("0");
+      await waitFor(() => expect(p.setPreviewRect).toHaveBeenCalledTimes(2));
+    });
+
+    it("começa escondida quando a escolha salva é esconder", async () => {
+      window.localStorage.setItem("lc.preview.hidden", "1");
+      const p = previewPlugin();
+      await renderApp(streamingState, undefined, p.api);
+      expect(await screen.findByRole("button", { name: "Mostrar prévia" })).toBeInTheDocument();
+      expect(p.setPreviewRect).not.toHaveBeenCalled();
+      await waitFor(() => expect(p.hidePreview).toHaveBeenCalled());
+    });
+
+    it("esconde a view nativa ao sair da tela", async () => {
+      const p = previewPlugin();
+      await renderApp(streamingState, undefined, p.api);
+      await waitFor(() => expect(p.setPreviewRect).toHaveBeenCalled());
+      p.hidePreview.mockClear();
+      await userEvent.setup().click(screen.getByRole("button", { name: "Parar" }));
+      await waitFor(() => expect(p.hidePreview).toHaveBeenCalled());
+    });
+
+    it("mostra o texto de indisponível quando a captura não aceitou a prévia", async () => {
+      const p = previewPlugin({ available: false });
+      await renderApp(streamingState, undefined, p.api);
+      expect(await screen.findByText("Prévia indisponível neste aparelho.")).toBeInTheDocument();
+    });
+
+    it("sem o plugin (web) a tela não quebra", async () => {
+      await renderApp(streamingState);
+      expect(await screen.findByTestId("preview-marker")).toBeInTheDocument();
+    });
+  });
+
   it("não oferece Dupla mesmo com caps.concurrent", async () => {
     await renderApp(withStream({ caps: { concurrent: true } }));
     expect(await screen.findByRole("radio", { name: "Traseira" })).toBeInTheDocument();

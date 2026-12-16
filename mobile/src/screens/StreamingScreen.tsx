@@ -1,6 +1,6 @@
 // F2-T03 — Tela: Transmitindo (a principal) — ui/mobile.md §3.8.
 //
-// Sem prévia de câmera nesta versão. Stats/avisos chegam pelo provider
+// Prévia nativa da câmera (F7-T03, `CameraPreview`). Stats/avisos chegam pelo provider
 // (ação `STATS`, ≤ 2 Hz). `reduce-glass` ligado nesta tela (§3.2). A
 // sobreposição de reconexão (F5-T09) acompanha a etapa da cadeia
 // (mDNS → últimos hosts → falhou) vinda do evento nativo `reconnectStage`;
@@ -19,6 +19,7 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CameraPreview } from "@/components/CameraPreview";
 import { LiveRing } from "@/components/LiveRing";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { StatTile } from "@/components/StatTile";
@@ -224,7 +225,9 @@ export function StreamingScreen() {
         </Button>
       </div>
 
-      <div className={cn("mt-auto pt-2")}>
+      <CameraPreview mirror={mirror} rotation={rotation} active={!reconnecting} />
+
+      <div className={cn("pt-2")}>
         <Button
           variant="destructive"
           className="h-14 w-full"

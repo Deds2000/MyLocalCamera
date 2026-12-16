@@ -11,7 +11,9 @@ import androidx.camera.camera2.interop.ExperimentalCamera2Interop
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.CameraState
+import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
+import androidx.camera.core.UseCase
 import androidx.camera.core.SurfaceRequest
 import androidx.camera.core.resolutionselector.AspectRatioStrategy
 import androidx.camera.core.resolutionselector.ResolutionSelector
@@ -21,6 +23,9 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.Executor
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.ThreadPoolExecutor
+import java.util.concurrent.TimeUnit
 
 /**
  * [CameraBackend] via CameraX 1.6.2 (veredito S3 — modo single):
@@ -54,6 +59,12 @@ class CameraXBackend(
     private var provider: ProcessCameraProvider? = null
     private var camera: Camera? = null
     private var preview: Preview? = null
+    // F7-T03: prévia do celular (ImageAnalysis no mesmo bind do Preview do encoder).
+    private var analysis: ImageAnalysis? = null
+    // Sem núcleo fixo: a thread nasce no 1º quadro e morre após 5 s ocioso (sem vazamento por sessão).
+    private val analysisExecutor = ThreadPoolExecutor(
+        0, 1, 5, TimeUnit.SECONDS, LinkedBlockingQueue(),
+    ) { r -> Thread(r, "lc-preview").apply { isDaemon = true } }
     private var config: CameraConfig? = null
     private var outputSurface: Surface? = null
     private var sensorOrientationDeg: Int? = null
@@ -124,6 +135,7 @@ class CameraXBackend(
         }
         safeUnbind(pv)
         preview = null
+        analysis = null
         rotationObserver.unregister()
         Log.i(TAG, "parado (facing=${cfg?.facing?.code})")
     }
@@ -152,6 +164,7 @@ class CameraXBackend(
         }
         safeUnbind(pv)
         preview = null
+        analysis = null
         camera = null
         openCamera(p, nextConfig, surface, nextGeneration)
     }
@@ -159,6 +172,7 @@ class CameraXBackend(
     /** Libera os recursos da câmera vinculados ao lifecycle (onDestroy do serviço — F2-T12). */
     fun release() {
         stop()
+        analysisExecutor.shutdown()
     }
 
     // ------------------------------ câmera ------------------------------
@@ -175,19 +189,34 @@ class CameraXBackend(
             failStart(CameraEventCode.CAMERA_UNAVAILABLE)
             return
         }
-        val pv = buildPreview(cfg)
-        pv.setSurfaceProvider { request -> provideEncoderSurface(request, surface) }
+        var pv = buildPreview(cfg, surface)
+        var an: ImageAnalysis? = PreviewAnalysis.build(analysisExecutor)
         val cam = try {
-            provider.bindToLifecycle(lifecycleOwner, selector, pv)
+            bindUseCases(provider, selector, pv, an)
         } catch (t: SecurityException) {
             failStart(CameraEventCode.PERMISSION_DENIED)
             return
         } catch (t: Throwable) {
-            failStart(CameraEventCode.START_FAILED)
-            return
+            // F7-T03 (P7): a combinação com ImageAnalysis pode não ser aceita; refaz o
+            // bind como antes da prévia — a transmissão segue, sem prévia.
+            Log.w(TAG, "bind com prévia falhou (${t.javaClass.simpleName}); refazendo sem ela")
+            PreviewHub.reportAvailability(false)
+            an = null
+            pv = buildPreview(cfg, surface)
+            try {
+                bindUseCases(provider, selector, pv, null)
+            } catch (t2: SecurityException) {
+                failStart(CameraEventCode.PERMISSION_DENIED)
+                return
+            } catch (t2: Throwable) {
+                failStart(CameraEventCode.START_FAILED)
+                return
+            }
         }
+        if (an != null) PreviewHub.reportAvailability(true)
         camera = cam
         preview = pv
+        analysis = an
         sensorOrientationDeg = cam.cameraInfo.sensorRotationDegrees
         // `cameraState.observe` (API pública — `addCameraStateListener` é
         // @RestrictTo(LIBRARY_GROUP) e falha no lint). O LiveData entrega um
@@ -198,6 +227,18 @@ class CameraXBackend(
         rotationObserver.register()
         emitHint(cfg.facing)
     }
+
+    private fun bindUseCases(
+        provider: ProcessCameraProvider,
+        selector: CameraSelector,
+        pv: Preview,
+        an: ImageAnalysis?,
+    ): Camera =
+        if (an != null) provider.bindToLifecycle(lifecycleOwner, selector, pv, an)
+        else provider.bindToLifecycle(lifecycleOwner, selector, pv)
+
+    private fun buildPreview(cfg: CameraConfig, surface: Surface): Preview =
+        buildPreview(cfg).also { it.setSurfaceProvider { request -> provideEncoderSurface(request, surface) } }
 
     /**
      * `Preview` com a resolução correta (armadilha S3): aspecto 16:9 com
@@ -290,14 +331,16 @@ class CameraXBackend(
         }
         safeUnbind(pv)
         preview = null
+        analysis = null
         rotationObserver.unregister()
     }
 
     private fun safeUnbind(pv: Preview?) {
         val p = provider ?: return
         if (pv == null) return
+        val cases: Array<UseCase> = listOfNotNull<UseCase>(pv, analysis).toTypedArray()
         try {
-            p.unbind(pv)
+            p.unbind(*cases)
         } catch (t: Throwable) {
             Log.w(TAG, "unbind: ${t.message}")
         }
