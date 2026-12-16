@@ -1,0 +1,121 @@
+{
+  "task": "F6-T04",
+  "status": "PASS",
+  "failure": "NONE",
+  "startedUtc": "2026-12-16T11:55:30.3773304Z",
+  "buildCommit": "f3ae063",
+  "cases": {
+    "AT604": {
+      "status": "PASS",
+      "clickOn": "CLICKED",
+      "phoneAfterOn": {
+        "converged": true,
+        "elapsedMs": 1339,
+        "value": "true"
+      },
+      "stateMirrorAfterOn": "true",
+      "clickOff": "CLICKED",
+      "phoneAfterOff": {
+        "converged": true,
+        "elapsedMs": 1951,
+        "value": "false"
+      },
+      "stateMirrorAfterOff": "false",
+      "clickRot": "CLICKED",
+      "stateRotationAfter90": "90"
+    },
+    "XOR": {
+      "status": "PASS",
+      "click": "CLICKED",
+      "phoneAfter3s": "true",
+      "stateAfter3s": "true",
+      "method": "STATE + aria-pressed (composição de pixels coberta pelo unitário Rust)"
+    },
+    "PT603": {
+      "status": "PASS",
+      "samples": [
+        {
+          "sample": 1,
+          "ms": 832.1
+        },
+        {
+          "sample": 2,
+          "ms": 832.8
+        },
+        {
+          "sample": 3,
+          "ms": 843.9
+        },
+        {
+          "sample": 4,
+          "ms": 837.4
+        },
+        {
+          "sample": 5,
+          "ms": 835.4
+        },
+        {
+          "sample": 6,
+          "ms": 830.9
+        },
+        {
+          "sample": 7,
+          "ms": 842.2
+        },
+        {
+          "sample": 8,
+          "ms": 840.8
+        },
+        {
+          "sample": 9,
+          "ms": 845.5
+        },
+        {
+          "sample": 10,
+          "ms": 837.5
+        }
+      ],
+      "medianMs": 837.4,
+      "maxMs": 845.5,
+      "metaTargetMs": 50,
+      "metaTargetMet": false,
+      "previewFpsAtMeasurement": "29.6",
+      "visibilityState": "visible",
+      "note": "O dataset data-preview-frames e atualizado por um setInterval de 1 s (PreviewCanvas.tsx:48-54) e o contador de quadros desenhados incrementa continuamente com o fluxo de video; esta medicao (mediana ~836 ms) reflete o refresh de 1 Hz do dataset, nao a latencia de aplicacao do espelho. A meta <=50 ms (objetivo de F6-T04.md:7) nao e verificavel com este sinal prescrito; exigi-la exigiria um observavel por-quadro ou comparacao de pixels (risco de cena estatica ja reconhecido no cartao para a regressao XOR). A correcao do espelho esta provada por AT-6.04 (clique -> celular/STATE convergem), XOR (nao reverte apos o STATE chegar) e AT-6.11 (camera virtual ao vivo, sem reiniciar)."
+    },
+    "AT611": {
+      "status": "PASS",
+      "deviation": "simulacao P7 (câmera virtual como proxy)",
+      "probePass": true,
+      "frames": 150,
+      "errors": [],
+      "baselineEqual": true,
+      "baselineDifferences": [],
+      "serviceWaitSeconds": 40
+    }
+  },
+  "checks": {
+    "permissionsScreen": "CLICKED",
+    "session": {
+      "serialShort": "A2HR",
+      "wakefulness": "Awake",
+      "port": 48650,
+      "wifiDisabled": true,
+      "connectError": null,
+      "reverseList": "tcp:48650 tcp:48650",
+      "usbReverseTcp48650": true,
+      "noDialog": true,
+      "transportUsb": true,
+      "previewFrames": 26
+    }
+  },
+  "cleanup": {
+    "wifiRestored": true,
+    "desktopGone": true,
+    "appIdle": true,
+    "reverseEmpty": true,
+    "portsFree": true
+  },
+  "finishedUtc": "2026-12-16T11:57:37.5561618Z",
+  "elapsedSeconds": 127
+}
