@@ -25,6 +25,25 @@ function Invoke-PhoneAdb([string[]]$Arguments, [int]$TimeoutSeconds = 8) {
     Invoke-Lt302AdbPrivate -Arguments (@('-s', $script:LcF6.Phone.Serial) + $Arguments) -TimeoutSeconds $TimeoutSeconds
 }
 
+# Liga/desliga o Wi-Fi do celular (controle ambiental dos cenários USB da Fase 6).
+# `svc wifi` é assíncrono: confirma via `settings get global wifi_on` (1=ligado,
+# 0=desligado). Nunca lança; devolve $true se o estado foi confirmado no prazo.
+function Set-PhoneWifi([bool]$On, [int]$TimeoutSeconds = 10) {
+    $cmd = if ($On) { 'enable' } else { 'disable' }
+    try { [void](Invoke-PhoneAdb @('shell', 'svc', 'wifi', $cmd) 10) } catch { }
+    $want = if ($On) { '1' } else { '0' }
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    while ($sw.Elapsed.TotalSeconds -lt $TimeoutSeconds) {
+        try {
+            $v = ((Invoke-PhoneAdb @('shell', 'settings', 'get', 'global', 'wifi_on') 5) -join '').Trim()
+            if ($v -eq $want) { return $true }
+        }
+        catch { }
+        Start-Sleep -Milliseconds 500
+    }
+    return $false
+}
+
 # Espera com prazo (wrapper de Wait-LcUntil).
 function Wait-Until([scriptblock]$Block, [int]$Seconds, [string]$Code) { Wait-LcUntil $Block $Seconds $Code }
 
@@ -100,6 +119,28 @@ exit `$LASTEXITCODE
         $checks.port = $port
         $script:LcF6.Port = $port
         $stages.Add('connect-usb')
+        # Controle ambiental (cenário USB do cartão): desliga o Wi-Fi do celular.
+        # O app prefere a LAN via Wi-Fi (F2-T16) e o NSD descobre o PC na rede,
+        # abrindo uma 2ª conexão LAN em paralelo ao túnel USB. Quando essa conexão
+        # sobra fecha, o servidor emite ConnectionClosed e a UI do desktop reverte
+        # para idle SEM discriminar a sessão (events_pump.rs:187 + connection.ts:76
+        # — ver PROGRESS/Observações): o preview morre e o harness vê RS_NO_PREVIEW
+        # intermitente. Com Wi-Fi desligado o NSD falha (~3 s), os hosts salvos de
+        # LAN falham rápido (sem rota) e a ReconnectChain cai no fallback 127.0.0.1
+        # (túnel USB): só existe a conexão LOOP, exatamente o cenário do cartão.
+        # Stop-LcF6Session religa o Wi-Fi (restaura o estado do aparelho).
+        $script:LcF6.WifiDisabled = $true
+        $checks.wifiDisabled = Set-PhoneWifi $false
+        # A UI precisa estar montada antes do adb_connect: eventos Tauri não são
+        # reproduzidos. Se o SessionStarted sair antes de o React montar e
+        # registrar os listeners (useTauriEvents assina após o mount), a UI fica
+        # em home para sempre e o preview nunca conta quadros — o RS_NO_PREVIEW
+        # intermitente do T03 (o app conecta em ~2 s, mais rápido que o mount do
+        # webview em dev; evidência: DOM vazio no instante do WELCOME).
+        Wait-Until {
+            try { [bool](Invoke-PreviewJS "!!document.querySelector('[data-testid=titlebar]')") } catch { $false }
+        } 30 'RS_UI_NOT_MOUNTED'
+        Start-Sleep -Milliseconds 500   # margem: as 9 assinaturas sequenciais pós-mount
         $f0 = Get-Frames
         Invoke-PreviewJS "(() => { window.__lcConnectError = null; window.__TAURI_INTERNALS__.invoke('adb_connect', { serialShortId: '$($checks.serialShort)' }).catch(e => { window.__lcConnectError = String((e && e.message) || e); }); return true; })()" | Out-Null
         Wait-Until { $f = Get-Frames; ($f -gt $f0) -or ($f -ge 1 -and $f -lt $f0) } 45 'RS_NO_PREVIEW'
@@ -129,6 +170,8 @@ function Stop-LcF6Session() {
     $cl = [ordered]@{}
     try { [void](Invoke-PhoneAdb @('reverse', '--remove', "tcp:$($s.Port)")) } catch { }
     try { [void](Invoke-PhoneAdb @('shell', 'am', 'force-stop', 'com.localcamera.app')) } catch { }
+    # Restaura o Wi-Fi que Start-LcF6Session desligou (controle ambiental USB).
+    if ($s.WifiDisabled) { try { $cl.wifiRestored = Set-PhoneWifi $true } catch { $cl.wifiRestored = $false } }
     if ($s.Job) { try { $s.Job.Dispose() } catch { } }
     Get-Process desktop -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $s.DesktopExe } | Stop-Process -Force -ErrorAction SilentlyContinue
     Start-Sleep -Seconds 3

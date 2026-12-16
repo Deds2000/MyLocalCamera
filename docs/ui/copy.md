@@ -277,6 +277,7 @@ Regras: nenhuma frase vem da rede (só **códigos**); textos em pt-BR podem ser 
 | `desktop.toast.deviceConnected` | {{name}} conectado | {{name}} connected |
 | `desktop.toast.deviceDisconnected` | {{name}} desconectado | {{name}} disconnected |
 | `desktop.toast.settingRejected` | O celular não aceitou essa configuração. | The phone didn't accept that setting. |
+| `desktop.toast.settingNotSent` | Não foi possível enviar a configuração ao celular. | Couldn't send the setting to the phone. |
 
 ## mobile
 

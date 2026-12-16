@@ -17,7 +17,7 @@ function appState(client: TauriClient): StateCreator<AppStore> {
     const settings = createSettingsSlice(set);
     return {
       ...createConnectionSlice(set, get, client),
-      ...createCameraSlice(set),
+      ...createCameraSlice(set, get),
       ...createStatsSlice(set),
       ...createTrustSlice(set, get, client),
       ...createUsbSlice(set, get, client),

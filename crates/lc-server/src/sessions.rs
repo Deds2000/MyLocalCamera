@@ -175,6 +175,14 @@ impl SessionRegistry {
         )
     }
 
+    /// `sessionId` da sessão ativa, se houver (F6-T03: o comando
+    /// `send_camera_set` resolve a sessão sem saber o id).
+    #[must_use]
+    pub fn active_session_id(&self) -> Option<String> {
+        let guard = self.current.lock().unwrap_or_else(|p| p.into_inner());
+        guard.as_ref().map(|session| session.session_id.clone())
+    }
+
     /// `Arc` dos contadores da sessão ativa (ou `None` se `session_id`
     /// não é mais a ativa).
     #[must_use]

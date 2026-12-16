@@ -64,6 +64,7 @@ pub fn run() {
             commands::adb_devices,
             commands::connect::adb_connect,
             commands::connect::set_usb_auto_connect,
+            commands::camera_set::send_camera_set,
             preview::start_preview,
             preview::pause_preview,
             preview::resume_preview,

@@ -358,7 +358,8 @@
     "toast": {
       "deviceConnected": "{{name}} connected",
       "deviceDisconnected": "{{name}} disconnected",
-      "settingRejected": "The phone didn't accept that setting."
+      "settingRejected": "The phone didn't accept that setting.",
+      "settingNotSent": "Couldn't send the setting to the phone."
     }
   },
   "catalog": {

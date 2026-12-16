@@ -136,23 +136,20 @@ describe("store Zustand (F3-T14a)", () => {
     expect(second.getState().settings.language).toBe("en");
   });
 
-  it("guarda o espelho de STATE sem aplicar reconciliação otimista", () => {
+  it("guarda o espelho de STATE e devolve as rejeições (F6-T03)", () => {
     const store = createAppStore(createTauriClient(createMockTauriAdapter()));
-    store.getState().applyCameraState({
+    const rejected = store.getState().applyCameraState({
       rev: 9,
       camera: { mode: "single", active: "back" },
-      video: null,
-      presentation: null,
-      audio: null,
+      video: { width: 1920, height: 1080, fps: 30, bitrateKbps: 8000 },
+      presentation: { mirror: { back: false, front: false }, rotation: { back: 0, front: 0 } },
+      audio: { enabled: false, gain: 1 },
+      rejected: [{ key: "video.fps", reason: "out_of_range" }],
     });
 
-    expect(store.getState().cameraState).toEqual({
-      rev: 9,
-      camera: { mode: "single", active: "back" },
-      video: null,
-      presentation: null,
-      audio: null,
-      pending: false,
-    });
+    expect(rejected).toEqual([{ key: "video.fps", reason: "out_of_range" }]);
+    expect(store.getState().lastRev).toBe(9);
+    expect(store.getState().cameraState?.video.width).toBe(1920);
+    expect(store.getState().effectiveCameraValue("video.fps")).toBe(30);
   });
 });

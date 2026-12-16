@@ -12,11 +12,18 @@ export function useTauriEvents(
 ): void {
   useEffect(() => {
     let disposed = false;
+    let lastSessionId: string | null = null;
     const unlisteners: UnlistenFn[] = [];
     const subscribe = async () => {
       const subscriptions: Array<() => Promise<UnlistenFn>> = [
         () => client.onHealthChanged((event) => store.getState().applyHealthEvent(event)),
         () => client.onConnection((event) => {
+          // F6-T03: sessão nova (outro sessionId em "streaming") zera o
+          // espelho/pendências do STATE da câmera antes de aplicar.
+          if (event.state === "streaming" && event.sessionId && event.sessionId !== lastSessionId) {
+            lastSessionId = event.sessionId;
+            store.getState().resetCameraSession();
+          }
           store.getState().applyConnectionEvent(event);
           store.getState().confirmTrustFromConnection(event);
         }),
@@ -41,7 +48,11 @@ export function useTauriEvents(
         () => client.onUsbAutoConnect((event) => {
           void store.getState().handleUsbAutoConnect(event.serialShort);
         }),
-        () => client.listen<CameraStateEvent>("session://state", (event) => store.getState().applyCameraState(event)),
+        () => client.listen<CameraStateEvent>("session://state", (event) => {
+          // F6-T03: o reducer devolve as rejeições deste STATE → toast.
+          const rejected = store.getState().applyCameraState(event);
+          if (rejected.length > 0) store.getState().notifyCamera("settingRejected");
+        }),
       ];
 
       for (const [index, register] of subscriptions.entries()) {
@@ -65,9 +76,12 @@ export function useTauriEvents(
     void store.getState().loadConnectionInfo();
     void store.getState().loadUsbDevices();
     void subscribe();
+    // F6-T03: pendências do SET expiram após PENDING_TIMEOUT_MS (2 s).
+    const expiry = window.setInterval(() => store.getState().expireCameraPending(Date.now()), 250);
 
     return () => {
       disposed = true;
+      window.clearInterval(expiry);
       unlisteners.forEach((unlisten) => unlisten());
     };
   }, [client, store]);

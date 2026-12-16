@@ -104,10 +104,10 @@ describe("PreviewArea states", () => {
     act(() => {
       store.getState().applyCameraState({
         rev: 1,
-        camera: null,
-        video: { width: 1920, height: 1080 },
-        presentation: null,
-        audio: null,
+        camera: { mode: "single", active: "back" },
+        video: { width: 1920, height: 1080, fps: 30, bitrateKbps: 8_000 },
+        presentation: { mirror: { back: false, front: false }, rotation: { back: 0, front: 0 } },
+        audio: { enabled: false, gain: 1 },
       });
       store.getState().applyStatsEvent({
         sessionId: "session",

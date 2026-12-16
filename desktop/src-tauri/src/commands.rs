@@ -11,6 +11,8 @@ use crate::server::{AppState, lock_server};
 
 #[path = "commands/adb.rs"]
 mod adb;
+#[path = "commands/camera_set.rs"]
+pub(crate) mod camera_set;
 #[path = "commands/connect.rs"]
 pub(crate) mod connect;
 #[path = "commands/network.rs"]

@@ -358,7 +358,8 @@
     "toast": {
       "deviceConnected": "{{name}} conectado",
       "deviceDisconnected": "{{name}} desconectado",
-      "settingRejected": "O celular não aceitou essa configuração."
+      "settingRejected": "O celular não aceitou essa configuração.",
+      "settingNotSent": "Não foi possível enviar a configuração ao celular."
     }
   },
   "catalog": {

@@ -279,6 +279,10 @@ const DESKTOP_SOURCE: Record<string, { pt: string; en: string }> = {
     pt: "O celular não aceitou essa configuração.",
     en: "The phone didn't accept that setting.",
   },
+  "desktop.toast.settingNotSent": {
+    pt: "Não foi possível enviar a configuração ao celular.",
+    en: "Couldn't send the setting to the phone.",
+  },
 };
 
 function leafAt(root: JsonObject, path: string): unknown {
@@ -296,8 +300,8 @@ function variables(text: string): string[] {
 }
 
 describe("F3-T14b cobertura desktop.* (fonte: docs/ui/copy.md)", () => {
-  it("a lista estática espelha as seções desktop do copy.md (162 chaves)", () => {
-    expect(Object.keys(DESKTOP_SOURCE).length).toBe(162);
+  it("a lista estática espelha as seções desktop do copy.md (163 chaves)", () => {
+    expect(Object.keys(DESKTOP_SOURCE).length).toBe(163);
   });
 
   it("toda chave desktop existe como string em pt-BR e em en", () => {
