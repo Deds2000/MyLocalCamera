@@ -51,5 +51,5 @@ simetria exata.
 ## Interface futura
 
 `ComposeInfo` retorna a região efetivamente escrita e rotação aplicada, sem
-acoplar a função a backend. Uma GPU/PiP (Fase 7) poderá consumir a mesma
+acoplar a função a backend. Uma GPU/PiP (Fase 7, cancelada em 2026-12-16) poderá consumir a mesma
 geometria/ordem, mas esta implementação e seus resultados são CPU-only.

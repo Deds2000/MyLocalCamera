@@ -181,14 +181,14 @@ Ao zerar sem resposta → erro `not_approved`.
 │ │ 0 perdid│ │ Traseira│      │
 │ └─────────┘ └─────────┘      │
 │                              │
-│ ( Traseira | Frontal | Dupla)│   ← SegmentedControl 48 px
+│ ( Traseira | Frontal )       │   ← SegmentedControl 48 px
 │ [🎤 Mic] [⇋ Espelho] [⟳ Girar]│  ← BigToggle 56 px
 │                              │
 │ [        ■  Parar          ] │   ← destrutivo, largura total
 └──────────────────────────────┘
 ```
 - **Sem prévia da câmera** nesta versão (backlog). O anel e o texto deixam claro que está no ar.
-- **Dupla**: opção desabilitada com motivo quando `concurrent=false` (texto `small` sob o controle). No modo dual, o tile "Câmera" mostra "Traseira + Frontal".
+- **Câmera dupla cancelada** (decisão do usuário, 2026-12-16): o controle oferece só Traseira e Frontal, e a troca funciona durante a transmissão. Não há envio simultâneo das duas câmeras.
 - Alternadores refletem o `STATE` (converge com o PC; se o PC mudar, a UI muda em < 1 s). Troca de câmera/resolução mostra spinner breve no controle.
 - **Parar**: toque único, sem confirmação (reiniciar é fácil); encerra serviço e volta à Home. Protegido de toque acidental por espaçamento (≥ 24 px de outros alvos).
 - Chip de aviso `warn` se: fila de envio alta ("Rede lenta — qualidade reduzida"), superaquecimento ("O aparelho está esquentando"), tela com economia de bateria agressiva ("O sistema pode pausar a transmissão" → link para Ajuda de bateria).
@@ -267,7 +267,7 @@ mobile/src/
 | `stateChanged { rev, camera, video, presentation, audio }` | Atualiza controles e tiles |
 | `stats { bitrate, rttMs, dropped, queueMs }` (≤ 2 Hz) | Atualiza `StatTile`s e chips de aviso |
 | `error { code }` | `ErrorScreen` ou toast, conforme §3.10 |
-| `getCapabilities()` | Habilita/desabilita Dupla, resoluções, fps |
+| `getCapabilities()` | Habilita/desabilita resoluções e fps (câmera dupla cancelada em 2026-12-16) |
 | `appUrlOpen` (deep link) | Preenche a conexão e vai a **Conectando** |
 
 ## 3.15 Desempenho e bateria (mobile)

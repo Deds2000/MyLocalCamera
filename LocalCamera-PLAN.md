@@ -55,7 +55,7 @@ Meta de qualidade: **1080p a 30 fps** por padrão; latência de ponta a ponta ab
 | # | Melhoria | Onde foi tratada |
 |---|---|---|
 | 1 | Áudio e vídeo disputando o mesmo socket | **Dois sockets** (principal: controle+vídeo; áudio: dedicado) + fila com prioridade. `docs/protocol.md` §3 e §11 |
-| 2 | CameraX fixado cedo demais | Interface `CameraBackend` com duas implementações possíveis (CameraX e Camera2); o **spike S3** decide. Fase 0 e Fase 7 |
+| 2 | CameraX fixado cedo demais | Interface `CameraBackend` com duas implementações possíveis (CameraX e Camera2); o **spike S3** decide. Fase 0 e Fase 7 (câmera dupla cancelada em 2026-12-16) |
 | 3 | Preview com WebCodecs não validado | **Spike S5** compara WebCodecs × preview reduzido gerado pelo Rust. Fase 0 e Fase 3 |
 | 4 | Reconexão dependia de IP fixo | **mDNS no MVP** (Fase 5) + **aprovação no PC na primeira conexão** e chave por dispositivo (Fases 1 e 3) |
 | 5 | Driver de áudio: risco e possível reaproveitamento | Spike **S4 movido para o início da Fase 8**, com pesquisa de drivers existentes e checagem de Secure Boot/HVCI/anti-cheat |
@@ -74,14 +74,14 @@ Meta de qualidade: **1080p a 30 fps** por padrão; latência de ponta a ponta ab
 | Casca do desktop | **Tauri 2** (backend Rust + frontend React) |
 | Frontend desktop | React 19, TypeScript, Vite, Tailwind CSS 3.4 (tokens custom, dark glassmorphism), framer-motion, lucide-react, clsx, tailwind-merge, **shadcn/ui** |
 | Frontend mobile | React 19, TypeScript, Vite, Tailwind CSS 3.4, Capacitor 8.5 + `@capacitor/app`, lucide-react, clsx, tailwind-merge, **shadcn/ui**. **Sem framer-motion.** |
-| Captura mobile | **Plugin nativo Kotlin próprio** com MediaCodec (H.264). Veredito S3: **CameraX para câmera única; Camera2 para dual**, atrás de `CameraBackend`. Dual só na Fase 7; 60 fps não validados |
+| Captura mobile | **Plugin nativo Kotlin próprio** com MediaCodec (H.264). Veredito S3: **CameraX para câmera única; Camera2 para dual**, atrás de `CameraBackend`. Dual só na Fase 7, cancelada em 2026-12-16; 60 fps não validados |
 | Preview desktop | Veredito S5: **estratégia B**, JPEG reduzido gerado no Rust a partir do quadro composto. WebCodecs não é uma segunda implementação obrigatória |
 | Canal da câmera virtual | Veredito S2: **pipe nomeado**, com controle de acesso; decisão registrada no ADR 0003 |
 | Rede | **Dois sockets TCP** na mesma porta: principal (controle + vídeo) e áudio |
 | Conexão | Wi-Fi (QR code) e USB (`adb reverse`); reconexão por **mDNS** |
 | Pareamento | QR com token de pareamento → **aprovação no PC** → chave por dispositivo. Sem criptografia do tráfego (risco aceito, uso próprio) |
 | Qualidade padrão | 1080p / 30 fps |
-| Câmera dupla | Só em aparelhos que suportem. No PC, o usuário escolhe entre **duas webcams separadas** ou **uma webcam com picture-in-picture** |
+| Câmera dupla | **Cancelada (decisão do usuário, 2026-12-16).** Não há transmissão simultânea das duas câmeras; o usuário escolhe **traseira ou frontal** e pode trocar durante a transmissão (já existe desde a Fase 6). Sem picture-in-picture |
 | Controle | Os dois lados controlam; o último comando recebido vence. O celular é dono do estado |
 | Áudio | Microfone do celular → microfone virtual no Windows (driver; ver Fase 8) |
 | Segundo plano (celular) | O usuário escolhe nas configurações: serviço em primeiro plano e/ou manter tela ligada |
@@ -103,7 +103,7 @@ Meta de qualidade: **1080p a 30 fps** por padrão; latência de ponta a ponta ab
 │  ├ CameraBackend (CameraX | Camera2)  ←  S3     │ TCP #1 │  ├ Servidor TCP (principal + áudio) + handshake        │
 │  ├ VideoEncoder x1/x2 (MediaCodec H.264)        │◄──────►│  ├ Confiança: aprovação, chaves por dispositivo        │
 │  ├ AudioCapture (AudioRecord, PCM)              │ TCP #2 │  ├ Decodificador H.264 (Media Foundation, GPU)         │
-│  ├ PrimaryConnection / AudioConnection          │◄──────►│  ├ Composição (rotação, espelho, PiP) → NV12 1080p     │
+│  ├ PrimaryConnection / AudioConnection          │◄──────►│  ├ Composição (rotação, espelho) → NV12 1080p          │
 │  ├ Discovery (NSD / mDNS)                       │  mDNS  │  ├ Anúncio mDNS (_localcamera._tcp)                    │
 │  └ StreamingService (foreground service)        │◄ ─ ─ ─►│  ├ Cliente do canal da câmera virtual (pipe / S2)      │
 └─────────────────────────────────────────────────┘        │  ├ Gerenciador de ADB (reverse, deep link)             │
@@ -149,7 +149,7 @@ LocalCamera/
 │       ├── trust/                  # aprovação, chaves, dispositivos confiáveis
 │       ├── discovery/              # anúncio mDNS
 │       ├── decode/                 # Media Foundation H.264
-│       ├── compose/                # rotação, espelho, PiP, escala → NV12
+│       ├── compose/                # rotação, espelho, escala → NV12 (PiP: cancelado em 2026-12-16)
 │       ├── preview/                # estratégia decidida no S5
 │       ├── vcam/                   # registro + cliente do canal de frames
 │       ├── adb/
@@ -199,7 +199,7 @@ LocalCamera/
 - **Windows 11** com Visual Studio 2022 (workload "Desktop development with C++"), Windows SDK recente e **WDK** (necessário se o S4 levar a um driver próprio).
 - Rust estável (toolchain MSVC), Tauri CLI v2, Node (versão exigida pelo Capacitor 8.5) e pnpm.
 - Android Studio, Android SDK e o JDK exigido pelo Capacitor 8.5 (**confirmar versões na documentação**).
-- Um celular Android real com depuração USB. Para a câmera dupla, o aparelho precisa suportar câmeras simultâneas (confirmado no S3).
+- Um celular Android real com depuração USB. Para a câmera dupla, o aparelho precisaria suportar câmeras simultâneas (confirmado no S3); a câmera dupla foi cancelada em 2026-12-16.
 - `ffmpeg` (só para gerar o arquivo de teste do mock-sender) e `adb`.
 - **Para a Fase 8:** VM ou PC de teste para o driver. Ver as exigências de Secure Boot, modo de teste e HVCI na Fase 8.
 
@@ -211,7 +211,7 @@ LocalCamera/
 |---|---|---|---|
 | **M1** | 0, 1, 2, 3, 4 | **"Webcam por Wi-Fi funcionando"**: QR → aprovação no PC → vídeo 1080p30 → câmera virtual "LocalCamera" funcionando nos apps e no NVIDIA Broadcast | `v0.1.0` |
 | **M2** | 5, 6 | **"USB, reconexão e controle"**: cabo USB, mDNS, controles nos dois lados, espelho/rotação, bitrate adaptativo | `v0.2.0` |
-| **M3** | 7 | **"Câmera dupla"** (modo separado e PiP) | `v0.3.0` |
+| **M3** | 7 | ~~**"Câmera dupla"** (modo separado e PiP)~~ **Cancelado (decisão do usuário, 2026-12-16)** | ~~`v0.3.0`~~ cancelada |
 | **M4** | 8 | **"Microfone virtual"** | `v0.4.0` |
 | **M5** | 9 | **Versão 1.0**: segundo plano, polimento, instalação e documentação | `v1.0.0` |
 
@@ -224,7 +224,7 @@ LocalCamera/
 | 4 — Câmera virtual | `docs/phases/fase-4-camera-virtual.md` | G |
 | 5 — USB e descoberta (mDNS) | `docs/phases/fase-5-usb-e-descoberta.md` | M |
 | 6 — Controle bidirecional | `docs/phases/fase-6-controle-bidirecional.md` | M |
-| 7 — Câmera dupla | `docs/phases/fase-7-camera-dupla.md` | G |
+| 7 — Remoção da opção Dupla (câmera dupla cancelada em 2026-12-16) | `docs/tasks/fase-7/F7-CARDS.md` (plano original: `docs/phases/fase-7-camera-dupla.md`, histórico) | P |
 | 8 — Áudio (spike S4 + microfone virtual) | `docs/phases/fase-8-audio.md` | G |
 | 9 — Polimento e instalação | `docs/phases/fase-9-polimento-e-instalacao.md` | M |
 
@@ -268,7 +268,7 @@ Não estimar a entrega restante pelo número de caixas marcadas: testes com hard
 |---|---|---|
 | NVIDIA Broadcast não listar a câmera virtual | Objetivo principal falha | **S1** primeiro; plano B com filtro DirectShow |
 | Permissões Frame Server ↔ app | Câmera virtual sem frames | **S2**; named pipe com DACL; testar sem elevar |
-| Câmera dupla limitada ou ausente | Recurso reduzido | **S3**; detectar e esconder; rebaixar resolução; listar aparelhos testados |
+| Câmera dupla limitada ou ausente (cancelado em 2026-12-16) | Recurso reduzido | **S3**; detectar e esconder; rebaixar resolução; listar aparelhos testados |
 | CameraX insuficiente (fps, simultâneas) | Retrabalho | Interface `CameraBackend`; S3 decide; troca localizada |
 | Preview no WebView2 com CPU alta ou comportamento ruim em DPI/minimização | Preview ruim ou consumo elevado | S5 escolheu **B (JPEG/Rust)**; validar integração real na Fase 3, inclusive escalas não testadas no spike |
 | Driver de áudio (kernel) | Bloqueios, tela azul, test signing | S4 só na Fase 8; reaproveitar driver existente; VM de teste; fase interina WASAPI |
@@ -306,3 +306,4 @@ Não estimar a entrega restante pelo número de caixas marcadas: testes com hard
 - Instalação do APK via ADB pelo desktop.
 - Foto e gravação local.
 - Windows 10 (filtro DirectShow), Linux e macOS.
+- Câmera dupla (cancelada em 2026-12-16; reabrir só por decisão do usuário, sem compromisso): transmitir traseira e frontal ao mesmo tempo, em modo separado ou PiP.

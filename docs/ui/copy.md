@@ -29,7 +29,6 @@ Regras: nenhuma frase vem da rede (só **códigos**); textos em pt-BR podem ser 
 | `common.state.live` | AO VIVO | LIVE |
 | `common.camera.back` | Traseira | Back |
 | `common.camera.front` | Frontal | Front |
-| `common.camera.dual` | Dupla | Dual |
 | `common.transport.wifi` | Wi-Fi | Wi-Fi |
 | `common.transport.usb` | USB | USB |
 | `common.units.mbps` | {{value}} Mbps | {{value}} Mbps |
@@ -106,15 +105,11 @@ Regras: nenhuma frase vem da rede (só **códigos**); textos em pt-BR podem ser 
 | `desktop.preview.stopWaiting` | Parar de esperar | Stop waiting |
 | `desktop.preview.pairAgain` | Parear de novo | Pair again |
 | `desktop.preview.dropped` | {{count}} perdidos | {{count}} dropped |
-| `desktop.preview.dualBack` | Traseira | Back |
-| `desktop.preview.dualFront` | Frontal | Front |
 | `desktop.toolbar.disabled.camera` | Disponível na fase 6. | Available in phase 6. |
-| `desktop.toolbar.disabled.pip` | Disponível na fase 7. | Available in phase 7. |
 | `desktop.toolbar.disabled.mute` | Disponível na fase 8. | Available in phase 8. |
 | `desktop.toolbar.mirror` | Espelhar | Mirror |
 | `desktop.toolbar.rotate` | Girar 90° | Rotate 90° |
 | `desktop.toolbar.switchCamera` | Alternar câmera | Switch camera |
-| `desktop.toolbar.swapPip` | Trocar principal e miniatura | Swap main and thumbnail |
 | `desktop.toolbar.fullscreen` | Tela cheia do preview | Preview fullscreen |
 | `desktop.toolbar.exitFullscreen` | Sair da tela cheia | Exit fullscreen |
 | `desktop.toolbar.mute` | Silenciar microfone | Mute microphone |
@@ -137,15 +132,6 @@ Regras: nenhuma frase vem da rede (só **códigos**); textos em pt-BR podem ser 
 | Chave | pt-BR | en |
 |---|---|---|
 | `desktop.camera.source` | Câmera | Camera |
-| `desktop.camera.sourceDual` | Duas câmeras | Two cameras |
-| `desktop.camera.dualUnavailable` | Seu aparelho não permite usar as duas câmeras ao mesmo tempo. | Your device can't use both cameras at the same time. |
-| `desktop.camera.dualOutput` | Saída no modo dual | Dual mode output |
-| `desktop.camera.dualSeparate` | Duas webcams | Two webcams |
-| `desktop.camera.dualPip` | Uma webcam (PiP) | One webcam (PiP) |
-| `desktop.camera.dualModeWarning` | Apps que estão usando a câmera precisarão reabri-la. | Apps using the camera will need to reopen it. |
-| `desktop.camera.pipPosition` | Posição da miniatura | Thumbnail position |
-| `desktop.camera.pipSize` | Tamanho da miniatura | Thumbnail size |
-| `desktop.camera.swap` | Trocar principal e miniatura | Swap main and thumbnail |
 | `desktop.camera.quality` | Qualidade | Quality |
 | `desktop.camera.resolution` | Resolução | Resolution |
 | `desktop.camera.fps` | Taxa de quadros | Frame rate |
@@ -201,7 +187,6 @@ Regras: nenhuma frase vem da rede (só **códigos**); textos em pt-BR podem ser 
 | `desktop.settings.disabled.phase4` | Disponível na fase 4. | Available in phase 4. |
 | `desktop.settings.disabled.phase5` | Disponível na fase 5. | Available in phase 5. |
 | `desktop.settings.disabled.phase6` | Disponível na fase 6. | Available in phase 6. |
-| `desktop.settings.disabled.phase7` | Disponível na fase 7. | Available in phase 7. |
 | `desktop.settings.disabled.phase8` | Disponível na fase 8. | Available in phase 8. |
 | `desktop.settings.disabled.phase9` | Disponível na fase 9. | Available in phase 9. |
 
@@ -325,8 +310,6 @@ Regras: nenhuma frase vem da rede (só **códigos**); textos em pt-BR podem ser 
 | `mobile.stream.latency` | Latência | Latency |
 | `mobile.stream.dropped` | Quadros perdidos | Dropped frames |
 | `mobile.stream.camera` | Câmera | Camera |
-| `mobile.stream.dualBoth` | Traseira + Frontal | Back + Front |
-| `mobile.stream.dualUnavailable` | Câmera dupla indisponível neste aparelho. | Dual camera isn't available on this device. |
 | `mobile.stream.mic` | Microfone | Microphone |
 | `mobile.stream.mirror` | Espelho | Mirror |
 | `mobile.stream.rotate` | Girar | Rotate |

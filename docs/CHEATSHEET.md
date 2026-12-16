@@ -93,12 +93,12 @@ comandos por sessão (capacidade 16), serializados pelo único escritor da sess�
 - `auth` no HELLO: `{kind:"pair", token}` ou `{kind:"device", deviceId, key}`.
 
 ## Estado compartilhado (o celular é o dono; `rev` incrementa)
-`camera.mode` (single|dual) · `camera.active` (back|front) · `video.{width,height,fps,bitrateKbps,bitrateAuto}` · `presentation.mirror.{back,front}` · `presentation.rotation.{back,front}` (0/90/180/270) · `audio.enabled` · `audio.gain`
-Mapa de streams: single → câmera ativa = stream 1. dual → traseira = 1, frontal = 2.
+`camera.mode` (single; dual não suportado, decisão de 2026-12-16) · `camera.active` (back|front) · `video.{width,height,fps,bitrateKbps,bitrateAuto}` · `presentation.mirror.{back,front}` · `presentation.rotation.{back,front}` (0/90/180/270) · `audio.enabled` · `audio.gain`
+Mapa de streams: single → câmera ativa = stream 1 (dual cancelado em 2026-12-16).
 STATE 1.1 pode trazer `rejected: [{key, reason}]` — rejeição pura repete o `rev`; o PC aceita `rev == último` só com `rejected` não vazio (protocolo §9).
 
 ## Padrões
-1080p · 30 fps · 8 Mbps (dual: 720p30 ~4 Mbps cada) · keyframe a cada 1 s · H.264 sem B-frames · PCM 48 kHz mono 16 bits · canvas de saída 1920×1080 NV12.
+1080p · 30 fps · 8 Mbps · keyframe a cada 1 s · H.264 sem B-frames · PCM 48 kHz mono 16 bits · canvas de saída 1920×1080 NV12.
 
 ## Comandos úteis (PowerShell, raiz do repo)
 ```

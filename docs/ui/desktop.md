@@ -41,7 +41,7 @@ O preview ocupa todo o espaço restante, mantendo **16:9** centralizado com lett
 │   │                                                      │    │  │ [ Desconectar ]         │ │
 │   │                                                      │    │  └─────────────────────────┘ │
 │   │            ╭────────────────────────────╮            │    │  CÂMERA                      │
-│   │            │ ⇋   ⟳   ⟲   ▣   ⛶   🎤     │            │    │  (Traseira|Frontal|Dupla)    │
+│   │            │ ⇋   ⟳   ⟲   ▣   ⛶   🎤     │            │    │  (Traseira|Frontal)          │
 │   │            ╰────────────────────────────╯            │    │  ...                         │
 │   ╰──────────────────────────────────────────────────────╯    │                              │
 ├───────────────────────────────────────────────────────────────┴──────────────────────────────┤
@@ -98,7 +98,7 @@ A região de arrasto cobre tudo, **exceto** os botões e a pílula. Duplo clique
 
 ### 2.5.3 Chips (canto superior esquerdo, 8 px de margem, `gap` 6 px)
 1. **AO VIVO** (`StatusChip`, estado `streaming`, ponto pulsando) — vira "RECONECTANDO" em `warn`.
-2. **Resolução·fps** (`1080p · 30`) — em modo dual mostra as duas ("720p · 30 | 720p · 30").
+2. **Resolução·fps** (`1080p · 30`).
 3. **Bitrate** (`8,0 Mbps`).
 4. **Latência** (`12 ms`, RTT do PING/PONG) — fica `warn` > 80 ms e `danger` > 200 ms.
 5. **Perdidos** (quadros descartados na janela de 10 s) — **só aparece se > 0**.
@@ -109,16 +109,14 @@ Botões de 36 px, ícone 20 px, tooltips com nome + atalho. Some após 3 s sem m
 
 | # | Ação | Ícone | Atalho | Aplicado em | Observação |
 |---|---|---|---|---|---|
-| 1 | Espelhar | `FlipHorizontal2` | `M` | PC | `aria-pressed`; atua na câmera ativa (em dual, na selecionada) |
+| 1 | Espelhar | `FlipHorizontal2` | `M` | PC | `aria-pressed`; atua na câmera ativa |
 | 2 | Girar 90° | `RotateCw` | `R` | PC | 0→90→180→270→0 |
-| 3 | Alternar câmera | `SwitchCamera` | `C` | Celular | Traseira ↔ frontal; mostra "Aplicando…" ~1 s; some em modo dual |
-| 4 | Trocar principal/miniatura | `PictureInPicture2` | `S` | PC | Só no modo dual + PiP |
-| 5 | Tela cheia do preview | `Maximize`/`Minimize` | `F` / `F11` | PC | `Esc` sai |
-| 6 | Mudo (microfone do celular) | `Mic`/`MicOff` | `Shift+M` | Celular | Estado converge via `STATE` |
+| 3 | Alternar câmera | `SwitchCamera` | `C` | Celular | Traseira ↔ frontal; mostra "Aplicando…" ~1 s; funciona durante a transmissão |
+| 4 | Tela cheia do preview | `Maximize`/`Minimize` | `F` / `F11` | PC | `Esc` sai |
+| 5 | Mudo (microfone do celular) | `Mic`/`MicOff` | `Shift+M` | Celular | Estado converge via `STATE` |
 
-### 2.5.5 Modo dual
-- **PiP:** o preview mostra exatamente a composição que a câmera virtual entrega (principal em tela cheia + miniatura arredondada). A miniatura pode ser **arrastada** para um dos 4 cantos (encaixa com animação de mola) — equivale à configuração de posição.
-- **Duas webcams:** duas molduras lado a lado (50/50), cada uma com legenda ("Traseira", "Frontal") e seus próprios chips compactos; espelho/rotação da barra atuam na moldura **selecionada** (borda `accent`).
+### 2.5.5 Modo dual (cancelado em 2026-12-16)
+Cancelado por decisão do usuário: o PC recebe apenas uma câmera por vez (traseira ou frontal), sem modo PiP nem duas molduras. O botão de trocar principal/miniatura e o atalho `S` foram removidos.
 
 ### 2.5.6 Tela cheia do preview
 Preenche a janela (a janela em si não vira tela cheia do sistema), fundo preto, chips e barra com a regra de auto-ocultar; `Esc`/`F`/`F11` saem.
@@ -156,16 +154,12 @@ Vazio: texto de ajuda para ativar a depuração USB. Interruptor **"Conectar aut
 
 | Seção | Controle | Tipo | Valores / padrão | Regras |
 |---|---|---|---|---|
-| Fonte | **Câmera** | `SegmentedControl` | Traseira · Frontal · Dupla; padrão: Traseira | "Dupla" desabilitada com motivo quando `caps.concurrent=false` ("Seu aparelho não permite usar as duas câmeras ao mesmo tempo") |
-| Fonte | **Saída no modo dual** | Cartões de rádio (2) | "Duas webcams" / "Uma webcam (PiP)"; padrão PiP | Só visível em Dupla. Mudar recria as câmeras virtuais: **aviso** "Apps que usam a câmera precisam reabri-la" |
-| PiP | **Posição da miniatura** | Grade 2×2 de botões | 4 cantos; padrão inferior direito | Só em PiP |
-| PiP | **Tamanho da miniatura** | `Slider` | 15–35%, passo 1, padrão 25% | Só em PiP |
-| PiP | **Trocar principal e miniatura** | Botão | — | Só em PiP |
-| Qualidade | **Resolução** | `Select` | Opções vindas de `caps` (ex.: 1080p, 720p); padrão 1080p | Em dual, limitada ao máximo simultâneo; mostra aviso se rebaixada ("Reduzido para 720p neste modo") |
+| Fonte | **Câmera** | `SegmentedControl` | Traseira · Frontal; padrão: Traseira | Troca durante a transmissão. "Dupla" cancelada em 2026-12-16 |
+| Qualidade | **Resolução** | `Select` | Opções vindas de `caps` (ex.: 1080p, 720p); padrão 1080p | Sem regra de modo dual (cancelado em 2026-12-16) |
 | Qualidade | **Taxa de quadros** | `Select` | 24 / 30 / 60 conforme `caps`; padrão 30 | 60 só aparece se suportado |
 | Qualidade | **Bitrate automático** | `Switch` | Padrão **ligado** | Desligado habilita o slider |
 | Qualidade | **Bitrate** | `Slider` + valor | 2–20 Mbps, passo 0,5; padrão 8 (1080p30) | *Debounce* 300 ms; exibe "{x} Mbps" |
-| Imagem | **Espelhar** | `Switch` (por câmera em dual) | Padrão desligado | Aplicado no PC, instantâneo |
+| Imagem | **Espelhar** | `Switch` | Padrão desligado | Aplicado no PC, instantâneo |
 | Imagem | **Rotação** | `SegmentedControl` | 0° · 90° · 180° · 270° | Aplicado no PC |
 | Imagem | **Ajuste da saída** | `SegmentedControl` | Conter · Preencher; padrão Conter | "Conter" = barras pretas; "Preencher" = corta |
 
@@ -254,7 +248,6 @@ No final: "Tudo pronto — escaneie o QR com o app do celular".
 | Regenerar QR | `AlertDialog` | `desktop.connection.regenerateConfirm` |
 | Remover dispositivo confiável | `AlertDialog` (foco em Cancelar) | `desktop.trusted.removeConfirm` |
 | Versão incompatível | `Dialog` | `common.errors.version_mismatch.*` (diz **qual lado atualizar**, com as versões) |
-| Trocar modo dual (recria câmeras) | `AlertDialog` | `desktop.camera.dualModeWarning` |
 | Reiniciar servidor (porta) | Banner no painel | `desktop.settings.portRestart` |
 
 ### 2.8.4 Toasts (`Sonner`)
@@ -266,7 +259,6 @@ Canto inferior esquerdo (não cobre o preview), 4 s (erros 8 s, com ação). Usa
 | `M` | Espelhar |
 | `R` | Girar 90° |
 | `C` | Alternar câmera (traseira/frontal) |
-| `S` | Trocar principal/miniatura (PiP) |
 | `F` / `F11` | Tela cheia do preview |
 | `Esc` | Sai da tela cheia; fecha diálogos (exceto aprovação) |
 | `Shift+M` | Mudo do microfone do celular |
@@ -303,7 +295,7 @@ desktop/src/
 │   │   ├── PreviewCanvas.tsx    # canvas imperativo (fora do React por quadro)
 │   │   ├── PreviewOverlays.tsx  # chips + Toolbar
 │   │   ├── Toolbar.tsx
-│   │   └── DualLayout.tsx       # PiP arrastável / duas molduras
+│   │   └── DualLayout.tsx       # cancelado em 2026-12-16 (PiP / duas molduras): não implementar
 │   ├── connection/              # ConnectionTab, QRCard, UsbList, TrustedList, DeviceCard
 │   ├── approval/                # ApprovalDialog
 │   ├── camera/                  # CameraTab (SettingRows)

@@ -174,7 +174,7 @@ O celular guarda o estado e o altera por um único **reducer**, sempre na ordem 
 
 | Chave | Valores | Aplicado em |
 |---|---|---|
-| `camera.mode` | `single` \| `dual` | celular |
+| `camera.mode` | `single` (`dual` não suportado; decisão de 2026-12-16) | celular |
 | `camera.active` | `back` \| `front` (modo `single`) | celular |
 | `video.width/height/fps` | dentro das `modes` anunciadas | celular |
 | `video.bitrateKbps` | número (padrão 8000 em 1080p30) | celular |
@@ -184,7 +184,7 @@ O celular guarda o estado e o altera por um único **reducer**, sempre na ordem 
 | `audio.enabled` | boolean | celular |
 | `audio.gain` | 0.0–2.0 | PC |
 
-Mapa de streams: `single` → câmera ativa no stream 1. `dual` → traseira = stream 1, frontal = stream 2.
+Mapa de streams: `single` → câmera ativa no stream 1. (Mapa `dual` cancelado em 2026-12-16.)
 Mudanças que reiniciam a captura geram novo `STREAM_CONFIG` + keyframe. Espelho e rotação **não** reiniciam nada.
 Só locais do celular (não trafegam): idioma e comportamento em segundo plano.
 
@@ -199,12 +199,12 @@ Só locais do celular (não trafegam): idioma e comportamento em segundo plano.
 
 - **`rev`:** rejeição pura não muda o estado → não incrementa `rev`. O PC aceita um `STATE` com `rev == último` **somente** se `rejected` não for vazio; `rev < último` é sempre ignorado. `rejected` vale só para aquele `STATE` (o próximo não o repete).
 - **Atômico:** `SET` em lista com uma chave inválida não aplica nada; só a chave inválida aparece em `rejected`. As outras chaves do lote voltam ao valor do celular no PC pelo timeout de 2 s do `pending`.
-- **Validação no celular:** `camera.active` ∈ facings anunciados em `caps.cameras`; `video.width/height/fps` precisam formar um modo de `caps.cameras[ativa].modes` (par w×h existente e fps na lista — mudança de uma só chave é validada com as outras atuais); `video.bitrateKbps` ∈ [2000, 20000]; `video.bitrateAuto` boolean; `presentation.rotation.*` ∈ {0,90,180,270}; `presentation.mirror.*` boolean. Tipo errado → `out_of_range`. `camera.mode = dual` → `unsupported` (Fase 7). `audio.*` → `unsupported` (Fase 8). Chave desconhecida → ignorada sem `rejected` e sem derrubar a conexão.
+- **Validação no celular:** `camera.active` ∈ facings anunciados em `caps.cameras`; `video.width/height/fps` precisam formar um modo de `caps.cameras[ativa].modes` (par w×h existente e fps na lista — mudança de uma só chave é validada com as outras atuais); `video.bitrateKbps` ∈ [2000, 20000]; `video.bitrateAuto` boolean; `presentation.rotation.*` ∈ {0,90,180,270}; `presentation.mirror.*` boolean. Tipo errado → `out_of_range`. `camera.mode = dual` → `unsupported` (não suportado; decisão de 2026-12-16). `audio.*` → `unsupported` (Fase 8). Chave desconhecida → ignorada sem `rejected` e sem derrubar a conexão.
 - **`SET` fora de sequência:** `SET` antes do `WELCOME` (celular) ou `SET` recebido pelo PC em sessão ativa/no socket de áudio (direção errada) encerram a conexão com `BYE { reason: "protocol_error" }`.
 
 ## 10. Vídeo, áudio e sincronia
 
-- **Vídeo:** H.264, perfil High (fallback Main/Baseline conforme o encoder), sem B-frames, keyframe a cada 1 s, SPS/PPS repetidos em cada keyframe, baixa latência. Padrão 8 Mbps em 1080p30; modo dual: 720p30 por stream (~4 Mbps cada), limitado ao que `caps.concurrentModes` permitir.
+- **Vídeo:** H.264, perfil High (fallback Main/Baseline conforme o encoder), sem B-frames, keyframe a cada 1 s, SPS/PPS repetidos em cada keyframe, baixa latência. Padrão 8 Mbps em 1080p30. (Modo dual de 720p30 por stream cancelado em 2026-12-16.)
 - **Keyframe em Annex-B** deve conter o IDR **e** os parameter sets (requisito do formato). Isso também é o que o WebCodecs espera quando não há `description`.
 - **`STREAM_CONFIG`:** `{ stream, width, height, fps, rotationHint, facing, profile }`. `rotationHint` vem do `TransformationInfo` (CameraX) ou da orientação do sensor (Camera2). O PC aplica `rotationHint + rotação do usuário`.
 - **Áudio:** PCM s16le 48 kHz mono sem compressão (~768 kbps). Opus no backlog.
