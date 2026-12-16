@@ -36,6 +36,7 @@ import {
   type ReconnectStageEvent,
   type StoredKnownPc,
   type StatsEvent,
+  type ReconfiguringEvent,
   type StateChangedEvent,
 } from "@/plugins/LocalCamera";
 import { getQrScanner, isPairingUri, type QrScannerApi } from "@/qr/qr-scanner";
@@ -376,6 +377,10 @@ export function AppProvider({
       dispatch({ type: "RECONNECT_PROGRESS", stage: e.stage });
     };
 
+    const onReconfiguring = (e: ReconfiguringEvent): void => {
+      dispatch({ type: "RECONFIGURING", active: e.active });
+    };
+
     const onStateChanged = (e: StateChangedEvent): void => {
       // A UI usa o reducer local; guarda o último `STATE` (com `rev`) —
       // recuperação após recarregar o webview é via `getState()`.
@@ -383,6 +388,9 @@ export function AppProvider({
       try {
         const parsed = stateSchema.safeParse(JSON.parse(e.state));
         if (!parsed.success) return;
+        if (parsed.data.rejected.length > 0) {
+          dispatch({ type: "SETTING_REJECTED", at: Date.now() });
+        }
         const { camera, presentation } = parsed.data;
         const face = camera.active;
         if (face !== "front" && face !== "back") return;
@@ -400,6 +408,7 @@ export function AppProvider({
     void Promise.allSettled([
       camera.addListener("connectionChanged", onConnectionChanged),
       camera.addListener("reconnectStage", onReconnectStage),
+      camera.addListener("reconfiguring", onReconfiguring),
       camera.addListener("stateChanged", onStateChanged),
       camera.addListener("stats", onStats),
       camera.addListener("error", onError),

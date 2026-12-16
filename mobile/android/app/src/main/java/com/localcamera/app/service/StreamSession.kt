@@ -143,7 +143,14 @@ class StreamSession(
             caps = CameraCaps.parse(CapabilitiesProbe.probe(context)),
         )
         // STREAM_CONFIG describes the sensor; the PC applies user rotation from STATE.
-        red.canChangeCamera = { code -> canSwitchTo(Facing.fromCode(code)) }
+        red.canChangeCamera = { code ->
+            if (CameraBusyHook.busyOnce) {
+                CameraBusyHook.busyOnce = false
+                false
+            } else {
+                canSwitchTo(Facing.fromCode(code))
+            }
+        }
         reducer = red
         activeFacing = Facing.fromCode(red.state.camera.active) ?: Facing.BACK
         lastBitrate = red.state.video.bitrateKbps
@@ -167,12 +174,14 @@ class StreamSession(
                 // CTRL passa na frente do vídeo — §11) + keyframe imediato.
                 sendStreamConfig()
                 encoder?.requestKeyframe()
+                onEvent(StreamEvent.Reconfiguring(false))
             },
             onFailed = { failed, previous ->
                 reducer?.let { red0 ->
                     val res = red0.revertCapture(previous, captureKeyOf(failed, previous))
                     if (res.changed) sendState(res.rejected)
                 }
+                onEvent(StreamEvent.Reconfiguring(false))
             },
         )
 
@@ -405,6 +414,7 @@ class StreamSession(
         if (cc != null) {
             // F6-T02 (D5): o hardware não muda na hora — o pedido vai para o
             // reconfigurador (300 ms; falha → rollback + rejected).
+            onEvent(StreamEvent.Reconfiguring(true))
             reconfigurator?.request(cc, currentCapture())
         }
         if ((res.changed || res.rejected.isNotEmpty()) && established && running.get()) {
@@ -592,4 +602,10 @@ class StreamSession(
             CameraEventCode.CAMERA_FATAL, CameraEventCode.CAMERA_REMOVED, CameraEventCode.CAMERA_DISABLED,
             CameraEventCode.START_FAILED, CameraEventCode.CAMERA_UNAVAILABLE, CameraEventCode.CAMERA_CLOSED)
     }
+}
+
+
+/** Gancho de teste (F6-T06): armado só pelo receiver do source set `debug`. */
+object CameraBusyHook {
+    @Volatile var busyOnce: Boolean = false
 }

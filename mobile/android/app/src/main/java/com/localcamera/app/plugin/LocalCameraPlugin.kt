@@ -137,6 +137,8 @@ class LocalCameraPlugin : Plugin() {
                             .put(KEY_QUEUE_MS, ev.queueMs)
                             .put(KEY_RTT, ev.rttMs),
                     )
+                is StreamEvent.Reconfiguring ->
+                    notifyListeners(EVENT_RECONFIGURING, JSObject().put(KEY_ACTIVE, ev.active))
                 is StreamEvent.StateChanged ->
                     // retainUntilConsumed: webview recarregada recebe o último
                     // estado ao re-registrar o listener.
@@ -381,6 +383,8 @@ class LocalCameraPlugin : Plugin() {
         // Eventos (nomes fixos do contrato JS ⇄ Kotlin, cartão F2-T13).
         const val EVENT_CONNECTION_CHANGED = "connectionChanged"
         const val EVENT_STATE_CHANGED = "stateChanged"
+        const val EVENT_RECONFIGURING = "reconfiguring"
+        const val KEY_ACTIVE = "active"
         const val EVENT_STATS = "stats"
         const val EVENT_ERROR = "error"
         const val EVENT_RECONNECT_STAGE = "reconnectStage" // F5-T09

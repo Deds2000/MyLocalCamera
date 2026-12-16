@@ -353,4 +353,34 @@ describe("Transmitindo (UT-2.11)", () => {
     await userEvent.setup().click(screen.getByRole("button", { name: "Parar" }));
     expect(await screen.findByText("Pronto para conectar")).toBeInTheDocument();
   });
+
+  const withStream = (patch: Partial<AppState["stream"]>): AppState => ({
+    ...streamingState,
+    stream: { ...streamingState.stream, ...patch },
+  });
+
+  it("mostra o spinner enquanto a câmera reconfigura", async () => {
+    await renderApp(withStream({ reconfiguring: true }));
+    expect(await screen.findByText("Aplicando…")).toBeInTheDocument();
+  });
+
+  it("não mostra o spinner fora da reconfiguração", async () => {
+    await renderApp(withStream({ reconfiguring: false }));
+    expect(await screen.findByText("Transmitindo")).toBeInTheDocument();
+    expect(screen.queryByText("Aplicando…")).not.toBeInTheDocument();
+  });
+
+  it("mostra o aviso de configuração recusada e o remove após 4 s", async () => {
+    await renderApp(withStream({ rejectedAt: Date.now() }));
+    expect(await screen.findByText("Não foi possível aplicar essa configuração.")).toBeInTheDocument();
+    await waitFor(
+      () => expect(screen.queryByText("Não foi possível aplicar essa configuração.")).not.toBeInTheDocument(),
+      { timeout: 6000 },
+    );
+  }, 10_000);
+
+  it("mantém Dupla desabilitada mesmo com caps.concurrent", async () => {
+    await renderApp(withStream({ caps: { concurrent: true } }));
+    expect(await screen.findByRole("radio", { name: "Dupla" })).toBeDisabled();
+  });
 });

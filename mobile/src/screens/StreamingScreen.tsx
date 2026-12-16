@@ -6,6 +6,7 @@
 // (mDNS → últimos hosts → falhou) vinda do evento nativo `reconnectStage`;
 // em "falhou" oferece Escanear QR / Manual (cartão F5-T09, passo 3).
 
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Check,
@@ -122,11 +123,18 @@ export function StreamingScreen() {
   const { t } = useTranslation();
   const { state, dispatch } = useApp();
 
+  const rejectedAt = state.stream.rejectedAt;
+  useEffect(() => {
+    if (rejectedAt === null) return;
+    const timer = window.setTimeout(() => dispatch({ type: "SETTING_REJECTED", at: null }), 4000);
+    return () => window.clearTimeout(timer);
+  }, [rejectedAt, dispatch]);
+
   const conn = state.connection;
   if (conn.kind !== "streaming" && conn.kind !== "reconnecting") return null;
 
   const reconnecting = conn.kind === "reconnecting";
-  const { stats, warnings, camera, mic, mirror, rotation, caps } = state.stream;
+  const { stats, warnings, camera, mic, mirror, rotation, reconfiguring } = state.stream;
 
   const cameraLabel =
     camera === "dual"
@@ -140,7 +148,7 @@ export function StreamingScreen() {
     {
       value: "dual",
       label: t("common.camera.dual"),
-      disabled: !caps.concurrent,
+      disabled: true,
       disabledReason: t("mobile.stream.dualUnavailable"),
     },
   ];
@@ -165,6 +173,8 @@ export function StreamingScreen() {
         </p>
       </div>
 
+      {rejectedAt !== null && <WarnBanner>{t("mobile.stream.settingRejected")}</WarnBanner>}
+
       {(warnings.slow || warnings.hot || warnings.battery) && (
         <div className="flex flex-col gap-2">
           {warnings.slow && <WarnBanner>{t("mobile.stream.warnSlow")}</WarnBanner>}
@@ -187,6 +197,12 @@ export function StreamingScreen() {
         ariaLabel={t("mobile.stream.camera")}
         className="w-full"
       />
+      {reconfiguring && (
+        <div role="status" className="flex items-center justify-center gap-2 text-sm text-text-muted">
+          <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+          <span>{t("mobile.stream.applying")}</span>
+        </div>
+      )}
 
       <div className="grid grid-cols-3 gap-2">
         <Button

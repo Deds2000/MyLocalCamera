@@ -62,6 +62,9 @@ sealed interface StreamEvent {
     /** Estado compartilhado atual (JSON `STATE` com `rev`) — UI `stateChanged`. */
     data class StateChanged(val json: String) : StreamEvent
 
+    /** Câmera/encoder sendo reconfigurados (F6-T06): a UI mostra o spinner. */
+    data class Reconfiguring(val active: Boolean) : StreamEvent
+
     /** Estado de conexão que o evento impõe; `null` = não altera (Stats/StateChanged). */
     val state: ConnectionState?
         get() = when (this) {

@@ -454,6 +454,8 @@
       "stop": "Parar",
       "stopConfirmTitle": "Parar a transmissão?",
       "dualUnavailable": "Câmera dupla indisponível neste aparelho.",
+      "applying": "Aplicando…",
+      "settingRejected": "Não foi possível aplicar essa configuração.",
       "warnSlow": "Rede lenta — qualidade reduzida.",
       "warnHot": "O aparelho está esquentando.",
       "warnBattery": "O sistema pode pausar a transmissão."

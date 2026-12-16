@@ -79,6 +79,10 @@ export interface StreamInfo {
   caps: { concurrent: boolean };
   stats: StreamStats;
   warnings: StreamWarnings;
+  /** F6-T06: câmera/encoder em reconfiguração (spinner). */
+  reconfiguring: boolean;
+  /** F6-T06: instante da última recusa de configuração; `null` = sem aviso. */
+  rejectedAt: number | null;
 }
 
 export type Connection =
@@ -145,6 +149,8 @@ export type AppAction =
   | { type: "ROTATE" }
   | { type: "PRESENTATION"; camera: "front" | "back"; mirror: boolean; rotation: number }
   | { type: "CAPS"; concurrent: boolean }
+  | { type: "RECONFIGURING"; active: boolean }
+  | { type: "SETTING_REJECTED"; at: number | null }
   | { type: "SETTINGS"; patch: Partial<Settings> }
   | { type: "KPC_ADD"; pc: KnownPc }
   | { type: "KPC_REPLACE"; pcs: KnownPc[] }
@@ -166,6 +172,8 @@ export const initialState: AppState = {
     caps: { concurrent: false },
     stats: { fps: null, bitrateKbps: null, rttMs: null, dropped: 0 },
     warnings: { slow: false, hot: false, battery: false },
+    reconfiguring: false,
+    rejectedAt: null,
   },
 };
 
@@ -257,6 +265,10 @@ export function reducer(state: AppState, action: AppAction): AppState {
       };
     case "PRESENTATION":
       return { ...state, stream: { ...state.stream, camera: action.camera, mirror: action.mirror, rotation: action.rotation } };
+    case "RECONFIGURING":
+      return { ...state, stream: { ...state.stream, reconfiguring: action.active } };
+    case "SETTING_REJECTED":
+      return { ...state, stream: { ...state.stream, rejectedAt: action.at } };
     case "CAPS":
       return {
         ...state,

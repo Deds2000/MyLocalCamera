@@ -454,6 +454,8 @@
       "stop": "Stop",
       "stopConfirmTitle": "Stop streaming?",
       "dualUnavailable": "Dual camera isn't available on this device.",
+      "applying": "Applying…",
+      "settingRejected": "Couldn't apply that setting.",
       "warnSlow": "Slow network — quality lowered.",
       "warnHot": "The device is getting warm.",
       "warnBattery": "The system may pause the stream."

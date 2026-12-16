@@ -13,6 +13,7 @@ import {
   type ReconnectStageEvent,
   type StoredKnownPc,
   type StatsEvent,
+  type ReconfiguringEvent,
   type StateChangedEvent,
 } from "@/plugins/LocalCamera";
 import { AppProvider, useApp } from "@/state/AppProvider";
@@ -22,8 +23,9 @@ import { initialState, targetFromRawUri, type Target } from "@/state/connection"
 const TOKEN = "0123456789abcdef0123456789abcdef";
 const URI = `localcamera://connect?v=1&hosts=192.168.0.10&port=48650&token=${TOKEN}&pc=11111111-1111-4111-8111-111111111111&name=PC`;
 
-type EventName = "connectionChanged" | "stateChanged" | "stats" | "error" | "reconnectStage";
+type EventName = "connectionChanged" | "reconfiguring" | "stateChanged" | "stats" | "error" | "reconnectStage";
 type AnyEvent =
+  | ReconfiguringEvent
   | ConnectionChangedEvent
   | StateChangedEvent
   | StatsEvent
@@ -41,6 +43,7 @@ function makeFakePlugin(): {
 } {
   const buckets: Record<EventName, Set<(e: AnyEvent) => void>> = {
     connectionChanged: new Set(),
+    reconfiguring: new Set(),
     stateChanged: new Set(),
     stats: new Set(),
     error: new Set(),

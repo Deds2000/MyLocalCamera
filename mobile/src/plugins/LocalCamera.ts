@@ -91,6 +91,11 @@ export type ConnectOptions =
 
 /* ------------------------------- interface ----------------------------- */
 
+/** F6-T06: câmera/encoder em reconfiguração. */
+export interface ReconfiguringEvent {
+  active: boolean;
+}
+
 export interface LocalCameraApi {
   /** `{caps}` — sonda do aparelho (F2-T06, JSON `caps` do HELLO). */
   getCapabilities(): Promise<{ caps: unknown }>;
@@ -124,6 +129,11 @@ export interface LocalCameraApi {
   addListener(
     eventName: "reconnectStage", // F5-T09
     listenerFunc: (event: ReconnectStageEvent) => void,
+  ): Promise<PluginListenerHandle>;
+  /** F6-T06: câmera/encoder em reconfiguração. */
+  addListener(
+    eventName: "reconfiguring",
+    listenerFunc: (event: ReconfiguringEvent) => void,
   ): Promise<PluginListenerHandle>;
   addListener(
     eventName: "stateChanged",

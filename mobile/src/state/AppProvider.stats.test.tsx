@@ -15,13 +15,15 @@ import {
   type LocalCameraApi,
   type ReconnectStageEvent,
   type StatsEvent,
+  type ReconfiguringEvent,
   type StateChangedEvent,
 } from "@/plugins/LocalCamera";
 import { AppProvider, useApp } from "@/state/AppProvider";
 import { initialState } from "@/state/connection";
 
-type EventName = "connectionChanged" | "stateChanged" | "stats" | "error" | "reconnectStage";
+type EventName = "connectionChanged" | "reconfiguring" | "stateChanged" | "stats" | "error" | "reconnectStage";
 type AnyEvent =
+  | ReconfiguringEvent
   | ConnectionChangedEvent
   | StateChangedEvent
   | StatsEvent
@@ -37,6 +39,7 @@ function makeFakePlugin(): {
 } {
   const buckets: Record<EventName, Set<(e: AnyEvent) => void>> = {
     connectionChanged: new Set(),
+    reconfiguring: new Set(),
     stateChanged: new Set(),
     stats: new Set(),
     error: new Set(),
