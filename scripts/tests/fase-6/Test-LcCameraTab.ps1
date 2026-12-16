@@ -144,6 +144,10 @@ function Invoke-PartSwitch {
     $pid0 = Get-PackageProcessId 'com.localcamera.app'
     $pss0 = Get-TotalPssKib
     $streamFile = Start-LcLogcatStream
+    # A câmera ativa é persistida no celular: se a execução anterior parou na frontal, a rodada 1
+    # ('front') seria um no-op (sem STATE/STREAM_CONFIG) e esperaria os 8 s. Normaliza para 'back'.
+    [void](Send-LcSet "[{ key: 'camera.active', value: 'back' }]")
+    Start-Sleep -Milliseconds 2500
     $samples = @()
     $hard = [Diagnostics.Stopwatch]::StartNew()
     for ($i = 1; $i -le 20; $i++) {

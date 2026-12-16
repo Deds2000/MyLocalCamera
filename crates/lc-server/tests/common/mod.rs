@@ -17,6 +17,9 @@ const BUF_SIZE: usize = 64 * 1024;
 pub struct TestClient {
     stream: TcpStream,
     reader: FrameReader,
+    /// Quadros já decodificados que chegaram no mesmo `read` de um quadro
+    /// anterior (ex.: `PING` e `STATS` juntos); `recv` os entrega em ordem.
+    pending: std::collections::VecDeque<lc_protocol::Frame>,
 }
 
 impl TestClient {
@@ -27,6 +30,7 @@ impl TestClient {
         Ok(Self {
             stream,
             reader: FrameReader::new(),
+            pending: Default::default(),
         })
     }
 
@@ -41,6 +45,7 @@ impl TestClient {
         Ok(Self {
             stream,
             reader: FrameReader::new(),
+            pending: Default::default(),
         })
     }
 
@@ -68,14 +73,15 @@ impl TestClient {
         tokio::pin!(deadline);
         let mut buf = [0u8; BUF_SIZE];
         loop {
+            if let Some(frame) = self.pending.pop_front() {
+                return Message::from_frame(&frame).ok();
+            }
             tokio::select! {
                 res = self.stream.read(&mut buf) => match res {
                     Ok(0) => return None, // EOF
                     Ok(n) => match self.reader.push(&buf[..n]) {
                         Ok(frames) => {
-                            if let Some(frame) = frames.into_iter().next() {
-                                return Message::from_frame(&frame).ok();
-                            }
+                            self.pending.extend(frames);
                         }
                         // leitor envenenado: a conexão morreu
                         Err(_) => return None,
