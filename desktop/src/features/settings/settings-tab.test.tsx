@@ -122,7 +122,13 @@ describe("SettingsTab (F3-T14a2)", () => {
         correlatedSamples: 0,
         clockUncertaintyUs: null,
       },
+      camera: {
+        rev: null, active: null, width: null, height: null, fps: null,
+        bitrateKbps: null, bitrateAuto: null, rejections: [], bitrateHistoryKbps: [],
+      },
     }));
+    const exportArgs = invokeMock.mock.calls.find(([name]) => name === "export_perf_report")?.[1];
+    expect(JSON.stringify(exportArgs)).not.toMatch(/deviceId|"ip"/);
     expect(await screen.findByText("Relatório salvo em C:/docs/perf/fase-3.md.")).toBeInTheDocument();
     await waitFor(() => expect(screen.getByRole("status", { name: "Porta" })).toHaveTextContent("48650"));
   });

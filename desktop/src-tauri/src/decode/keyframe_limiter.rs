@@ -33,7 +33,6 @@ impl KeyframeLimiter {
     }
 
     /// `(enviados, suprimidos)` desde o início do processo; usado no diagnóstico (F6-T09).
-    #[allow(dead_code)] // ainda sem chamador: o diagnóstico que consome os contadores é o F6-T09.
     pub(crate) fn counts(&self) -> (u64, u64) {
         (self.sent.load(Ordering::Relaxed), self.suppressed.load(Ordering::Relaxed))
     }

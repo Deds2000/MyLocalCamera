@@ -131,7 +131,20 @@ export function SettingsTab({ store = appStore }: { store?: StoreApi<AppStore> }
       const drawStats = await invoke("get_preview_draw_stats", {
         ...getActivePreviewDrawStatsInput(),
       });
-      const path = await invoke<string>("export_perf_report", { drawStats });
+      const { cameraState, recentRejections, bitrateHistoryKbps } = store.getState();
+      // Só números e códigos: nada de nome, id, IP, token ou serial do aparelho.
+      const camera = {
+        rev: cameraState?.rev ?? null,
+        active: cameraState?.camera.active ?? null,
+        width: cameraState?.video.width ?? null,
+        height: cameraState?.video.height ?? null,
+        fps: cameraState?.video.fps ?? null,
+        bitrateKbps: cameraState?.video.bitrateKbps ?? null,
+        bitrateAuto: cameraState?.video.bitrateAuto ?? null,
+        rejections: recentRejections.map(({ at, key, reason }) => ({ at, key, reason })),
+        bitrateHistoryKbps,
+      };
+      const path = await invoke<string>("export_perf_report", { drawStats, camera });
       setExportedDiagnosticsPath(path);
     } catch {
       setExportDiagnosticsError(true);

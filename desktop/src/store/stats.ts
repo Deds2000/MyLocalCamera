@@ -4,6 +4,8 @@ import type { AppSet } from "./types";
 export interface StatsSlice {
   stats: StatsEvent | null;
   recentLostFrames: number;
+  /** F6-T09: últimas 60 medições de bitrate, para o diagnóstico. */
+  bitrateHistoryKbps: number[];
   applyStatsEvent: (event: StatsEvent) => void;
   expireLostFrames: () => void;
 }
@@ -21,12 +23,17 @@ export function createStatsSlice(set: AppSet): StatsSlice {
   return {
     stats: null,
     recentLostFrames: 0,
+    bitrateHistoryKbps: [],
     applyStatsEvent: (event) => {
       if (sessionId !== event.sessionId) samples = [];
       sessionId = event.sessionId;
       const now = Date.now();
       if (event.lost > 0) samples.push({ at: now, count: event.lost });
-      set({ stats: { ...event }, recentLostFrames: recentLoss(now) });
+      set((current) => ({
+        stats: { ...event },
+        recentLostFrames: recentLoss(now),
+        bitrateHistoryKbps: [...current.bitrateHistoryKbps, Math.round(event.bitrateKbps)].slice(-60),
+      }));
     },
     expireLostFrames: () => {
       const recentLostFrames = recentLoss(Date.now());

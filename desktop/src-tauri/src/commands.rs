@@ -319,7 +319,12 @@ pub(crate) fn export_perf_report(
     app: AppHandle,
     state: State<'_, crate::preview::PreviewState>,
     draw_stats: crate::perf_report::PreviewDrawStats,
+    camera: Option<crate::perf_report::CameraDiagnostics>,
 ) -> Result<String, CommandError> {
+    let section = crate::perf_report::render_camera(
+        &camera.unwrap_or_default(),
+        crate::decode::keyframe_limiter::LIMITER.counts(),
+    );
     let app_data_dir = app
         .path()
         .app_data_dir()
@@ -331,6 +336,7 @@ pub(crate) fn export_perf_report(
         &app_data_dir,
         &state.latency_report(),
         &draw_stats,
+        &section,
     )
     .map(|path| path.to_string_lossy().into_owned())
     .map_err(|_| CommandError::ReportExportFailure)

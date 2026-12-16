@@ -5,6 +5,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::metrics::{DurationMicros, LatencyReport};
 
+mod camera;
+pub(crate) use camera::{CameraDiagnostics, render_camera};
+
 const DRAW_TIMESTAMP_CAPACITY: usize = 60;
 const SNAPSHOT_START: &str = "<!-- BEGIN F3-T17 runtime snapshot -->";
 const SNAPSHOT_END: &str = "<!-- END F3-T17 runtime snapshot -->";
@@ -87,6 +90,7 @@ pub(crate) fn export(
     app_data_dir: &Path,
     latency: &LatencyReport,
     draw: &PreviewDrawStats,
+    camera: &str,
 ) -> Result<PathBuf, std::io::Error> {
     if !draw.is_valid() {
         return Err(std::io::Error::new(
@@ -115,7 +119,10 @@ pub(crate) fn export(
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => String::new(),
         Err(error) => return Err(error),
     };
-    let updated = replace_snapshot(&existing, &render_snapshot(latency, draw))?;
+    // A seção de câmera fica dentro dos marcadores: reexportar substitui em vez de acumular.
+    let snapshot = render_snapshot(latency, draw)
+        .replace(SNAPSHOT_END, &format!("{camera}{SNAPSHOT_END}"));
+    let updated = replace_snapshot(&existing, &snapshot)?;
     let temporary = target.with_extension(format!("md.tmp-{}", std::process::id()));
     let write_result = (|| {
         fs::write(&temporary, updated)?;
@@ -219,7 +226,27 @@ fn format_uncertainty(value: Option<u64>) -> String {
 
 #[cfg(test)]
 mod tests {
+    use super::camera::{CameraDiagnostics, render_camera};
     use super::{PreviewDrawStats, replace_snapshot};
+
+    #[test]
+    fn camera_section_keeps_codes_and_drops_free_text() {
+        let camera: CameraDiagnostics = serde_json::from_value(serde_json::json!({
+            "rev": 7, "active": "front", "width": 1280, "height": 720, "fps": 30,
+            "bitrateKbps": 6000, "bitrateAuto": true,
+            "rejections": [
+                { "at": 1, "key": "video.fps", "reason": "out_of_range" },
+                { "at": 2, "key": "token=abc 192.168.0.9", "reason": "failed" }
+            ],
+            "bitrateHistoryKbps": [5900, 6010]
+        }))
+        .unwrap();
+        let text = render_camera(&camera, (3, 1));
+        assert!(text.contains("video.fps out_of_range"));
+        assert!(text.contains("3 enviados, 1 suprimidos"));
+        assert!(!text.contains("192.168"));
+        assert!(!text.contains("token"));
+    }
 
     #[test]
     fn draw_stats_report_intervals_and_correlated_canvas_latency() {
@@ -276,6 +303,7 @@ mod tests {
             directory.path(),
             &crate::metrics::LatencyReport::default(),
             &draw,
+            "",
         )
         .unwrap();
         let first = std::fs::read_to_string(&report_path).unwrap();
@@ -284,6 +312,7 @@ mod tests {
             directory.path(),
             &crate::metrics::LatencyReport::default(),
             &draw,
+            "",
         )
         .unwrap();
         let second = std::fs::read_to_string(&report_path).unwrap();
