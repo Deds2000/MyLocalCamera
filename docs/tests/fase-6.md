@@ -17,8 +17,8 @@ Estados: PASS (real) · PASS (unitário) · DESVIO ACEITO (simulação) — simu
 | PASS (real) | 19 |
 | PASS (unitário) | 21 |
 | DESVIO ACEITO (simulação) | 8 |
-| DESVIO ACEITO (usuário) | 1 |
-| PENDENTE | 1 |
+| DESVIO ACEITO (usuário) | 2 |
+| PENDENTE | 0 |
 | RETIRADO | 3 |
 | **Total** | **53** |
 
@@ -93,7 +93,7 @@ Estados: PASS (real) · PASS (unitário) · DESVIO ACEITO (simulação) — simu
 |---|---|---|---|---|
 | PT-6.01 | Troca de câmera ≤ 1,5 s (p95 de 20) | F6-T05 | [switch-after-fix.json](evidence/fase-6/F6-T05/switch-after-fix.json): p95 1028 ms | PASS (real) |
 | PT-6.02 | Mudança de resolução/fps ≤ 2 s (p95) | F6-T02 | [reconfig-b-after-fix.json](evidence/fase-6/F6-T02/reconfig-b-after-fix.json): p95 703 ms | PASS (real) |
-| PT-6.03 | Espelho: clique → prévia ≤ 50 ms | F6-T04 / F6-T12 | [mirror-latency-idle.json](evidence/fase-6/F6-T12/mirror-latency-idle.json): **mediana 60,6 ms, p95 69,2 ms** com o PC livre (CPU ~20%), acima da meta de 50 ms (com a CPU em 100%: 214,6 ms, [mirror-latency.json](evidence/fase-6/F6-T12/mirror-latency.json)). O PASS anterior do T04 não media a meta (`metaTargetMet: false`) | PENDENTE |
+| PT-6.03 | Espelho: clique → prévia ≤ 50 ms | F6-T04 / F6-T12 | Decisão do usuário (2026-12-16): aceito. [mirror-latency-idle.json](evidence/fase-6/F6-T12/mirror-latency-idle.json): mediana 60,6 ms, p95 69,2 ms com o PC livre (CPU ~20%); com a CPU em 100%: 214,6 ms ([mirror-latency.json](evidence/fase-6/F6-T12/mirror-latency.json)) | DESVIO ACEITO (usuário) |
 | PT-6.04 | Recuperação do ABR após rede lenta (P2) | F6-T07 | [abr-after-fix.json](evidence/fase-6/F6-T12/abr-after-fix.json): volta a subir 9,5 s após o fim do atraso (limite do cartão: 40 s) | DESVIO ACEITO (simulação) |
 | PT-6.05 | STATS/STATE < 1% da banda | F6-T07 | [abr-after-fix.json](evidence/fase-6/F6-T12/abr-after-fix.json): 0,02% | PASS (real) |
 
@@ -114,9 +114,12 @@ Estados: PASS (real) · PASS (unitário) · DESVIO ACEITO (simulação) — simu
 
 ## Pendentes e limitações exatas
 
-| ID | O que falta | Como fechar |
+Nenhum pendente.
+
+| ID | Limitação que permanece | Situação |
 |---|---|---|
-| PT-6.03 | Medido com o PC livre: mediana 60,6 ms, p95 69,2 ms (12 amostras, 52–69 ms), ~11 ms acima da meta de 50 ms | O usuário decide entre aceitar o desvio e pedir uma correção; reteste com `pwsh -NoProfile -File scripts/tests/fase-6/Test-LcMirrorLatency.ps1` (~3 min) |
+| PT-6.03 | Espelho chega à prévia em 60,6 ms (p95 69,2), ~11 ms acima da meta de 50 ms. Reteste: `pwsh -NoProfile -File scripts/tests/fase-6/Test-LcMirrorLatency.ps1` (~3 min) | DESVIO ACEITO (usuário, 2026-12-16) |
+| FT-6.08 | 20 trocas de câmera em vez de 50 | DESVIO ACEITO (usuário, P8, 2026-12-11) |
 
 ## Regressão
 
@@ -145,4 +148,4 @@ Estados: PASS (real) · PASS (unitário) · DESVIO ACEITO (simulação) — simu
 
 ## Veredito
 
-**Resultado proposto:** nenhum até fechar o PT-6.03. Com ele em PASS ou com desvio aceito pelo usuário: **APROVADA COM DESVIOS**.
+**Resultado:** **APROVADA COM DESVIOS** (F6-GATE, 2026-12-16). Desvios: as oito simulações aceitas em 2026-12-11, FT-6.08 (P8) e PT-6.03, aceito pelo usuário em 2026-12-16 após ver a medição ("Aceito, fecha a fase"). `fase-6-gate.ps1` exit 0 (53 IDs, 0 PENDENTE).

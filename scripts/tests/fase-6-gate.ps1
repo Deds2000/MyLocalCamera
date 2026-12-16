@@ -15,7 +15,7 @@ function Fail([string]$m) { $script:errors.Add($m) }
 
 $matrixPart = $text.Substring(0, $text.IndexOf('## Pendentes e limitações exatas'))
 $retired = 'LT-6.01', 'LT-6.02', 'FT-6.05'
-$userDeviations = @('FT-6.08')
+$userDeviations = 'FT-6.08', 'PT-6.03'
 $simulations = 'IT-6.03', 'AT-6.06', 'AT-6.07', 'AT-6.11', 'FT-6.01', 'FT-6.02', 'FT-6.06', 'PT-6.04'
 $labels = [ordered]@{
     'PASS (real)' = 'PASS (real)'; 'PASS (unitário)' = 'PASS (unitário)'
