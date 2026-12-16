@@ -28,7 +28,13 @@ foreach ($LcMod in @('Microsoft.PowerShell.Utility', 'Microsoft.PowerShell.Manag
 $ErrorActionPreference = 'Stop'
 $ConfirmPreference = 'None'
 Set-StrictMode -Version 2.0
-$summary = [ordered]@{ mode = $(if ($Uninstall) { 'uninstall' } else { 'install' }); ok = $false; code = ''; steps = [ordered]@{} }
+# Layout instalado (F9-T02): <INSTDIR>\resources\dev-setup.ps1 com <INSTDIR>\desktop.exe ao lado. Derivado só de
+# $PSScriptRoot (sem parâmetro, sem variável de ambiente); a pasta ainda passa por Test-LcTrustedDir adiante.
+$LcInstDir = [IO.Path]::GetDirectoryName($PSScriptRoot)
+$LcInstalled = ([IO.Path]::GetFileName($PSScriptRoot) -ieq 'resources') -and -not [string]::IsNullOrEmpty($LcInstDir) -and
+    [IO.File]::Exists((Join-Path $LcInstDir 'desktop.exe'))
+$summary = [ordered]@{ mode = $(if ($Uninstall) { 'uninstall' } else { 'install' }); layout = $(if ($LcInstalled) { 'installed' } else { 'dev' })
+    ok = $false; code = ''; steps = [ordered]@{} }
 function Exit-LcSetup([int]$ExitCode, [string]$Code) {
     $summary.code = $Code; $summary.ok = ($ExitCode -eq 0)
     ConvertTo-Json -InputObject $summary -Depth 6
@@ -113,6 +119,14 @@ try {
     }
     $LcConst.StagingDir = $setupTmp
     $LcConst.TmpDir = $setupTmp
+    if ($LcInstalled) {
+        # Só estes valores mudam; DllDest/InstallDir/CLSID/porta continuam os fixos do módulo.
+        $LcConst.DllSource = Join-Path $PSScriptRoot 'LocalCameraMediaSource.dll'
+        $LcConst.DesktopExe = Join-Path $LcInstDir 'desktop.exe'
+        $LcConst.FwName = 'LocalCamera-TCP-48650'
+        $LcConst.FwDisplayName = 'LocalCamera TCP 48650'
+        $LcConst.FwDescription = 'LocalCamera'
+    }
     Initialize-LcNative
 
     if (-not $Uninstall) {
@@ -140,7 +154,17 @@ try {
         }
     } else {
         foreach ($n in @('remove-camera', 'firewall-remove', 'unregister-clsid', 'remove-files')) {
-            try { $r = Invoke-LcAction $n $null; $summary.steps[$n] = $r.code; if (-not $r.ok) { $exitCode = 1 } }
+            try {
+                $r = Invoke-LcAction $n $null
+                if ($n -eq 'remove-files' -and -not $r.ok) {
+                    # DLL em uso pelo Frame Server: uma única nova tentativa depois de reiniciar o serviço (não o Windows).
+                    $summary.steps['remove-files-first'] = $r.code
+                    try { $rs = Invoke-LcAction 'restart-frameserver' $null; $summary.steps['restart-frameserver'] = $rs.code }
+                    catch { $summary.steps['restart-frameserver'] = Get-LcErrorCode $_ }
+                    $r = Invoke-LcAction $n $null
+                }
+                $summary.steps[$n] = $r.code; if (-not $r.ok) { $exitCode = 1 }
+            }
             catch { $summary.steps[$n] = Get-LcErrorCode $_; $exitCode = 1 }
         }
         if ($exitCode -ne 0) { $summary.code = 'STEP_FAILED' }

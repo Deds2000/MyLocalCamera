@@ -30,6 +30,7 @@ $LcConst = @{
     DesktopExe      = "$LcRepoRoot\target\release\desktop.exe"
     FwName          = 'LocalCamera-DevE1-TCP-48650'
     FwDisplayName   = 'LocalCamera Dev E1 TCP 48650'
+    FwDescription   = 'LocalCamera dev E1'
     Port            = 48650
     MaxRequestBytes = 4096
     IdPattern       = '^[A-Za-z0-9-]{1,36}$'

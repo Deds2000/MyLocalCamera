@@ -173,7 +173,7 @@ function Invoke-LcFirewallRemove {
 function Invoke-LcFirewallAdd {
     $c = $LcConst
     $null = Invoke-LcFirewallRemove
-    New-NetFirewallRule -Name $c.FwName -DisplayName $c.FwDisplayName -Description 'LocalCamera dev E1' `
+    New-NetFirewallRule -Name $c.FwName -DisplayName $c.FwDisplayName -Description $c.FwDescription `
         -Direction Inbound -Protocol TCP -LocalPort ([string]$c.Port) -Profile Private -Action Allow `
         -Program $c.DesktopExe -Enabled True | Out-Null
     return New-LcResult $true 'OK' @{ port = $c.Port; protocol = 'TCP'; profile = 'Private' }
