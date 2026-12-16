@@ -93,7 +93,7 @@ Estados: PASS (real) · PASS (unitário) · DESVIO ACEITO (simulação) — simu
 |---|---|---|---|---|
 | PT-6.01 | Troca de câmera ≤ 1,5 s (p95 de 20) | F6-T05 | [switch-after-fix.json](evidence/fase-6/F6-T05/switch-after-fix.json): p95 1028 ms | PASS (real) |
 | PT-6.02 | Mudança de resolução/fps ≤ 2 s (p95) | F6-T02 | [reconfig-b-after-fix.json](evidence/fase-6/F6-T02/reconfig-b-after-fix.json): p95 703 ms | PASS (real) |
-| PT-6.03 | Espelho: clique → prévia ≤ 50 ms | F6-T04 / F6-T12 | [mirror-latency.json](evidence/fase-6/F6-T12/mirror-latency.json): mediana 214,6 ms, p95 279,2 ms, **com a CPU do PC em 100%** por outros programas; falta remedir com o PC livre. O PASS anterior do T04 não media a meta (`metaTargetMet: false`) | PENDENTE |
+| PT-6.03 | Espelho: clique → prévia ≤ 50 ms | F6-T04 / F6-T12 | [mirror-latency-idle.json](evidence/fase-6/F6-T12/mirror-latency-idle.json): **mediana 60,6 ms, p95 69,2 ms** com o PC livre (CPU ~20%), acima da meta de 50 ms (com a CPU em 100%: 214,6 ms, [mirror-latency.json](evidence/fase-6/F6-T12/mirror-latency.json)). O PASS anterior do T04 não media a meta (`metaTargetMet: false`) | PENDENTE |
 | PT-6.04 | Recuperação do ABR após rede lenta (P2) | F6-T07 | [abr-after-fix.json](evidence/fase-6/F6-T12/abr-after-fix.json): volta a subir 9,5 s após o fim do atraso (limite do cartão: 40 s) | DESVIO ACEITO (simulação) |
 | PT-6.05 | STATS/STATE < 1% da banda | F6-T07 | [abr-after-fix.json](evidence/fase-6/F6-T12/abr-after-fix.json): 0,02% | PASS (real) |
 
@@ -116,7 +116,7 @@ Estados: PASS (real) · PASS (unitário) · DESVIO ACEITO (simulação) — simu
 
 | ID | O que falta | Como fechar |
 |---|---|---|
-| PT-6.03 | A meta de 50 ms não foi demonstrada. Única medição válida do sinal: mediana 214,6 ms com a CPU do PC em 100% (compilação de shaders de um jogo e um `ffmpeg`), condição que o usuário pediu para descontar | Com o PC livre: `pwsh -NoProfile -File scripts/tests/fase-6/Test-LcMirrorLatency.ps1` (~3 min). Se continuar acima de 50 ms, o usuário decide entre aceitar o desvio e abrir uma correção |
+| PT-6.03 | Medido com o PC livre: mediana 60,6 ms, p95 69,2 ms (12 amostras, 52–69 ms), ~11 ms acima da meta de 50 ms | O usuário decide entre aceitar o desvio e pedir uma correção; reteste com `pwsh -NoProfile -File scripts/tests/fase-6/Test-LcMirrorLatency.ps1` (~3 min) |
 
 ## Regressão
 
