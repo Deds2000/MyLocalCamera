@@ -1,0 +1,254 @@
+{
+  "task": "F6-T05",
+  "part": "Switch",
+  "status": "FAIL",
+  "failure": "CHECKS_FAILED",
+  "startedUtc": "2026-12-16T21:04:16.4905319Z",
+  "buildCommit": "5453ccb",
+  "cases": {
+    "AT601": {
+      "status": "FAIL",
+      "samples": [
+        {
+          "round": 1,
+          "target": "front",
+          "ms": 8042,
+          "faceSeen": true,
+          "framesUp": false,
+          "framesBefore": 0,
+          "framesAfter": 0
+        },
+        {
+          "round": 2,
+          "target": "back",
+          "ms": 8015,
+          "faceSeen": true,
+          "framesUp": false,
+          "framesBefore": 0,
+          "framesAfter": 0
+        },
+        {
+          "round": 3,
+          "target": "front",
+          "ms": 8007,
+          "faceSeen": true,
+          "framesUp": false,
+          "framesBefore": 0,
+          "framesAfter": 0
+        },
+        {
+          "round": 4,
+          "target": "back",
+          "ms": 8033,
+          "faceSeen": true,
+          "framesUp": false,
+          "framesBefore": 0,
+          "framesAfter": 0
+        },
+        {
+          "round": 5,
+          "target": "front",
+          "ms": 8004,
+          "faceSeen": true,
+          "framesUp": false,
+          "framesBefore": 0,
+          "framesAfter": 0
+        },
+        {
+          "round": 6,
+          "target": "back",
+          "ms": 8044,
+          "faceSeen": true,
+          "framesUp": false,
+          "framesBefore": 0,
+          "framesAfter": 0
+        },
+        {
+          "round": 7,
+          "target": "front",
+          "ms": 8015,
+          "faceSeen": true,
+          "framesUp": false,
+          "framesBefore": 0,
+          "framesAfter": 0
+        },
+        {
+          "round": 8,
+          "target": "back",
+          "ms": 8069,
+          "faceSeen": true,
+          "framesUp": false,
+          "framesBefore": 0,
+          "framesAfter": 0
+        },
+        {
+          "round": 9,
+          "target": "front",
+          "ms": 8033,
+          "faceSeen": true,
+          "framesUp": false,
+          "framesBefore": 0,
+          "framesAfter": 0
+        },
+        {
+          "round": 10,
+          "target": "back",
+          "ms": 8024,
+          "faceSeen": true,
+          "framesUp": false,
+          "framesBefore": 0,
+          "framesAfter": 0
+        },
+        {
+          "round": 11,
+          "target": "front",
+          "ms": 8013,
+          "faceSeen": true,
+          "framesUp": false,
+          "framesBefore": 0,
+          "framesAfter": 0
+        },
+        {
+          "round": 12,
+          "target": "back",
+          "ms": 8013,
+          "faceSeen": true,
+          "framesUp": false,
+          "framesBefore": 0,
+          "framesAfter": 0
+        },
+        {
+          "round": 13,
+          "target": "front",
+          "ms": 8020,
+          "faceSeen": true,
+          "framesUp": false,
+          "framesBefore": 0,
+          "framesAfter": 0
+        },
+        {
+          "round": 14,
+          "target": "back",
+          "ms": 8013,
+          "faceSeen": true,
+          "framesUp": false,
+          "framesBefore": 0,
+          "framesAfter": 0
+        },
+        {
+          "round": 15,
+          "target": "front",
+          "ms": 8001,
+          "faceSeen": true,
+          "framesUp": false,
+          "framesBefore": 0,
+          "framesAfter": 0
+        },
+        {
+          "round": 16,
+          "target": "back",
+          "ms": 8047,
+          "faceSeen": true,
+          "framesUp": false,
+          "framesBefore": 0,
+          "framesAfter": 0
+        },
+        {
+          "round": 17,
+          "target": "front",
+          "ms": 8071,
+          "faceSeen": true,
+          "framesUp": false,
+          "framesBefore": 0,
+          "framesAfter": 0
+        },
+        {
+          "round": 18,
+          "target": "back",
+          "ms": 8004,
+          "faceSeen": true,
+          "framesUp": false,
+          "framesBefore": 0,
+          "framesAfter": 0
+        },
+        {
+          "round": 19,
+          "target": "front",
+          "ms": 8026,
+          "faceSeen": true,
+          "framesUp": false,
+          "framesBefore": 0,
+          "framesAfter": 0
+        },
+        {
+          "round": 20,
+          "target": "back",
+          "ms": 8023,
+          "faceSeen": true,
+          "framesUp": false,
+          "framesBefore": 0,
+          "framesAfter": 0
+        }
+      ],
+      "msSorted": [
+        8001,
+        8004,
+        8004,
+        8007,
+        8013,
+        8013,
+        8013,
+        8015,
+        8015,
+        8020,
+        8023,
+        8024,
+        8026,
+        8033,
+        8033,
+        8042,
+        8044,
+        8047,
+        8069,
+        8071
+      ],
+      "p95": 8069,
+      "thresholdMs": 1500,
+      "allSamplesConverged": false,
+      "samePid": true,
+      "pidBefore": 3048,
+      "pidAfter": 3048,
+      "pssKibBefore": 196424,
+      "pssKibAfter": 134505,
+      "pssDeltaKib": -61919,
+      "pssLimitKib": 30720,
+      "restore": "NOT_NEEDED",
+      "note": "Medicao: stream logcat (tag StreamSession) + sonda local de 25 ms (receita T02-B). O contador do preview (data-preview-frames) e atualizado por um setInterval de 1 s (PreviewCanvas.tsx:48-54), entao a condicao \"contador subir\" quantiza a amostra em ate ~1 s."
+    }
+  },
+  "checks": {
+    "permissionsScreen": "DIRECT",
+    "session": {
+      "serialShort": "A2HR",
+      "wakefulness": "Awake",
+      "port": 48650,
+      "wifiDisabled": true,
+      "connectError": null,
+      "reverseList": "tcp:48650 tcp:48650",
+      "usbReverseTcp48650": true,
+      "noDialog": true,
+      "transportUsb": true,
+      "previewFrames": 0
+    }
+  },
+  "cleanup": {
+    "phonePrefsCleared": true,
+    "wifiRestored": true,
+    "desktopGone": true,
+    "appIdle": true,
+    "reverseEmpty": true,
+    "portsFree": true
+  },
+  "finishedUtc": "2026-12-16T21:08:41.5011619Z",
+  "elapsedSeconds": 265
+}
