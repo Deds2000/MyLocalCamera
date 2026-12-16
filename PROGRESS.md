@@ -440,10 +440,10 @@ Plano completo de execução, dependências, ambiente isolado, evidências e gat
 | [ ] | F6-T06 | Tela Transmitindo reflete o STATE | F6-T01b, F6-T02 | `docs/tasks/fase-6/F6-T06.md` |
 | [ ] | F6-T07 | STATS 1 Hz do PC + AIMD no celular | F6-T01b | `docs/tasks/fase-6/F6-T07.md` |
 | [ ] | F6-T08 | REQUEST_KEYFRAME ≤ 1/s nos dois lados | F6-T01a | `docs/tasks/fase-6/F6-T08.md` |
-| [ ] | F6-T09 | Indicadores (fps) e diagnóstico | F6-T07, F6-T08 | `docs/tasks/fase-6/F6-T09.md` |
+| [ ] | F6-T09 | Indicadores (fps) e diagnóstico | F6-T03, F6-T07, F6-T08 | `docs/tasks/fase-6/F6-T09.md` |
 | [ ] | F6-T10 | Preferências por aparelho (PC) e no celular | F6-T04, F6-T05 | `docs/tasks/fase-6/F6-T10.md` |
-| [ ] | F6-T11 | Caos reproduzível IT-6.03 no Samsung real (P1) | F6-T01b | `docs/tasks/fase-6/F6-T11.md` |
-| [ ] | F6-T12 | Matriz `docs/tests/fase-6.md`, regressão e revisão | F6-T06, F6-T09, F6-T10 | `docs/tasks/fase-6/F6-T12.md` |
+| [ ] | F6-T11 | Caos reproduzível IT-6.03 no Samsung real (P1) | F6-T03, F6-T06 | `docs/tasks/fase-6/F6-T11.md` |
+| [ ] | F6-T12 | Matriz `docs/tests/fase-6.md`, regressão e revisão | F6-T09, F6-T10, F6-T11 | `docs/tasks/fase-6/F6-T12.md` |
 | [ ] | F6-GATE | Portão da Fase 6 (M2) | F6-T12 | `docs/tasks/fase-6/F6-GATE.md` |
 | [x] | F3-T01 | Janela, titlebar e layout | — | `docs/tasks/fase-3/F3-T01.md` |
 | [x] | F3-T02 | Componentes base e animações | T01 | `docs/tasks/fase-3/F3-T02.md` |

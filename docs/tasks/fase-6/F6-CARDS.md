@@ -3,15 +3,22 @@
 **Fase:** 6 · Fonte: `docs/phases/fase-6-controle-bidirecional.md` · gerado e detalhado em 2026-12-11 (inventário do código conferido por grep e leitura direcionada; ver "Estado do código").
 **Executor previsto:** Qwen4 local para leitura/edição, conforme `AGENTS.md`; o agente principal roda builds, testes, ADB e commits (ver "Como executar com o Qwen4").
 
-## Como executar com o Qwen4 (ler primeiro)
+## Como executar (ler primeiro)
 
-- Faça **um cartão por vez**, na ordem do DAG. Antes de começar um cartão, leia **só** este índice, o cartão e os arquivos da seção "Leia só isto" do cartão.
-- Cada cartão separa **Edição** (pode ser feita pelo Qwen: criar/editar arquivos) e **Verificação** (comandos, builds, testes, ADB e commit). Pela regra vigente do `AGENTS.md`, o Qwen **não** roda comandos, builds, testes, ADB nem commits: entregue o diff e pare; o agente principal verifica. Se o usuário mudar essa regra, siga a nova.
-- Não invente API, flag nem versão: confira no código da dependência (`node_modules/<pkg>/*.d.ts`, `%USERPROFILE%\.cargo\registry\src\*\<crate>-*\src`, fontes Android do SDK) ou na doc oficial.
-- Arquivo de código novo com no máximo ~300 linhas. `StreamSession.kt` já tem 428: **não** aumente esse arquivo além do mínimo de ligação; ponha lógica nova em arquivos novos.
-- Texto de UI só por chave i18n, com paridade `packages/shared/src/i18n/{pt-BR,en}.json`. Rust/Kotlin enviam **códigos**, nunca frases.
-- Mudança de protocolo: `docs/protocol.md` + `docs/protocol-vectors.json` + Rust + TS + Kotlin **no mesmo commit** (F6-T01a).
-- Sem segredo em log (token/serial no máximo 4 caracteres). Valores de `SET` nunca vão para shell, caminho de arquivo nem comando.
+1. Leia [`F6-GUIA.md`](F6-GUIA.md) uma vez por sessão: ciclo da tarefa, formato da entrega do Qwen4, fatos do código que derrubam quem não sabe e receitas de teste no Samsung.
+2. Depois abra **só o cartão da tarefa ativa**. Os cartões trazem o código atual relevante, os passos com texto-âncora, o código de referência, os testes e o que fazer se falhar.
+3. O Qwen4 edita arquivos; o agente principal roda builds, testes, ADB e commits (P10).
+
+## Situação em 2026-12-16
+
+| Cartão | Situação |
+|---|---|
+| F6-T01a | Concluído (`e4b69a2`) |
+| F6-T01b | Concluído (`7675fb0`) |
+| F6-T02 | **Em andamento, não commitado** na árvore de trabalho: maior parte do código escrita; falta corrigir o rollback, verificar e rodar no aparelho (ver o cartão) |
+| F6-T03 … F6-GATE | Não iniciados |
+
+A tabela "Estado do código no início da fase", abaixo, é a foto de 2026-12-11, anterior a T01a/T01b. O estado atual de cada peça está no cartão que a altera.
 
 ## DAG (máx. 3 dependências diretas)
 
@@ -21,12 +28,12 @@ F6-T01a -> F6-T03 -> F6-T04, F6-T05
 F6-T01b, F6-T02 -> F6-T06
 F6-T01b -> F6-T07
 F6-T01a -> F6-T08
-F6-T07, F6-T08 -> F6-T09
+F6-T03, F6-T07, F6-T08 -> F6-T09
 F6-T04, F6-T05 -> F6-T10
-F6-T01b -> F6-T11            (condicionado à decisão P1)
-F6-T06, F6-T09, F6-T10 -> F6-T12 -> F6-GATE
+F6-T03, F6-T06 -> F6-T11
+F6-T09, F6-T10, F6-T11 -> F6-T12 -> F6-GATE
 ```
-Ordem sugerida: T01a, T01b, T03, T02, T04, T05, T06, T08, T07, T09, T10, (T11), T12, GATE.
+Ordem sugerida: T02 (código + caso A), T03, T02 (casos B–F, que precisam do `send_camera_set`), T04, T05, T06, T08, T07, T09, T10, T11, T12, GATE.
 Trilhas que não dividem arquivos: **celular** (T01b, T02, T06, T07-lado celular) e **PC** (T03, T04, T05, T09, T10). Se uma bloquear, siga pela outra.
 
 ## Estado do código no início da fase (conferido em 2026-12-11)
@@ -109,7 +116,7 @@ Tabela original das perguntas (histórico):
 | P11 | Trocar **resolução/fps** durante a transmissão (F6-T02 Bloco B). Em 2026-11-03 (F2-T14) o usuário escolheu não reconfigurar a quente; a Fase 6 pede a troca. | (a) implementar como no plano da fase (PT-6.02, IT-6.06 e parte de IT-6.01/IT-6.05/AT-6.05/AT-6.10 dependem disso); (b) manter o modo fixo escolhido no início da sessão (troca de câmera continua) e retirar PT-6.02/IT-6.06, reduzindo os outros à troca de câmera | ★ (a), por ser o objetivo da fase; (b) é a opção mais barata para uso pessoal |
 | P10 | O Qwen4 deve poder rodar comandos (build/teste/ADB)? Hoje o `AGENTS.md` proíbe. | (a) manter: Qwen edita, agente principal verifica; (b) mudar o `AGENTS.md` | decisão do usuário |
 
-Ganchos de debug (P2, P3, P4, P6) só existem em build de debug/teste. **Celular:** source set novo `mobile/android/app/src/debug/` (o Gradle o inclui só no `assembleDebug`/`installDebug`; hoje só existem `main`, `test`, `androidTest`), com `src/debug/AndroidManifest.xml` declarando um `BroadcastReceiver` `android:exported="true"` **protegido por `android:permission="android.permission.DUMP"`** (só o `adb shell` tem essa permissão; confirmar antes com `adb shell dumpsys package com.android.shell` filtrando `DUMP`) e package `com.localcamera.app.debug`. Não use o padrão `androidTest` + `am instrument` da F5-T09 aqui: `am instrument` reinicia o processo do app e derruba a sessão. Os harnesses usam o APK de debug (`installDebug`). **PC:** Rust atrás de `cfg(debug_assertions)` **e** variável de ambiente `LOCALCAMERA_TEST_*`. Nunca no release (o F6-T12 confere).
+Ganchos de debug (P2, P3, P4, P6) só existem em build de debug/teste. **Celular:** source set novo `mobile/android/app/src/debug/` (o Gradle o inclui só no `assembleDebug`/`installDebug`; hoje só existem `main`, `test`, `androidTest`), com `src/debug/AndroidManifest.xml` declarando um `BroadcastReceiver` `android:exported="true"` **protegido por `android:permission="android.permission.DUMP"`** (só o `adb shell` tem essa permissão; confirmar antes com `adb shell dumpsys package com.android.shell` filtrando `DUMP`) e package `com.localcamera.app.debug`. Não use o padrão `androidTest` + `am instrument` da F5-T09 aqui: `am instrument` reinicia o processo do app e derruba a sessão. Os harnesses usam o APK de debug (`installDebug`) e chamam o receiver com `-n` (receita 5.4 do guia). **PC:** Rust atrás de `cfg(debug_assertions)` **e** variável de ambiente `LOCALCAMERA_TEST_*`. Nunca no release (o F6-T12 confere).
 
 ## Cobertura dos 53 IDs (50 ativos + 3 retirados)
 
