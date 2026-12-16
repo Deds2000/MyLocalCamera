@@ -9,6 +9,7 @@ members = [
     "crates/lc-server",
     "crates/lc-audio",
     "tools/vcam-probe",
+    "tools/cable-probe",
     "tools/fake-adb",
     "tools/mdns-probe",
 ]
