@@ -169,7 +169,7 @@ Rodapé da aba: texto `small` "Aplicado no celular" / "Aplicado no PC" explicand
 
 | Controle | Tipo | Valores / padrão | Regras |
 |---|---|---|---|
-| **Zoom** | `Slider` + marcas | 0,5× a 3×; `{{value}}×`; descrição = lente ativa (Ultra-ampla / Principal) | Marcas clicáveis nas lentes anunciadas e no máximo. Acima de 1× é **zoom digital** sobre a lente principal (desvio D10, aguardando decisão do usuário): o Samsung testado não expõe a teleobjetiva a apps |
+| **Zoom** | `Slider` + marcas | 0,5× a 3×; `{{value}}×`; descrição = lente ativa (Ultra-ampla / Principal) | Marcas clicáveis nas lentes anunciadas e no máximo. Acima de 1× é **zoom digital** sobre a lente principal (desvio D10, aceito pelo usuário em 2026-12-17): o Samsung testado não expõe a teleobjetiva a apps |
 | **Exposição** | `Slider` | −2 a +2 EV; `{{value}} EV` | Faixa e passo vêm de `caps.ev` |
 | **Travar exposição** | Interruptor | Padrão desligado | Só aparece se `caps.aeLock`; congela a exposição na lente atual |
 | **Foco** | `Select` (segmentado) | **Automático** · **Travar**; descrição = estado (Foco automático / Foco no ponto tocado / Foco travado) | **Travar** só se `caps.focus.lock`. Desabilitado com "Esta lente tem foco fixo." na ultra-angular e na frontal |
