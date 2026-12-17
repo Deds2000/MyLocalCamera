@@ -3,6 +3,7 @@ package com.localcamera.app.state
 import android.util.Log
 import com.localcamera.app.protocol.AudioState
 import com.localcamera.app.protocol.CameraState
+import com.localcamera.app.protocol.CameraControlsCaps
 import com.localcamera.app.protocol.CodecError
 import com.localcamera.app.protocol.ControlsState
 import com.localcamera.app.protocol.FocusState
@@ -194,17 +195,33 @@ class StateReducer(
         (ControlsValidator.validate(key, this, validator.controlsCaps(cur.camera.active), cur.controls)
             as? ControlsCheck.Ok)?.value ?: this
 
+    /** Controles anunciados pela câmera [facing] (`null` = não anunciou). */
+    fun controlsCaps(facing: String): CameraControlsCaps? = validator.controlsCaps(facing)
+
     /**
-     * F10-T06..T08: o backend informa o resultado real (lente atual, foco `tap`/`locked`/`auto`).
-     * Aplica só o que mudou; devolve resultado com `rev` incrementado (a sessão envia o `STATE`).
+     * F10-T06..T08: o backend informa o resultado real (lente atual, foco, zoom/EV/`aeLock`
+     * efetivos). Aplica só o que mudou; [failed] = chaves recusadas pela câmera (`rejected failed`,
+     * com o valor real já restaurado). Devolve resultado com `rev` incrementado se algo mudou
+     * (a sessão envia o `STATE`).
      */
     @Synchronized
-    fun reportBackend(lens: String? = null, focus: FocusState? = null): ReducerResult {
+    fun reportBackend(
+        lens: String? = null,
+        focus: FocusState? = null,
+        zoom: Double? = null,
+        ev: Double? = null,
+        aeLock: Boolean? = null,
+        failed: List<String> = emptyList(),
+    ): ReducerResult {
         val c = state.controls
-        val n = c.copy(lens = lens ?: c.lens, focus = focus ?: c.focus)
-        if (n == c) return ReducerResult(state, false, emptyList(), null)
+        val n = c.copy(
+            lens = lens ?: c.lens, focus = focus ?: c.focus,
+            zoom = zoom ?: c.zoom, ev = ev ?: c.ev, aeLock = aeLock ?: c.aeLock,
+        )
+        val rejected = failed.map { Rejected(it, "failed") }
+        if (n == c) return ReducerResult(state, false, rejected, null)
         state = state.withControls(n).let { it.copy(rev = it.rev + 1) }
-        return ReducerResult(state, true, emptyList(), null)
+        return ReducerResult(state, true, rejected, null)
     }
 
     /**

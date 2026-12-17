@@ -105,6 +105,8 @@ class StreamSession(
     @Volatile private var audio: AudioPipeline? = null
     @Volatile private var lastAudioEnabled = true
     @Volatile private var lastControlsMemory: Map<String, com.localcamera.app.state.ControlsMemory> = emptyMap()
+    /** F10-T06: zoom/EV/AE lock → câmera e STATE de arraste agregado. */
+    @Volatile private var controlsDriver: ControlsDriver? = null
     /** Último bitrate aplicado no encoder (pelo usuário ou pelo AIMD). */
     @Volatile private var appliedBitrate = 0
 
@@ -268,6 +270,19 @@ class StreamSession(
         cam.onRotationHint { setRotationHint(it) } // rotação do aparelho (AT-2.14)
         cam.onEvent { ev -> onCameraEvent(ev) }
         camera = cam
+        controlsDriver = ControlsDriver(
+            reducer = red,
+            backend = cam,
+            nowMs = { android.os.SystemClock.elapsedRealtime() },
+            schedule = { delayMs, block ->
+                val job = scope.launch { delay(delayMs); block() }
+                Cancellable { job.cancel() }
+            },
+            sendState = { synchronized(this) { if (established && running.get()) sendState() } },
+            onReported = { res -> synchronized(this) { handleResult(res, throttle = res.rejected.isEmpty()) } },
+        )
+        cam.onControlsResult { r -> controlsDriver?.onResult(r) }
+        ControlsDebugHook.apply = { items -> applyLocalControls(items) }
         cam.start(CameraConfig(activeFacing, mode.width, mode.height, mode.fps), enc.inputSurface)
         enc.start()
         connJob = scope.launch { conn.start(HelloBuilder.build(context, target, store)) }
@@ -297,6 +312,8 @@ class StreamSession(
         val a = audio
         audio = null
         reconfigurator = null
+        ControlsDebugHook.apply = null
+        controlsDriver?.close(); controlsDriver = null
         connection = null; encoder = null; camera = null; queue = null
         sessionMode = null
         captureDirty = false
@@ -437,7 +454,10 @@ class StreamSession(
 
     private fun onCameraEvent(ev: CameraEvent) {
         when (ev) {
-            CameraEvent.Started -> log("câmera iniciada")
+            CameraEvent.Started -> {
+                log("câmera iniciada")
+                controlsDriver?.onStarted() // F10-T06 (D8): zoom/EV salvos; AE destravado
+            }
             is CameraEvent.Error -> {
                 log("erro de câmera: ${ev.code}")
                 onEvent(StreamEvent.Error(ev.code))
@@ -460,7 +480,8 @@ class StreamSession(
      * enviado quando houve mudança ou rejeição (D2), levando o `rejected`.
      */
     @Synchronized
-    private fun handleResult(res: ReducerResult) {
+    private fun handleResult(res: ReducerResult, throttle: Boolean = false) {
+        controlsDriver?.onEffects(res.controlsEffects) // F10-T06
         val bitrateChanged = res.state.video.bitrateKbps != lastBitrate
         if (bitrateChanged) {
             lastBitrate = res.state.video.bitrateKbps
@@ -488,7 +509,9 @@ class StreamSession(
             reconfigurator?.request(cc, currentCapture())
         }
         if ((res.changed || res.rejected.isNotEmpty()) && established && running.get()) {
-            sendState(res.rejected)
+            val driver = controlsDriver
+            if (driver != null && (throttle || ControlsDriver.isDrag(res))) driver.requestState() // §9: arraste ≤ 10/s
+            else sendState(res.rejected)
         }
     }
 
@@ -563,6 +586,13 @@ class StreamSession(
         if (facing != "back" && facing != "front") return
         val red = reducer ?: return
         handleResult(red.applyLocal(listOf(SetItem("camera.active", SetValue.Str(facing)))))
+    }
+
+    /** F10-T06: itens `controls.*` pelo mesmo reducer do SET remoto (só o gancho de debug usa). */
+    @Synchronized
+    fun applyLocalControls(items: List<SetItem>) {
+        val red = reducer ?: return
+        handleResult(red.applyLocal(items))
     }
 
     /** F8-T03: botão Microfone do celular → mesmo reducer (`audio.enabled`). */
@@ -706,4 +736,9 @@ class StreamSession(
 /** Gancho de teste (F6-T06): armado só pelo receiver do source set `debug`. */
 object CameraBusyHook {
     @Volatile var busyOnce: Boolean = false
+}
+
+/** Gancho de teste (F10-T06): preenchido pela sessão; só o receiver do source set `debug` o chama. */
+object ControlsDebugHook {
+    @Volatile var apply: ((List<SetItem>) -> Unit)? = null
 }

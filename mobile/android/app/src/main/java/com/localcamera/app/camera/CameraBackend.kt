@@ -80,4 +80,26 @@ interface CameraBackend {
 
     /** Registra listener de eventos ([CameraEvent.Started]/[CameraEvent.Error]/[CameraEvent.Rotated]). */
     fun onEvent(listener: (CameraEvent) -> Unit)
+
+    /**
+     * F10-T06: aplica controles na câmera ativa **sem religar nada** (`null` = não mexe).
+     * Idempotente; ignora se a câmera não está ativa. Assíncrono: o resultado real chega em
+     * [onControlsResult]. Padrão vazio (backends sem controles).
+     */
+    fun applyControls(zoomRatio: Float?, evIndex: Int?, aeLock: Boolean?) {}
+
+    /** Registra listener do resultado real de [applyControls]. */
+    fun onControlsResult(listener: (ControlsResult) -> Unit) {}
 }
+
+/**
+ * Resultado real de um [CameraBackend.applyControls] (F10-T06). Campo não nulo = valor efetivo
+ * da câmera depois do pedido (também em falha); `null` = não pedido ou substituído por um pedido
+ * mais novo. [failed] = chaves `controls.*` que a câmera recusou.
+ */
+data class ControlsResult(
+    val zoomRatio: Float? = null,
+    val evIndex: Int? = null,
+    val aeLock: Boolean? = null,
+    val failed: List<String> = emptyList(),
+)

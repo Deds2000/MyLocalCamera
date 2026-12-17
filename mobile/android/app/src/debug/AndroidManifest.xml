@@ -32,6 +32,15 @@
                 <action android:name="com.localcamera.app.debug.CAMERA_BUSY_ONCE" />
             </intent-filter>
         </receiver>
+        <!-- F10-T06: injeta SET de zoom/EV/aeLock na sessao ativa (so adb shell via DUMP; nao existe no release). -->
+        <receiver
+            android:name="com.localcamera.app.debug.ControlsSetReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="com.localcamera.app.debug.CONTROLS_SET" />
+            </intent-filter>
+        </receiver>
         <!-- F8-T08: bipes reais no alto-falante do celular (estimulo fisico do teste de audio).
              Mesma protecao: so o adb shell (DUMP) alcanca; nao existe no release. -->
         <receiver

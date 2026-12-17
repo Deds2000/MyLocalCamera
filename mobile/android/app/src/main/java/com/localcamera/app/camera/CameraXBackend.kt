@@ -54,6 +54,8 @@ class CameraXBackend(
 
     private val eventListeners = CopyOnWriteArrayList<(CameraEvent) -> Unit>()
     private val rotationListeners = CopyOnWriteArrayList<(Int) -> Unit>()
+    private val controlsListeners = CopyOnWriteArrayList<(ControlsResult) -> Unit>()
+    private val controls = CameraControls(executor) { r -> controlsListeners.forEach { it(r) } }
     private val lock = Any()
 
     private var provider: ProcessCameraProvider? = null
@@ -86,6 +88,14 @@ class CameraXBackend(
 
     override fun onRotationHint(listener: (Int) -> Unit) {
         rotationListeners.add(listener)
+    }
+
+    override fun onControlsResult(listener: (ControlsResult) -> Unit) {
+        controlsListeners.add(listener)
+    }
+
+    override fun applyControls(zoomRatio: Float?, evIndex: Int?, aeLock: Boolean?) {
+        controls.apply(zoomRatio, evIndex, aeLock) // F10-T06: sem religar; ignora se inativa
     }
 
     // ------------------------------ ciclo de vida ------------------------------
@@ -133,6 +143,7 @@ class CameraXBackend(
             camera = null
             c to p
         }
+        controls.unbind()
         safeUnbind(pv)
         preview = null
         analysis = null
@@ -162,6 +173,7 @@ class CameraXBackend(
             config = nextConfig
             generation
         }
+        controls.unbind()
         safeUnbind(pv)
         preview = null
         analysis = null
@@ -215,6 +227,7 @@ class CameraXBackend(
         }
         if (an != null) PreviewHub.reportAvailability(true)
         camera = cam
+        controls.bind(cam)
         preview = pv
         analysis = an
         sensorOrientationDeg = cam.cameraInfo.sensorRotationDegrees
@@ -329,6 +342,7 @@ class CameraXBackend(
             camera = null
             p
         }
+        controls.unbind()
         safeUnbind(pv)
         preview = null
         analysis = null

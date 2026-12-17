@@ -519,12 +519,12 @@ Plano completo de execução, dependências, ambiente isolado, evidências e gat
 | [x] | F10-T03 | Celular: codec Kotlin, validador, reducer e persistência dos controles | T02 | `docs/tasks/fase-10/F10-T03.md` |
 | [x] | F10-T04 | Celular: lógica pura (LensPlanner com histerese, EV, mapeamento de toque) | T01 | `docs/tasks/fase-10/F10-T04.md` |
 | [x] | F10-T05 | Celular: capacidades por câmera no HELLO | T03, T04 | `docs/tasks/fase-10/F10-T05.md` |
-| [ ] | F10-T06 | Celular: zoom, EV e trava de exposição dentro da lente | T05 | `docs/tasks/fase-10/F10-T06.md` |
+| [x] | F10-T06 | Celular: zoom, EV e trava de exposição dentro da lente | T05 | `docs/tasks/fase-10/F10-T06.md` |
 | [ ] | F10-T07 | Celular: troca de lente pelo slider (0,5 / 1 / 3) | T06 | `docs/tasks/fase-10/F10-T07.md` |
 | [ ] | F10-T08 | Celular: foco (toque, travar, automático) | T06 | `docs/tasks/fase-10/F10-T08.md` |
 | [ ] | F10-T09 | Celular: UI na tela Transmitindo | T07, T08 | `docs/tasks/fase-10/F10-T09.md` |
 | [x] | F10-T10 | PC: estado, reconciliação e mapeamento de toque | T02 | `docs/tasks/fase-10/F10-T10.md` |
-| [ ] | F10-T11 | PC: controles na aba Câmera e toque na prévia | T10 | `docs/tasks/fase-10/F10-T11.md` |
+| [x] | F10-T11 | PC: controles na aba Câmera e toque na prévia | T10 | `docs/tasks/fase-10/F10-T11.md` |
 | [ ] | F10-T12 | Documentação de UI, textos e README | T09, T11 | `docs/tasks/fase-10/F10-T12.md` |
 | [ ] | F10-T13 | Teste real ponta a ponta (GPU) + regressão da prévia | T07, T08, T09, T11 | `docs/tasks/fase-10/F10-T13.md` |
 | [ ] | F10-GATE | Fechar a Fase 10 (propor v1.1.0 só com o sim do usuário) | T12, T13 | `docs/tasks/fase-10/F10-GATE.md` |
