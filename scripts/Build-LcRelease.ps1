@@ -12,6 +12,14 @@ if ((Get-Item -LiteralPath $dll).LastWriteTimeUtc -lt $newestSrc.LastWriteTimeUt
     Write-Error "A DLL e mais antiga que $($newestSrc.Name); recompile o virtualcam (CMake) antes."; exit 2
 }
 $pnpm = (Get-Command pnpm.cmd -ErrorAction Stop).Source
+# O icone e embutido no desktop.exe pelo build script do Tauri, que o cargo incremental nao reexecuta
+# quando so os icones mudam (visto em 2026-12-16: exe novo com o icone antigo). Se algum icone for mais
+# novo que o exe, limpa so o pacote desktop para forcar o recurso a ser refeito.
+$exeOut = Join-Path $root 'target\release\desktop.exe'
+$newestIcon = Get-ChildItem -LiteralPath (Join-Path $root 'desktop\src-tauri\icons') -File | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+if ((Test-Path -LiteralPath $exeOut) -and $newestIcon -and $newestIcon.LastWriteTime -gt (Get-Item -LiteralPath $exeOut).LastWriteTime) {
+    & cargo clean -p desktop --release 2>&1 | Out-Null
+}
 $proc = Start-Process -FilePath $pnpm -ArgumentList @('--filter', 'desktop', 'tauri', 'build', '--bundles', 'nsis') `
     -WorkingDirectory $root -NoNewWindow -PassThru
 $sw = [Diagnostics.Stopwatch]::StartNew()
