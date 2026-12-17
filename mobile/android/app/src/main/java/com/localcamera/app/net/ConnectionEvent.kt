@@ -67,3 +67,11 @@ sealed class ConnectionEvent {
     /** `STATS` do PC (F6-T07), uma vez por segundo. */
     data class StatsReceived(val dropped: Int) : ConnectionEvent()
 }
+
+/**
+ * `true` se [ev] encerra a sessão por definitivo e o dono deve liberar câmera,
+ * encoder, áudio e o serviço em primeiro plano: etapa [ReconnectStage.Failed]
+ * (laço de reconexão desistiu). As demais etapas mantêm a câmera aquecida.
+ */
+fun isSessionTerminal(ev: ConnectionEvent): Boolean =
+    ev is ConnectionEvent.Reconnect && ev.stage == ReconnectStage.Failed

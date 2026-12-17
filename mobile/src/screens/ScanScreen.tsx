@@ -13,6 +13,14 @@ import { targetFromRawUri } from "@/state/connection";
 import { isPairingUri, type QrScannerHandle } from "@/qr/qr-scanner";
 
 const INVALID_MS = 3000;
+const RETRY_MS = 1000;
+const BUSY_RETRIES = 2;
+
+/** `NotReadableError`/`AbortError` do getUserMedia = câmera ocupada por outro cliente. */
+function isCameraBusyError(err: unknown): boolean {
+  const name = (err as { name?: unknown } | null)?.name;
+  return name === "NotReadableError" || name === "AbortError";
+}
 
 export function ScanScreen() {
   const { t } = useTranslation();
@@ -20,6 +28,7 @@ export function ScanScreen() {
 
   const [invalid, setInvalid] = useState(false);
   const [cameraError, setCameraError] = useState(false);
+  const [cameraBusy, setCameraBusy] = useState(false);
   const [torch, setTorch] = useState(false);
   const scannerRef = useRef<QrScannerHandle | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -61,23 +70,38 @@ export function ScanScreen() {
     if (!video) return;
 
     let cancelled = false;
+    let retryTimer: number | null = null;
     setCameraError(false);
-    void qrScanner
-      .start(video, (raw) => {
-        if (!cancelled) onCode(raw);
-      })
-      .then((handle) => {
-        if (cancelled) {
-          void handle.stop();
-          return;
-        }
-        scannerRef.current = handle;
-      })
-      .catch(() => {
-        if (!cancelled) setCameraError(true);
-      });
+    setCameraBusy(false);
+    // A câmera pode ainda estar sendo liberada pelo serviço nativo que acabou
+    // de parar (corrida no teardown): uma nova tentativa antes de falhar.
+    const attempt = (retriesLeft: number): void => {
+      void qrScanner
+        .start(video, (raw) => {
+          if (!cancelled) onCode(raw);
+        })
+        .then((handle) => {
+          if (cancelled) {
+            void handle.stop();
+            return;
+          }
+          scannerRef.current = handle;
+        })
+        .catch((err: unknown) => {
+          if (cancelled) return;
+          const busy = isCameraBusyError(err);
+          if (busy && retriesLeft > 0) {
+            retryTimer = window.setTimeout(() => attempt(retriesLeft - 1), RETRY_MS);
+            return;
+          }
+          setCameraBusy(busy);
+          setCameraError(true);
+        });
+    };
+    attempt(BUSY_RETRIES);
     return () => {
       cancelled = true;
+      if (retryTimer !== null) window.clearTimeout(retryTimer);
       const handle = scannerRef.current;
       scannerRef.current = null;
       void handle?.stop();
@@ -99,7 +123,7 @@ export function ScanScreen() {
     : !qrScanner.available
       ? t("mobile.scan.unavailable")
       : cameraError
-        ? t("mobile.scan.cameraError")
+        ? t(cameraBusy ? "mobile.scan.cameraBusy" : "mobile.scan.cameraError")
         : null;
 
   return (

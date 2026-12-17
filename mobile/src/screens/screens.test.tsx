@@ -220,6 +220,18 @@ describe("Scan (UT-2.11)", () => {
     expect(screen.getByRole("button", { name: "Inserir manualmente" })).toBeEnabled();
   });
 
+  it("câmera ocupada: tenta de novo e mostra a mensagem específica", async () => {
+    const start = vi.fn(async () => {
+      throw Object.assign(new Error("busy"), { name: "NotReadableError" });
+    });
+    await renderApp(scanState, { available: true, start });
+
+    expect(await screen.findByRole("alert", {}, { timeout: 4000 })).toHaveTextContent(
+      "A câmera está em uso por outro processo.",
+    );
+    expect(start).toHaveBeenCalledTimes(3);
+  }, 10000);
+
   it("explica quando a captura não está disponível e preserva o pareamento manual", async () => {
     const start = vi.fn();
     const scanner: QrScannerApi = { available: false, start };

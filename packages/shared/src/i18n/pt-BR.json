@@ -411,6 +411,7 @@
       "invalid": "Este QR code não é do LocalCamera.",
       "cameraPreview": "Prévia da câmera traseira",
       "cameraError": "Não foi possível iniciar a câmera. Verifique a permissão ou insira os dados manualmente.",
+      "cameraBusy": "A câmera está em uso por outro processo. Feche-o ou aguarde um instante e tente de novo.",
       "unavailable": "A leitura pela câmera não está disponível. Insira os dados manualmente.",
       "torch": "Lanterna"
     },

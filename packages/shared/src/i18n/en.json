@@ -411,6 +411,7 @@
       "invalid": "This QR code isn't from LocalCamera.",
       "cameraPreview": "Rear camera preview",
       "cameraError": "Couldn't start the camera. Check its permission or enter the pairing details manually.",
+      "cameraBusy": "The camera is in use by another process. Close it or wait a moment and try again.",
       "unavailable": "Camera scanning isn't available. Enter the pairing details manually.",
       "torch": "Flashlight"
     },

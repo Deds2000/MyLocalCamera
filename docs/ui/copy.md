@@ -294,6 +294,7 @@ Regras: nenhuma frase vem da rede (só **códigos**); textos em pt-BR podem ser 
 | `mobile.scan.title` | Escanear QR code | Scan QR code |
 | `mobile.scan.hint` | Aponte para o QR code exibido no PC | Point at the QR code shown on your PC |
 | `mobile.scan.invalid` | Este QR code não é do LocalCamera. | This QR code isn't from LocalCamera. |
+| `mobile.scan.cameraBusy` | A câmera está em uso por outro processo. Feche-o ou aguarde um instante e tente de novo. | The camera is in use by another process. Close it or wait a moment and try again. |
 | `mobile.scan.torch` | Lanterna | Flashlight |
 | `mobile.manual.title` | Inserir manualmente | Enter manually |
 | `mobile.manual.address` | Endereço do PC | PC address |

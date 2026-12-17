@@ -20,6 +20,7 @@ import com.localcamera.app.net.AbrController
 import com.localcamera.app.net.AbrDebugHook
 import com.localcamera.app.net.ConnectionEvent
 import com.localcamera.app.net.Lane
+import com.localcamera.app.net.isSessionTerminal
 import com.localcamera.app.net.PrimaryConnection
 import com.localcamera.app.net.ReconnectChain
 import com.localcamera.app.net.SendQueue
@@ -410,7 +411,12 @@ class StreamSession(
                 swapQueue()
                 onEvent(StreamEvent.Reconnecting)
             }
-            is ConnectionEvent.Reconnect -> onEvent(StreamEvent.ReconnectProgress(ev.stage))
+            is ConnectionEvent.Reconnect -> {
+                onEvent(StreamEvent.ReconnectProgress(ev.stage))
+                // Failed: o laço de reconexão parou. Sem isto a câmera/FGS
+                // ficavam abertos (QR scanner não conseguia abrir a câmera).
+                if (isSessionTerminal(ev)) stop()
+            }
             ConnectionEvent.KeyframeRequested -> {
                 val forced = keyframeLimiter.tryAcquire()
                 log("REQUEST_KEYFRAME recebido (atendido=$forced)")
