@@ -5,6 +5,7 @@ import com.localcamera.app.camera.CameraBackend
 import com.localcamera.app.camera.LensKind
 import com.localcamera.app.camera.LensPlanner
 import com.localcamera.app.camera.LensResult
+import com.localcamera.app.protocol.FocusState
 import com.localcamera.app.state.ControlsEffect
 import com.localcamera.app.state.ReducerResult
 import com.localcamera.app.state.StateReducer
@@ -55,6 +56,7 @@ class ControlsDriver(
             if (queue.active) { queue.offer(effects); true } else false
         }
         if (queued) return // rebind em curso: o último de cada tipo sai ao fim (coalescência)
+        sendFocus(effects)
         send(ControlsPlan.call(effects, boundLens, caps()))
         if (zoom != null) armLensCheck()
     }
@@ -102,6 +104,7 @@ class ControlsDriver(
     /** Resultado da troca de lente (antes do `Started` da câmera religada). */
     fun onLensResult(r: LensResult) {
         var report: ReducerResult? = null
+        val resetFocus = if (r.reopens) FocusState("auto") else null // rebind: foco volta a auto (D8)
         synchronized(lensLock) {
             if (!queue.active) return
             lensResultSeen = true
@@ -112,9 +115,9 @@ class ControlsDriver(
         if (!r.ok) {
             // Degrada sem cair: zoom anterior (o que a lente anterior aplicou) + rejected failed.
             val z = synchronized(lensLock) { switchStartZoom.also { desiredZoom = it } }
-            report = reducer.reportBackend(lens = r.kind.code, zoom = z, failed = listOf("controls.zoom"))
+            report = reducer.reportBackend(lens = r.kind.code, zoom = z, failed = listOf("controls.zoom"), focus = resetFocus)
         } else {
-            report = reducer.reportBackend(lens = r.kind.code)
+            report = reducer.reportBackend(lens = r.kind.code, focus = resetFocus)
         }
         if (report.changed || report.rejected.isNotEmpty()) onReported(report)
         if (!r.reopens) finishSwitch(reapply = false) // nada religou: nenhum Started virá
@@ -147,6 +150,22 @@ class ControlsDriver(
         armLensCheck()
     }
 
+    /** F10-T08: foco (tap/travar/automático) → backend; lente sem foco → `failed` com foco `auto`. */
+    private fun sendFocus(effects: List<ControlsEffect>) {
+        when (val d = FocusPlan.decide(effects, boundLens, caps())) {
+            null -> {}
+            is FocusDecision.Run -> {
+                log("LcFocus pedido ${d.request}")
+                backend.applyFocus(d.request)
+            }
+            is FocusDecision.Blocked -> {
+                log("LcFocus bloqueado ${d.key} lente=${boundLens.code}")
+                val res = reducer.reportBackend(focus = FocusState("auto"), failed = listOf(d.key))
+                if (res.changed || res.rejected.isNotEmpty()) onReported(res)
+            }
+        }
+    }
+
     private fun send(call: ControlsCall) {
         if (call.isEmpty) return
         log("LcControls pedido zoomRatio=${call.zoomRatio} evIndex=${call.evIndex} aeLock=${call.aeLock}")
@@ -163,7 +182,7 @@ class ControlsDriver(
         val rep = ControlsPlan.report(r2, boundLens, caps(), reducer.state.controls)
         if (rep.isEmpty) return
         val res = reducer.reportBackend(
-            lens = rep.lens, zoom = rep.zoom, ev = rep.ev, aeLock = rep.aeLock, failed = rep.failed,
+            lens = rep.lens, focus = rep.focus, zoom = rep.zoom, ev = rep.ev, aeLock = rep.aeLock, failed = rep.failed,
         )
         if (res.changed || res.rejected.isNotEmpty()) onReported(res)
     }

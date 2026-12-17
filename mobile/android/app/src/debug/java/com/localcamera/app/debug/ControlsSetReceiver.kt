@@ -18,6 +18,9 @@ class ControlsSetReceiver : BroadcastReceiver() {
         if (intent.hasExtra("zoom")) items += SetItem("controls.zoom", SetValue.FloatNum(intent.getFloatExtra("zoom", 1f).toDouble()))
         if (intent.hasExtra("ev")) items += SetItem("controls.ev", SetValue.FloatNum(intent.getFloatExtra("ev", 0f).toDouble()))
         if (intent.hasExtra("aeLock")) items += SetItem("controls.aeLock", SetValue.Bool(intent.getBooleanExtra("aeLock", false)))
+        // F10-T08: `--es focusTap 0.5,0.5` (acao), `--es focusMode locked|auto`.
+        intent.getStringExtra("focusTap")?.let { items += SetItem("controls.focus.tap", SetValue.Str(it)) }
+        intent.getStringExtra("focusMode")?.let { items += SetItem("controls.focus.mode", SetValue.Str(it)) }
         val hook = ControlsDebugHook.apply
         Log.i("LcControls", "CONTROLS_SET items=${items.size} sessao=${hook != null}")
         if (hook != null && items.isNotEmpty()) hook(items)

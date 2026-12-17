@@ -58,6 +58,7 @@ class CameraXBackend(
     private val controlsListeners = CopyOnWriteArrayList<(ControlsResult) -> Unit>()
     private val lensListeners = CopyOnWriteArrayList<(LensResult) -> Unit>()
     private val controls = CameraControls(executor) { r -> controlsListeners.forEach { it(r) } }
+    private val focus = FocusControls(executor) { r -> controlsListeners.forEach { it(r) } }
     private val lock = Any()
 
     private var provider: ProcessCameraProvider? = null
@@ -119,6 +120,10 @@ class CameraXBackend(
         controls.apply(zoomRatio, evIndex, aeLock) // F10-T06: sem religar; ignora se inativa
     }
 
+    override fun applyFocus(request: FocusRequest) {
+        focus.apply(request) // F10-T08: sem religar; ignora se inativa
+    }
+
     // ------------------------------ ciclo de vida ------------------------------
 
     override fun start(config: CameraConfig, outputSurface: Surface) {
@@ -167,7 +172,7 @@ class CameraXBackend(
             camera = null
             c to p
         }
-        controls.unbind()
+        controls.unbind(); focus.unbind()
         safeUnbind(pv)
         preview = null
         analysis = null
@@ -199,7 +204,7 @@ class CameraXBackend(
             lensPending = null
             generation
         }
-        controls.unbind()
+        controls.unbind(); focus.unbind()
         safeUnbind(pv)
         preview = null
         analysis = null
@@ -255,7 +260,7 @@ class CameraXBackend(
         }
         if (an != null) PreviewHub.reportAvailability(true)
         camera = cam
-        controls.bind(cam)
+        controls.bind(cam); focus.bind(cam, pv)
         preview = pv
         analysis = an
         sensorOrientationDeg = cam.cameraInfo.sensorRotationDegrees
@@ -384,7 +389,7 @@ class CameraXBackend(
             camera = null
             p
         }
-        controls.unbind()
+        controls.unbind(); focus.unbind()
         safeUnbind(pv)
         preview = null
         analysis = null
@@ -454,7 +459,7 @@ class CameraXBackend(
             generation++
             preview to generation
         }
-        controls.unbind()
+        controls.unbind(); focus.unbind()
         safeUnbind(pv)
         preview = null
         analysis = null

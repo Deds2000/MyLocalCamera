@@ -7,6 +7,7 @@ import com.localcamera.app.camera.LensKind
 import com.localcamera.app.camera.LensPlanner
 import com.localcamera.app.protocol.CameraControlsCaps
 import com.localcamera.app.protocol.ControlsState
+import com.localcamera.app.protocol.FocusState
 import com.localcamera.app.state.ControlsEffect
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -23,8 +24,9 @@ data class ControlsReport(
     val ev: Double? = null,
     val aeLock: Boolean? = null,
     val failed: List<String> = emptyList(),
+    val focus: FocusState? = null,
 ) {
-    val isEmpty: Boolean get() = zoom == null && ev == null && aeLock == null && failed.isEmpty()
+    val isEmpty: Boolean get() = zoom == null && ev == null && aeLock == null && failed.isEmpty() && focus == null
 }
 
 /**
@@ -95,8 +97,13 @@ object ControlsPlan {
             ev = ev?.let { (it * 10_000.0).roundToInt() / 10_000.0 },
             aeLock = ae,
             failed = r.failed,
+            focus = r.focus?.let { f ->
+                FocusState(f.mode, f.x?.let(::round4), f.y?.let(::round4))
+            }?.takeIf { it != cur.focus },
         )
     }
+
+    private fun round4(v: Double) = (v * 10_000.0).roundToInt() / 10_000.0
 
     private fun kindOf(code: String): LensKind? = LensKind.entries.firstOrNull { it.code == code }
 }

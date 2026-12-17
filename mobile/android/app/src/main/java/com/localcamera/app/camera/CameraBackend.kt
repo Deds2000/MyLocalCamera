@@ -98,6 +98,9 @@ interface CameraBackend {
      */
     fun switchLens(kind: LensKind) {}
 
+    /** F10-T08: foco por toque/trava/automático na câmera ativa; o resultado chega em [onControlsResult] (`focus`). */
+    fun applyFocus(request: FocusRequest) {}
+
     /** Registra listener do resultado de [switchLens]. */
     fun onLensResult(listener: (LensResult) -> Unit) {}
 }
@@ -125,4 +128,6 @@ data class ControlsResult(
     val evIndex: Int? = null,
     val aeLock: Boolean? = null,
     val failed: List<String> = emptyList(),
+    /** F10-T08: foco efetivo depois de um [CameraBackend.applyFocus]. */
+    val focus: FocusOutcome? = null,
 )
