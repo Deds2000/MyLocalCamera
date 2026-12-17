@@ -195,7 +195,31 @@
       "fitContain": "Contain",
       "fitCover": "Fill",
       "appliedOnPhone": "Applied on the phone",
-      "appliedOnPc": "Applied on the PC"
+      "appliedOnPc": "Applied on the PC",
+      "controls": {
+        "title": "Camera controls",
+        "zoom": "Zoom",
+        "zoomValue": "{{value}}×",
+        "lens": {
+          "ultrawide": "Ultra-wide",
+          "main": "Main",
+          "tele": "Telephoto"
+        },
+        "ev": "Exposure",
+        "evValue": "{{value}} EV",
+        "aeLock": "Lock exposure",
+        "focus": "Focus",
+        "focusAuto": "Automatic",
+        "focusLock": "Lock",
+        "focusState": {
+          "auto": "Automatic focus",
+          "tap": "Focused on the tapped point",
+          "locked": "Focus locked"
+        },
+        "tapHint": "Click the image to focus and meter the light at that point.",
+        "noFocusLens": "This lens has fixed focus.",
+        "noSession": "Connect the phone to adjust."
+      }
     },
     "audio": {
       "enabled": "Phone microphone",

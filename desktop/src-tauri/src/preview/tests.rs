@@ -215,3 +215,35 @@ fn pump_pause_clears_bounded_queue_and_stop_prevents_later_publication() {
         "stopped pump rejects later publication"
     );
 }
+
+#[test]
+fn geometry_reports_last_delivered_frame_and_clears_on_stop() {
+    let state = PreviewState::new();
+    assert_eq!(state.geometry(), None);
+    let (delivered_tx, delivered_rx) = mpsc::channel();
+    state.start(Channel::new(move |body| {
+        delivered_tx.send(body).ok();
+        Ok(())
+    }));
+    state.set_cover(true);
+    let mut frame = test_frame(0);
+    frame.rotation_hint = 90;
+    frame.user_rotation = 180;
+    frame.mirror = true;
+    state.publish(frame);
+    delivered_rx
+        .recv_timeout(Duration::from_secs(2))
+        .expect("frame delivered");
+    assert_eq!(
+        state.geometry(),
+        Some(PreviewGeometry {
+            frame_width: crate::compose::OUTPUT_WIDTH as u32,
+            frame_height: crate::compose::OUTPUT_HEIGHT as u32,
+            rotation_total: 270,
+            mirror: true,
+            cover: true,
+        })
+    );
+    state.stop();
+    assert_eq!(state.geometry(), None);
+}

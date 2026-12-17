@@ -8,6 +8,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { appStore, type AppStore } from "@/store";
 import type { UserRotation } from "@/store/ui";
 import { selectMirror, selectRotation, setMirror, setRotation } from "@/features/camera/presentation";
+import { ControlsSection } from "./ControlsSection";
 import { OutputFitRow } from "./OutputFitRow";
 import { RemoteControls } from "./RemoteControls";
 
@@ -26,6 +27,8 @@ export function CameraTab({ store = appStore }: { store?: StoreApi<AppStore> }) 
 
       {/* F6-T05: câmera, resolução, fps e bitrate controlam o celular via SET. */}
       <RemoteControls store={store} />
+
+      <ControlsSection store={store} />
 
       <section aria-labelledby="camera-image-heading" className="space-y-3">
         <h3 id="camera-image-heading" className="text-xs font-semibold uppercase tracking-wide text-text-muted">

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, type MouseEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
   createTauriPreviewTransport,
@@ -10,9 +10,13 @@ interface PreviewCanvasProps {
   fullscreen?: boolean;
   reconnecting?: boolean;
   onError?: () => void;
+  /** F10-T11: clique no canvas (foco por toque); o pai decide se vale. */
+  onTap?: (event: MouseEvent<HTMLCanvasElement>) => void;
+  tapEnabled?: boolean;
+  children?: ReactNode;
 }
 
-export function PreviewCanvas({ fullscreen = false, reconnecting = false, onError }: PreviewCanvasProps) {
+export function PreviewCanvas({ fullscreen = false, reconnecting = false, onError, onTap, tapEnabled = false, children }: PreviewCanvasProps) {
   const { t } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const playerRef = useRef<PreviewPlayer | null>(null);
@@ -75,8 +79,10 @@ export function PreviewCanvas({ fullscreen = false, reconnecting = false, onErro
         aria-label={t("desktop.preview.canvasLabel")}
         aria-busy="true"
         data-testid="preview-image"
-        className={`block ${fullscreen ? "aspect-video w-[min(100cqw,177.7778cqh)]" : "h-full w-full"}`}
+        onClick={onTap}
+        className={`block ${tapEnabled ? "cursor-crosshair " : ""}${fullscreen ? "aspect-video w-[min(100cqw,177.7778cqh)]" : "h-full w-full"}`}
       />
+      {children}
     </div>
   );
 }

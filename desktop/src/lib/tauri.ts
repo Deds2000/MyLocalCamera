@@ -110,6 +110,16 @@ export interface CameraControlsCaps {
   focus?: { tap: boolean; lock: boolean; noFocusLenses: string[] };
 }
 
+/** `get_preview_geometry`: geometria do último quadro da prévia (F10-T11). */
+export interface PreviewGeometry {
+  frameWidth: number;
+  frameHeight: number;
+  /** Giro horário total (rotationHint + rotação do usuário). */
+  rotationTotal: number;
+  mirror: boolean;
+  cover: boolean;
+}
+
 export interface CameraCapsInfo {
   facing: string;
   modes: { w: number; h: number; fps: number[] }[];

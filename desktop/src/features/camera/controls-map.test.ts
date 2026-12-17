@@ -37,7 +37,7 @@ describe("displayToFrame (UT-10.07a)", () => {
   it("ida e volta: projeta (0.25, 0.75) com giro horário e espelho depois", () => {
     const x = 0.25; const y = 0.75;
     for (const rot of [0, 90, 180, 270]) for (const m of [false, true]) {
-      const base = rot === 90 ? [1 - y, x] : rot === 180 ? [1 - x, 1 - y] : rot === 270 ? [y, 1 - x] : [x, y];
+      const base: [number, number] = rot === 90 ? [1 - y, x] : rot === 180 ? [1 - x, 1 - y] : rot === 270 ? [y, 1 - x] : [x, y];
       const v = base[1];
       const u = m ? 1 - base[0] : base[0];
       expectPt(map(u, v, rot, m), x, y);

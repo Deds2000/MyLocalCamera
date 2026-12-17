@@ -146,6 +146,24 @@ Regras: nenhuma frase vem da rede (só **códigos**); textos em pt-BR podem ser 
 | `desktop.camera.fitCover` | Preencher | Fill |
 | `desktop.camera.appliedOnPhone` | Aplicado no celular | Applied on the phone |
 | `desktop.camera.appliedOnPc` | Aplicado no PC | Applied on the PC |
+| `desktop.camera.controls.title` | Controles da câmera | Camera controls |
+| `desktop.camera.controls.zoom` | Zoom | Zoom |
+| `desktop.camera.controls.zoomValue` | {{value}}× | {{value}}× |
+| `desktop.camera.controls.lens.ultrawide` | Ultra-ampla | Ultra-wide |
+| `desktop.camera.controls.lens.main` | Principal | Main |
+| `desktop.camera.controls.lens.tele` | Teleobjetiva | Telephoto |
+| `desktop.camera.controls.ev` | Exposição | Exposure |
+| `desktop.camera.controls.evValue` | {{value}} EV | {{value}} EV |
+| `desktop.camera.controls.aeLock` | Travar exposição | Lock exposure |
+| `desktop.camera.controls.focus` | Foco | Focus |
+| `desktop.camera.controls.focusAuto` | Automático | Automatic |
+| `desktop.camera.controls.focusLock` | Travar | Lock |
+| `desktop.camera.controls.focusState.auto` | Foco automático | Automatic focus |
+| `desktop.camera.controls.focusState.tap` | Foco no ponto tocado | Focused on the tapped point |
+| `desktop.camera.controls.focusState.locked` | Foco travado | Focus locked |
+| `desktop.camera.controls.tapHint` | Clique na imagem para focar e medir a luz nesse ponto. | Click the image to focus and meter the light at that point. |
+| `desktop.camera.controls.noFocusLens` | Esta lente tem foco fixo. | This lens has fixed focus. |
+| `desktop.camera.controls.noSession` | Conecte o celular para ajustar. | Connect the phone to adjust. |
 | `desktop.audio.enabled` | Microfone do celular | Phone microphone |
 | `desktop.audio.gain` | Ganho | Gain |
 | `desktop.audio.gainWarn` | Pode distorcer. | May distort. |

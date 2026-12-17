@@ -34,7 +34,20 @@ pub struct PreviewFrame {
     pub frame: DecodedFrame,
 }
 
+/// F10-T11: geometria do último quadro entregue à UI, para mapear toque -> quadro codificado.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PreviewGeometry {
+    pub frame_width: u32,
+    pub frame_height: u32,
+    /// Giro horário total (`rotationHint` + rotação do usuário) aplicado no compose.
+    pub rotation_total: u16,
+    pub mirror: bool,
+    pub cover: bool,
+}
+
 struct PreviewControl {
+    geometry: Mutex<Option<PreviewGeometry>>,
     gate: Mutex<()>,
     latency: Mutex<PreviewLatency>,
     active: AtomicBool,
@@ -66,6 +79,7 @@ impl PreviewState {
         Self {
             queue: Arc::new(PreviewQueue::new(PREVIEW_QUEUE_CAPACITY)),
             control: Arc::new(PreviewControl {
+                geometry: Mutex::new(None),
                 gate: Mutex::new(()),
                 latency: Mutex::new(PreviewLatency::default()),
                 active: AtomicBool::new(false),
@@ -135,6 +149,11 @@ impl PreviewState {
         self.control.cover.store(cover, Ordering::Release);
     }
 
+    /// Geometria do último quadro entregue (None sem transmissão/pausado/parado).
+    pub fn geometry(&self) -> Option<PreviewGeometry> {
+        *lock_geometry(&self.control)
+    }
+
     pub fn start(&self, channel: Channel<InvokeResponseBody>) {
         let generation;
         {
@@ -142,6 +161,7 @@ impl PreviewState {
             self.control.active.store(false, Ordering::Release);
             generation = self.control.generation.fetch_add(1, Ordering::AcqRel) + 1;
             self.queue.clear();
+            *lock_geometry(&self.control) = None;
             lock_latency(&self.control).reset(generation, self.queue.dropped());
             self.queue.wake();
             self.control.pause_epoch.fetch_add(1, Ordering::AcqRel);
@@ -160,6 +180,7 @@ impl PreviewState {
         let _gate = lock_gate(&self.control);
         self.control.paused.store(true, Ordering::Release);
         self.control.pause_epoch.fetch_add(1, Ordering::AcqRel);
+        *lock_geometry(&self.control) = None;
         self.queue.clear();
     }
 
@@ -172,6 +193,7 @@ impl PreviewState {
         let _gate = lock_gate(&self.control);
         self.control.active.store(false, Ordering::Release);
         self.control.generation.fetch_add(1, Ordering::AcqRel);
+        *lock_geometry(&self.control) = None;
         self.queue.clear();
         self.queue.wake();
     }
@@ -206,6 +228,13 @@ fn lock_gate(control: &PreviewControl) -> MutexGuard<'_, ()> {
         .unwrap_or_else(|poison| poison.into_inner())
 }
 
+fn lock_geometry(control: &PreviewControl) -> MutexGuard<'_, Option<PreviewGeometry>> {
+    control
+        .geometry
+        .lock()
+        .unwrap_or_else(|poison| poison.into_inner())
+}
+
 fn lock_latency(control: &PreviewControl) -> MutexGuard<'_, PreviewLatency> {
     control
         .latency
@@ -235,11 +264,8 @@ fn preview_loop(
         let frame = &queued.frame;
         // F6-T05: o ajuste da saída (Conter/Preencher) é local do PC; lê o
         // valor mais recente a cada quadro para aplicar na hora.
-        processor.set_fit(if control.cover.load(Ordering::Acquire) {
-            Fit::Cover
-        } else {
-            Fit::Contain
-        });
+        let cover = control.cover.load(Ordering::Acquire);
+        processor.set_fit(if cover { Fit::Cover } else { Fit::Contain });
         let (mut bytes, composed) = match processor.encode_frame_timed(frame, queued.timing) {
             Ok((bytes, composed)) => (bytes.to_vec(), composed),
             Err(error) => {
@@ -253,6 +279,17 @@ fn preview_loop(
                 continue;
             }
         };
+        if let Ok(rotation_total) =
+            crate::compose::total_rotation(frame.rotation_hint, frame.user_rotation)
+        {
+            *lock_geometry(&control) = Some(PreviewGeometry {
+                frame_width: frame.frame.width,
+                frame_height: frame.frame.height,
+                rotation_total,
+                mirror: frame.mirror,
+                cover,
+            });
+        }
         // Pace the completed encode against the previous delivery. Sleeping
         // before encoding added the full encode cost to every 33 ms interval.
         if let Some(remaining) = rate_limit_delay(theoretical, Instant::now()) {
@@ -380,4 +417,10 @@ pub(crate) fn set_output_fit(fit: String, state: State<'_, PreviewState>) -> Res
         _ => return Err("invalid".to_owned()),
     }
     Ok(())
+}
+
+/// F10-T11: geometria do último quadro da prévia (None se não há quadro atual).
+#[tauri::command]
+pub(crate) fn get_preview_geometry(state: State<'_, PreviewState>) -> Option<PreviewGeometry> {
+    state.geometry()
 }

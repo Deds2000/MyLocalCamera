@@ -195,7 +195,31 @@
       "fitContain": "Conter",
       "fitCover": "Preencher",
       "appliedOnPhone": "Aplicado no celular",
-      "appliedOnPc": "Aplicado no PC"
+      "appliedOnPc": "Aplicado no PC",
+      "controls": {
+        "title": "Controles da câmera",
+        "zoom": "Zoom",
+        "zoomValue": "{{value}}×",
+        "lens": {
+          "ultrawide": "Ultra-ampla",
+          "main": "Principal",
+          "tele": "Teleobjetiva"
+        },
+        "ev": "Exposição",
+        "evValue": "{{value}} EV",
+        "aeLock": "Travar exposição",
+        "focus": "Foco",
+        "focusAuto": "Automático",
+        "focusLock": "Travar",
+        "focusState": {
+          "auto": "Foco automático",
+          "tap": "Foco no ponto tocado",
+          "locked": "Foco travado"
+        },
+        "tapHint": "Clique na imagem para focar e medir a luz nesse ponto.",
+        "noFocusLens": "Esta lente tem foco fixo.",
+        "noSession": "Conecte o celular para ajustar."
+      }
     },
     "audio": {
       "enabled": "Microfone do celular",

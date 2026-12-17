@@ -14,6 +14,7 @@ import { EmptyState } from "./EmptyState";
 import { UsbDeviceList } from "@/features/connection/usb/UsbDeviceList";
 import { PreviewCanvas } from "./PreviewCanvas";
 import { PreviewOverlays } from "./PreviewOverlays";
+import { useTapFocus } from "./useTapFocus";
 import { Toolbar } from "./Toolbar";
 import { useShortcuts } from "@/hooks/useShortcuts";
 import { DECODE_RECOVERED_EVENT, tauri, type TauriClient } from "@/lib/tauri";
@@ -56,6 +57,7 @@ export function PreviewArea({ width, store = appStore, client = tauri }: Preview
   const lastRecoveryToast = useRef(-Infinity);
 
   useShortcuts(store);
+  const tap = useTapFocus(store, client);
 
   const stopWaiting = useCallback(() => {
     const state = store.getState();
@@ -189,7 +191,23 @@ export function PreviewArea({ width, store = appStore, client = tauri }: Preview
     </div>
   ) : connection.state === "connected" || connection.state === "reconnecting" ? (
     <div className="absolute inset-0 bg-black">
-      <PreviewCanvas fullscreen={fullscreen} reconnecting={connection.state === "reconnecting"} onError={handleCanvasError} />
+      <PreviewCanvas
+        fullscreen={fullscreen}
+        reconnecting={connection.state === "reconnecting"}
+        onError={handleCanvasError}
+        onTap={(event) => void tap.onTap(event)}
+        tapEnabled={tap.enabled}
+      >
+        {tap.ring ? (
+          <span
+            key={tap.ring.id}
+            data-testid="focus-ring"
+            aria-hidden="true"
+            style={{ left: tap.ring.x, top: tap.ring.y }}
+            className="pointer-events-none absolute size-14 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_rgba(0,0,0,0.5)] motion-safe:animate-ping"
+          />
+        ) : null}
+      </PreviewCanvas>
       <PreviewOverlays
         store={store}
         height={videoHeight}
