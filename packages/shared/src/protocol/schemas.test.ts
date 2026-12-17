@@ -60,4 +60,16 @@ describe("protocol json vectors", () => {
     if (!parsed.success) throw new Error("deveria passar: welcome_unknown_reason");
     expect(parsed.data.reason).toBe("other");
   });
+
+  it("controls_v12_optional_ts", () => {
+    const find = (n: string) => vectors.find((v) => v.name === n)!.json;
+    const old = stateSchema.parse(find("state_v10_no_bitrate_auto"));
+    expect(old.controls).toBeUndefined();
+    const tap = stateSchema.parse(find("state_controls_tap"));
+    expect(tap.controls?.focus).toEqual({ mode: "tap", x: 0.25, y: 0.75 });
+    const hello = helloSchema.parse(find("hello_controls_v12"));
+    expect(hello.caps.cameras[0]?.controls?.zoom?.lenses).toHaveLength(2);
+    expect(hello.caps.cameras[1]?.controls?.focus?.tap).toBe(false);
+    expect(helloSchema.parse(find("hello_pair")).caps.cameras[0]?.controls).toBeUndefined();
+  });
 });

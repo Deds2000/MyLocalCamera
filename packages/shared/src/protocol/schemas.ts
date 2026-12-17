@@ -60,10 +60,32 @@ export const cameraModeSchema = z.object({
   fps: z.array(u32),
 });
 
+/** Controles de câmera anunciados em `caps.cameras[].controls` (protocolo 1.2). */
+export const cameraControlsCapsSchema = z.object({
+  zoom: z
+    .object({
+      min: z.number(),
+      max: z.number(),
+      step: z.number(),
+      lenses: z.array(z.object({ kind: z.string(), from: z.number() })).default([]),
+    })
+    .optional(),
+  ev: z.object({ min: z.number(), max: z.number(), step: z.number() }).optional(),
+  aeLock: z.boolean().default(false),
+  focus: z
+    .object({
+      tap: z.boolean().default(false),
+      lock: z.boolean().default(false),
+      noFocusLenses: z.array(z.string()).default([]),
+    })
+    .optional(),
+});
+
 export const cameraCapsSchema = z.object({
   id: z.string(),
   facing: z.string(),
   modes: z.array(cameraModeSchema),
+  controls: cameraControlsCapsSchema.optional(),
 });
 
 export const capsSchema = z.object({
@@ -162,6 +184,19 @@ export const audioStateSchema = z.object({
   gain: z.number(),
 });
 
+/** `STATE.controls` (1.2): `focus.mode` ∈ auto|tap|locked; `x`,`y` só em `tap`. */
+export const controlsStateSchema = z.object({
+  zoom: z.number(),
+  lens: z.string(),
+  ev: z.number(),
+  aeLock: z.boolean(),
+  focus: z.object({
+    mode: z.string(),
+    x: z.number().optional(),
+    y: z.number().optional(),
+  }),
+});
+
 export const stateSchema = z.object({
   rev: z.number().int().min(0),
   camera: cameraStateSchema.default({ mode: "single", active: "back" }),
@@ -178,6 +213,7 @@ export const stateSchema = z.object({
   }),
   audio: audioStateSchema.default({ enabled: false, gain: 1 }),
   rejected: z.array(rejectedSchema).default([]),
+  controls: controlsStateSchema.optional(),
 });
 
 export const statsSchema = z.object({
@@ -196,6 +232,8 @@ export type AppInfo = z.infer<typeof appInfoSchema>;
 export type DeviceInfo = z.infer<typeof deviceInfoSchema>;
 export type Auth = z.infer<typeof authSchema>;
 export type CameraMode = z.infer<typeof cameraModeSchema>;
+export type CameraControlsCaps = z.infer<typeof cameraControlsCapsSchema>;
+export type ControlsState = z.infer<typeof controlsStateSchema>;
 export type CameraCaps = z.infer<typeof cameraCapsSchema>;
 export type Caps = z.infer<typeof capsSchema>;
 export type Hello = z.infer<typeof helloSchema>;

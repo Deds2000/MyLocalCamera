@@ -3,7 +3,7 @@
 use lc_protocol::json::ProtocolVersion;
 
 /// Versão de protocolo do servidor (ver `docs/CHEATSHEET.md`).
-pub const SERVER_PROTOCOL: ProtocolVersion = ProtocolVersion { major: 1, minor: 1 };
+pub const SERVER_PROTOCOL: ProtocolVersion = ProtocolVersion { major: 1, minor: 2 };
 
 /// Negocia a versão informada no `HELLO`.
 ///

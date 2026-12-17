@@ -14,7 +14,7 @@ Se este arquivo e `docs/protocol.md` divergirem, **vale `docs/protocol.md`** e v
 | mDNS | `_localcamera._tcp.local.` · TXT: `v`, `id`(pcId), `name`, `port` (sem segredos) |
 | Câmeras virtuais | `LocalCamera` · `LocalCamera Back` · `LocalCamera Front` |
 | Microfone (Fase 8) | Endpoint de terceiros **VB-CABLE**: o PC toca em "VB-Audio Virtual Cable" (renderização, sem "16 Ch"); o app de chamada usa "CABLE Output" como microfone. Sem driver próprio (decisão 2026-12-16) |
-| Protocolo | `{major:1, minor:1}` (1.1 = `STATE.rejected` + `video.bitrateAuto`) |
+| Protocolo | `{major:1, minor:2}` (1.1 = `STATE.rejected` + `video.bitrateAuto`; 1.2 = `caps.cameras[].controls` + `STATE.controls` + `SET controls.*`, tudo opcional) |
 
 ## Estrutura do repositório (resumo)
 ```
@@ -88,6 +88,7 @@ comandos por sessão (capacidade 16), serializados pelo único escritor da sess�
 | Estatísticas para a UI | no máximo a cada 500 ms (2 Hz) |
 | Fila de vídeo no celular | acima de 150 ms descarta não-chave antigos |
 | Fila de áudio | acima de ~200 ms descarta os mais antigos |
+| `STATE` de controles (1.2) | no máximo 10/s (agrega a cada 100 ms; sempre o valor final) |
 
 ## Credenciais
 - **Token de pareamento:** 128 bits (32 hex), vai no QR; rotaciona após cada pareamento e em "Regenerar".
@@ -97,6 +98,7 @@ comandos por sessão (capacidade 16), serializados pelo único escritor da sess�
 
 ## Estado compartilhado (o celular é o dono; `rev` incrementa)
 `camera.mode` (single; dual não suportado, decisão de 2026-12-16) · `camera.active` (back|front) · `video.{width,height,fps,bitrateKbps,bitrateAuto}` · `presentation.mirror.{back,front}` · `presentation.rotation.{back,front}` (0/90/180/270) · `audio.enabled` · `audio.gain`
+1.2 (opcionais): `controls.zoom` · `controls.ev` · `controls.aeLock` · `controls.focus.mode` (auto|locked) · `controls.focus.tap` (ação, string `"x,y"` 0..1). `STATE.controls = {zoom, lens, ev, aeLock, focus:{mode:auto|tap|locked, x?, y?}}` da câmera ativa; `caps.cameras[].controls = {zoom:{min,max,step,lenses:[{kind,from}]}, ev:{min,max,step}, aeLock, focus:{tap,lock,noFocusLenses}}`; ausente = esconder controles. STATE de controles ≤ 10/s (agregado a cada 100 ms).
 Mapa de streams: single → câmera ativa = stream 1 (dual cancelado em 2026-12-16).
 STATE 1.1 pode trazer `rejected: [{key, reason}]` — rejeição pura repete o `rev`; o PC aceita `rev == último` só com `rejected` não vazio (protocolo §9).
 

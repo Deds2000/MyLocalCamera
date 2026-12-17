@@ -72,6 +72,34 @@ fn vectors_json_all() {
                 let m = Message::from_frame(&f)
                     .unwrap_or_else(|e| panic!("vetor {} deveria ser Ok: {e}", v.name));
                 assert_eq!(roundtrip(&m, &v.name), m, "ida e volta do vetor {}", v.name);
+                // UT-10.04: protocolo 1.2 — `controls` ausente = `None`; presente é preservado.
+                match (v.name.as_str(), &m) {
+                    ("state_v10_no_bitrate_auto" | "state_rejected", Message::State(st)) => {
+                        assert!(
+                            st.controls.is_none(),
+                            "{}: controls deveria ser None",
+                            v.name
+                        )
+                    }
+                    ("state_controls_tap", Message::State(st)) => {
+                        let c = st.controls.as_ref().expect("controls presente");
+                        assert_eq!(c.focus.mode, "tap");
+                        assert_eq!(c.focus.x, Some(0.25));
+                    }
+                    ("hello_controls_v12", Message::Hello(h)) => {
+                        let cams = &h.caps.cameras;
+                        let z = cams[0].controls.as_ref().and_then(|c| c.zoom.as_ref());
+                        assert_eq!(z.expect("zoom").lenses.len(), 2);
+                        assert!(cams[1]
+                            .controls
+                            .as_ref()
+                            .is_some_and(|c| { c.focus.as_ref().is_some_and(|f| !f.tap) }));
+                    }
+                    ("hello_pair", Message::Hello(h)) => {
+                        assert!(h.caps.cameras[0].controls.is_none())
+                    }
+                    _ => {}
+                }
                 // UT-1.09: reason desconhecido é `Other` (não erro).
                 if v.name == "welcome_unknown_reason" {
                     match &m {

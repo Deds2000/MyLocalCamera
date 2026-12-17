@@ -85,7 +85,7 @@ async fn pair_ok_returns_device_key_and_rotates_token() {
     let w = take_welcome(&mut c).await;
 
     assert!(w.accepted, "pair deve ser aprovado (auto_approve)");
-    assert_eq!(w.protocol, Some(ProtocolVersion { major: 1, minor: 1 }));
+    assert_eq!(w.protocol, Some(ProtocolVersion { major: 1, minor: 2 }));
     assert!(w.reason.is_none());
     let sid = w.session_id.expect("sessionId");
     assert_eq!(sid.len(), 32, "sessionId = 16 bytes em hex");
@@ -260,11 +260,11 @@ async fn device_bad_key_is_bad_token() {
 #[test]
 fn negotiate_matrix() {
     let v = |major: u16, minor: u16| ProtocolVersion { major, minor };
-    assert!(negotiate(&v(1, 1)).is_ok(), "1.1×1.1");
-    assert!(negotiate(&v(1, 0)).is_ok(), "1.0×1.1 (minor tolerado)");
-    assert!(negotiate(&v(1, 3)).is_ok(), "1.3×1.1 (minor tolerado)");
-    assert_eq!(negotiate(&v(2, 0)), Err(v(1, 1)), "2.0×1.1 → mismatch");
-    assert_eq!(negotiate(&v(0, 9)), Err(v(1, 1)), "0.9×1.1 → mismatch");
+    assert!(negotiate(&v(1, 2)).is_ok(), "1.2×1.2");
+    assert!(negotiate(&v(1, 0)).is_ok(), "1.0×1.2 (minor tolerado)");
+    assert!(negotiate(&v(1, 3)).is_ok(), "1.3×1.2 (minor tolerado)");
+    assert_eq!(negotiate(&v(2, 0)), Err(v(1, 2)), "2.0×1.2 → mismatch");
+    assert_eq!(negotiate(&v(0, 9)), Err(v(1, 2)), "0.9×1.2 → mismatch");
 }
 
 // AT-1.07 — `major` 2: `version_mismatch` + `minSupported {1,1}`.
@@ -286,8 +286,8 @@ async fn version_mismatch_has_min_supported() {
     assert_eq!(w.reason, Some(Reason::VersionMismatch));
     assert_eq!(
         w.min_supported,
-        Some(ProtocolVersion { major: 1, minor: 1 }),
-        "minSupported deve ser {{1,1}}"
+        Some(ProtocolVersion { major: 1, minor: 2 }),
+        "minSupported deve ser {{1,2}}"
     );
     assert!(c.recv(TIMEOUT).await.is_none(), "socket deve fechar");
 

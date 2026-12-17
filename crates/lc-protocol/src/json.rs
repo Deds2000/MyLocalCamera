@@ -58,6 +58,60 @@ pub struct CameraCaps {
     pub id: String,
     pub facing: String,
     pub modes: Vec<CameraMode>,
+    /// Controles de câmera (protocolo 1.2); ausente = celular antigo.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub controls: Option<CameraControlsCaps>,
+}
+
+/// Lente anunciada em `controls.zoom.lenses` (`kind` ∈ ultrawide|main|tele; texto livre).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ZoomLens {
+    pub kind: String,
+    pub from: f32,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ZoomCaps {
+    pub min: f32,
+    pub max: f32,
+    pub step: f32,
+    #[serde(default)]
+    pub lenses: Vec<ZoomLens>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct EvCaps {
+    pub min: f32,
+    pub max: f32,
+    pub step: f32,
+}
+
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FocusCaps {
+    #[serde(default)]
+    pub tap: bool,
+    #[serde(default)]
+    pub lock: bool,
+    #[serde(default)]
+    pub no_focus_lenses: Vec<String>,
+}
+
+/// `caps.cameras[].controls` (protocolo 1.2); cada bloco é opcional.
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CameraControlsCaps {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub zoom: Option<ZoomCaps>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ev: Option<EvCaps>,
+    #[serde(default)]
+    pub ae_lock: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub focus: Option<FocusCaps>,
 }
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
@@ -244,6 +298,28 @@ pub struct AudioState {
     pub gain: f32,
 }
 
+/// Foco em `STATE.controls` (1.2): `mode` ∈ auto|tap|locked; `x`,`y` (0..1) só em `tap`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FocusState {
+    pub mode: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub x: Option<f32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub y: Option<f32>,
+}
+
+/// `STATE.controls` (protocolo 1.2) da câmera ativa.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ControlsState {
+    pub zoom: f32,
+    pub lens: String,
+    pub ev: f32,
+    pub ae_lock: bool,
+    pub focus: FocusState,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct State {
@@ -260,6 +336,9 @@ pub struct State {
     /// rejeitado (omitido da serialização). Rejeição pura repete o `rev`.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub rejected: Vec<Rejected>,
+    /// Controles da câmera ativa (protocolo 1.2); ausente = celular 1.0/1.1.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub controls: Option<ControlsState>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
