@@ -2,6 +2,21 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [1.0.1] — 2026-12-16
+
+### Corrigido
+
+- Preview e câmera virtual travavam após ~10 quadros com a decodificação na GPU (padrão do app instalado). Se a GPU voltar a parar, o app passa sozinho para a decodificação por software.
+- Atraso de ~500 ms na decodificação pela GPU (modo de baixa latência agora ligado também nela).
+- Celular mantinha a câmera aberta depois de desistir de conectar, e o leitor de QR não conseguia abri-la.
+- "Conectar por cabo" pedia para desbloquear a tela quando o PC tinha recusado o celular; agora orienta parear de novo.
+- O ícone do executável do PC não era atualizado quando os ícones mudavam.
+
+### Alterado
+
+- Ícone próprio do app (lente e sinal) no PC e no celular, incluindo o ícone adaptativo e monocromático do Android e o da notificação.
+- Tela de transmissão do celular: "Transmitindo para <PC>" no topo, sem o selo "ao vivo" e sem os quadros de latência e quadros perdidos; o preview ficou maior.
+
 ## [1.0.0] — 2026-12-16
 
 ### Adicionado
