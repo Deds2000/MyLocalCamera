@@ -66,3 +66,38 @@ describe("fora de ordem e duplicado (FT-6.03)", () => {
     expect(seen).toEqual([5, 5, 5, 6]);
   });
 });
+
+describe("controles 1.2 (UT-10.06)", () => {
+  const withControls = (zoom: number): Partial<CameraStateEvent> => ({
+    controls: { zoom, lens: "main", ev: 0, aeLock: false, focus: { mode: "auto" } },
+  });
+
+  it("UT-10.06a: STATE com o valor limpa o pendente de controls.zoom e controls.focus.mode", () => {
+    const current = at(5, {
+      "controls.zoom": { value: 2, sentAt: 0 },
+      "controls.focus.mode": { value: "locked", sentAt: 0 },
+    });
+    const out = reduceState(current, state(6, { controls: { zoom: 2, lens: "main", ev: 0, aeLock: false, focus: { mode: "locked" } } }));
+    expect(out.next.pending).toEqual({});
+    expect(out.next.cameraState?.controls?.zoom).toBe(2);
+  });
+
+  it("UT-10.06a: rejected out_of_range remove o otimista e o STATE segue o do celular", () => {
+    const current = at(5, { "controls.zoom": { value: 9, sentAt: 0 } });
+    const out = reduceState(current, state(5, { ...withControls(1), rejected: [{ key: "controls.zoom", reason: "out_of_range" }] }));
+    expect(out.rejected).toEqual([{ key: "controls.zoom", reason: "out_of_range" }]);
+    expect(out.next.pending).toEqual({});
+    expect(out.next.cameraState?.controls?.zoom).toBe(1);
+  });
+
+  it("mantém o pendente enquanto o STATE ainda traz o valor antigo", () => {
+    const current = at(5, { "controls.zoom": { value: 2, sentAt: 0 } });
+    expect(Object.keys(reduceState(current, state(6, withControls(1))).next.pending)).toEqual(["controls.zoom"]);
+  });
+
+  it("UT-10.06b: STATE 1.1 sem controls deixa controls indefinido, sem erro", () => {
+    const out = reduceState(empty, state(1));
+    expect(out.next.cameraState?.controls).toBeUndefined();
+    expect(out.rejected).toEqual([]);
+  });
+});

@@ -523,7 +523,7 @@ Plano completo de execução, dependências, ambiente isolado, evidências e gat
 | [ ] | F10-T07 | Celular: troca de lente pelo slider (0,5 / 1 / 3) | T06 | `docs/tasks/fase-10/F10-T07.md` |
 | [ ] | F10-T08 | Celular: foco (toque, travar, automático) | T06 | `docs/tasks/fase-10/F10-T08.md` |
 | [ ] | F10-T09 | Celular: UI na tela Transmitindo | T07, T08 | `docs/tasks/fase-10/F10-T09.md` |
-| [ ] | F10-T10 | PC: estado, reconciliação e mapeamento de toque | T02 | `docs/tasks/fase-10/F10-T10.md` |
+| [x] | F10-T10 | PC: estado, reconciliação e mapeamento de toque | T02 | `docs/tasks/fase-10/F10-T10.md` |
 | [ ] | F10-T11 | PC: controles na aba Câmera e toque na prévia | T10 | `docs/tasks/fase-10/F10-T11.md` |
 | [ ] | F10-T12 | Documentação de UI, textos e README | T09, T11 | `docs/tasks/fase-10/F10-T12.md` |
 | [ ] | F10-T13 | Teste real ponta a ponta (GPU) + regressão da prévia | T07, T08, T09, T11 | `docs/tasks/fase-10/F10-T13.md` |

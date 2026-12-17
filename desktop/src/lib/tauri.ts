@@ -102,9 +102,18 @@ export type ConnectionState =
   | "error"
   | "audioConnected";
 
+/** `caps.cameras[].controls` (protocolo 1.2); cada bloco é opcional. */
+export interface CameraControlsCaps {
+  zoom?: { min: number; max: number; step: number; lenses: { kind: string; from: number }[] };
+  ev?: { min: number; max: number; step: number };
+  aeLock?: boolean;
+  focus?: { tap: boolean; lock: boolean; noFocusLenses: string[] };
+}
+
 export interface CameraCapsInfo {
   facing: string;
   modes: { w: number; h: number; fps: number[] }[];
+  controls?: CameraControlsCaps;
 }
 
 export interface ConnectionEvent {

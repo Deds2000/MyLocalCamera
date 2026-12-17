@@ -4,6 +4,15 @@ export type SetValue = string | number | boolean;
 export interface SetItem { key: string; value: SetValue }
 export interface Rejected { key: string; reason: string }
 
+/** `STATE.controls` (protocolo 1.2) da câmera ativa; ausente em celular 1.0/1.1. */
+export interface ControlsState {
+  zoom: number;
+  lens: string;
+  ev: number;
+  aeLock: boolean;
+  focus: { mode: "auto" | "tap" | "locked"; x?: number; y?: number };
+}
+
 export interface CameraStateEvent {
   rev: number;
   camera: { mode: string; active: string };
@@ -13,6 +22,8 @@ export interface CameraStateEvent {
     rotation: { back: number; front: number };
   };
   audio: { enabled: boolean; gain: number };
+  /** Controles da câmera ativa (1.2); indefinido = celular antigo. */
+  controls?: ControlsState;
   /** Omitido pelo Rust quando vazio. */
   rejected?: Rejected[];
 }
