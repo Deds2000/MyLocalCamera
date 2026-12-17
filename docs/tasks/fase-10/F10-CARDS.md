@@ -43,6 +43,20 @@ Consequências / decisões de planejamento (agente, 2026-12-16):
 - Existe câmera **lógica multi-câmera** com ids físicos incluindo `"2"`, `"0"`, `"52"`, mas o `CONTROL_ZOOM_RATIO_RANGE` dela é 1,0–8,0 (**sem <1×**); todas as câmeras têm `zoomRatioRange` 1–8; `aeCompensationRange −20…20`, passo 1/10 (−2…+2 EV).
 - Ids existentes: 0,1,2,3,4,20,21,23,40,41,52. **Quais o CameraX/`getCameraIdList` expõe a apps de terceiros é DESCONHECIDO** → F10-T01 (spike) resolve antes de qualquer implementação. O plano abaixo assume o melhor caso (3 lentes traseiras acessíveis); o T01 pode estreitar o escopo (D10).
 
+## Resultado do spike (F10-T01, 2026-12-17)
+
+Evidência: `docs/tests/evidence/fase-10/F10-T01/` (`README.md`, `spike.json`).
+
+| Item | Decisão |
+|---|---|
+| (a) Lentes acessíveis | Traseira principal `id 0` e ultra-wide `id 2` (≈0,52×), ambas pelo CameraX com `addCameraFilter` (id do Camera2). **Tele inacessível** a apps de terceiros (ids 4..60 não respondem; não há câmera lógica com ids físicos). Frontal `id 1`. |
+| (b) Faixa do slider | Traseira: `min 0,5`, `max 3,0`, `step 0,05`; lentes `[{ultrawide, from 0,5}, {main, from 1,0}]`. De 1× a 3× = zoom digital da principal (`setZoomRatio`, máximo 8). Frontal: `1,0–3,0` digital (D3, limite 3). Ultra: zoom CameraX `z/0,5` (1–2). |
+| (c) `aeLock` | `Camera2CameraControl.addCaptureRequestOptions(CONTROL_AE_LOCK)` em tempo de execução, sem rebind (AE_STATE LOCKED confirmado). EV por `CameraControl.setExposureCompensationIndex` (−20..20, passo 1/10). |
+| (d) Foco | Tap = `startFocusAndMetering(FocusMeteringAction...disableAutoCancel())`; o foco fica FOCUSED_LOCKED até o próximo toque → `locked` = após tap sem auto-cancel. Auto = `cancelFocusAndMetering()` (volta ao contínuo). Só a principal tem AF: `noFocusLenses: ["ultrawide"]`, frontal `focus.tap=false`. |
+| (e) Desvio D10 | **Tele não exposta:** o topo do slider (3×) é zoom digital da principal, não a lente de 3×. Registrado em `PROGRESS.md` (Observações) para decisão do usuário; a implementação segue com a lista de lentes anunciada em caps, então aceitar/rejeitar não muda a arquitetura. 0,5× é a ultra-wide real (nada de recorte). |
+
+**Constantes do `LensPlanner` (D2) ajustadas:** só existe a transição ultra↔principal (sobe em `z ≥ 1,00`, desce em `z < 0,95`, debounce 150 ms); a transição para a tele fica desligada enquanto a tele não aparecer em caps.
+
 ## Cartões
 
 | Cartão | Título | Depende de | Sugerido |

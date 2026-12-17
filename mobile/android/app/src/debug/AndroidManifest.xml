@@ -42,5 +42,14 @@
                 <action android:name="com.localcamera.app.debug.AUDIO_BEEP" />
             </intent-filter>
         </receiver>
+        <!-- F10-T01: spike de cameras/lentes/AE/foco (so debug; so adb shell via DUMP). -->
+        <receiver
+            android:name="com.localcamera.app.camera.CameraSpikeHook"
+            android:exported="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="com.localcamera.app.debug.CAMERA_SPIKE" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>
