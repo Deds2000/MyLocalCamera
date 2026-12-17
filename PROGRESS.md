@@ -520,7 +520,7 @@ Plano completo de execução, dependências, ambiente isolado, evidências e gat
 | [x] | F10-T04 | Celular: lógica pura (LensPlanner com histerese, EV, mapeamento de toque) | T01 | `docs/tasks/fase-10/F10-T04.md` |
 | [x] | F10-T05 | Celular: capacidades por câmera no HELLO | T03, T04 | `docs/tasks/fase-10/F10-T05.md` |
 | [x] | F10-T06 | Celular: zoom, EV e trava de exposição dentro da lente | T05 | `docs/tasks/fase-10/F10-T06.md` |
-| [ ] | F10-T07 | Celular: troca de lente pelo slider (0,5 / 1 / 3) | T06 | `docs/tasks/fase-10/F10-T07.md` |
+| [x] | F10-T07 | Celular: troca de lente pelo slider (0,5 / 1 / 3) | T06 | `docs/tasks/fase-10/F10-T07.md` |
 | [ ] | F10-T08 | Celular: foco (toque, travar, automático) | T06 | `docs/tasks/fase-10/F10-T08.md` |
 | [ ] | F10-T09 | Celular: UI na tela Transmitindo | T07, T08 | `docs/tasks/fase-10/F10-T09.md` |
 | [x] | F10-T10 | PC: estado, reconciliação e mapeamento de toque | T02 | `docs/tasks/fase-10/F10-T10.md` |

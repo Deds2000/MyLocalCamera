@@ -3,6 +3,8 @@ package com.localcamera.app.service
 import android.util.Log
 import com.localcamera.app.camera.CameraBackend
 import com.localcamera.app.camera.LensKind
+import com.localcamera.app.camera.LensPlanner
+import com.localcamera.app.camera.LensResult
 import com.localcamera.app.state.ControlsEffect
 import com.localcamera.app.state.ReducerResult
 import com.localcamera.app.state.StateReducer
@@ -23,25 +25,126 @@ class ControlsDriver(
     /** Resultado do backend que mudou o estado/rejeitou: a sessão persiste e envia. */
     private val onReported: (ReducerResult) -> Unit,
     private val log: (String) -> Unit = { Log.i(TAG, it) },
+    /** F10-T07: linha `LcLens` (lente, z, ms) que o T13 mede; a sessão liga ao tag `LcLens`. */
+    private val lensLog: (String) -> Unit = log,
 ) {
     private val throttle = StateThrottle()
     private var timer: Cancellable? = null
 
-    /** Lente vinculada ao backend. T06: sempre a principal; o T07 atualiza ao trocar de lente. */
+    /** Lente vinculada ao backend: principal ao (re)abrir; muda quando a troca de lente conclui (T07). */
     @Volatile var boundLens: LensKind = LensKind.MAIN
+
+    // F10-T07 — estado da troca de lente, sempre sob [lensLock]; nunca chama a sessão com ele preso.
+    private val lensLock = Any()
+    private val queue = LensSwitchQueue()
+    private var lensTimer: Cancellable? = null
+    private var watchdog: Cancellable? = null
+    private var desiredZoom: Double? = null
+    private var lensResultSeen = false
+    private var lastLensOk = true
+    private var switchStartZoom = 0.0
 
     private fun caps() = reducer.controlsCaps(reducer.state.camera.active)
 
     /** Efeitos de um resultado do reducer → backend (zoom, EV, AE lock). */
     fun onEffects(effects: List<ControlsEffect>) {
         if (effects.isEmpty()) return
-        val call = ControlsPlan.call(effects, boundLens, caps())
-        send(call)
+        val zoom = effects.filterIsInstance<ControlsEffect.Zoom>().lastOrNull()
+        val queued = synchronized(lensLock) {
+            if (zoom != null) desiredZoom = zoom.value
+            if (queue.active) { queue.offer(effects); true } else false
+        }
+        if (queued) return // rebind em curso: o último de cada tipo sai ao fim (coalescência)
+        send(ControlsPlan.call(effects, boundLens, caps()))
+        if (zoom != null) armLensCheck()
+    }
+
+    /** Debounce (D2): a troca só dispara com o zoom estável por [LensPlanner.STABLE_MS]. */
+    private fun armLensCheck() {
+        synchronized(lensLock) {
+            lensTimer?.cancel(); lensTimer = null
+            val z = desiredZoom ?: return
+            if (LensTarget.of(z, boundLens, caps()) == boundLens) return
+            lensTimer = schedule(LensPlanner.STABLE_MS) { fireLensSwitch() }
+        }
+    }
+
+    private fun fireLensSwitch() {
+        val target: LensKind
+        synchronized(lensLock) {
+            lensTimer = null
+            val z = desiredZoom ?: return
+            target = LensTarget.of(z, boundLens, caps())
+            if (target == boundLens || queue.active) return
+            switchStartZoom = LensTarget.applicable(z, boundLens, caps())
+            queue.begin()
+            lensResultSeen = false
+            lastLensOk = true
+            watchdog?.cancel()
+            watchdog = schedule(SWITCH_WATCHDOG_MS) { abortSwitch() }
+        }
+        lensLog("LcLens troca ${boundLens.code} -> ${target.code} z=$desiredZoom")
+        backend.switchLens(target)
+    }
+
+    /** Trava de segurança: a troca nunca terminou (câmera reiniciada por fora) → libera a fila. */
+    private fun abortSwitch() {
+        val pending = synchronized(lensLock) {
+            watchdog = null
+            if (!queue.active) return
+            boundLens = LensKind.MAIN
+            queue.end()
+        }
+        lensLog("LcLens troca abandonada (sem resultado)")
+        if (pending.isNotEmpty()) onEffects(pending)
+    }
+
+    /** Resultado da troca de lente (antes do `Started` da câmera religada). */
+    fun onLensResult(r: LensResult) {
+        var report: ReducerResult? = null
+        synchronized(lensLock) {
+            if (!queue.active) return
+            lensResultSeen = true
+            lastLensOk = r.ok
+            boundLens = r.kind
+        }
+        lensLog("LcLens lens=${r.kind.code} z=${reducer.state.controls.zoom} ms=${r.ms} ok=${r.ok}")
+        if (!r.ok) {
+            // Degrada sem cair: zoom anterior (o que a lente anterior aplicou) + rejected failed.
+            val z = synchronized(lensLock) { switchStartZoom.also { desiredZoom = it } }
+            report = reducer.reportBackend(lens = r.kind.code, zoom = z, failed = listOf("controls.zoom"))
+        } else {
+            report = reducer.reportBackend(lens = r.kind.code)
+        }
+        if (report.changed || report.rejected.isNotEmpty()) onReported(report)
+        if (!r.reopens) finishSwitch(reapply = false) // nada religou: nenhum Started virá
     }
 
     /** Câmera (re)aberta: reaplica zoom/EV salvos da câmera ativa e destrava o AE (D8). */
     fun onStarted() {
-        send(ControlsPlan.startCall(reducer.state.controls, boundLens, caps()))
+        val active = synchronized(lensLock) {
+            queue.active.also { if (!it) boundLens = LensKind.MAIN } // start()/switchTo() abrem na principal
+        }
+        if (active) {
+            synchronized(lensLock) { if (!lensResultSeen) boundLens = LensKind.MAIN } // religou por outro motivo
+            finishSwitch(reapply = true)
+        } else {
+            send(ControlsPlan.startCall(reducer.state.controls, boundLens, caps()))
+            armLensCheck()
+        }
+    }
+
+    /** Fim da troca: reaplica o estado na lente vinculada, solta os SETs coalescidos e reavalia. */
+    private fun finishSwitch(reapply: Boolean) {
+        val (pending, okLens) = synchronized(lensLock) {
+            watchdog?.cancel(); watchdog = null
+            queue.end() to lastLensOk
+        }
+        if (reapply) send(ControlsPlan.startCall(reducer.state.controls, boundLens, caps()))
+        // Falha de abertura: o zoom coalescido não é repetido (evita laço de tentativas).
+        val effects = if (okLens) pending else pending.filter { it !is ControlsEffect.Zoom }
+        if (effects.isNotEmpty()) send(ControlsPlan.call(effects, boundLens, caps()))
+        armLensCheck()
     }
 
     private fun send(call: ControlsCall) {
@@ -52,7 +155,12 @@ class ControlsDriver(
 
     /** Resultado real do backend → reducer (`reportBackend`); a sessão recebe via [onReported]. */
     fun onResult(r: com.localcamera.app.camera.ControlsResult) {
-        val rep = ControlsPlan.report(r, boundLens, caps(), reducer.state.controls)
+        // Zoom de uma lente que vai ser trocada (ou em troca) é transitório: não vira STATE.
+        val transient = synchronized(lensLock) {
+            queue.active || desiredZoom?.let { LensTarget.of(it, boundLens, caps()) != boundLens } == true
+        }
+        val r2 = if (transient && "controls.zoom" !in r.failed) r.copy(zoomRatio = null) else r
+        val rep = ControlsPlan.report(r2, boundLens, caps(), reducer.state.controls)
         if (rep.isEmpty) return
         val res = reducer.reportBackend(
             lens = rep.lens, zoom = rep.zoom, ev = rep.ev, aeLock = rep.aeLock, failed = rep.failed,
@@ -97,10 +205,15 @@ class ControlsDriver(
     @Synchronized
     fun close() {
         timer?.cancel(); timer = null
+        synchronized(lensLock) {
+            lensTimer?.cancel(); lensTimer = null
+            watchdog?.cancel(); watchdog = null
+        }
     }
 
     companion object {
         private const val TAG = "LcControls"
+        private const val SWITCH_WATCHDOG_MS = 8_000L
 
         /** Só zoom/EV (arraste) sem rejeição nem captura podem ser agregados. */
         fun isDrag(res: ReducerResult): Boolean =

@@ -7,6 +7,8 @@ import com.localcamera.app.camera.CameraEvent
 import com.localcamera.app.camera.ControlsResult
 import com.localcamera.app.camera.Facing
 import com.localcamera.app.camera.LensKind
+import com.localcamera.app.camera.LensPlanner
+import com.localcamera.app.camera.LensResult
 import com.localcamera.app.protocol.CameraControlsCaps
 import com.localcamera.app.protocol.EvCaps
 import com.localcamera.app.protocol.FocusCaps
@@ -46,6 +48,8 @@ class ControlsDriverTest {
         override fun onRotationHint(listener: (Int) -> Unit) {}
         override fun onEvent(listener: (CameraEvent) -> Unit) {}
         override fun applyControls(zoomRatio: Float?, evIndex: Int?, aeLock: Boolean?) { calls += Call(zoomRatio, evIndex, aeLock) }
+        val lensCalls = mutableListOf<LensKind>()
+        override fun switchLens(kind: LensKind) { lensCalls += kind }
     }
 
     private val reducer = StateReducer(
@@ -75,14 +79,67 @@ class ControlsDriverTest {
         assertTrue(backend.calls.isEmpty())
     }
 
-    @Test fun zoomBelowBoundLensIsClamped() {
+    @Test fun zoomBelowBoundLensIsClampedAndTransientNotReported() {
         driver.onEffects(set(num("controls.zoom", 0.5)).controlsEffects)
-        assertEquals(1.0f, backend.calls.single().zoom)
-        // resultado real 1.0 → STATE corrige zoom e lente (sem trocar de lente: T07)
+        assertEquals(1.0f, backend.calls.single().zoom) // fica na lente atual até a troca (T07)
+        // resultado transitório (1.0) não corrige o STATE: a ultra-wide vem logo depois
         driver.onResult(ControlsResult(zoomRatio = 1.0f))
-        assertEquals(1.0, reducer.state.controls.zoom, 0.0)
-        assertEquals("main", reducer.state.controls.lens)
-        assertEquals(1, reported.size)
+        assertEquals(0.5, reducer.state.controls.zoom, 0.0)
+        assertTrue(reported.isEmpty())
+    }
+
+    @Test fun lensSwitchAfterDebounceThenCoalescedSetsApplied() {
+        driver.onEffects(set(num("controls.zoom", 0.5)).controlsEffects)
+        assertEquals(LensPlanner.STABLE_MS, timers.single().first)
+        timers.removeAt(0).second() // debounce vence
+        assertEquals(listOf(LensKind.ULTRAWIDE), backend.lensCalls)
+        backend.calls.clear()
+        // durante o rebind: SETs coalescem (nada vai ao backend)
+        driver.onEffects(set(num("controls.zoom", 0.6)).controlsEffects)
+        driver.onEffects(set(num("controls.zoom", 0.7), num("controls.ev", 1.0)).controlsEffects)
+        assertTrue(backend.calls.isEmpty())
+        driver.onLensResult(LensResult(LensKind.ULTRAWIDE, LensKind.ULTRAWIDE, true, 900))
+        assertEquals(LensKind.ULTRAWIDE, driver.boundLens)
+        driver.onStarted()
+        // reaplica o estado (zoom 0.7 -> ratio 1.4 na ultra) e libera o último EV
+        assertEquals(1.4f, backend.calls.first().zoom!!, 1e-4f)
+        assertEquals(10, backend.calls.last().ev)
+        assertEquals("ultrawide", reducer.state.controls.lens)
+    }
+
+    @Test fun lensFailureKeepsPreviousLensAndRejects() {
+        driver.onEffects(set(num("controls.zoom", 0.5)).controlsEffects)
+        timers.removeAt(0).second()
+        driver.onLensResult(LensResult(LensKind.MAIN, LensKind.ULTRAWIDE, false, 300))
+        assertEquals(LensKind.MAIN, driver.boundLens)
+        assertEquals(1.0, reducer.state.controls.zoom, 0.0) // zoom anterior restaurado
+        assertEquals(listOf(Rejected("controls.zoom", "failed")), reported.single().rejected)
+        backend.calls.clear()
+        driver.onStarted() // câmera religada na lente anterior; sem nova tentativa
+        assertEquals(1, backend.lensCalls.size)
+        assertTrue(timers.isEmpty())
+    }
+
+    @Test fun unavailableLensReleasesQueueWithoutStarted() {
+        driver.onEffects(set(num("controls.zoom", 0.5)).controlsEffects)
+        timers.removeAt(0).second()
+        driver.onLensResult(LensResult(LensKind.MAIN, LensKind.ULTRAWIDE, false, 0, reopens = false))
+        backend.calls.clear()
+        driver.onEffects(set(num("controls.ev", 0.5)).controlsEffects)
+        assertEquals(5, backend.calls.single().ev) // fila liberada: SET vai direto
+    }
+
+    @Test fun hysteresisDoesNotSwitchBetween095And1() {
+        driver.onEffects(set(num("controls.zoom", 1.2)).controlsEffects)
+        driver.onEffects(set(num("controls.zoom", 0.97)).controlsEffects)
+        assertTrue(timers.isEmpty())
+        assertTrue(backend.lensCalls.isEmpty())
+    }
+
+    @Test fun startedWithoutSwitchResetsToMain() {
+        driver.boundLens = LensKind.ULTRAWIDE
+        driver.onStarted()
+        assertEquals(LensKind.MAIN, driver.boundLens)
     }
 
     @Test fun matchingResultDoesNotBumpRev() {

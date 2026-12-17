@@ -2,6 +2,7 @@ package com.localcamera.app.camera
 
 import android.content.Context
 import android.hardware.camera2.CaptureRequest
+import android.os.SystemClock
 import android.util.Log
 import android.util.Range
 import android.util.Size
@@ -55,6 +56,7 @@ class CameraXBackend(
     private val eventListeners = CopyOnWriteArrayList<(CameraEvent) -> Unit>()
     private val rotationListeners = CopyOnWriteArrayList<(Int) -> Unit>()
     private val controlsListeners = CopyOnWriteArrayList<(ControlsResult) -> Unit>()
+    private val lensListeners = CopyOnWriteArrayList<(LensResult) -> Unit>()
     private val controls = CameraControls(executor) { r -> controlsListeners.forEach { it(r) } }
     private val lock = Any()
 
@@ -76,6 +78,17 @@ class CameraXBackend(
     // só é interrupção se a câmera já tiver passado por OPENING/OPEN.
     private var sawOpenState = false
     private var generation = 0
+    // F10-T07: lente traseira em uso (start()/switchTo() sempre voltam à principal) e troca em curso.
+    private var lens = LensKind.MAIN
+    private var lensPending: LensPending? = null
+    private val lensIds: Map<LensKind, String> by lazy {
+        try {
+            LensLocator.backLensIds(context.getSystemService(Context.CAMERA_SERVICE) as android.hardware.camera2.CameraManager)
+        } catch (t: Throwable) {
+            emptyMap()
+        }
+    }
+    private class LensPending(val from: LensKind, val to: LensKind, val startMs: Long)
     private val rotationObserver = DeviceRotationObserver(context) {
         config?.facing?.let { emitHint(it) }
     }
@@ -94,6 +107,14 @@ class CameraXBackend(
         controlsListeners.add(listener)
     }
 
+    override fun onLensResult(listener: (LensResult) -> Unit) {
+        lensListeners.add(listener)
+    }
+
+    override fun switchLens(kind: LensKind) {
+        executor.execute { switchLensNow(kind) } // bind do CameraX só na main
+    }
+
     override fun applyControls(zoomRatio: Float?, evIndex: Int?, aeLock: Boolean?) {
         controls.apply(zoomRatio, evIndex, aeLock) // F10-T06: sem religar; ignora se inativa
     }
@@ -110,6 +131,8 @@ class CameraXBackend(
             this.config = config
             this.outputSurface = outputSurface
             startedEmitted = false
+            lens = LensKind.MAIN
+            lensPending = null
             running = true
             generation
         }
@@ -138,6 +161,7 @@ class CameraXBackend(
             generation++
             running = false
             startedEmitted = false
+            lensPending = null
             config = null
             outputSurface = null
             camera = null
@@ -171,6 +195,8 @@ class CameraXBackend(
             startedEmitted = false
             generation++
             config = nextConfig
+            lens = LensKind.MAIN
+            lensPending = null
             generation
         }
         controls.unbind()
@@ -198,6 +224,7 @@ class CameraXBackend(
         this.provider = provider
         val selector = selectorFor(cfg.facing)
         if (!provider.hasCamera(selector)) {
+            if (revertLens(provider, cfg, surface)) return
             failStart(CameraEventCode.CAMERA_UNAVAILABLE)
             return
         }
@@ -221,6 +248,7 @@ class CameraXBackend(
                 failStart(CameraEventCode.PERMISSION_DENIED)
                 return
             } catch (t2: Throwable) {
+                if (revertLens(provider, cfg, surface)) return
                 failStart(CameraEventCode.START_FAILED)
                 return
             }
@@ -321,6 +349,19 @@ class CameraXBackend(
             // Fechada pelo sistema sem nosso stop() (chamada, outro app).
             Log.w(TAG, "câmera fechada pelo sistema (interrupção)")
         }
+        if (transition.shouldReset && lensPending != null) {
+            // F10-T07: a lente nova não abriu → volta à anterior sem derrubar a sessão.
+            val cfg = synchronized(lock) { config }
+            val surf = synchronized(lock) { outputSurface }
+            val p = provider
+            if (cfg != null && surf != null && p != null && revertLens(p, cfg, surf)) return
+        }
+        if (transition.event == CameraEvent.Started) {
+            lensPending?.let { pend ->
+                lensPending = null
+                emitLens(LensResult(lens, pend.to, true, SystemClock.elapsedRealtime() - pend.startMs))
+            }
+        }
         if (transition.shouldReset) resetInternal()
         transition.event?.let(::emit)
     }
@@ -337,6 +378,7 @@ class CameraXBackend(
             generation++
             running = false
             startedEmitted = false
+            lensPending = null
             config = null
             outputSurface = null
             camera = null
@@ -382,8 +424,58 @@ class CameraXBackend(
         eventListeners.forEach { it(event) }
     }
 
+    // ------------------------------ lente (F10-T07) ------------------------------
+
+    private fun emitLens(r: LensResult) {
+        lensListeners.forEach { it(r) }
+    }
+
+    private fun switchLensNow(kind: LensKind) {
+        val (cfg, p, surface) = synchronized(lock) { Triple(config, provider, outputSurface) }
+        if (cfg == null || p == null || surface == null || !running) return
+        if (kind == lens || lensPending != null) return
+        val from = lens
+        val id = lensIds[kind]
+        val usable = cfg.facing == Facing.BACK && (kind == LensKind.MAIN || (id != null && p.hasCamera(LensSelectors.forCameraId(id))))
+        if (!usable) {
+            Log.w(TAG, "troca de lente recusada: ${kind.code} indisponível")
+            emitLens(LensResult(from, kind, false, 0L, reopens = false))
+            return
+        }
+        lensPending = LensPending(from, kind, SystemClock.elapsedRealtime())
+        lens = kind
+        rebind(p, cfg, surface)
+    }
+
+    /** Fecha a câmera atual e reabre com a lente vigente: mesmo caminho/Surface do [switchTo]. */
+    private fun rebind(p: ProcessCameraProvider, cfg: CameraConfig, surface: Surface) {
+        val (pv, gen) = synchronized(lock) {
+            startedEmitted = false
+            generation++
+            preview to generation
+        }
+        controls.unbind()
+        safeUnbind(pv)
+        preview = null
+        analysis = null
+        camera = null
+        openCamera(p, cfg, surface, gen)
+    }
+
+    /** Lente nova falhou: volta à anterior, avisa e religa. `false` = não havia troca em curso. */
+    private fun revertLens(p: ProcessCameraProvider, cfg: CameraConfig, surface: Surface): Boolean {
+        val pend = lensPending ?: return false
+        lensPending = null
+        lens = pend.from
+        Log.w(TAG, "lente ${pend.to.code} falhou ao abrir; voltando à ${pend.from.code}")
+        emitLens(LensResult(lens, pend.to, false, SystemClock.elapsedRealtime() - pend.startMs))
+        rebind(p, cfg, surface)
+        return true
+    }
+
     private fun selectorFor(facing: Facing): CameraSelector = when (facing) {
-        Facing.BACK -> CameraSelector.DEFAULT_BACK_CAMERA
+        Facing.BACK -> lensIds[lens]?.takeIf { lens != LensKind.MAIN }?.let(LensSelectors::forCameraId)
+            ?: CameraSelector.DEFAULT_BACK_CAMERA
         Facing.FRONT -> CameraSelector.DEFAULT_FRONT_CAMERA
     }
 

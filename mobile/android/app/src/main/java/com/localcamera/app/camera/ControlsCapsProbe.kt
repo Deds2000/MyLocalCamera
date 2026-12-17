@@ -35,7 +35,7 @@ internal object ControlsCapsProbe {
         "zoom=${c.zoom?.min}-${c.zoom?.max} lenses=${c.zoom?.lenses?.joinToString("/") { it.kind }} " +
             "ev=${c.ev != null} aeLock=${c.aeLock} af=${c.focus?.tap}"
 
-    private fun toLensData(id: String, ch: CameraCharacteristics): LensData? {
+    internal fun toLensData(id: String, ch: CameraCharacteristics): LensData? {
         val facing = ch.get(CameraCharacteristics.LENS_FACING)
         if (facing != CameraCharacteristics.LENS_FACING_BACK && facing != CameraCharacteristics.LENS_FACING_FRONT) return null
         val focal = ch.get(CameraCharacteristics.LENS_INFO_AVAILABLE_FOCAL_LENGTHS)?.firstOrNull() ?: return null

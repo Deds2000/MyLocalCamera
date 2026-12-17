@@ -107,6 +107,7 @@ class StreamSession(
     @Volatile private var lastControlsMemory: Map<String, com.localcamera.app.state.ControlsMemory> = emptyMap()
     /** F10-T06: zoom/EV/AE lock → câmera e STATE de arraste agregado. */
     @Volatile private var controlsDriver: ControlsDriver? = null
+    @Volatile private var keyframeAfterLens = false
     /** Último bitrate aplicado no encoder (pelo usuário ou pelo AIMD). */
     @Volatile private var appliedBitrate = 0
 
@@ -280,8 +281,13 @@ class StreamSession(
             },
             sendState = { synchronized(this) { if (established && running.get()) sendState() } },
             onReported = { res -> synchronized(this) { handleResult(res, throttle = res.rejected.isEmpty()) } },
+            lensLog = { android.util.Log.i("LcLens", it) },
         )
         cam.onControlsResult { r -> controlsDriver?.onResult(r) }
+        cam.onLensResult { r ->
+            if (r.reopens) keyframeAfterLens = true // F10-T07: IDR assim que a câmera religada abrir
+            controlsDriver?.onLensResult(r)
+        }
         ControlsDebugHook.apply = { items -> applyLocalControls(items) }
         cam.start(CameraConfig(activeFacing, mode.width, mode.height, mode.fps), enc.inputSurface)
         enc.start()
@@ -456,6 +462,10 @@ class StreamSession(
         when (ev) {
             CameraEvent.Started -> {
                 log("câmera iniciada")
+                if (keyframeAfterLens) { // F10-T07: trocou de lente sem reiniciar o encoder
+                    keyframeAfterLens = false
+                    encoder?.requestKeyframe()
+                }
                 controlsDriver?.onStarted() // F10-T06 (D8): zoom/EV salvos; AE destravado
             }
             is CameraEvent.Error -> {

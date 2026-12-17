@@ -90,7 +90,30 @@ interface CameraBackend {
 
     /** Registra listener do resultado real de [applyControls]. */
     fun onControlsResult(listener: (ControlsResult) -> Unit) {}
+
+    /**
+     * F10-T07: religa a câmera traseira na lente [kind] mantendo Surface/encoder/stream (mesmo rebind
+     * do [switchTo]). Assíncrono: o resultado chega em [onLensResult] **antes** do [CameraEvent.Started]
+     * da câmera religada. Falha ao abrir → volta à lente anterior. Padrão vazio.
+     */
+    fun switchLens(kind: LensKind) {}
+
+    /** Registra listener do resultado de [switchLens]. */
+    fun onLensResult(listener: (LensResult) -> Unit) {}
 }
+
+/**
+ * Resultado de um [CameraBackend.switchLens] (F10-T07): [kind] = lente efetiva agora; [requested] =
+ * a pedida; [ok] = abriu na pedida; [LensResult.reopens]; [ms] = tempo do pedido até a câmera abrir (ou até a falha).
+ */
+data class LensResult(
+    val kind: LensKind,
+    val requested: LensKind,
+    val ok: Boolean,
+    val ms: Long,
+    /** `true` = a câmera foi religada e um [CameraEvent.Started] vem a seguir; `false` = nada mudou. */
+    val reopens: Boolean = true,
+)
 
 /**
  * Resultado real de um [CameraBackend.applyControls] (F10-T06). Campo não nulo = valor efetivo
