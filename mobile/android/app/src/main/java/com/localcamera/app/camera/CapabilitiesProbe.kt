@@ -8,6 +8,7 @@ import android.media.MediaCodecList
 import android.os.Build
 import android.util.Range
 import android.util.Size
+import com.localcamera.app.protocol.encodeControlsCaps
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -89,8 +90,15 @@ object CapabilitiesProbe {
     fun probe(context: Context): String {
         val cameraManager = context.getSystemService(Context.CAMERA_SERVICE) as CameraManager
         val cameras = JSONArray()
+        val controls = try {
+            ControlsCapsProbe.probe(cameraManager)
+        } catch (t: Throwable) {
+            emptyMap() // sem controles anunciados: HELLO segue válido (1.0/1.1)
+        }
         cameraManager.cameraIdList.forEach { id ->
-            cameras.put(cameraJson(id, cameraManager.getCameraCharacteristics(id)))
+            val json = cameraJson(id, cameraManager.getCameraCharacteristics(id))
+            controls[id]?.let { json.put("controls", encodeControlsCaps(it)) }
+            cameras.put(json)
         }
 
         val encoders = h264EncoderNames()

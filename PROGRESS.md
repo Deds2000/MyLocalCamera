@@ -518,7 +518,7 @@ Plano completo de execução, dependências, ambiente isolado, evidências e gat
 | [x] | F10-T02 | Protocolo 1.2 (`caps.controls`, `STATE.controls`, SET `controls.*`): spec, vetores, Rust e TypeScript | T01 | `docs/tasks/fase-10/F10-T02.md` |
 | [x] | F10-T03 | Celular: codec Kotlin, validador, reducer e persistência dos controles | T02 | `docs/tasks/fase-10/F10-T03.md` |
 | [x] | F10-T04 | Celular: lógica pura (LensPlanner com histerese, EV, mapeamento de toque) | T01 | `docs/tasks/fase-10/F10-T04.md` |
-| [ ] | F10-T05 | Celular: capacidades por câmera no HELLO | T03, T04 | `docs/tasks/fase-10/F10-T05.md` |
+| [x] | F10-T05 | Celular: capacidades por câmera no HELLO | T03, T04 | `docs/tasks/fase-10/F10-T05.md` |
 | [ ] | F10-T06 | Celular: zoom, EV e trava de exposição dentro da lente | T05 | `docs/tasks/fase-10/F10-T06.md` |
 | [ ] | F10-T07 | Celular: troca de lente pelo slider (0,5 / 1 / 3) | T06 | `docs/tasks/fase-10/F10-T07.md` |
 | [ ] | F10-T08 | Celular: foco (toque, travar, automático) | T06 | `docs/tasks/fase-10/F10-T08.md` |
