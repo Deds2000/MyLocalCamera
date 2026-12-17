@@ -21,7 +21,13 @@ sealed class Auth {
 }
 
 data class CameraMode(val w: Int, val h: Int, val fps: List<Int>)
-data class CameraCaps(val id: String, val facing: String, val modes: List<CameraMode>)
+data class CameraCaps(
+    val id: String,
+    val facing: String,
+    val modes: List<CameraMode>,
+    /** Controles de câmera (1.2); `null` = peer 1.0/1.1 ou câmera sem controles. */
+    val controls: CameraControlsCaps? = null,
+)
 data class Caps(
     val cameras: List<CameraCaps> = emptyList(),
     val concurrent: Boolean = false,
@@ -81,6 +87,8 @@ data class State(
     val audio: AudioState? = null,
     /** Chaves rejeitadas neste STATE (protocolo 1.1 §9); vazio = nada rejeitado. */
     val rejected: List<Rejected> = emptyList(),
+    /** Controles da câmera ativa (1.2); `null` = peer 1.0/1.1. */
+    val controls: ControlsState? = null,
 )
 
 /** Chave rejeitada no STATE (protocolo 1.1 §9); `reason` desconhecido vira "other". */
@@ -95,22 +103,22 @@ data class Bye(val reason: String)
 // Helpers de JSON (org.json). Campo obrigatório ausente ou tipo errado → BadJson.
 // ---------------------------------------------------------------------------
 
-private inline fun <reified T : Any> JSONObject.req(key: String): T =
+internal inline fun <reified T : Any> JSONObject.req(key: String): T =
     (opt(key) as? T) ?: throw CodecError.BadJson("campo '$key' ausente ou com tipo errado")
 
-private inline fun <reified T : Any> JSONObject.optT(key: String): T? =
+internal inline fun <reified T : Any> JSONObject.optT(key: String): T? =
     when (val v = opt(key)) {
         null, JSONObject.NULL -> null
         is T -> v
         else -> throw CodecError.BadJson("campo '$key' com tipo errado")
     }
 
-private fun JSONObject.reqNum(key: String): Number =
+internal fun JSONObject.reqNum(key: String): Number =
     (opt(key) as? Number) ?: throw CodecError.BadJson("campo '$key' ausente ou não-número")
 
 private fun JSONObject.reqInt(key: String): Int = reqNum(key).asInt(key)
 private fun JSONObject.reqLong(key: String): Long = reqNum(key).toLong()
-private fun JSONObject.reqDouble(key: String): Double = reqNum(key).toDouble()
+internal fun JSONObject.reqDouble(key: String): Double = reqNum(key).toDouble()
 private fun JSONObject.optInt(key: String): Int? = optT<Number>(key)?.asInt(key)
 
 private fun Number.asInt(key: String): Int =
@@ -121,7 +129,7 @@ private fun Number.asInt(key: String): Int =
     }
 
 /** Converte [JSONArray] em lista (org.json não expõe iteradores Kotlin). */
-private fun JSONArray.list(): List<Any?> = (0 until length()).map { get(it) }
+internal fun JSONArray.list(): List<Any?> = (0 until length()).map { get(it) }
 
 private fun JSONArray.ints(key: String): List<Int> =
     list().map { el ->
@@ -169,6 +177,7 @@ fun decodeHello(payload: ByteArray): Hello {
                 val fps = j.req<JSONArray>("fps")
                 CameraMode(j.reqInt("w"), j.reqInt("h"), fps.ints("fps"))
             },
+            c.optT<JSONObject>("controls")?.let(::decodeControlsCaps),
         )
     } ?: emptyList()
     return Hello(
@@ -290,6 +299,7 @@ fun decodeState(payload: ByteArray): State {
             val reason = r.req<String>("reason")
             Rejected(r.req<String>("key"), if (reason in REJECT_REASONS) reason else "other")
         } ?: emptyList(),
+        controls = o.optT<JSONObject>("controls")?.let(::decodeControlsState),
     )
 }
 

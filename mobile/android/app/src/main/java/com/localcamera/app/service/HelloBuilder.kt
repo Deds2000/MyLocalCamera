@@ -10,13 +10,14 @@ import com.localcamera.app.protocol.CameraMode
 import com.localcamera.app.protocol.Caps
 import com.localcamera.app.protocol.DeviceInfo
 import com.localcamera.app.protocol.Hello
+import com.localcamera.app.protocol.decodeControlsCaps
 import com.localcamera.app.protocol.ProtocolVersion
 import com.localcamera.app.store.PairingStore
 import com.localcamera.app.uri.PairingUri
 import org.json.JSONObject
 
 /**
- * Montagem do HELLO (F2-T12): protocolo 1.1 + app + device + `auth`
+ * Montagem do HELLO (F2-T12): protocolo 1.2 + app + device + `auth`
  * (`deviceKey` se já pareado com "Permitir sempre", senão token do QR) +
  * `caps` da sonda (F2-T06). Extraído da `StreamSession` para mantê-la
  * ≤ 300 linhas (regra do cartão).
@@ -32,7 +33,7 @@ internal object HelloBuilder {
             Auth.Device(store.deviceId(), key.toHex())
         } ?: Auth.Pair(target.token)
         return Hello(
-            protocol = ProtocolVersion(1, 1),
+            protocol = ProtocolVersion(1, 2),
             app = AppInfo(appVersion(context), "android"),
             device = DeviceInfo(store.deviceId(), Build.MODEL, Build.MODEL, Build.VERSION.SDK_INT),
             auth = auth,
@@ -61,7 +62,10 @@ internal object HelloBuilder {
                         CameraMode(mm.optInt("w"), mm.optInt("h"), fps)
                     }
                 } ?: emptyList()
-                CameraCaps(c.optString("id"), c.optString("facing"), modes)
+                CameraCaps(
+                    c.optString("id"), c.optString("facing"), modes,
+                    c.optJSONObject("controls")?.let { runCatching { decodeControlsCaps(it) }.getOrNull() },
+                )
             }
         } ?: emptyList()
         val codecs = o.optJSONArray("codecs")?.let { a ->

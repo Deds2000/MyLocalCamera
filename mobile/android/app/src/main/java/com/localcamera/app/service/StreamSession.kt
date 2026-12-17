@@ -104,6 +104,7 @@ class StreamSession(
     /** F8-T03: captura + fila + socket de áudio (ver [AudioPipeline]). */
     @Volatile private var audio: AudioPipeline? = null
     @Volatile private var lastAudioEnabled = true
+    @Volatile private var lastControlsMemory: Map<String, com.localcamera.app.state.ControlsMemory> = emptyMap()
     /** Último bitrate aplicado no encoder (pelo usuário ou pelo AIMD). */
     @Volatile private var appliedBitrate = 0
 
@@ -160,6 +161,7 @@ class StreamSession(
             // F6-T01b: valida câmera/resolução contra as caps anunciadas no
             // HELLO; a reconfiguração com debounce (300 ms) é do F6-T02 (D5).
             caps = CameraCaps.parse(CapabilitiesProbe.probe(context)),
+            initialControls = saved?.controls ?: emptyMap(),
         )
         // STREAM_CONFIG describes the sensor; the PC applies user rotation from STATE.
         red.canChangeCamera = { code ->
@@ -176,6 +178,7 @@ class StreamSession(
         lastBitrateAuto = red.state.video.bitrateAuto
         appliedBitrate = startBitrate
         lastAudioEnabled = red.state.audio.enabled
+        lastControlsMemory = red.controlsMemory()
 
         // F6-T02 (D5): mudança de captura vai pelo reconfigurador — debounce
         // de 300 ms colapsando para o último pedido; falha → rollback com
@@ -468,6 +471,11 @@ class StreamSession(
             lastBitrateAuto = res.state.video.bitrateAuto
             persistPrefs()
         }
+        val mem = reducer?.controlsMemory()
+        if (mem != null && mem != lastControlsMemory) {
+            lastControlsMemory = mem
+            persistPrefs() // F10-T03: zoom/EV por câmera
+        }
         if (res.state.audio.enabled != lastAudioEnabled) {
             lastAudioEnabled = res.state.audio.enabled
             audio?.setEnabled(lastAudioEnabled) // F8-T03: liga/desliga captura e socket
@@ -634,7 +642,10 @@ class StreamSession(
     private fun persistPrefs() {
         val s = reducer?.state ?: return
         val target = prefsStore ?: return
-        val prefs = StreamPrefs(s.camera.active, s.video.width, s.video.height, s.video.fps, s.video.bitrateKbps, s.video.bitrateAuto)
+        val prefs = StreamPrefs(
+            s.camera.active, s.video.width, s.video.height, s.video.fps, s.video.bitrateKbps, s.video.bitrateAuto,
+            reducer?.controlsMemory() ?: StreamPrefs.DEFAULT_CONTROLS,
+        )
         scope.launch(Dispatchers.IO) { target.save(prefs) }
     }
 

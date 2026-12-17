@@ -1,6 +1,8 @@
 package com.localcamera.app.state
 
+import com.localcamera.app.protocol.CameraControlsCaps
 import com.localcamera.app.protocol.SetValue
+import com.localcamera.app.protocol.decodeControlsCaps
 import com.localcamera.app.protocol.VideoState
 import org.json.JSONArray
 import org.json.JSONObject
@@ -9,7 +11,12 @@ import org.json.JSONObject
  * Caps do aparelho (HELLO `caps`, F6-T01b/D4): câmeras com facing e modos de
  * vídeo (par w×h × lista de fps). Kotlin puro (org.json roda na JVM).
  */
-data class CameraCaps(val facing: String, val modes: List<Mode>) {
+data class CameraCaps(
+    val facing: String,
+    val modes: List<Mode>,
+    /** Controles de câmera anunciados (protocolo 1.2, F10-T03); `null` = sem controles. */
+    val controls: CameraControlsCaps? = null,
+) {
 
     /** Modo de vídeo: par w×h e fps suportados. */
     data class Mode(val w: Int, val h: Int, val fps: List<Int>)
@@ -37,6 +44,7 @@ data class CameraCaps(val facing: String, val modes: List<Mode>) {
                         val fps = (0 until fpsJson.length()).map { fpsJson.optInt(it, 0) }.filter { it > 0 }
                         Mode(w, h, fps)
                     },
+                    controls = c.optJSONObject("controls")?.let { runCatching { decodeControlsCaps(it) }.getOrNull() },
                 )
             }
         } catch (e: Exception) {
@@ -100,6 +108,9 @@ class StateValidator(
             "presentation.rotation.back", "presentation.rotation.front" -> checkRotation(value)
             "audio.enabled" -> checkAudioEnabled(cur, value)
             "audio.gain" -> checkAudioGain(value)
+            "controls.zoom", "controls.ev", "controls.aeLock", "controls.focus.mode", "controls.focus.tap" ->
+                (ControlsValidator.validate(key, value, controlsCaps(cur.camera.active), cur.controls)
+                    as? ControlsCheck.Rejected)?.reason
             else -> null // chave desconhecida: ignorada sem rejected (FT-6.04)
         }
 
@@ -125,6 +136,9 @@ class StateValidator(
         val fps = if (curFps in best.fps) curFps else best.fps.maxOrNull() ?: curFps
         return NearestMode(best.w, best.h, fps)
     }
+
+    /** Controles anunciados pela câmera [facing] (`null` = não anunciou). */
+    fun controlsCaps(facing: String): CameraControlsCaps? = camera(facing)?.controls
 
     private fun camera(facing: String): CameraCaps? = caps.firstOrNull { it.facing == facing }
 

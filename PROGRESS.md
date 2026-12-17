@@ -516,7 +516,7 @@ Plano completo de execução, dependências, ambiente isolado, evidências e gat
 | [x] | F9-GATE | **APROVADA** (2026-12-16): 10 ativos PASS (UT-9.07; IT-9.01, AT-9.08/9.09 no PC real com o Samsung; ST-9.01..05; PT-9.04), 29 RETIRADOS por decisão do usuário; `pnpm run ci` OK; higiene OK; app reinstalado para uso. Tag `v1.0.0` criada com o sim do usuário (local, sem push). Ver `docs/tests/fase-9.md` | T07 | `docs/tasks/fase-9/F9-GATE.md` |
 | [x] | F10-T01 | Spike no aparelho: câmeras visíveis ao CameraX, lentes ultra-wide/tele, APIs de trava de exposição e foco (define o escopo; fallback D10) | F9-GATE | `docs/tasks/fase-10/F10-T01.md` |
 | [x] | F10-T02 | Protocolo 1.2 (`caps.controls`, `STATE.controls`, SET `controls.*`): spec, vetores, Rust e TypeScript | T01 | `docs/tasks/fase-10/F10-T02.md` |
-| [ ] | F10-T03 | Celular: codec Kotlin, validador, reducer e persistência dos controles | T02 | `docs/tasks/fase-10/F10-T03.md` |
+| [x] | F10-T03 | Celular: codec Kotlin, validador, reducer e persistência dos controles | T02 | `docs/tasks/fase-10/F10-T03.md` |
 | [x] | F10-T04 | Celular: lógica pura (LensPlanner com histerese, EV, mapeamento de toque) | T01 | `docs/tasks/fase-10/F10-T04.md` |
 | [ ] | F10-T05 | Celular: capacidades por câmera no HELLO | T03, T04 | `docs/tasks/fase-10/F10-T05.md` |
 | [ ] | F10-T06 | Celular: zoom, EV e trava de exposição dentro da lente | T05 | `docs/tasks/fase-10/F10-T06.md` |

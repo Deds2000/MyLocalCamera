@@ -42,6 +42,7 @@ fun encodeHello(h: Hello): ByteArray = JSONObject().apply {
                             })
                         }
                     })
+                    c.controls?.let { put("controls", encodeControlsCaps(it)) }
                 })
             }
         })
@@ -118,6 +119,7 @@ fun encodeState(st: State): ByteArray = JSONObject().apply {
     st.audio?.let {
         put("audio", JSONObject().apply { put("enabled", it.enabled); put("gain", it.gain) })
     }
+    st.controls?.let { put("controls", encodeControlsState(it)) }
     // Protocolo 1.1 §9: `rejected` só quando não vazio (omitir = nada rejeitado).
     if (st.rejected.isNotEmpty()) {
         put("rejected", JSONArray().apply {

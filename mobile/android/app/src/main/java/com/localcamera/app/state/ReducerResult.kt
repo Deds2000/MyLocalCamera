@@ -16,6 +16,8 @@ data class ReducerResult(
     val changed: Boolean,
     val rejected: List<Rejected>,
     val captureChange: CaptureChange?,
+    /** F10-T03: efeitos de `controls.*` para o serviço/backend (vazio na maioria dos resultados). */
+    val controlsEffects: List<ControlsEffect> = emptyList(),
 )
 
 /** Pedido de reconfiguração de captura emitido pelo reducer (F6-T01b→F6-T02). */

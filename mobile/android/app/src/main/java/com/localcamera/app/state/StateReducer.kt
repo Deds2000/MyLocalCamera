@@ -4,6 +4,8 @@ import android.util.Log
 import com.localcamera.app.protocol.AudioState
 import com.localcamera.app.protocol.CameraState
 import com.localcamera.app.protocol.CodecError
+import com.localcamera.app.protocol.ControlsState
+import com.localcamera.app.protocol.FocusState
 import com.localcamera.app.protocol.Presentation
 import com.localcamera.app.protocol.Rejected
 import com.localcamera.app.protocol.SetItem
@@ -26,7 +28,14 @@ data class AppState(
     val video: VideoState,
     val presentation: Presentation,
     val audio: AudioState,
+    /** F10-T03: controles por câmera (`back`/`front`); o `STATE` leva só os da câmera ativa. */
+    val controlsByCamera: Map<String, ControlsState> = emptyMap(),
 ) {
+    /** Controles da câmera ativa (padrões se ainda não inicializados). */
+    val controls: ControlsState get() = controlsByCamera[camera.active] ?: ControlsState()
+
+    fun withControls(c: ControlsState): AppState = copy(controlsByCamera = controlsByCamera + (camera.active to c))
+
     companion object {
         /** Estado canônico 1.1: vetor `state_basic` (1.0) + `video.bitrateAuto`. */
         fun initial(): AppState = AppState(
@@ -38,6 +47,7 @@ data class AppState(
                 rotation = Sides(back = 0, front = 0),
             ),
             audio = AudioState(enabled = true, gain = 1.0),
+            controlsByCamera = ControlsReducer.initial(emptyMap()) { null },
         )
     }
 }
@@ -71,6 +81,8 @@ class StateReducer(
     initialAudioEnabled: Boolean = true,
     /** F8-T03: `RECORD_AUDIO` concedida? Valida `audio.enabled = true` (`failed` sem ela). */
     micAllowed: () -> Boolean = { true },
+    /** F10-T03: zoom/EV salvos por câmera (`stream-prefs.json`); vazio = padrões (zoom 1,0; EV 0). */
+    initialControls: Map<String, ControlsMemory> = emptyMap(),
     private val log: (String) -> Unit = { msg -> Log.d(TAG, msg) },
 ) {
     /** Estado atual; cada mudança devolve uma cópia (nunca muta no lugar). */
@@ -79,11 +91,15 @@ class StateReducer(
             video = initialVideo,
             camera = it.camera.copy(active = initialCamera),
             audio = it.audio.copy(enabled = initialAudioEnabled),
+            controlsByCamera = ControlsReducer.initial(initialControls) { f -> caps.firstOrNull { c -> c.facing == f }?.controls },
         )
     }
         private set
 
     private val validator = StateValidator(caps, micAllowed)
+
+    /** Zoom/EV atuais por câmera, para persistir (aeLock e foco nunca são salvos). */
+    fun controlsMemory(): Map<String, ControlsMemory> = ControlsReducer.memory(state)
 
     /**
      * Veto de troca de `camera.active` (StreamSession: a câmera de destino
@@ -131,11 +147,18 @@ class StateReducer(
         var next = state
         var capture: CaptureChange? = null
         val rejected = mutableListOf<Rejected>()
+        val effects = mutableListOf<ControlsEffect>()
         fun step(item: SetItem, videoTarget: VideoTarget?) {
             val reason = validator.check(next, item.key, item.value, veto, videoTarget)
             if (reason != null) {
                 rejected += Rejected(item.key, reason)
                 log("SET rejeitado '${item.key}': $reason")
+                return
+            }
+            if (item.key.startsWith("controls.")) {
+                val c = ControlsReducer.apply(next, item.key, item.value.normalizedControl(next, item.key), validator.controlsCaps(next.camera.active))
+                next = c.state
+                c.effect?.let { effects += it }
                 return
             }
             val applied = applyOne(next, item.key, item.value) ?: return // no-op
@@ -153,14 +176,35 @@ class StateReducer(
             return ReducerResult(state, false, rejected, null) // atômico: descarta a cópia (D3)
         }
         // Por valor: uma lista que se anula não incrementa `rev` (D2).
-        if (next == state) return ReducerResult(state, false, emptyList(), null)
+        // Ação `focus.tap` executa mesmo sem mudar o estado; os demais efeitos só com mudança.
+        if (next == state) {
+            return ReducerResult(state, false, emptyList(), null, effects.filterIsInstance<ControlsEffect.FocusTap>())
+        }
 
         next = next.copy(rev = next.rev + 1)
         val oldRot = state.presentation.rotation.of(state.camera.active)
         val newRot = next.presentation.rotation.of(next.camera.active)
         if (newRot != oldRot) onRotation?.invoke(newRot)
         state = next
-        return ReducerResult(next, true, emptyList(), capture)
+        return ReducerResult(next, true, emptyList(), capture, effects)
+    }
+
+    /** Valor normalizado (zoom/EV ao passo) de um item `controls.*` já validado. */
+    private fun SetValue.normalizedControl(cur: AppState, key: String): SetValue =
+        (ControlsValidator.validate(key, this, validator.controlsCaps(cur.camera.active), cur.controls)
+            as? ControlsCheck.Ok)?.value ?: this
+
+    /**
+     * F10-T06..T08: o backend informa o resultado real (lente atual, foco `tap`/`locked`/`auto`).
+     * Aplica só o que mudou; devolve resultado com `rev` incrementado (a sessão envia o `STATE`).
+     */
+    @Synchronized
+    fun reportBackend(lens: String? = null, focus: FocusState? = null): ReducerResult {
+        val c = state.controls
+        val n = c.copy(lens = lens ?: c.lens, focus = focus ?: c.focus)
+        if (n == c) return ReducerResult(state, false, emptyList(), null)
+        state = state.withControls(n).let { it.copy(rev = it.rev + 1) }
+        return ReducerResult(state, true, emptyList(), null)
     }
 
     /**
@@ -200,6 +244,7 @@ class StateReducer(
         var next = state.copy(
             camera = state.camera.copy(active = prev.facing),
             video = state.video.copy(width = prev.width, height = prev.height, fps = prev.fps),
+            controlsByCamera = ControlsReducer.onCameraSwitch(state, prev.facing, validator.controlsCaps(prev.facing)),
         )
         val oldRot = state.presentation.rotation.of(state.camera.active)
         val newRot = next.presentation.rotation.of(next.camera.active)
@@ -231,6 +276,10 @@ class StateReducer(
         append(",\"front\":").append(state.presentation.rotation.front).append("}}")
         append(",\"audio\":{\"enabled\":").append(state.audio.enabled)
         append(",\"gain\":").append(state.audio.gain.toString()).append('}')
+        // 1.2: `controls` só se a câmera ativa anunciou controles (peer 1.1 não vê o campo).
+        if (validator.controlsCaps(state.camera.active) != null) {
+            append(",\"controls\":").append(ControlsReducer.json(state.controls))
+        }
         if (rejected.isNotEmpty()) {
             append(",\"rejected\":[")
             rejected.forEachIndexed { i, r ->
@@ -268,7 +317,11 @@ class StateReducer(
                             video = VideoState(m.w, m.h, m.fps, video.bitrateKbps, video.bitrateAuto)
                         }
                     }
-                    cur.copy(camera = cur.camera.copy(active = target), video = video) to
+                    cur.copy(
+                        camera = cur.camera.copy(active = target),
+                        video = video,
+                        controlsByCamera = ControlsReducer.onCameraSwitch(cur, target, validator.controlsCaps(target)),
+                    ) to
                         CaptureChange(target, video.width, video.height, video.fps)
                 }
             }
