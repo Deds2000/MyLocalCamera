@@ -2,6 +2,14 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## Unreleased — Fase 10
+
+### Adicionado
+
+- Controles da câmera no celular (tela Transmitindo) e no PC (aba Câmera): zoom de 0,5× a 3×, exposição de −2 a +2 EV com travamento e foco (automático, travado e toque na prévia).
+- Zoom de 0,5× usa a lente ultra-angular real. Acima de 1× é zoom digital sobre a lente principal, porque o Samsung testado não expõe a teleobjetiva a apps (desvio D10, aguardando decisão do usuário).
+- Foco existe só na lente principal traseira; ultra-angular e frontal têm foco fixo e mostram o motivo.
+
 ## [1.0.1] — 2026-12-16
 
 ### Corrigido

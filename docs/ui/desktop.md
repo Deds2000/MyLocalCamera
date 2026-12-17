@@ -165,6 +165,20 @@ Vazio: texto de ajuda para ativar a depuração USB. Interruptor **"Conectar aut
 
 Rodapé da aba: texto `small` "Aplicado no celular" / "Aplicado no PC" explicando os ícones.
 
+**Seção "Controles da câmera" (F10-T11, `ControlsSection.tsx`):** aparece só com celular conectado e controles anunciados em `caps` (ausentes = seção escondida). Tudo espelha o `STATE` do celular; o valor otimista vale até o `STATE` confirmar.
+
+| Controle | Tipo | Valores / padrão | Regras |
+|---|---|---|---|
+| **Zoom** | `Slider` + marcas | 0,5× a 3×; `{{value}}×`; descrição = lente ativa (Ultra-ampla / Principal) | Marcas clicáveis nas lentes anunciadas e no máximo. Acima de 1× é **zoom digital** sobre a lente principal (desvio D10, aguardando decisão do usuário): o Samsung testado não expõe a teleobjetiva a apps |
+| **Exposição** | `Slider` | −2 a +2 EV; `{{value}} EV` | Faixa e passo vêm de `caps.ev` |
+| **Travar exposição** | Interruptor | Padrão desligado | Só aparece se `caps.aeLock`; congela a exposição na lente atual |
+| **Foco** | `Select` (segmentado) | **Automático** · **Travar**; descrição = estado (Foco automático / Foco no ponto tocado / Foco travado) | **Travar** só se `caps.focus.lock`. Desabilitado com "Esta lente tem foco fixo." na ultra-angular e na frontal |
+
+- **Toque na prévia para focar** (F10-T11, `useTapFocus.ts`): clicar na imagem da aba Câmera envia um ponto de foco e medição de luz naquele ponto (`controls.focus.tap`); um anel de foco aparece por ~0,7 s. O clique é convertido para coordenadas do quadro codificado (1920×1080 de saída), considerando a área exibida do canvas, então o ponto correto é usado mesmo quando a proporção da janela não é 16:9.
+- **Dica:** a linha "Clique na imagem para focar e medir a luz nesse ponto." aparece só quando o toque é suportado pela lente ativa.
+- Foco existe só na **lente principal traseira**. Em outra lente, o foco mostra o motivo de desabilitado; o toque na prévia só ativa quando a lente ativa anuncia foco por toque (`enabled` de `useTapFocus`).
+- Textos: chaves `desktop.camera.controls.*` (`docs/ui/copy.md`).
+
 ### 2.6.3 Aba Áudio
 | Controle | Tipo | Valores / padrão | Regras |
 |---|---|---|---|

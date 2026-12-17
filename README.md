@@ -40,6 +40,7 @@ Versão 1.0.0. Validado neste PC (Windows 11 + Samsung SM-G781B); não há teste
    - **Câmera:** `LocalCamera`.
    - **Microfone:** `CABLE Output (VB-Audio Virtual Cable)`.
 4. Vídeo funciona por Wi-Fi (mesma rede, sem isolamento de clientes) ou USB.
+5. Controles de câmera: zoom de 0,5× a 3× (acima de 1× é zoom digital; ver desvio D10 em `docs/ui/mobile.md`), exposição de −2 a +2 EV com travamento e foco (toque, travado ou automático). Ficam na tela Transmitindo do celular e na aba Câmera do PC; o foco por toque vale só na lente principal traseira.
 
 ### Desinstalar
 
