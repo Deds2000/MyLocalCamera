@@ -20,7 +20,6 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CameraPreview } from "@/components/CameraPreview";
-import { LiveRing } from "@/components/LiveRing";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { StatTile } from "@/components/StatTile";
 import { StatusChip } from "@/components/StatusChip";
@@ -152,24 +151,15 @@ export function StreamingScreen() {
   ];
 
   return (
-    <main className="relative flex h-full flex-col gap-4 overflow-y-auto px-5 pb-6 pt-8 reduce-glass">
+    <main className="relative flex h-full flex-col gap-3 overflow-y-auto px-4 pb-4 pt-6 reduce-glass">
       <header className="flex items-center justify-between gap-3">
-        <StatusChip
-          state={reconnecting ? "reconnecting" : "streaming"}
-          label={t(reconnecting ? "common.state.reconnecting" : "common.state.streaming")}
-        />
-        <span className="min-w-0 truncate text-sm font-medium">{conn.target.name}</span>
+        <h1 className="min-w-0 truncate text-base font-semibold">
+          {t("mobile.stream.status", { name: conn.target.name })}
+        </h1>
+        {reconnecting && <StatusChip state="reconnecting" label={t("common.state.reconnecting")} />}
       </header>
 
-      <div className="flex flex-col items-center gap-2 py-4">
-        <div className="flex items-center gap-3">
-          <LiveRing active={!reconnecting} size={18} label={t("common.state.live")} />
-          <span className="text-sm font-semibold tracking-wide">{t("common.state.live")}</span>
-        </div>
-        <p className="text-sm text-text-muted">
-          {t("mobile.stream.status", { name: conn.target.name })}
-        </p>
-      </div>
+      <CameraPreview mirror={mirror} rotation={rotation} active={!reconnecting} />
 
       {rejectedAt !== null && <WarnBanner>{t("mobile.stream.settingRejected")}</WarnBanner>}
 
@@ -194,8 +184,6 @@ export function StreamingScreen() {
 
       <div className="grid grid-cols-2 gap-2">
         <StatTile label={t("mobile.stream.bitrate")} value={bitrate} unit="Mbps" />
-        <StatTile label={t("mobile.stream.latency")} value={stats.rttMs ?? ""} unit="ms" />
-        <StatTile label={t("mobile.stream.dropped")} value={stats.dropped} />
         <StatTile label={t("mobile.stream.camera")} value={cameraLabel} />
       </div>
 
@@ -216,7 +204,7 @@ export function StreamingScreen() {
       <div className="grid grid-cols-3 gap-2">
         <Button
           variant={mic && !micDenied ? "default" : "secondary"}
-          className="h-14 w-full"
+          className="h-12 w-full"
           aria-pressed={mic && !micDenied}
           disabled={micDenied}
           title={micDenied ? t("mobile.stream.micDenied") : undefined}
@@ -227,7 +215,7 @@ export function StreamingScreen() {
         </Button>
         <Button
           variant={mirror ? "default" : "secondary"}
-          className="h-14 w-full"
+          className="h-12 w-full"
           aria-pressed={mirror}
           onClick={() => dispatch({ type: "MIRROR" })}
         >
@@ -236,7 +224,7 @@ export function StreamingScreen() {
         </Button>
         <Button
           variant="secondary"
-          className="h-14 w-full"
+          className="h-12 w-full"
           onClick={() => dispatch({ type: "ROTATE" })}
         >
           <RotateCw aria-hidden="true" style={{ transform: `rotate(${rotation}deg)` }} />
@@ -244,12 +232,10 @@ export function StreamingScreen() {
         </Button>
       </div>
 
-      <CameraPreview mirror={mirror} rotation={rotation} active={!reconnecting} />
-
-      <div className={cn("pt-2")}>
+      <div>
         <Button
           variant="destructive"
-          className="h-14 w-full"
+          className="h-12 w-full"
           onClick={() => dispatch({ type: "GO_HOME" })}
         >
           <Square aria-hidden="true" />

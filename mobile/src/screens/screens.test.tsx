@@ -340,15 +340,15 @@ describe("Transmitindo (UT-2.11)", () => {
   it("mostra tiles, aviso de rede lenta e Dupla desabilitada", async () => {
     await renderApp(streamingState);
 
-    expect(await screen.findByText("Transmitindo")).toBeInTheDocument();
-    expect(screen.getByText("DESKTOP-X")).toBeInTheDocument();
+    const title = await screen.findByRole("heading", { level: 1 });
+    expect(title).toHaveTextContent("Transmitindo para DESKTOP-X");
+    expect(screen.queryByText("AO VIVO")).toBeNull();
+    expect(screen.queryByText("Latência")).toBeNull();
+    expect(screen.queryByText("Quadros perdidos")).toBeNull();
 
-    // StatTiles 2×2
+    // StatTiles (Bitrate e Câmera)
     expect(screen.getByText("8.0")).toBeInTheDocument();
     expect(screen.getByText("Mbps")).toBeInTheDocument();
-    expect(screen.getByText("12")).toBeInTheDocument();
-    expect(screen.getByText("ms")).toBeInTheDocument();
-    expect(screen.getByText("0")).toBeInTheDocument();
     // "Traseira" aparece no tile Câmera e no rádio selecionado do controle —
     // ambos derivados do mesmo estado (stream.camera = "back").
     expect(screen.getAllByText("Traseira")).toHaveLength(2);
@@ -376,7 +376,7 @@ describe("Transmitindo (UT-2.11)", () => {
 
   it("não mostra o spinner fora da reconfiguração", async () => {
     await renderApp(withStream({ reconfiguring: false }));
-    expect(await screen.findByText("Transmitindo")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1 })).toBeInTheDocument();
     expect(screen.queryByText("Aplicando…")).not.toBeInTheDocument();
   });
 

@@ -164,33 +164,22 @@ Ao zerar sem resposta → erro `not_approved`.
 
 ```
 ┌──────────────────────────────┐
-│ ( ● Transmitindo )  💻 DESKTOP-X │ ← header: StatusChip + nome do PC
-│ [Wi-Fi]                       ⚙   │
-│                              │
-│        ╭───────────╮         │
-│        │  ◉  LIVE  │         │   ← anel pulsando (CSS, só opacity/transform)
-│        │ 1080p · 30│         │
-│        ╰───────────╯         │
-│                              │
-│ ┌─────────┐ ┌─────────┐      │
-│ │ Bitrate │ │Latência │      │   ← StatTile 2×2
-│ │ 8,0 Mbps│ │  12 ms  │      │
-│ └─────────┘ └─────────┘      │
-│ ┌─────────┐ ┌─────────┐      │
-│ │ Quadros │ │ Câmera  │      │
-│ │ 0 perdid│ │ Traseira│      │
-│ └─────────┘ └─────────┘      │
-│                              │
-│ ( Traseira | Frontal )       │   ← SegmentedControl 48 px
-│ [🎤 Mic] [⇋ Espelho] [⟳ Girar]│  ← BigToggle 56 px
-│ Prévia da câmera  [Esconder] │   ← F7-T03: cabeçalho + botão
+│ Transmitindo para DESKTOP-X  │ ← título (h1) no topo; chip só ao reconectar
 │ ┌──────────────────────────┐ │
-│ │  vídeo ao vivo (nativo)  │ │   ← ocupa o espaço restante
+│ │                          │ │
+│ │  vídeo ao vivo (nativo)  │ │   ← prévia grande: ocupa todo o espaço livre
+│ │                          │ │
 │ └──────────────────────────┘ │
+│ ┌─────────┐ ┌─────────┐      │
+│ │ Bitrate │ │ Câmera  │      │   ← StatTile (sem Latência/Quadros perdidos)
+│ └─────────┘ └─────────┘      │
+│ ( Traseira | Frontal )       │   ← SegmentedControl 48 px
+│ [🎤 Mic] [⇋ Espelho] [⟳ Girar]│  ← BigToggle 48 px
 │ [        ■  Parar          ] │   ← destrutivo, largura total
 └──────────────────────────────┘
 ```
-- **Prévia da câmera (F7-T03):** entre a fileira Microfone/Espelho/Girar e **Parar**, a área restante mostra o vídeo ao vivo da câmera ativa (~640×360, ≤ 15 quadros/s), numa view nativa sobre a WebView, posicionada pelo retângulo do elemento-marcador da página (`setPreviewRect`; cantos arredondados). Acompanha a troca Traseira/Frontal, o **Espelho** e o **Girar** da câmera ativa, na mesma composição do PC: giro horário = rotação do sensor + giro do usuário (`presentation.rotation`), depois o espelho horizontal. Em 90/270 a imagem vira retrato e é ajustada à área sem distorcer (barras escuras); o giro muda na hora, sem reiniciar a câmera. O botão **Esconder/Mostrar prévia** (no cabeçalho acima da área) é salvo localmente (padrão: mostrar); escondida, o app não converte quadros (sem custo extra) e a captura nunca reinicia. Se a câmera não aceitar a combinação com a análise de imagem, a transmissão segue sem prévia e a área mostra "Prévia indisponível neste aparelho.". Em segundo plano a prévia pausa.
+- **Layout (2026-12-16):** sem selo "AO VIVO", sem anel e sem os tiles Latência/Quadros perdidos; "Transmitindo para {PC}" é o título no topo e a prévia fica logo abaixo, ocupando o máximo de espaço.
+- **Prévia da câmera (F7-T03):** logo abaixo do título, a área restante mostra o vídeo ao vivo da câmera ativa (~640×360, ≤ 15 quadros/s), numa view nativa sobre a WebView, posicionada pelo retângulo do elemento-marcador da página (`setPreviewRect`; cantos arredondados). Acompanha a troca Traseira/Frontal, o **Espelho** e o **Girar** da câmera ativa, na mesma composição do PC: giro horário = rotação do sensor + giro do usuário (`presentation.rotation`), depois o espelho horizontal. Em 90/270 a imagem vira retrato e é ajustada à área sem distorcer (barras escuras); o giro muda na hora, sem reiniciar a câmera. O botão **Esconder/Mostrar prévia** (no cabeçalho acima da área) é salvo localmente (padrão: mostrar); escondida, o app não converte quadros (sem custo extra) e a captura nunca reinicia. Se a câmera não aceitar a combinação com a análise de imagem, a transmissão segue sem prévia e a área mostra "Prévia indisponível neste aparelho.". Em segundo plano a prévia pausa.
 - **Câmera dupla cancelada** (decisão do usuário, 2026-12-16): o controle oferece só Traseira e Frontal, e a troca funciona durante a transmissão. Não há envio simultâneo das duas câmeras.
 - **Microfone (F8-T07):** o botão liga/desliga o áudio de verdade (`setAudioEnabled` → reducer `audio.enabled`) e mostra **sempre** o `audio.enabled` do `STATE` (não há booleano local; o PC liga/desliga o mesmo valor). Padrão: ligado ao conectar. Sem a permissão do microfone, o botão fica desabilitado com o aviso `warn` "Permita o microfone nas configurações do Android para enviar áudio." e o botão "Abrir configurações". Falhas de captura chegam como código (`mic_denied`, `capture_failed`) e viram aviso `warn` por chave i18n `mobile.stream.audioError.*`; não derrubam a sessão.
 - Alternadores refletem o `STATE` (converge com o PC; se o PC mudar, a UI muda em < 1 s). Troca de câmera/resolução mostra spinner breve no controle.
