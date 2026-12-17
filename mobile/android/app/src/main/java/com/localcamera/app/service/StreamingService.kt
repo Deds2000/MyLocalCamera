@@ -231,7 +231,7 @@ class StreamingService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_notification)
+            .setSmallIcon(R.drawable.ic_stat_localcamera)
             .setContentTitle(getString(R.string.notif_title_streaming))
             .setContentText(text)
             .setOngoing(true)
