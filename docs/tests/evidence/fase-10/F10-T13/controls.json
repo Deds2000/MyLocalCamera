@@ -1,0 +1,233 @@
+{
+  "task": "F10-T13",
+  "status": "FAIL",
+  "failure": "CRITERIA_FAILED",
+  "startedUtc": "2026-12-17T07:36:23.9814405Z",
+  "buildCommit": "cee3214",
+  "exe": {
+    "file": "desktop.exe",
+    "hardwareDecode": true,
+    "notInstalled": true
+  },
+  "params": {
+    "zoomSteps": [
+      0.5,
+      1.0,
+      3.0,
+      1.0
+    ],
+    "evValues": [
+      -2.0,
+      0.0,
+      2.0
+    ],
+    "minLumaDelta": 3.0,
+    "evSettleSeconds": 2.0,
+    "minFps": 24.0,
+    "maxFreezeMs": 2000,
+    "lenses": [
+      "ultrawide@0.5",
+      "main@1"
+    ],
+    "lensesSource": "default-or-param (caps nao legivel pelo harness)"
+  },
+  "stages": [
+    "preflight@0s",
+    "session-start@7s",
+    "probes@23s",
+    "c1-zoom@24s",
+    "c2-ev@82s",
+    "c3-focus@94s",
+    "c4-aelock@104s"
+  ],
+  "criteria": {
+    "C1_zoom": {
+      "status": "PASS",
+      "steps": [
+        {
+          "target": 0.5,
+          "expectedLens": "ultrawide",
+          "observedLens": "ultrawide",
+          "observedZoom": 0.5,
+          "stateReached": true,
+          "activeCamera": "back",
+          "lensChangeExpected": true,
+          "switchMsAtPc": 23,
+          "phoneLensMs": 288,
+          "lcLensLogOk": true,
+          "fpsBest1s": 26,
+          "maxFrameGapMs": 526,
+          "pass": true
+        },
+        {
+          "target": 1.0,
+          "expectedLens": "main",
+          "observedLens": "main",
+          "observedZoom": 1,
+          "stateReached": true,
+          "activeCamera": "back",
+          "lensChangeExpected": true,
+          "switchMsAtPc": 28,
+          "phoneLensMs": 337,
+          "lcLensLogOk": true,
+          "fpsBest1s": 31,
+          "maxFrameGapMs": 797,
+          "pass": true
+        },
+        {
+          "target": 3.0,
+          "expectedLens": "main",
+          "observedLens": "main",
+          "observedZoom": 3,
+          "stateReached": true,
+          "activeCamera": "back",
+          "lensChangeExpected": false,
+          "switchMsAtPc": 46,
+          "phoneLensMs": null,
+          "lcLensLogOk": true,
+          "fpsBest1s": 29,
+          "maxFrameGapMs": 678,
+          "pass": true
+        },
+        {
+          "target": 1.0,
+          "expectedLens": "main",
+          "observedLens": "main",
+          "observedZoom": 1,
+          "stateReached": true,
+          "activeCamera": "back",
+          "lensChangeExpected": false,
+          "switchMsAtPc": 19,
+          "phoneLensMs": null,
+          "lcLensLogOk": true,
+          "fpsBest1s": 31,
+          "maxFrameGapMs": 44,
+          "pass": true
+        }
+      ],
+      "switchP95MsAtPc": 28.0,
+      "switchP95MsPhone": 337.0,
+      "switchSamples": 2,
+      "switchMetaMs": 1500,
+      "switchMetaMet": true,
+      "note": "meta de troca so registrada (nao reprova); amostras = so passos com troca de lente"
+    },
+    "C2_ev": {
+      "status": "FAIL",
+      "samples": [
+        {
+          "ev": -2.0,
+          "stateEv": -2,
+          "stateReached": true,
+          "luma": 0.0
+        },
+        {
+          "ev": 0.0,
+          "stateEv": 0,
+          "stateReached": true,
+          "luma": 0.0
+        },
+        {
+          "ev": 2.0,
+          "stateEv": 2,
+          "stateReached": true,
+          "luma": 0.0
+        }
+      ],
+      "minLumaDelta": 3.0,
+      "rule": "estritamente crescente (cada passo >= minLumaDelta); cena estavel assumida"
+    },
+    "C3_focus": {
+      "status": "FAIL",
+      "checks": {
+        "tapCenter": {
+          "pass": false,
+          "observed": null
+        },
+        "mode_locked": {
+          "pass": true
+        },
+        "mode_auto": {
+          "pass": true
+        },
+        "ultraLockedRejected": {
+          "pass": true,
+          "onUltrawide": true,
+          "rejectedUnsupported": true
+        },
+        "rotatedMirroredTap": {
+          "pass": true,
+          "rotationTotal": 180,
+          "mirror": true,
+          "cover": false,
+          "frame": "1920x1080",
+          "clickFraction": [
+            0.58,
+            0.42
+          ],
+          "golden": [
+            0.58,
+            0.58
+          ],
+          "observed": {
+            "mode": "tap",
+            "x": 0.5796,
+            "y": 0.5811
+          },
+          "tolerance": 0.02,
+          "formula": "desktop/src/features/camera/controls-map.ts displayToFrame via clickToGeometry (useTapFocus.ts), portado em Convert-LcClickToFrame",
+          "presentationRestored": true
+        }
+      }
+    },
+    "C4_aeLock": {
+      "status": "PASS",
+      "stateTrue": true,
+      "stateFalse": true,
+      "note": "opcional (nao reprova o teste); brilho estavel com mudanca de cena NAO coberto (nao ha automacao segura da cena)"
+    }
+  },
+  "checks": {
+    "preflight": {
+      "oneAdbDevice": true,
+      "notices": []
+    },
+    "session": {
+      "usbReverse": true,
+      "noApprovalDialog": true,
+      "connectError": null,
+      "hardwareDecode": true
+    },
+    "previewFrames": 46
+  },
+  "cleanup": {
+    "session": {
+      "phonePrefsCleared": true,
+      "wifiRestored": true,
+      "desktopGone": true,
+      "appIdle": true,
+      "reverseEmpty": true,
+      "portsFree": true
+    },
+    "appData": {
+      "restored": true,
+      "roaming": {
+        "existedBefore": true,
+        "newFiles": 0,
+        "changedFiles": 0,
+        "missingFiles": 0,
+        "equalAfter": true
+      },
+      "local": {
+        "existedBefore": true,
+        "newFiles": 0,
+        "changedFiles": 0,
+        "missingFiles": 0,
+        "equalAfter": true
+      }
+    },
+    "ok": true
+  },
+  "finishedUtc": "2026-12-17T07:38:13.5204495Z",
+  "elapsedSeconds": 110
+}
