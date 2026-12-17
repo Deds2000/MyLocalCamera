@@ -106,15 +106,14 @@ impl MftDecoder {
                 attributes.GetUINT32(&MF_DISABLE_FRAME_CORRUPTION_INFO)
             })
             .is_ok_and(|value| value == 0);
-        if !hardware {
-            // F3-T17: sem CODECAPI_AVLowLatencyMode o MFT H.264 de software
-            // retém dezenas de quadros antes da primeira saída (p95 ~1,17 s
-            // recepção→decode no PT-3.06). Best effort: o decoder segue válido
-            // se o atributo for recusado. Caminho GPU fica fora (IT-3.04).
-            let _ = unsafe { transform.GetAttributes() }.and_then(|attributes| unsafe {
-                attributes.SetUINT32(&CODECAPI_AVLowLatencyMode, 1)
-            });
-        }
+        // F3-T17: sem CODECAPI_AVLowLatencyMode o MFT H.264 retém dezenas de
+        // quadros antes da primeira saída (p95 ~1,17 s recepção→decode no
+        // PT-3.06). Best effort: o decoder segue válido se o atributo for
+        // recusado. A GPU ficava fora por causa do travamento do IT-3.04, cuja
+        // causa era o device D3D11 sem proteção multithread (corrigida em
+        // 2026-12-16); sem o atributo a GPU acumulava atraso visível.
+        let _ = unsafe { transform.GetAttributes() }
+            .and_then(|attributes| unsafe { attributes.SetUINT32(&CODECAPI_AVLowLatencyMode, 1) });
         if let Some(manager) = manager {
             unsafe {
                 transform.ProcessMessage(MFT_MESSAGE_SET_D3D_MANAGER, manager.as_raw() as usize)

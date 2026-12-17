@@ -29,13 +29,28 @@ fn hardware_decoder_outputs_at_least_sixty_frames() {
             return;
         }
         let mut frames = 0usize;
+        let mut first_out: Option<usize> = None;
+        let mut lag_max = 0usize;
         for (index, range) in ranges.iter().enumerate() {
             let au = &data[range.clone()];
             match decoder.send(au, is_idr(au), index as u64 * 33_333) {
-                Ok(frame) => frames += usize::from(frame.is_some()),
+                Ok(frame) => {
+                    if frame.is_some() {
+                        frames += 1;
+                        first_out.get_or_insert(index);
+                    }
+                    // Quadros retidos: entradas enviadas menos quadros devolvidos.
+                    lag_max = lag_max.max(index + 1 - frames);
+                }
                 Err(error) => eprintln!("hw decode error at {index}: {error}"),
             }
         }
+        eprintln!("hw first output at input #{first_out:?}, max frames held {lag_max}");
+        // Modo de baixa latência: sem ele a GPU retinha até 15 quadros (~500 ms).
+        assert!(
+            lag_max <= 2,
+            "hardware decoder held {lag_max} frames (low-latency mode off?)"
+        );
         frames += decoder.flush().map_or(0, |v| v.len());
         let _ = tx.send(Some(frames));
     });
