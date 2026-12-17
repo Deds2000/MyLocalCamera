@@ -1,0 +1,179 @@
+{
+  "task": "F7-T03",
+  "status": "FAIL",
+  "failure": "CHECKS_FAILED",
+  "startedUtc": "2026-12-17T15:33:24.4892667Z",
+  "buildCommit": "1a6b813",
+  "limits": {
+    "liveMinStd": 5.0,
+    "solidMaxStd": 2.0,
+    "pcFpsMin": 28
+  },
+  "cases": {
+    "PV1": {
+      "status": "PASS",
+      "cameraUsedForPixels": "back",
+      "backPixelsIfFallback": null,
+      "stats": {
+        "live": true,
+        "framesShownDelta": 20,
+        "framesShown": 67,
+        "framesAnalyzed": 420,
+        "framesOffered": 67,
+        "lastFrameAgeMs": 50,
+        "wanted": true,
+        "sinkAttached": true,
+        "overlayVisible": true,
+        "available": true,
+        "rectW": 990,
+        "rectH": 963
+      },
+      "pixels": {
+        "mean": 75.86,
+        "std": 58.84,
+        "rectX": 124,
+        "rectY": 446,
+        "rectW": 832,
+        "rectH": 809,
+        "webOriginX": 0,
+        "webOriginY": 88
+      },
+      "pixelsNotSolid": true
+    },
+    "PV2": {
+      "status": "FAIL",
+      "windowSeconds": 75,
+      "samples": 12,
+      "fpsMedian": 20.0,
+      "fpsMin": 11.5,
+      "streamModeStart": "1920x1080@30",
+      "streamModeEnd": "1920x1080@30",
+      "previewLiveAtEnd": true,
+      "framesShownDelta": 25,
+      "batteryTenthsCStart": 353,
+      "batteryTenthsCEnd": 360
+    },
+    "PV3": {
+      "status": "PASS",
+      "rounds": [
+        {
+          "face": "front",
+          "pcFramesRising": true,
+          "previewLive": true,
+          "framesShownDelta": 23,
+          "lastFrameAgeMs": 59
+        },
+        {
+          "face": "back",
+          "pcFramesRising": true,
+          "previewLive": true,
+          "framesShownDelta": 23,
+          "lastFrameAgeMs": 93
+        },
+        {
+          "face": "front",
+          "pcFramesRising": true,
+          "previewLive": true,
+          "framesShownDelta": 17,
+          "lastFrameAgeMs": 17
+        },
+        {
+          "face": "back",
+          "pcFramesRising": true,
+          "previewLive": true,
+          "framesShownDelta": 18,
+          "lastFrameAgeMs": 1
+        }
+      ]
+    },
+    "PV4": {
+      "status": "PASS",
+      "hiddenOverlayVisible": false,
+      "hiddenWanted": false,
+      "hiddenSolid": true,
+      "hiddenPixels": {
+        "mean": 18.62,
+        "std": 0.0,
+        "rectX": 124,
+        "rectY": 446,
+        "rectW": 832,
+        "rectH": 809,
+        "webOriginX": 0,
+        "webOriginY": 88
+      },
+      "pcFramesDuringHide": 150,
+      "pcFpsWhileHidden": "30.0",
+      "liveAfterShow": true,
+      "framesShownDeltaAfterShow": 22
+    },
+    "PV6": {
+      "status": "PASS",
+      "rounds": [
+        {
+          "tap": 1,
+          "stateRotation": 90,
+          "previewRotation": 90,
+          "followed": true,
+          "msToFollow": 719
+        },
+        {
+          "tap": 2,
+          "stateRotation": 180,
+          "previewRotation": 180,
+          "followed": true,
+          "msToFollow": 648
+        },
+        {
+          "tap": 3,
+          "stateRotation": 270,
+          "previewRotation": 270,
+          "followed": true,
+          "msToFollow": 623
+        },
+        {
+          "tap": 4,
+          "stateRotation": 0,
+          "previewRotation": 0,
+          "followed": true,
+          "msToFollow": 678
+        }
+      ],
+      "previewLiveAfter": true,
+      "mirrored": false
+    },
+    "PV5": {
+      "status": "PASS",
+      "pcFramesRisingInBackground": true,
+      "framesInBackground": 176,
+      "pcFramesRisingAfterReopen": true,
+      "previewLiveAfterReopen": true,
+      "framesShownDelta": 23,
+      "samePid": true
+    }
+  },
+  "checks": {
+    "session": {
+      "serialShort": "A2HR",
+      "wakefulness": "Awake",
+      "port": 48650,
+      "wifiDisabled": true,
+      "connectError": null,
+      "reverseList": "tcp:48650 tcp:48650",
+      "usbReverseTcp48650": true,
+      "noDialog": true,
+      "transportUsb": true,
+      "previewFrames": 7
+    }
+  },
+  "cleanup": {
+    "phonePrefsCleared": true,
+    "wifiRestored": true,
+    "desktopGone": true,
+    "appIdle": true,
+    "reverseEmpty": true,
+    "portsFree": true,
+    "screenshotsInRepo": false
+  },
+  "finishedUtc": "2026-12-17T15:39:36.0761424Z",
+  "elapsedSeconds": 372
+}

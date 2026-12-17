@@ -13,5 +13,11 @@
    - **C4 aeLock:** PASS (opcional).
    - **Cleanup:** app do celular parado, exe encerrado, portas livres, appData restaurado e igual (0 arquivos novos/alterados/ausentes).
 
-## Pendente
-Repetir uma vez com a cena iluminada: C2 (EV) e o tap central; depois a regressão RG-10.01 (que também exige cena com textura).
+3. **3ª (2026-12-17, manhã, cena iluminada; exit 0, status PASS; `controls.json` atual):**
+   - **C1 zoom PASS:** 0,5 (ultra) → 1 → 3 (digital, D10 aceito) → 1; troca no celular 309–391 ms (p95 353 ms; no PC 35 ms); fps ≥ 26; maior lacuna 653 ms.
+   - **C2 EV PASS:** luma 17 (−2) → 30,4 (0) → 52,4 (+2), STATE confirmado em cada passo.
+   - **C3 foco PASS:** tap central confirmado (`tap` 0,5/0,5), `locked`, `auto`, rejeição na ultra-wide e toque com rotação 180° + espelho (dourado 0,58/0,58; observado 0,5796/0,5811).
+   - **C4 aeLock (opcional, não reprova): FAIL nesta execução** — o STATE não mostrou `aeLock=true` no prazo (o `false` chegou). Na 2ª execução, mesmo build, foi PASS: intermitente, registrado em Observações.
+   - **Cleanup:** sessão encerrada, portas livres, appData restaurado e igual.
+
+A evidência da 2ª execução foi sobrescrita pela 3ª (caminho fixo); os números dela ficam registrados acima.

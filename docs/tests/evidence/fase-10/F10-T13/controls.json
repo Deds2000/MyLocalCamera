@@ -1,9 +1,9 @@
 {
   "task": "F10-T13",
-  "status": "FAIL",
-  "failure": "CRITERIA_FAILED",
-  "startedUtc": "2026-12-17T07:36:23.9814405Z",
-  "buildCommit": "cee3214",
+  "status": "PASS",
+  "failure": null,
+  "startedUtc": "2026-12-17T15:25:46.2847168Z",
+  "buildCommit": "1a6b813",
   "exe": {
     "file": "desktop.exe",
     "hardwareDecode": true,
@@ -33,12 +33,12 @@
   },
   "stages": [
     "preflight@0s",
-    "session-start@7s",
-    "probes@23s",
-    "c1-zoom@24s",
-    "c2-ev@82s",
-    "c3-focus@94s",
-    "c4-aelock@104s"
+    "session-start@5s",
+    "probes@25s",
+    "c1-zoom@27s",
+    "c2-ev@121s",
+    "c3-focus@132s",
+    "c4-aelock@133s"
   ],
   "criteria": {
     "C1_zoom": {
@@ -52,11 +52,11 @@
           "stateReached": true,
           "activeCamera": "back",
           "lensChangeExpected": true,
-          "switchMsAtPc": 23,
-          "phoneLensMs": 288,
+          "switchMsAtPc": 35,
+          "phoneLensMs": 353,
           "lcLensLogOk": true,
           "fpsBest1s": 26,
-          "maxFrameGapMs": 526,
+          "maxFrameGapMs": 653,
           "pass": true
         },
         {
@@ -67,11 +67,11 @@
           "stateReached": true,
           "activeCamera": "back",
           "lensChangeExpected": true,
-          "switchMsAtPc": 28,
-          "phoneLensMs": 337,
+          "switchMsAtPc": 21,
+          "phoneLensMs": 328,
           "lcLensLogOk": true,
-          "fpsBest1s": 31,
-          "maxFrameGapMs": 797,
+          "fpsBest1s": 29,
+          "maxFrameGapMs": 630,
           "pass": true
         },
         {
@@ -82,11 +82,11 @@
           "stateReached": true,
           "activeCamera": "back",
           "lensChangeExpected": false,
-          "switchMsAtPc": 46,
-          "phoneLensMs": null,
+          "switchMsAtPc": 24,
+          "phoneLensMs": 391,
           "lcLensLogOk": true,
           "fpsBest1s": 29,
-          "maxFrameGapMs": 678,
+          "maxFrameGapMs": 44,
           "pass": true
         },
         {
@@ -97,52 +97,56 @@
           "stateReached": true,
           "activeCamera": "back",
           "lensChangeExpected": false,
-          "switchMsAtPc": 19,
-          "phoneLensMs": null,
+          "switchMsAtPc": 20,
+          "phoneLensMs": 309,
           "lcLensLogOk": true,
-          "fpsBest1s": 31,
-          "maxFrameGapMs": 44,
+          "fpsBest1s": 27,
+          "maxFrameGapMs": 640,
           "pass": true
         }
       ],
-      "switchP95MsAtPc": 28.0,
-      "switchP95MsPhone": 337.0,
+      "switchP95MsAtPc": 35.0,
+      "switchP95MsPhone": 353.0,
       "switchSamples": 2,
       "switchMetaMs": 1500,
       "switchMetaMet": true,
       "note": "meta de troca so registrada (nao reprova); amostras = so passos com troca de lente"
     },
     "C2_ev": {
-      "status": "FAIL",
+      "status": "PASS",
       "samples": [
         {
           "ev": -2.0,
           "stateEv": -2,
           "stateReached": true,
-          "luma": 0.0
+          "luma": 17.0
         },
         {
           "ev": 0.0,
           "stateEv": 0,
           "stateReached": true,
-          "luma": 0.0
+          "luma": 30.4
         },
         {
           "ev": 2.0,
           "stateEv": 2,
           "stateReached": true,
-          "luma": 0.0
+          "luma": 52.4
         }
       ],
       "minLumaDelta": 3.0,
       "rule": "estritamente crescente (cada passo >= minLumaDelta); cena estavel assumida"
     },
     "C3_focus": {
-      "status": "FAIL",
+      "status": "PASS",
       "checks": {
         "tapCenter": {
-          "pass": false,
-          "observed": null
+          "pass": true,
+          "observed": {
+            "mode": "tap",
+            "x": 0.5,
+            "y": 0.5
+          }
         },
         "mode_locked": {
           "pass": true
@@ -181,8 +185,8 @@
       }
     },
     "C4_aeLock": {
-      "status": "PASS",
-      "stateTrue": true,
+      "status": "FAIL",
+      "stateTrue": false,
       "stateFalse": true,
       "note": "opcional (nao reprova o teste); brilho estavel com mudanca de cena NAO coberto (nao ha automacao segura da cena)"
     }
@@ -198,7 +202,7 @@
       "connectError": null,
       "hardwareDecode": true
     },
-    "previewFrames": 46
+    "previewFrames": 42
   },
   "cleanup": {
     "session": {
@@ -214,7 +218,7 @@
       "roaming": {
         "existedBefore": true,
         "newFiles": 0,
-        "changedFiles": 0,
+        "changedFiles": 1,
         "missingFiles": 0,
         "equalAfter": true
       },
@@ -228,6 +232,6 @@
     },
     "ok": true
   },
-  "finishedUtc": "2026-12-17T07:38:13.5204495Z",
-  "elapsedSeconds": 110
+  "finishedUtc": "2026-12-17T15:28:12.3221177Z",
+  "elapsedSeconds": 146
 }
