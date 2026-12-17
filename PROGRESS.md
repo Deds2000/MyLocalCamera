@@ -70,7 +70,7 @@
 
 **Decisão do usuário (2026-12-09): workers Luna descontinuados.** A API OpenAI do `worker-luna` não é mais paga e o worker não está mais disponível. O `AGENTS.md` foi atualizado: o agente principal executa diretamente implementação, investigação, testes, revisão e integração, uma tarefa por vez; as revisões novas são do próprio agente e devem ser registradas como tal (nunca como revisão independente nem com o rótulo "Luna"). Menções a Luna no histórico deste arquivo e nos cartões concluídos são registro da época e permanecem inalteradas. O plano `docs/planning/fase-4-execucao.md` ganhou nota equivalente.
 
-**Próxima tarefa:** Projeto concluído; backlog fora do escopo (segundo plano, polimento) só com nova decisão do usuário. Tag `v1.0.0` criada; `v1.0.1` (2026-12-16) com as correções pós-lançamento (decodificação na GPU travando e com atraso, câmera presa após falha, erro de USB enganoso, ícone, tela do celular). Plano em `docs/tasks/fase-9/F9-CARDS.md`.
+**Próxima tarefa:** F10-T01 (Fase 10: controles da câmera — zoom com troca de lente, exposição, foco; plano em `docs/tasks/fase-10/F10-CARDS.md`, decisão do usuário de 2026-12-16). Tag `v1.0.0` criada; `v1.0.1` (2026-12-16) com as correções pós-lançamento.
 
 **Decisões do usuário para a Fase 9 (2026-12-16):** só o grupo **Instalação** (segundo plano e polimento RETIRADOS: uso pessoal); testes **mínimos** (sem VM, sem RS-F completa); instalador testado **neste PC com o UAC do usuário**, com linha de base da câmera antes e retorno provado depois; NSIS baixado pelo `tauri build` autorizado; chave de assinatura do APK criada fora do repositório; APK de release gerado mas **não** instalado no Samsung (fica o de depuração).
 
@@ -514,6 +514,20 @@ Plano completo de execução, dependências, ambiente isolado, evidências e gat
 | [x] | F9-T06 | Concluído (2026-12-16): README (seção de instalação do usuário), `docs/security.md`, `CHANGELOG.md`; ST-9.01: `pnpm audit --prod` 0, `cargo audit` 0 vulnerabilidades após `cargo update` de cookie/serde_json/url (restam avisos sem correção de crates sem manutenção/Linux); `cargo deny` sem política (deny.toml ausente). Instalador refeito com as dependências novas. ST-9.04 (revisão do modelo de ameaça) fica para o gate. Haiku; revisão do próprio agente | T03, T04, T05 | `docs/tasks/fase-9/F9-T06.md` |
 | [x] | F9-T07 | Concluído (2026-12-16): no PC principal com o UAC do usuário — limpeza do registro de dev; instalar → fumaça do app instalado com o Samsung **PASS** (USB, prévia, câmera virtual ≥ 28 fps, bipes no CABLE Output, fechamento limpo) → desinstalar → resíduos limpos e linha de base igual **PASS** → reinstalado para uso. Corrigidos pelo teste real: hooks em PowerShell 32 bits (`Sysnative`), verificador cego à câmera `SWD\VCAMDEVAPI`, pasta/chave HKLM deixadas pela desinstalação (hook POSTUNINSTALL). Sonnet escreveu o harness; execução e correções do próprio agente. Evidência `docs/tests/evidence/fase-9/F9-T07/` | T03, T04, T06 | `docs/tasks/fase-9/F9-T07.md` |
 | [x] | F9-GATE | **APROVADA** (2026-12-16): 10 ativos PASS (UT-9.07; IT-9.01, AT-9.08/9.09 no PC real com o Samsung; ST-9.01..05; PT-9.04), 29 RETIRADOS por decisão do usuário; `pnpm run ci` OK; higiene OK; app reinstalado para uso. Tag `v1.0.0` criada com o sim do usuário (local, sem push). Ver `docs/tests/fase-9.md` | T07 | `docs/tasks/fase-9/F9-GATE.md` |
+| [ ] | F10-T01 | Spike no aparelho: câmeras visíveis ao CameraX, lentes ultra-wide/tele, APIs de trava de exposição e foco (define o escopo; fallback D10) | F9-GATE | `docs/tasks/fase-10/F10-T01.md` |
+| [ ] | F10-T02 | Protocolo 1.2 (`caps.controls`, `STATE.controls`, SET `controls.*`): spec, vetores, Rust e TypeScript | T01 | `docs/tasks/fase-10/F10-T02.md` |
+| [ ] | F10-T03 | Celular: codec Kotlin, validador, reducer e persistência dos controles | T02 | `docs/tasks/fase-10/F10-T03.md` |
+| [ ] | F10-T04 | Celular: lógica pura (LensPlanner com histerese, EV, mapeamento de toque) | T01 | `docs/tasks/fase-10/F10-T04.md` |
+| [ ] | F10-T05 | Celular: capacidades por câmera no HELLO | T03, T04 | `docs/tasks/fase-10/F10-T05.md` |
+| [ ] | F10-T06 | Celular: zoom, EV e trava de exposição dentro da lente | T05 | `docs/tasks/fase-10/F10-T06.md` |
+| [ ] | F10-T07 | Celular: troca de lente pelo slider (0,5 / 1 / 3) | T06 | `docs/tasks/fase-10/F10-T07.md` |
+| [ ] | F10-T08 | Celular: foco (toque, travar, automático) | T06 | `docs/tasks/fase-10/F10-T08.md` |
+| [ ] | F10-T09 | Celular: UI na tela Transmitindo | T07, T08 | `docs/tasks/fase-10/F10-T09.md` |
+| [ ] | F10-T10 | PC: estado, reconciliação e mapeamento de toque | T02 | `docs/tasks/fase-10/F10-T10.md` |
+| [ ] | F10-T11 | PC: controles na aba Câmera e toque na prévia | T10 | `docs/tasks/fase-10/F10-T11.md` |
+| [ ] | F10-T12 | Documentação de UI, textos e README | T09, T11 | `docs/tasks/fase-10/F10-T12.md` |
+| [ ] | F10-T13 | Teste real ponta a ponta (GPU) + regressão da prévia | T07, T08, T09, T11 | `docs/tasks/fase-10/F10-T13.md` |
+| [ ] | F10-GATE | Fechar a Fase 10 (propor v1.1.0 só com o sim do usuário) | T12, T13 | `docs/tasks/fase-10/F10-GATE.md` |
 | [x] | F3-T01 | Janela, titlebar e layout | — | `docs/tasks/fase-3/F3-T01.md` |
 | [x] | F3-T02 | Componentes base e animações | T01 | `docs/tasks/fase-3/F3-T02.md` |
 | [x] | F3-T03 | i18n `common.*` | — | `docs/tasks/fase-3/F3-T03.md` |
