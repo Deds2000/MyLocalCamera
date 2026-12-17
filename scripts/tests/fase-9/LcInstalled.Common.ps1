@@ -104,7 +104,7 @@ function Restore-LcAppData {
 # --- Sessao do app instalado ---------------------------------------------------------------------------------
 # Preflight, backup dos dados, lanca o exe instalado (CDP + WebView2 isolado so no filho), USB via adb_connect.
 # Preenche $script:LcF6 cedo para Stop-LcF6Session limpar em qualquer falha. Devolve o hashtable da sessao.
-function Start-LcInstalledSession([int]$CdpPort = 9239) {
+function Start-LcInstalledSession([int]$CdpPort = 9239, [switch]$HardwareDecode) {
     $script:CdpPort = $CdpPort
     $work = Join-Path $script:LcInstWork ('run-' + [guid]::NewGuid().ToString('N')); $checks = [ordered]@{}
     if (-not (Test-Path -LiteralPath $script:LcInstExe)) { throw 'INST_EXE_MISSING' }
@@ -124,7 +124,8 @@ function Start-LcInstalledSession([int]$CdpPort = 9239) {
     $job = [F3T10OwnedJob]::CreateKillOnClose(); $script:LcF6.Job = $job
     $psi = [Diagnostics.ProcessStartInfo]::new($script:LcInstExe)
     $psi.WorkingDirectory = Split-Path $script:LcInstExe; $psi.UseShellExecute = $false
-    $psi.Environment['LOCALCAMERA_FORCE_SW_DECODE'] = '1'
+    # -HardwareDecode: decodificador da GPU, como o app do usuario (2026-12-16: os testes so usavam o de software).
+    if (-not $HardwareDecode) { $psi.Environment['LOCALCAMERA_FORCE_SW_DECODE'] = '1' }
     $psi.Environment['WEBVIEW2_USER_DATA_FOLDER'] = $profile
     $psi.Environment['WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS'] = "--remote-debugging-port=$CdpPort --remote-debugging-address=127.0.0.1"
     $proc = [Diagnostics.Process]::Start($psi); $job.AssignProcess($proc); $script:LcF6.Proc = $proc

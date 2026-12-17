@@ -5,11 +5,13 @@ use windows::Win32::Foundation::HMODULE;
 use windows::Win32::Graphics::Direct3D::{D3D_DRIVER_TYPE_HARDWARE, D3D_FEATURE_LEVEL_11_0};
 use windows::Win32::Graphics::Direct3D11::{
     D3D11_CREATE_DEVICE_VIDEO_SUPPORT, D3D11_SDK_VERSION, D3D11CreateDevice, ID3D11Device,
-    ID3D11DeviceContext,
+    ID3D11DeviceContext, ID3D11Multithread,
 };
 use windows::Win32::Graphics::Dxgi::IDXGIAdapter;
 use windows::Win32::Media::MediaFoundation::*;
 use windows::Win32::System::Com::CoTaskMemFree;
+
+use windows::core::Interface;
 
 use super::decoder::DecodeError;
 
@@ -99,8 +101,14 @@ pub(super) fn create_d3d_device() -> Result<(ID3D11Device, ID3D11DeviceContext),
         )
     }
     .map_err(decode_error("create D3D11 video device"))?;
+    let device = device.ok_or_else(|| DecodeError("D3D11 device is absent".into()))?;
+    // O MFT de GPU usa este device de outras threads; sem proteção multithread
+    // o Lock/readback trava ou o driver remove o device (exigido pela MF).
+    if let Ok(multithread) = device.cast::<ID3D11Multithread>() {
+        let _ = unsafe { multithread.SetMultithreadProtected(true) };
+    }
     Ok((
-        device.ok_or_else(|| DecodeError("D3D11 device is absent".into()))?,
+        device,
         context.ok_or_else(|| DecodeError("D3D11 context is absent".into()))?,
     ))
 }

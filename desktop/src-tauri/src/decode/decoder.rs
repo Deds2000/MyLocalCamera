@@ -4,6 +4,7 @@ use std::fmt;
 use std::time::Instant;
 
 use super::annexb::{parameter_sets, sps_dimensions};
+use super::hw_watch::{HwWatch, hardware_should_fall_back};
 use super::mft::{MftDecoder, MftFrame};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -75,6 +76,8 @@ struct VideoConfig {
 pub struct H264Decoder {
     prefer_hw: bool,
     force_sw: bool,
+    hw_demoted: bool,
+    hw_watch: HwWatch,
     config: Option<VideoConfig>,
     backend: Option<MftDecoder>,
     waiting_for_keyframe: bool,
@@ -95,6 +98,8 @@ impl H264Decoder {
         Ok(Self {
             prefer_hw,
             force_sw: env::var("LOCALCAMERA_FORCE_SW_DECODE").is_ok_and(|value| value == "1"),
+            hw_demoted: false,
+            hw_watch: HwWatch::new(Instant::now()),
             config: None,
             backend: None,
             waiting_for_keyframe: true,
@@ -128,6 +133,7 @@ impl H264Decoder {
         self.diagnostics.corruption_info_enabled = backend.corruption_info_enabled();
         self.backend = Some(backend);
         self.diagnostics.reconfigurations += 1;
+        self.hw_watch = HwWatch::new(Instant::now());
         self.config = Some(config);
         self.waiting_for_keyframe = true;
         self.restart_on_keyframe = false;
@@ -148,6 +154,7 @@ impl H264Decoder {
         self.diagnostics.corruption_info_enabled = backend.corruption_info_enabled();
         self.backend = Some(backend);
         self.diagnostics.reconfigurations += 1;
+        self.hw_watch = HwWatch::new(Instant::now());
         self.waiting_for_keyframe = true;
         self.restart_on_keyframe = false;
         self.pending_dimensions = None;
@@ -273,6 +280,16 @@ impl H264Decoder {
             au_index,
             received_at,
         );
+        match &result {
+            Ok(frames) => self.hw_watch.record_input(frames.len(), Instant::now()),
+            Err(_) => self.hw_watch.record_error(),
+        }
+        let fall_back = self.is_hardware_active()
+            && hardware_should_fall_back(&self.hw_watch.snapshot(Instant::now()));
+        if fall_back {
+            drop(result);
+            return self.fall_back_to_software();
+        }
         match result {
             Ok(frames) => {
                 self.process_frames(frames);
@@ -312,7 +329,7 @@ impl H264Decoder {
     }
 
     fn create_backend(&mut self, config: VideoConfig) -> Result<MftDecoder, DecodeError> {
-        if self.prefer_hw {
+        if self.prefer_hw && !self.hw_demoted {
             if self.force_sw {
                 self.events.push(DecodeEvent::SoftwareFallback);
             } else {
@@ -323,6 +340,35 @@ impl H264Decoder {
             }
         }
         MftDecoder::new(config.width, config.height, config.fps, false)
+    }
+
+    /// O MFT de GPU parou de produzir quadros ou falhou repetidamente: recria o
+    /// decoder em software e pede um keyframe para o preview nunca congelar.
+    fn fall_back_to_software(&mut self) -> Result<Option<PendingFrame>, DecodeError> {
+        tracing::warn!(
+            code = "hw_decode_stalled",
+            "hardware decoder stalled; switching to software"
+        );
+        self.hw_demoted = true;
+        let config = self
+            .config
+            .ok_or_else(|| DecodeError("decoder is not configured".into()))?;
+        self.backend = Some(MftDecoder::new(
+            config.width,
+            config.height,
+            config.fps,
+            false,
+        )?);
+        self.diagnostics.reconfigurations += 1;
+        self.waiting_for_keyframe = true;
+        self.restart_on_keyframe = false;
+        self.pending.clear();
+        self.last_output_pts_us = None;
+        self.hw_watch = HwWatch::new(Instant::now());
+        self.events.push(DecodeEvent::SoftwareFallback);
+        self.keyframe_request_outstanding = false;
+        self.request_keyframe_once();
+        Ok(None)
     }
 
     fn request_keyframe_once(&mut self) {

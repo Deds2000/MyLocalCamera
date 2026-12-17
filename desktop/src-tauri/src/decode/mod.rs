@@ -1,5 +1,6 @@
 pub mod annexb;
 mod decoder;
+mod hw_watch;
 pub(crate) mod keyframe_limiter;
 mod mft;
 mod mft_helpers;
