@@ -129,6 +129,14 @@ pub(crate) fn spawn<R: Runtime>(app: AppHandle<R>) {
                                     });
                             }
                         }
+                        ServerEvent::ConnectionClosed {
+                            reason: CloseReason::AuthDenied,
+                            ..
+                        } => {
+                            app.state::<AppState>()
+                                .denied_activity
+                                .fetch_add(1, Ordering::Release);
+                        }
                         ServerEvent::AudioOpened { .. } => {
                             // Reavalia o cabo ao abrir o áudio (sem polling).
                             app.state::<AppState>().audio.on_audio_opened(&app);

@@ -217,6 +217,19 @@ describe("UsbDeviceList (F5-T04, UT-5.11)", () => {
     await user.click(await screen.findByRole("button", { name: "Conectar" }));
     expect(await screen.findByTestId("usb-connect-error")).toHaveTextContent("Desbloqueie a tela");
   });
+
+  it("device_not_paired orienta parear de novo (não desbloquear)", async () => {
+    const user = userEvent.setup();
+    const fixture = usbClient({
+      devices: [PHONE],
+      connect: () => Promise.reject("device_not_paired"),
+    });
+    await renderWithProviders(<UsbDeviceList store={fixture.store} />);
+    await user.click(await screen.findByRole("button", { name: "Conectar" }));
+    const error = await screen.findByTestId("usb-connect-error");
+    expect(error).toHaveTextContent("Pareie de novo");
+    expect(error).not.toHaveTextContent("Desbloqueie");
+  });
 });
 
 describe("F5-T11: conectar automaticamente ao plugar", () => {

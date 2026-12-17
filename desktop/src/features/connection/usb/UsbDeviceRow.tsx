@@ -21,6 +21,7 @@ const ERROR_KEY: Record<string, string> = {
   device_not_found: "deviceNotFound",
   invalid_serial: "invalidSerial",
   device_locked_or_asleep: "deviceLockedOrAsleep",
+  device_not_paired: "deviceNotPaired",
 };
 
 interface UsbDeviceRowProps {

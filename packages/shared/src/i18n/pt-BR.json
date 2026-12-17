@@ -105,6 +105,7 @@
         "deviceNotFound": "Aparelho não encontrado. Reconecte o cabo USB e tente de novo.",
         "invalidSerial": "Não foi possível identificar o aparelho com segurança. Reconecte o cabo e tente de novo.",
         "deviceLockedOrAsleep": "O celular não respondeu à conexão. Desbloqueie a tela do aparelho e tente de novo.",
+        "deviceNotPaired": "O PC recusou este celular: o pareamento foi removido ou expirou. Pareie de novo pelo QR Code ou pelo código.",
         "generic": "Falha ao conectar pelo USB. Tente de novo."
       }
     },

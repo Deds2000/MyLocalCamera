@@ -59,6 +59,9 @@ pub enum ConnectError {
     /// `am start` voltou ok mas nenhum `HELLO` chegou na janela de 15 s
     /// (FT-5.09): a tela do celular pode estar bloqueada ou suspensa.
     DeviceLockedOrAsleep,
+    /// O app do celular chegou ao PC, mas o PC recusou o `HELLO` (pareamento
+    /// revogado/desconhecido): é preciso parear de novo (QR Code ou código).
+    DeviceNotPaired,
 }
 
 /// Charset de seriais ADB: alfanumérico, `.`, `:`, `-`, `_` (ST-5.06).

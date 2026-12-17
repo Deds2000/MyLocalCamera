@@ -61,6 +61,21 @@ fn error_code(error: &ConnectError) -> &'static str {
         ConnectError::DeviceNotFound => "device_not_found",
         ConnectError::InvalidSerial => "invalid_serial",
         ConnectError::DeviceLockedOrAsleep => "device_locked_or_asleep",
+        ConnectError::DeviceNotPaired => "device_not_paired",
+    }
+}
+
+/// Decisão da espera pelo `HELLO` após o `am start`: `Some(Ok)` = sessão
+/// iniciada; `Some(Err(DeviceNotPaired))` = tentativa chegou e foi recusada;
+/// `None` = nada chegou ainda (ao fim da janela vira `DeviceLockedOrAsleep`).
+/// Uma sessão iniciada prevalece sobre uma recusa (outra conexão no meio).
+fn hello_verdict(session_started: bool, denied: bool) -> Option<Result<(), ConnectError>> {
+    if session_started {
+        Some(Ok(()))
+    } else if denied {
+        Some(Err(ConnectError::DeviceNotPaired))
+    } else {
+        None
     }
 }
 
@@ -81,6 +96,7 @@ pub(crate) async fn adb_connect(
     // F5-T05/FT-5.09: contador de sessões ANTES do `am start` — HELLO novo
     // dentro de [`HELLO_TIMEOUT`] prova que o app abriu (tela desbloqueada).
     let hello_before = state.session_activity.load(Ordering::Acquire);
+    let denied_before = state.denied_activity.load(Ordering::Acquire);
     // 1. Serial: a UI só conhece os últimos 4 dígitos; ambiguidade é erro.
     let serial = match tracker.resolve_connectable(&serial_short_id) {
         SerialMatch::Found(serial) if valid_serial(&serial) => serial,
@@ -176,27 +192,35 @@ pub(crate) async fn adb_connect(
             // FT-5.09: `am start` ok mas nenhum HELLO na janela de 15 s → a
             // tela pode estar bloqueada/suspensa: remove o reverse criado e
             // devolve o código (a UI orienta desbloquear).
-            let mut hello = false;
+            // Recusa do PC (`WELCOME` negado: revogado/desconhecido) é outra
+            // causa: o app abriu e chegou, só precisa parear de novo.
+            let mut verdict = None;
             let deadline = tokio::time::Instant::now() + HELLO_TIMEOUT;
             while tokio::time::Instant::now() < deadline {
-                if state.session_activity.load(Ordering::Acquire) != hello_before {
-                    hello = true;
+                verdict = hello_verdict(
+                    state.session_activity.load(Ordering::Acquire) != hello_before,
+                    state.denied_activity.load(Ordering::Acquire) != denied_before,
+                );
+                if verdict.is_some() {
                     break;
                 }
                 tokio::time::sleep(Duration::from_millis(200)).await;
             }
-            if !hello {
+            if verdict != Some(Ok(())) {
+                let error = verdict
+                    .and_then(Result::err)
+                    .unwrap_or(ConnectError::DeviceLockedOrAsleep);
                 let cleanup = ConnectPlan::new(serial.clone(), port, String::new());
                 let _ = tokio::task::spawn_blocking(move || {
                     let _ = runner_locked.run(&cleanup.reverse_remove_args(), STEP_TIMEOUT);
                 })
                 .await;
                 tracing::warn!(
-                    code = "device_locked_or_asleep",
+                    code = error_code(&error),
                     short = %short,
                     "adb_connect_failed"
                 );
-                return Err(ConnectError::DeviceLockedOrAsleep);
+                return Err(error);
             }
             state.usb_lifecycle.add(&serial, port);
             // F5-T11: Conectar bem-sucedido grava o aparelho como conhecido
@@ -231,7 +255,19 @@ pub(crate) fn set_usb_auto_connect(
 
 #[cfg(test)]
 mod tests {
-    use super::usb_pairing_uri;
+    use super::{hello_verdict, usb_pairing_uri};
+    use crate::adb::connect::ConnectError;
+
+    #[test]
+    fn hello_verdict_distingue_sessao_recusa_e_silencio() {
+        assert_eq!(hello_verdict(true, false), Some(Ok(())));
+        assert_eq!(hello_verdict(true, true), Some(Ok(())));
+        assert_eq!(
+            hello_verdict(false, true),
+            Some(Err(ConnectError::DeviceNotPaired))
+        );
+        assert_eq!(hello_verdict(false, false), None);
+    }
 
     #[test]
     fn usb_uri_usa_loopback_e_a_porta_efetiva() {

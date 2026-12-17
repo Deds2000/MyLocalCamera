@@ -25,6 +25,9 @@ pub struct AppState {
     pub usb_lifecycle: Arc<crate::adb::lifecycle::ReverseRegistry>,
     /// F5-T05/FT-5.09: sessões iniciadas desde o boot (detecção de HELLO).
     pub(crate) session_activity: AtomicU64,
+    /// Conexões recusadas no handshake (`WELCOME` negado) desde o boot; o
+    /// Conectar por USB distingue "recusado" de "nenhum HELLO chegou".
+    pub(crate) denied_activity: AtomicU64,
     /// F5-T06: anúncio mDNS (`_localcamera._tcp.local.`) e estado p/ o rodapé.
     pub discovery: Arc<crate::discovery::DiscoveryManager>,
     /// F8-T06: saída do áudio do celular no VB-CABLE.
@@ -43,6 +46,7 @@ impl AppState {
             lifecycle: tokio::sync::Mutex::new(()),
             usb_lifecycle: Arc::new(crate::adb::lifecycle::ReverseRegistry::new()),
             session_activity: AtomicU64::new(0),
+            denied_activity: AtomicU64::new(0),
             discovery: Arc::new(crate::discovery::DiscoveryManager::new()),
             audio: Arc::new(crate::audio::AudioManager::new()),
         }
@@ -94,6 +98,7 @@ impl AppState {
             lifecycle: tokio::sync::Mutex::new(()),
             usb_lifecycle: Arc::new(crate::adb::lifecycle::ReverseRegistry::new()),
             session_activity: AtomicU64::new(0),
+            denied_activity: AtomicU64::new(0),
             discovery: Arc::new(crate::discovery::DiscoveryManager::new()),
             audio: Arc::new(crate::audio::AudioManager::new()),
         }

@@ -105,6 +105,7 @@
         "deviceNotFound": "Device not found. Reconnect the USB cable and try again.",
         "invalidSerial": "The device could not be identified safely. Reconnect the cable and try again.",
         "deviceLockedOrAsleep": "The phone did not respond to the connection. Unlock the phone screen and try again.",
+        "deviceNotPaired": "This PC refused the phone: the pairing was removed or expired. Pair again with the QR code or the code.",
         "generic": "Failed to connect over USB. Try again."
       }
     },

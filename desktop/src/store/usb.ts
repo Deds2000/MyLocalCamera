@@ -71,6 +71,7 @@ const CONNECT_ERROR_CODES = [
   "device_not_found",
   "invalid_serial",
   "device_locked_or_asleep",
+  "device_not_paired",
 ] as const;
 
 function connectErrorCode(error: unknown): string {

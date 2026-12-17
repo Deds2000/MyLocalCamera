@@ -58,7 +58,11 @@ function Get-LcTreeSig([string]$Root) {
 }
 # Cache do WebView2 do app (EBWebView): nao e dado do usuario e o teste usa WEBVIEW2_USER_DATA_FOLDER proprio;
 # fica fora da copia, da comparacao e do espelhamento (centenas de MB).
-function Test-LcSkipPath([string]$Rel) { return ($Rel -match '^\\EBWebView(\\|$)') }
+#
+# trust.json (loja de pareamento/credenciais; o servidor grava via trust.json.tmp + rename) NUNCA volta atras:
+# o celular guarda as credenciais emitidas/rotacionadas durante o teste, e restaurar um trust.json antigo faz o PC
+# recusa-lo como `revoked` (incidente de 2026-12-16). Fica fora da copia, da comparacao e do espelhamento.
+function Test-LcSkipPath([string]$Rel) { return ($Rel -match '^\\EBWebView(\\|$)') -or ($Rel -match '^\\trust\.json(\.tmp)?$') }
 function Backup-LcAppData {
     if (Test-Path -LiteralPath $script:LcInstBackup) { throw 'INST_STALE_APPDATA_BACKUP' }   # rode -CleanupOnly antes
     [void][IO.Directory]::CreateDirectory($script:LcInstBackup)
@@ -70,7 +74,7 @@ function Backup-LcAppData {
         $bytes = ($files | Measure-Object Length -Sum).Sum
         if ($bytes -gt $script:LcInstMaxBytes) { Remove-Item -LiteralPath $script:LcInstBackup -Recurse -Force; throw 'INST_APPDATA_TOO_BIG' }
         $dst = Join-Path $script:LcInstBackup $k; [void][IO.Directory]::CreateDirectory($dst)
-        Get-ChildItem -LiteralPath $root -Force | Where-Object { $_.Name -ne 'EBWebView' } | Copy-Item -Destination $dst -Recurse -Force
+        Get-ChildItem -LiteralPath $root -Force | Where-Object { $_.Name -ne 'EBWebView' -and $_.Name -notmatch '^trust\.json(\.tmp)?$' } | Copy-Item -Destination $dst -Recurse -Force
     }
     [IO.File]::WriteAllText((Join-Path $script:LcInstBackup 'manifest.json'), ($manifest | ConvertTo-Json), [Text.UTF8Encoding]::new($false))
 }
@@ -88,8 +92,8 @@ function Restore-LcAppData {
         $gone = @($was.Keys | Where-Object { -not $now.ContainsKey($_) }).Count
         $out[$k] = [ordered]@{ existedBefore = [bool]$manifest.$k; newFiles = $new; changedFiles = $chg; missingFiles = $gone }
         if ($manifest.$k) {
-            if ($new + $chg + $gone -gt 0) { & robocopy.exe $bk $root /MIR /XD EBWebView /R:1 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null; if ($LASTEXITCODE -ge 8) { $out.restored = $false } }
-        } elseif (Test-Path -LiteralPath $root) { Remove-Item -LiteralPath $root -Recurse -Force -ErrorAction SilentlyContinue }
+            if ($new + $chg + $gone -gt 0) { & robocopy.exe $bk $root /MIR /XD EBWebView /XF trust.json trust.json.tmp /R:1 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null; if ($LASTEXITCODE -ge 8) { $out.restored = $false } }
+        } elseif (Test-Path -LiteralPath $root) { Get-ChildItem -LiteralPath $root -Force | Where-Object { $_.Name -notmatch '^trust\.json(\.tmp)?$' } | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue }
         $out[$k].equalAfter = ((Get-LcTreeSig $root).Count -eq $was.Count) -and (@((Get-LcTreeSig $root).GetEnumerator() | Where-Object { $was[$_.Key] -ne $_.Value }).Count -eq 0)
         if (-not $out[$k].equalAfter) { $out.restored = $false }
     }

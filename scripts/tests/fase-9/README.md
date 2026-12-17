@@ -28,7 +28,7 @@ Codigos do condutor: 0 verde, 1 vermelho/incompleto, 5 watchdog (a limpeza propr
   por `CloseMainWindow` em <= 15 s.
 - **Dados do app:** o exe instalado nao aceita `appDirectoriesOverride` (e config de build), entao usa `%APPDATA%\com.localcamera.desktop`
   (e `%LOCALAPPDATA%\...`). O teste copia essas pastas antes (teto 20 MB; `INST_APPDATA_TOO_BIG` se maior) e as **espelha de volta** depois
-  (robocopy /MIR; pasta que nao existia e removida). A evidencia traz so contagens de arquivos novos/alterados.
+  (robocopy /MIR; conteudo de pasta que nao existia e removido). **`trust.json` (e `trust.json.tmp`) fica fora da copia, da comparacao e do espelhamento:** a loja de pareamento nunca volta atras, senao o PC recusaria o celular, que guarda as credenciais emitidas/rotacionadas durante o teste (como `revoked`). A evidencia traz so contagens de arquivos novos/alterados.
 - Interrompido? `pwsh -NoProfile -File scripts/tests/fase-9/Test-LcInstalledSmoke.ps1 -CleanupOnly` (timeout 90000; idempotente).
   Um backup de dados orfao bloqueia nova execucao (`INST_STALE_APPDATA_BACKUP`) ate esse comando rodar.
 - Pre-requisitos: `cargo build -p vcam-probe -p cable-probe --release`; APK debug no celular, desbloqueado, volume de midia audivel; VB-CABLE.
