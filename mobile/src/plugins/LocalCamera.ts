@@ -140,6 +140,13 @@ export interface LocalCameraApi {
   /** Alterna a apresentação da câmera ativa no estado nativo e publica STATE. */
   setPresentation?(options: { control: "mirror" | "rotate" }): Promise<void>;
   /**
+   * F10-T09: pedido de controle da câmera pelo mesmo reducer do SET do PC
+   * (`controls.zoom|ev|aeLock|focus.mode|focus.tap`). O valor exibido volta pelo `STATE`.
+   */
+  setControl?(options: { key: string; value: number | boolean | string }): Promise<void>;
+  /** F10-T09: liga/desliga o toque para focar na prévia nativa (desligado em lente/câmera sem foco). */
+  setPreviewTapEnabled?(options: { enabled: boolean }): Promise<void>;
+  /**
    * F7-T03: posiciona a prévia nativa. `x/y/width/height` em pixels do
    * aparelho (CSS × `devicePixelRatio`), relativos à WebView. `available`
    * é `false` quando a captura não aceitou a prévia (P7).

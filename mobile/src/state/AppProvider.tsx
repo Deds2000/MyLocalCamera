@@ -25,7 +25,7 @@ import {
   type ReactNode,
 } from "react";
 import type { PluginListenerHandle } from "@capacitor/core";
-import { parsePairingUri, stateSchema } from "@localcamera/shared/protocol";
+import { capsSchema, parsePairingUri, stateSchema, type CameraControlsCaps } from "@localcamera/shared/protocol";
 import { clearPendingDeepLink, getPendingDeepLink, subscribeDeepLink } from "@/deep-link";
 import {
   getLocalCamera,
@@ -332,6 +332,22 @@ export function AppProvider({
   useEffect(() => {
     if (!camera) return;
 
+    // F10-T09: controles por face vêm de `caps.cameras[].controls` (sonda nativa, uma vez por sessão).
+    const loadControlsCaps = async (): Promise<void> => {
+      try {
+        const res = await camera.getCapabilities();
+        const parsed = capsSchema.safeParse(res.caps);
+        if (!parsed.success) return;
+        const byFace: Partial<Record<"front" | "back", CameraControlsCaps>> = {};
+        for (const cam of parsed.data.cameras) {
+          if ((cam.facing === "front" || cam.facing === "back") && cam.controls) byFace[cam.facing] = cam.controls;
+        }
+        dispatch({ type: "CONTROLS_CAPS", caps: byFace });
+      } catch {
+        // Sem sonda: a UI de controles simplesmente não aparece.
+      }
+    };
+
     const onConnectionChanged = (e: ConnectionChangedEvent): void => {
       switch (e.state) {
         case "connecting": {
@@ -348,6 +364,7 @@ export function AppProvider({
         case "streaming":
           dispatch({ type: "STREAMING" });
           void refreshKnownPcs();
+          void loadControlsCaps();
           break;
         case "reconnecting":
           dispatch({ type: "RECONNECTING" });
@@ -405,6 +422,7 @@ export function AppProvider({
           dispatch({ type: "SETTING_REJECTED", at: Date.now() });
         }
         dispatch({ type: "AUDIO_STATE", enabled: parsed.data.audio.enabled });
+        dispatch({ type: "CONTROLS_STATE", controls: parsed.data.controls ?? null });
         const { camera, presentation } = parsed.data;
         const face = camera.active;
         if (face !== "front" && face !== "back") return;

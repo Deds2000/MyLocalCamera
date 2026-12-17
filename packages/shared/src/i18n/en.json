@@ -491,6 +491,26 @@
         "capture_failed": "Could not capture the audio."
       }
     },
+    "controls": {
+      "title": "Camera controls",
+      "panel": "Exposure and focus",
+      "zoom": "Zoom",
+      "lens": {
+        "ultrawide": "Ultra-wide",
+        "main": "Main",
+        "tele": "Telephoto"
+      },
+      "exposure": "Exposure",
+      "exposureLock": "Lock exposure",
+      "focus": {
+        "auto": "Auto focus",
+        "tap": "Focus on tapped point",
+        "locked": "Focus locked"
+      },
+      "focusLock": "Lock focus",
+      "focusAuto": "Auto",
+      "focusUnsupported": "This camera or lens has no adjustable focus."
+    },
     "knownPcs": {
       "title": "My PCs",
       "loading": "Loading paired PCs…",

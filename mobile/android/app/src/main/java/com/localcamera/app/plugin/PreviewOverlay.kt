@@ -4,6 +4,9 @@ import android.app.Activity
 import android.graphics.Bitmap
 import android.graphics.Matrix
 import android.graphics.Outline
+import android.graphics.drawable.GradientDrawable
+import android.view.MotionEvent
+import android.view.ViewConfiguration
 import android.os.SystemClock
 import android.util.Log
 import android.view.View
@@ -11,6 +14,9 @@ import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
 import android.widget.ImageView
+import com.localcamera.app.camera.FramePoint
+import com.localcamera.app.camera.PointMapper
+import com.localcamera.app.camera.PreviewFit
 import com.localcamera.app.camera.PreviewSink
 import com.localcamera.app.camera.PreviewTransform
 import java.util.concurrent.atomic.AtomicBoolean
@@ -22,7 +28,9 @@ import java.util.concurrent.atomic.AtomicReference
  * Posicionada pelo retângulo (em pixels do aparelho, relativo à WebView) que a
  * página informa; o deslocamento da WebView dentro da janela é medido na hora
  * (`getLocationInWindow`), então barra de status/recortes não deslocam a prévia.
- * Não captura toque (a página continua clicável). Todos os métodos públicos,
+ * Só captura toque quando [setTapEnabled] liga o foco por toque (F10-T09); o toque vira ponto
+ * normalizado no quadro codificado (`PointMapper`, mesma tabela dourada do T04) e sai por [onTap].
+ * Todos os métodos públicos,
  * exceto [onFrame], exigem a main thread.
  */
 class PreviewOverlay(private val activity: Activity, private val webView: View) : PreviewSink {
@@ -43,12 +51,21 @@ class PreviewOverlay(private val activity: Activity, private val webView: View) 
             }
         }
         clipToOutline = true
+        setOnTouchListener { _, ev -> onTouch(ev) }
     }
     private val pending = AtomicReference<Frame?>(null)
     private val posted = AtomicBoolean(false)
     private var attached = false
     private var userRotation = 0
     private var lastShown: Frame? = null
+    private var mirrored = false
+    private var tapEnabled = false
+    private var downX = 0f
+    private var downY = 0f
+    private val touchSlop = ViewConfiguration.get(activity).scaledTouchSlop
+
+    /** F10-T09: ponto (0..1) no quadro codificado tocado pelo usuário; a main thread chama. */
+    var onTap: ((x: Double, y: Double) -> Unit)? = null
 
     // Diagnóstico (getPreviewStats): só números/booleanos.
     @Volatile var framesShown = 0L
@@ -108,7 +125,61 @@ class PreviewOverlay(private val activity: Activity, private val webView: View) 
 
     /** Espelho da câmera ativa (P5). Girar não se aplica à prévia. */
     fun setMirrored(mirrored: Boolean) {
+        this.mirrored = mirrored
         view.scaleX = if (mirrored) -1f else 1f
+    }
+
+    /** Liga/desliga o toque para focar (desligado: a view não consome toque). */
+    fun setTapEnabled(enabled: Boolean) {
+        tapEnabled = enabled
+    }
+
+    private fun onTouch(ev: MotionEvent): Boolean {
+        if (!tapEnabled || lastShown == null) return false
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -> { downX = ev.x; downY = ev.y }
+            MotionEvent.ACTION_UP -> if (Math.hypot((ev.x - downX).toDouble(), (ev.y - downY).toDouble()) <= touchSlop) tapAt(ev.x, ev.y)
+        }
+        return true
+    }
+
+    private fun tapAt(localX: Float, localY: Float) {
+        val f = lastShown ?: return
+        // O toque chega em coordenadas locais (antes do espelho do scaleX); a tabela do PointMapper
+        // parte do ponto como o usuário o vê, então reverte o espelho aqui e informa `mirror`.
+        val tx = if (mirrored) view.width - localX.toDouble() else localX.toDouble()
+        val swap = f.rotation % 180 != 0
+        val fw = (if (swap) f.bitmap.height else f.bitmap.width).toDouble()
+        val fh = (if (swap) f.bitmap.width else f.bitmap.height).toDouble()
+        val p: FramePoint = PointMapper.toFrame(
+            tx, localY.toDouble(), view.width.toDouble(), view.height.toDouble(), fw, fh,
+            userRotation, mirrored, PreviewFit.CONTAIN,
+        ) ?: return // toque nas barras escuras
+        showFocusRing(tx.toFloat(), localY)
+        onTap?.invoke(p.x, p.y)
+    }
+
+    /** Anel de foco curto (sem texto) sobre o ponto tocado. */
+    private fun showFocusRing(x: Float, y: Float) {
+        val content = activity.findViewById<ViewGroup>(android.R.id.content) ?: return
+        val lp = view.layoutParams as? FrameLayout.LayoutParams ?: return
+        val d = activity.resources.displayMetrics.density
+        val size = (RING_DP * d).toInt()
+        val ring = View(activity).apply {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setStroke((2 * d).toInt(), RING_COLOR)
+            }
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+        content.addView(ring, FrameLayout.LayoutParams(size, size).apply {
+            leftMargin = (lp.leftMargin + x - size / 2f).toInt()
+            topMargin = (lp.topMargin + y - size / 2f).toInt()
+        })
+        ring.scaleX = 1.5f
+        ring.scaleY = 1.5f
+        ring.animate().scaleX(1f).scaleY(1f).alpha(0f).setDuration(RING_MS)
+            .withEndAction { content.removeView(ring) }.start()
     }
 
     /** Giro do usuário (STATE `presentation.rotation`): reaplica já ao último quadro, sem reiniciar a câmera. */
@@ -143,5 +214,8 @@ class PreviewOverlay(private val activity: Activity, private val webView: View) 
         const val TAG = "PreviewOverlay"
         const val BACKGROUND = 0xFF0B0F14.toInt()
         const val RADIUS_DP = 12f
+        const val RING_DP = 64
+        const val RING_MS = 700L
+        const val RING_COLOR = 0xFFFFFFFF.toInt()
     }
 }

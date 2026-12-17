@@ -5,7 +5,11 @@
 // (connectionChanged, stateChanged, stats, error). Nada de texto da rede
 // entra na UI: `reason` é sempre mapeado por código (UT-2.09).
 
-import { parsePairingUri } from "@localcamera/shared/protocol";
+import {
+  parsePairingUri,
+  type CameraControlsCaps,
+  type ControlsState,
+} from "@localcamera/shared/protocol";
 
 /* ------------------------------ tipos ------------------------------ */
 
@@ -86,6 +90,10 @@ export interface StreamInfo {
   reconfiguring: boolean;
   /** F6-T06: instante da última recusa de configuração; `null` = sem aviso. */
   rejectedAt: number | null;
+  /** F10-T09: controles anunciados por face (`caps.cameras[].controls`); ausente = sem controles. */
+  controlsCaps: Partial<Record<CameraMode, CameraControlsCaps>>;
+  /** F10-T09: `STATE.controls` da câmera ativa (fonte única; `null` = celular antigo/sem sessão). */
+  controls: ControlsState | null;
 }
 
 export type Connection =
@@ -155,6 +163,8 @@ export type AppAction =
   | { type: "ROTATE" }
   | { type: "PRESENTATION"; camera: "front" | "back"; mirror: boolean; rotation: number }
   | { type: "CAPS"; concurrent: boolean }
+  | { type: "CONTROLS_CAPS"; caps: Partial<Record<CameraMode, CameraControlsCaps>> }
+  | { type: "CONTROLS_STATE"; controls: ControlsState | null }
   | { type: "RECONFIGURING"; active: boolean }
   | { type: "SETTING_REJECTED"; at: number | null }
   | { type: "SETTINGS"; patch: Partial<Settings> }
@@ -181,6 +191,8 @@ export const initialState: AppState = {
     warnings: { slow: false, hot: false, battery: false },
     reconfiguring: false,
     rejectedAt: null,
+    controlsCaps: {},
+    controls: null,
   },
 };
 
@@ -243,7 +255,12 @@ export function reducer(state: AppState, action: AppAction): AppState {
       };
     }
     case "GO_HOME":
-      return { ...state, connection: { kind: "idle" }, route: "home" };
+      return {
+        ...state,
+        connection: { kind: "idle" },
+        route: "home",
+        stream: { ...state.stream, controls: null },
+      };
     case "ROUTE":
       return state.connection.kind === "idle" ? { ...state, route: action.route } : state;
     case "SHEET_OPEN":
@@ -281,6 +298,10 @@ export function reducer(state: AppState, action: AppAction): AppState {
         ...state,
         stream: { ...state.stream, rotation: (state.stream.rotation + 90) % 360 },
       };
+    case "CONTROLS_CAPS":
+      return { ...state, stream: { ...state.stream, controlsCaps: action.caps } };
+    case "CONTROLS_STATE":
+      return { ...state, stream: { ...state.stream, controls: action.controls } };
     case "PRESENTATION":
       return { ...state, stream: { ...state.stream, camera: action.camera, mirror: action.mirror, rotation: action.rotation } };
     case "RECONFIGURING":

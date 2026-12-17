@@ -15,6 +15,7 @@ import com.getcapacitor.annotation.Permission
 import com.getcapacitor.annotation.PermissionCallback
 import com.localcamera.app.camera.CapabilitiesProbe
 import com.localcamera.app.camera.PreviewHub
+import com.localcamera.app.service.ControlSet
 import com.localcamera.app.service.StreamBus
 import com.localcamera.app.service.StreamEvent
 import com.localcamera.app.service.StreamingService
@@ -85,6 +86,7 @@ class LocalCameraPlugin : Plugin() {
     private var activityVisible = true
     private var previewMirrored = false
     private var previewRotation = 0
+    private var previewTapEnabled = false
 
     override fun load() {
         if (observing) return
@@ -140,6 +142,8 @@ class LocalCameraPlugin : Plugin() {
                 overlay = it
                 it.setMirrored(previewMirrored)
                 it.setRotation(previewRotation)
+                it.setTapEnabled(previewTapEnabled)
+                it.onTap = { x, y -> sendControl(ControlSet.KEY_TAP, ControlSet.tapValue(x, y)) }
             }
             ov.show(Math.round(x).toInt(), Math.round(y).toInt(), Math.round(w).toInt(), Math.round(h).toInt())
             if (PreviewHub.sink !== ov) log("sink anexado")
@@ -350,6 +354,51 @@ class LocalCameraPlugin : Plugin() {
             call.resolve()
         } catch (_: Exception) {
             call.reject("presentation_control_unavailable")
+        }
+    }
+
+    /** F10-T09: `setControl({key, value})` → mesmo reducer do SET do PC (`controls.*`; o STATE devolve o valor). */
+    @PluginMethod
+    fun setControl(call: PluginCall) {
+        val key = call.getString("key").orEmpty()
+        val raw = call.data.opt("value")?.toString().orEmpty()
+        if (ControlSet.item(key, raw) == null) {
+            call.reject("invalid_args")
+            return
+        }
+        if (StreamBus.lastState != com.localcamera.app.service.ConnectionState.STREAMING) {
+            call.reject("no_active_session")
+            return
+        }
+        sendControl(key, raw)
+        call.resolve()
+    }
+
+    private fun sendControl(key: String, raw: String) {
+        try {
+            getContext().startService(
+                Intent(getContext(), StreamingService::class.java)
+                    .setAction(StreamingService.ACTION_SET_CONTROL)
+                    .putExtra(StreamingService.EXTRA_CONTROL_KEY, key)
+                    .putExtra(StreamingService.EXTRA_CONTROL_VALUE, raw),
+            )
+        } catch (_: Exception) {
+            log("setControl indisponivel")
+        }
+    }
+
+    /** F10-T09: liga/desliga o toque para focar na prévia nativa (a UI desliga em lente sem foco). */
+    @PluginMethod
+    fun setPreviewTapEnabled(call: PluginCall) {
+        val enabled = call.getBoolean("enabled")
+        if (enabled == null) {
+            call.reject(ERROR_INVALID_ARGS)
+            return
+        }
+        activity.runOnUiThread {
+            previewTapEnabled = enabled
+            overlay?.setTapEnabled(enabled)
+            call.resolve()
         }
     }
 

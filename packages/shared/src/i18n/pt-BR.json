@@ -491,6 +491,26 @@
         "capture_failed": "Não foi possível capturar o áudio."
       }
     },
+    "controls": {
+      "title": "Controles da câmera",
+      "panel": "Exposição e foco",
+      "zoom": "Zoom",
+      "lens": {
+        "ultrawide": "Ultra-angular",
+        "main": "Principal",
+        "tele": "Teleobjetiva"
+      },
+      "exposure": "Exposição",
+      "exposureLock": "Travar exposição",
+      "focus": {
+        "auto": "Foco automático",
+        "tap": "Foco no ponto tocado",
+        "locked": "Foco travado"
+      },
+      "focusLock": "Travar foco",
+      "focusAuto": "Automático",
+      "focusUnsupported": "Esta câmera ou lente não tem foco ajustável."
+    },
     "knownPcs": {
       "title": "Meus PCs",
       "loading": "Carregando PCs pareados…",

@@ -351,6 +351,20 @@ Regras: nenhuma frase vem da rede (só **códigos**); textos em pt-BR podem ser 
 | `mobile.stream.previewHide` | Esconder prévia | Hide preview |
 | `mobile.stream.previewShow` | Mostrar prévia | Show preview |
 | `mobile.stream.previewUnavailable` | Prévia indisponível neste aparelho. | Preview unavailable on this device. |
+| `mobile.controls.title` | Controles da câmera | Camera controls |
+| `mobile.controls.panel` | Exposição e foco | Exposure and focus |
+| `mobile.controls.zoom` | Zoom | Zoom |
+| `mobile.controls.lens.ultrawide` | Ultra-angular | Ultra-wide |
+| `mobile.controls.lens.main` | Principal | Main |
+| `mobile.controls.lens.tele` | Teleobjetiva | Telephoto |
+| `mobile.controls.exposure` | Exposição | Exposure |
+| `mobile.controls.exposureLock` | Travar exposição | Lock exposure |
+| `mobile.controls.focus.auto` | Foco automático | Auto focus |
+| `mobile.controls.focus.tap` | Foco no ponto tocado | Focus on tapped point |
+| `mobile.controls.focus.locked` | Foco travado | Focus locked |
+| `mobile.controls.focusLock` | Travar foco | Lock focus |
+| `mobile.controls.focusAuto` | Automático | Auto |
+| `mobile.controls.focusUnsupported` | Esta câmera ou lente não tem foco ajustável. | This camera or lens has no adjustable focus. |
 | `mobile.knownPcs.title` | Meus PCs | My PCs |
 | `mobile.knownPcs.empty` | Nenhum PC pareado ainda. | No paired PCs yet. |
 | `mobile.knownPcs.forget` | Esquecer | Forget |

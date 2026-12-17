@@ -94,6 +94,10 @@ class StreamingService : Service() {
                 session?.setLocalAudioEnabled(intent.getBooleanExtra(EXTRA_AUDIO_ENABLED, false))
             }
             ACTION_SET_PRESENTATION -> session?.toggleLocalPresentation(intent.getStringExtra(EXTRA_PRESENTATION_CONTROL).orEmpty())
+            ACTION_SET_CONTROL -> ControlSet.item(
+                intent.getStringExtra(EXTRA_CONTROL_KEY).orEmpty(),
+                intent.getStringExtra(EXTRA_CONTROL_VALUE).orEmpty(),
+            )?.let { session?.applyLocalControls(listOf(it)) } // F10-T09: mesmo reducer do SET do PC
             else -> startFromIntent(intent)
         }
         return START_NOT_STICKY
@@ -281,6 +285,9 @@ class StreamingService : Service() {
         const val ACTION_SET_CAMERA = "com.localcamera.app.action.STREAM_SET_CAMERA"
         const val ACTION_SET_PRESENTATION = "com.localcamera.app.action.STREAM_SET_PRESENTATION"
         const val ACTION_SET_AUDIO = "com.localcamera.app.action.STREAM_SET_AUDIO"
+        const val ACTION_SET_CONTROL = "com.localcamera.app.action.STREAM_SET_CONTROL"
+        const val EXTRA_CONTROL_KEY = "com.localcamera.app.extra.CONTROL_KEY"
+        const val EXTRA_CONTROL_VALUE = "com.localcamera.app.extra.CONTROL_VALUE"
         const val EXTRA_AUDIO_ENABLED = "com.localcamera.app.extra.AUDIO_ENABLED"
         const val EXTRA_PRESENTATION_CONTROL = "presentation_control"
         const val EXTRA_URI = "com.localcamera.app.extra.URI"

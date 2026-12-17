@@ -19,6 +19,7 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CameraControls } from "@/components/CameraControls";
 import { CameraPreview } from "@/components/CameraPreview";
 import { SegmentedControl } from "@/components/SegmentedControl";
 import { StatTile } from "@/components/StatTile";
@@ -160,6 +161,7 @@ export function StreamingScreen() {
       </header>
 
       <CameraPreview mirror={mirror} rotation={rotation} active={!reconnecting} />
+      <CameraControls />
 
       {rejectedAt !== null && <WarnBanner>{t("mobile.stream.settingRejected")}</WarnBanner>}
 
