@@ -70,7 +70,7 @@
 
 **Decisão do usuário (2026-12-09): workers Luna descontinuados.** A API OpenAI do `worker-luna` não é mais paga e o worker não está mais disponível. O `AGENTS.md` foi atualizado: o agente principal executa diretamente implementação, investigação, testes, revisão e integração, uma tarefa por vez; as revisões novas são do próprio agente e devem ser registradas como tal (nunca como revisão independente nem com o rótulo "Luna"). Menções a Luna no histórico deste arquivo e nos cartões concluídos são registro da época e permanecem inalteradas. O plano `docs/planning/fase-4-execucao.md` ganhou nota equivalente.
 
-**Próxima tarefa:** F10-T13 quase pronta — falta só o PV2 da RG-10.01 (fps do PC) com a CPU livre (o `ffmpeg` do usuário a deixava em 100%); depois F10-GATE (versão 1.1.0 já aplicada; instalador `LocalCamera_1.1.0_x64-setup.exe` gerado; instalação no PC aguardando o usuário concluir o assistente). Desvio D10 (sem lente tele; 1–3× digital) aceito pelo usuário em 2026-12-17.
+**Próxima tarefa:** Fase 10 fechada (COM DESVIOS). Não há cartão pendente dela; a tag `v1.1.0` aguarda o sim do usuário.
 
 **Decisões do usuário para a Fase 9 (2026-12-16):** só o grupo **Instalação** (segundo plano e polimento RETIRADOS: uso pessoal); testes **mínimos** (sem VM, sem RS-F completa); instalador testado **neste PC com o UAC do usuário**, com linha de base da câmera antes e retorno provado depois; NSIS baixado pelo `tauri build` autorizado; chave de assinatura do APK criada fora do repositório; APK de release gerado mas **não** instalado no Samsung (fica o de depuração).
 
@@ -526,8 +526,8 @@ Plano completo de execução, dependências, ambiente isolado, evidências e gat
 | [x] | F10-T10 | PC: estado, reconciliação e mapeamento de toque | T02 | `docs/tasks/fase-10/F10-T10.md` |
 | [x] | F10-T11 | PC: controles na aba Câmera e toque na prévia | T10 | `docs/tasks/fase-10/F10-T11.md` |
 | [x] | F10-T12 | Documentação de UI, textos e README | T09, T11 | `docs/tasks/fase-10/F10-T12.md` |
-| [ ] | F10-T13 | Teste real ponta a ponta (GPU) + regressão da prévia | T07, T08, T09, T11 | `docs/tasks/fase-10/F10-T13.md` |
-| [ ] | F10-GATE | Fechar a Fase 10 (propor v1.1.0 só com o sim do usuário) | T12, T13 | `docs/tasks/fase-10/F10-GATE.md` |
+| [x] | F10-T13 | Teste real ponta a ponta (GPU) + regressão da prévia | T07, T08, T09, T11 | `docs/tasks/fase-10/F10-T13.md` |
+| [x] | F10-GATE | Fechar a Fase 10 (propor v1.1.0 só com o sim do usuário) | T12, T13 | `docs/tasks/fase-10/F10-GATE.md` |
 | [x] | F3-T01 | Janela, titlebar e layout | — | `docs/tasks/fase-3/F3-T01.md` |
 | [x] | F3-T02 | Componentes base e animações | T01 | `docs/tasks/fase-3/F3-T02.md` |
 | [x] | F3-T03 | i18n `common.*` | — | `docs/tasks/fase-3/F3-T03.md` |
@@ -568,6 +568,9 @@ Plano completo de execução, dependências, ambiente isolado, evidências e gat
 ## Observações
 - **F10-T13 parcial (2026-12-17, madrugada):** teste real com GPU e Release não instalado. Zoom e trocas de lente PASS (268–355 ms); mapeamento de toque com rotação+espelho PASS; EV e tap central não medíveis porque a cena estava escura (luma 0). Pendente: uma execução com luz e a regressão RG-10.01 (o `Test-LcPhonePreview.ps1` grava sobre a evidência da F7; restaurar com git depois). Evidência `docs/tests/evidence/fase-10/F10-T13/`.
 - **F10-T13, 3ª execução (2026-12-17, manhã, cena iluminada):** `Test-LcCameraControls.ps1 -HardwareDecode` exit 0, PASS: zoom (309–391 ms), EV (luma 17 → 30,4 → 52,4), foco (tap central, locked, auto, ultra `unsupported`, rotação+espelho). O aeLock (opcional) falhou nesta execução e passou na 2ª, mesmo build: **intermitente**, investigar se o STATE com `aeLock=true` chega fora do prazo do harness. RG-10.01: 5 de 6 casos PASS; PV2 (fps do PC ≥ 28) FAIL por ambiente (CPU a 100% por `ffmpeg` do usuário, decodificação por software no harness). Evidência `docs/tests/evidence/fase-10/RG-10.01/`. Versão 1.1.0 aplicada (desktop, Cargo, Tauri, Android `10100`).
+- **F10-GATE (2026-12-17): APROVADA COM DESVIOS.** CI completa OK; APK 1.1.0 instalado no Samsung e desktop 1.1.0 no PC. No APK 1.1.0, EV, foco e aeLock PASS; o zoom (C1) daquela execução ficou contaminado porque o slider foi mexido durante o teste (o zoom tinha passado na execução da manhã, mesmo código). A repetição foi cancelada a pedido do usuário ("pelo que eu vi tudo funcionou"); o PV2 da RG-10.01 também não foi remedido.
+- **Observação F10 (não investigada):** nos arrastes manuais do slider cruzando 1×↔0,5×, o log mostrou `failed=[controls.zoom]` durante a troca de lente; o zoom se recupera em seguida. Verificar se o PC exibe erro nesse caso.
+- **Harnesses com dois celulares no USB:** com um segundo Android ligado, o `-CleanupOnly` do F10 não seleciona o Samsung e não religa o Wi-Fi nem fecha o app (restaurado à mão em 2026-12-17).
 - **F10-T01 / desvio D10 para decisão do usuário (2026-12-17):** o Samsung não expõe a teleobjetiva (3×) a apps de terceiros (só ids 0,1,2,3; tele id 52 inacessível; sem câmera lógica). Ultra-wide (0,5×) acessível a 1080p30. Proposta: slider 0,5–3× com 0,5–1× na ultra-wide real e 1–3× por zoom digital da principal (sem lente de 3×). Implementação segue pela lista de lentes em caps. **Decisão do usuário (2026-12-17): aceito — manter 1–3× como zoom digital da principal.** Evidência `docs/tests/evidence/fase-10/F10-T01/`.
 - 2026-12-16 (v1.0.1): todos os harnesses desde a Fase 4 forçavam `LOCALCAMERA_FORCE_SW_DECODE=1`, então a decodificação na GPU (padrão do app instalado) nunca foi testada ponta a ponta e travava após ~10 quadros. `Start-LcInstalledSession -HardwareDecode` e `tests/decode_hw.rs` agora cobrem esse caminho. Rede do PC como Pública bloqueia o Wi-Fi (a regra do instalador é só Privada).
 
